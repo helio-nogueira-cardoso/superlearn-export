@@ -48,4 +48,6 @@ As citações pertencem aos seus autores e aparecem em trechos curtos, com atrib
 
 Os dados em `trilhas/educacao-basica-bncc-enem/bncc/` vêm de bncc.dev, mantido pela Profy, sob CC BY 4.0 ([licença](trilhas/educacao-basica-bncc-enem/bncc/LICENSE-dados.md)).
 
-Ainda não há licença definida para o texto das lousas. Se você é titular de algum trecho e quer a remoção, abra uma issue.
+O material próprio deste projeto (texto das lousas, tópicos, resumos de apoio e scripts) está sob [CC BY-SA 4.0](LICENSE): você pode copiar, adaptar e redistribuir, inclusive para fins comerciais, desde que dê crédito ao SuperLearn Export, indique as mudanças e mantenha a mesma licença. Ela não cobre as citações nem outros materiais de terceiros, que seguem a licença de cada fonte.
+
+Se você é titular de algum trecho e quer a remoção, abra uma issue.
