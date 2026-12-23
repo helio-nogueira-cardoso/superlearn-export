@@ -1,0 +1,502 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-01-02",
+ "titulo": "Fluxos (grants)",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir os grants do OAuth 2.0 (Authorization Code, Implicit, Password, Client Credentials) e os três fluxos do OpenID Connect, para resolver e justificar questões no estilo Vunesp.",
+ "escopo_coberto": "As fontes sustentam: o papel do grant no fluxo abstrato do OAuth 2.0; os passos do Authorization Code; as características do Implicit, do Password e do Client Credentials; os três fluxos do OpenID Connect e a escolha pelo response_type; e a separação entre autenticar e autorizar na Portaria CNJ 162/2021. Não cobrem o que está listado em lacunas.",
+ "sintese_para_caderno": "OAuth 2.0 (The OAuth 2.0 Authorization Framework, RFC 6749) é o arcabouço de autorização; o OpenID Connect Core 1.0 realiza a autenticação do usuário. Grant (concessão): credencial que representa a autorização do dono do recurso, apresentada ao servidor de autorização para obter o token de acesso. Por quê: o servidor valida a concessão antes de emitir o token.\n\nAuthorization Code: o cliente troca o código recebido por token no endpoint de token. Por quê: nenhum token é exposto ao agente do usuário (user agent; as fontes não definem o termo, aqui tratado como o navegador).\n\nImplicit: o token volta direto pelo endpoint de autorização e o servidor não autentica o cliente; ganha em viagens, perde em exposição. Exceção: login delegado a terceiros não pode usá-lo sem mecanismos adicionais de segurança.\n\nPassword: as credenciais do dono (usuário e senha) só devem ser usadas com alto grau de confiança entre dono e cliente (por exemplo, o cliente faz parte do sistema operacional do dispositivo ou é uma aplicação altamente privilegiada) e quando outros grants, como o authorization code, não estão disponíveis. Client Credentials: o escopo se limita aos recursos protegidos sob controle do cliente ou combinados previamente com o servidor de autorização; em geral, o cliente age em nome próprio.\n\nOpenID Connect autentica o usuário e devolve o resultado em ID Token (token que traz claims sobre a autenticação, como o emissor, o identificador do sujeito e o momento em que ela foi realizada); tem três caminhos: Authorization Code, Implicit e Hybrid, definidos pelo response_type. Confusão clássica: OAuth autoriza, OpenID Connect autentica.\n\nQuadro: Code = tudo pelo endpoint de token; Implicit = tudo pelo endpoint de autorização; Hybrid = parte em cada um.",
+ "explicacao_encadeada": "A Portaria CNJ 162/2021, do Conselho Nacional de Justiça (CNJ), separa as etapas: depois que o uso de uma conta é autenticado, o sistema decide se quem pede acesso está autorizado. Os grants do OAuth 2.0 Authorization Framework (RFC 6749; RFC é a sigla de request for comments, documento de padrões do Internet Engineering Task Force) tratam dessa segunda etapa: descrevem como o cliente obtém a permissão do dono do recurso num fluxo com quatro papéis. Já o OpenID Connect Core 1.0 realiza a autenticação do usuário e a devolve em um ID Token, que traz claims como o emissor, o identificador do sujeito e o momento da autenticação.\n\nNo Authorization Code, a sequência é: (A) o cliente leva o agente do usuário ao endpoint de autorização; (B) o servidor autentica o dono do recurso e define se concede ou nega; (C) redireciona de volta com um código; (D) o cliente pede o token incluindo o código e se autentica; (E) o servidor valida o código e confere que o endereço de redirecionamento coincide, e só então responde com o token. Consequência: no Authorization Code Flow do OpenID Connect, todos os tokens são retornados do Token Endpoint, e nenhum token é exposto ao agente do usuário.\n\nO Implicit (grant emitido sem código intermediário) elimina a troca do código, o que melhora a resposta de clientes em navegador, mas a RFC 6749 manda pesar essa conveniência contra as implicações de segurança, sobretudo quando o authorization code está disponível. Além disso, para clientes públicos que usam o fluxo implícito, a RFC 6749 afirma que não há método para o cliente determinar a quem o token de acesso foi emitido (10.16). No OpenID Connect, o Implicit exige nonce, valor usado para associar a sessão do cliente ao ID Token e mitigar replay.\n\nPassword e Client Credentials são exceções de contexto: o primeiro exige que o dono entregue usuário e senha ao cliente; o segundo é usado tipicamente quando o cliente age em nome próprio. No OpenID Connect, o fluxo é determinado pelo response_type, e o valor isolado token não é usado porque nenhum ID Token seria devolvido.",
+ "exemplo_resolvido": "Situação: um tribunal fictício cria um portal com servidor próprio, que guarda segredo, e precisa autenticar o usuário e acessar um recurso protegido em nome dele. Passo 1: há usuário e o código pode ser trocado no servidor, então o fluxo é o Authorization Code, adequado a clientes que mantêm o Client Secret com segurança (segredo mantido entre cliente e servidor de autorização).\n\nPasso 2: com o código recebido, o servidor do portal chama o endpoint de token e se autentica, e o servidor de autorização valida o código. Consequência: nenhum token passa pelo navegador, e o token de acesso é apresentado ao servidor de recursos (RFC 6749, figura 1, passo E).\n\nVariação: numa rotina interna sem usuário em que o cliente age em nome próprio ou acessa recursos previamente combinados com o servidor de autorização, aplica-se Client Credentials (trecho do RFC 6749, seção 1.3.4, truncado). O Implicit pressupõe a autorização de um dono do recurso por meio do agente do usuário, o que não existe nesse cenário.\n\nEstudo de caso discursivo: a equipe propõe Implicit num aplicativo de navegador só por rapidez. Resposta-modelo: (a) Implicit reduz viagens, mas expõe o token ao agente do usuário; (b) o servidor não autentica o cliente; (c) a RFC 6749 pede pesar a conveniência contra a segurança quando o Authorization Code está disponível; (d) conclusão: pesar a conveniência contra as implicações de segurança, sobretudo porque o Authorization Code está disponível (RFC 6749); não adotar o Implicit apenas por rapidez.",
+ "erro_comum_e_contraexemplo": "Erro 1: achar que todo grant serve a qualquer cliente. Contraexemplo: o Authorization Code serve a clientes que conseguem manter o Client Secret com segurança (OpenID Connect, 3.1); o Implicit é usado sobretudo por clientes em navegador (OpenID Connect, 3.2). Erro 2: achar que o Implicit é preferível por ser mais rápido. Contraexemplo: no Implicit, o servidor de autorização não autentica o cliente e o token de acesso pode ser exposto ao dono do recurso ou a outras aplicações com acesso ao agente do usuário. A condição que muda a decisão: a RFC 6749 manda pesar a conveniência contra as implicações de segurança, especialmente quando o authorization code está disponível.\n\nErro: tratar o token de acesso como prova de quem é o usuário. A RFC 6749 diz que autenticar o dono do recurso perante o cliente está fora do seu escopo; quem entrega o resultado da autenticação é o OpenID Connect, no ID Token. Pegadinha: OAuth autoriza, OpenID Connect autentica.\n\nQuestão (estilo Vunesp): No Implicit Flow do OpenID Connect Core 1.0, (A) todos os tokens vêm do Token Endpoint; (B) o servidor autentica o cliente; (C) todos os tokens vêm do Authorization Endpoint e o Token Endpoint não é usado; (D) o Token Endpoint é usado para trocar o código por tokens; (E) é indicado a clientes que mantêm Client Secret com segurança. Gabarito: C. A descreve o Authorization Code, em que todos os tokens vêm do Token Endpoint. D também descreve o Authorization Code: o código é trocado por tokens no Token Endpoint (o Authorization Endpoint ainda é usado para obter o código), e o Implicit não usa o Token Endpoint. E descreve o Authorization Code, e B contraria o texto, pois o servidor não realiza a autenticação do cliente. Retorno: se marcou C, você acertou; próximo passo: refazer de memória a tabela comparativa dos três fluxos.",
+ "lacunas": [
+  "As fontes não definem formalmente 'access token', 'refresh token', 'scope', 'user agent' (agente do usuário) nem 'redirection URI'; a sigla URI não é expandida nelas, por isso foi evitada.",
+  "Não há trecho sobre extensões que reforçam o Authorization Code, sobre fluxo para dispositivos, fluxo de refresh ou outras extensões de grant, embora o RFC 6749 mencione 'extension grant type'.",
+  "O trecho do RFC 6749 sobre Client Credentials está truncado; só se sustenta o uso quando o cliente age em nome próprio ou acessa recursos previamente combinados.",
+  "A tabela comparativa do OpenID Connect e o mapeamento completo de response_type para fluxo não foram citados literalmente por quebras de linha; apenas parte do conteúdo foi usada.",
+  "Os fluxos do SAML (Security Assertion Markup Language), iniciados pelo provedor de identidade ou pelo provedor de serviço, aparecem nas fontes, mas ficaram fora do escopo desta lousa.",
+  "As fontes fornecidas não definem a sigla API; por isso a lousa não a utiliza."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Authorization Code: passos A a E",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Cliente leva o usuário ao endpoint de autorização\"] --> B[\"Servidor autentica o dono e concede ou nega\"]\nB --> C[\"Redirecionamento ao cliente com código\"]\nC --> D[\"Cliente envia código ao endpoint de token\"]\nD --> E[\"Servidor valida código e endereço de redirecionamento\"]\nE --> F[\"Resposta com token\"]",
+   "como_desenhar": "Desenhe seis caixas em coluna, de cima para baixo, ligadas por setas, na ordem A a E e terminando em 'Resposta com token'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa dos fluxos (grants)",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Fluxos (grants)\"))\n    n1[\"Authorization Code\"]\n      n2[\"Código trocado no endpoint de token\"]\n      n3[\"Nenhum token ao navegador\"]\n    n4[\"Implicit\"]\n      n5[\"Tudo pelo endpoint de autorização\"]\n      n6[\"Servidor não autentica o cliente\"]\n      n7[\"Pesar segurança\"]\n    n8[\"Password\"]\n      n9[\"Alto grau de confiança\"]\n      n10[\"Quando outros grants faltam\"]\n    n11[\"Client Credentials\"]\n      n12[\"Recursos sob controle do cliente ou combinados\"]\n      n13[\"Cliente age em nome próprio\"]\n    n14[\"OpenID Connect\"]\n      n15[\"Autentica com ID Token\"]\n      n16[\"Code, Implicit, Hybrid\"]\n      n17[\"Escolha pelo response_type\"]",
+   "como_desenhar": "Escreva 'Fluxos (grants)' no centro e trace cinco ramos, um por grant ou protocolo, com os filhos curtos em cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "“The OAuth 2.0 Authorization Framework,” October 2012. ) [RFC6749]",
+   "alegacao_sustentada": "The OAuth 2.0 Authorization Framework, RFC 6749"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect performs authentication to log in the End-User",
+   "alegacao_sustentada": "o OpenID Connect Core 1.0 realiza a autenticação do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2315. Numeração impressa não presumida.",
+   "evidencia_literal": "credential representing the resource owner's authorization,",
+   "alegacao_sustentada": "credencial que representa a autorização do dono do recurso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2315. Numeração impressa não presumida.",
+   "evidencia_literal": "The authorization server authenticates the client and validates",
+   "alegacao_sustentada": "o servidor valida a concessão antes de emitir o token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2278. Numeração impressa não presumida.",
+   "evidencia_literal": "The client requests an access token from the authorization",
+   "alegacao_sustentada": "o cliente troca o código recebido por token no endpoint de token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "This provides the benefit of not exposing any tokens to the",
+   "alegacao_sustentada": "nenhum token é exposto ao agente do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization server does not authenticate the client.",
+   "alegacao_sustentada": "o servidor não autentica o cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 61 na extração do PDF; caracteres 0–2478. Numeração impressa não presumida.",
+   "evidencia_literal": "third-party sign-in service) MUST NOT use the implicit flow without",
+   "alegacao_sustentada": "login delegado a terceiros não pode usá-lo sem mecanismos adicionais de segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "degree of trust between the resource owner and the client (e.g., the",
+   "alegacao_sustentada": "só devem ser usadas com alto grau de confiança entre dono e cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "client is part of the device operating system or a highly privileged",
+   "alegacao_sustentada": "o cliente faz parte do sistema operacional do dispositivo ou é uma aplicação altamente privilegiada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "or to protected resources previously arranged with the authorization",
+   "alegacao_sustentada": "combinados previamente com o servidor de autorização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "typically when the client is acting on its own behalf (the client is",
+   "alegacao_sustentada": "o cliente age em nome próprio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect performs authentication to log in the End-User",
+   "alegacao_sustentada": "OpenID Connect autentica o usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "token que traz claims sobre a autenticação, como o emissor, o identificador do sujeito e o momento em que ela foi realizada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Authentication can follow one of three paths:",
+   "alegacao_sustentada": "tem três caminhos: Authorization Code, Implicit e Hybrid"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 77700–80300. Numeração impressa não presumida.",
+   "evidencia_literal": "some tokens are returned from the Authorization Endpoint",
+   "alegacao_sustentada": "Hybrid = parte em cada um"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Authorization Endpoint;",
+   "alegacao_sustentada": "Implicit = tudo pelo endpoint de autorização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois que o uso de uma conta é autenticado, um sistema ou",
+   "alegacao_sustentada": "depois que o uso de uma conta é autenticado, o sistema decide"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 27712–27911. Passagem que expande a sigla RFC.",
+   "evidencia_literal": "RFC — request for comments. Definição: A Request For Comments is a formal standards-track document",
+   "alegacao_sustentada": "documento de padrões do Internet Engineering Task Force"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2315. Numeração impressa não presumida.",
+   "evidencia_literal": "The abstract OAuth 2.0 flow illustrated in Figure 1 describes the",
+   "alegacao_sustentada": "num fluxo com quatro papéis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect performs authentication to log in the End-User",
+   "alegacao_sustentada": "realiza a autenticação do usuário e a devolve em um ID Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "traz claims como o emissor, o identificador do sujeito e o momento da autenticação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2278. Numeração impressa não presumida.",
+   "evidencia_literal": "(B)  The authorization server authenticates the resource owner (via",
+   "alegacao_sustentada": "(B) o servidor autentica o dono do recurso e define se concede ou nega"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2278. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization code, and ensures that the redirection URI",
+   "alegacao_sustentada": "confere que o endereço de redirecionamento coincide"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Token Endpoint.",
+   "alegacao_sustentada": "todos os tokens são retornados do Token Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "This provides the benefit of not exposing any tokens to the",
+   "alegacao_sustentada": "nenhum token é exposto ao agente do usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "However, this convenience should be weighed against",
+   "alegacao_sustentada": "manda pesar essa conveniência contra as implicações de segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "is implicit, as no intermediate credentials (such as an authorization",
+   "alegacao_sustentada": "grant emitido sem código intermediário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 61 na extração do PDF; caracteres 0–2478. Numeração impressa não presumida.",
+   "evidencia_literal": "For public clients using implicit flows, this specification does not",
+   "alegacao_sustentada": "para clientes públicos que usam o fluxo implícito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 61 na extração do PDF; caracteres 0–2478. Numeração impressa não presumida.",
+   "evidencia_literal": "provide any method for the client to determine what client an access",
+   "alegacao_sustentada": "não há método para o cliente determinar a quem o token de acesso foi emitido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 69300–71899. Numeração impressa não presumida.",
+   "evidencia_literal": "String value used to associate a Client session",
+   "alegacao_sustentada": "No OpenID Connect, o Implicit exige nonce"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1973. Numeração impressa não presumida.",
+   "evidencia_literal": "The resource owner provides the client with its username and",
+   "alegacao_sustentada": "o primeiro exige que o dono entregue usuário e senha ao cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "typically when the client is acting on its own behalf (the client is",
+   "alegacao_sustentada": "o segundo é usado tipicamente quando o cliente age em nome próprio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "since no ID Token would be returned.",
+   "alegacao_sustentada": "o valor isolado token não é usado porque nenhum ID Token seria devolvido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "can securely maintain a Client Secret between themselves and the",
+   "alegacao_sustentada": "adequado a clientes que mantêm o Client Secret com segurança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "This provides the benefit of not exposing any tokens to the",
+   "alegacao_sustentada": "nenhum token passa pelo navegador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2315. Numeração impressa não presumida.",
+   "evidencia_literal": "|--(E)----- Access Token ------>|    Resource   |",
+   "alegacao_sustentada": "o token de acesso é apresentado ao servidor de recursos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "or to protected resources previously arranged with the authorization",
+   "alegacao_sustentada": "o cliente age em nome próprio ou acessa recursos previamente combinados com o servidor de autorização"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "(as the result of the resource owner authorization).",
+   "alegacao_sustentada": "O Implicit pressupõe a autorização de um dono do recurso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "be exposed to the resource owner or other applications with access to",
+   "alegacao_sustentada": "expõe o token ao agente do usuário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization code grant type is available.",
+   "alegacao_sustentada": "quando o Authorization Code está disponível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization code grant type is available.",
+   "alegacao_sustentada": "sobretudo porque o Authorization Code está disponível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "can securely maintain a Client Secret between themselves and the",
+   "alegacao_sustentada": "serve a clientes que conseguem manter o Client Secret com segurança"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Implicit Flow is mainly used by Clients implemented in a browser",
+   "alegacao_sustentada": "usado sobretudo por clientes em navegador"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization server does not authenticate the client.",
+   "alegacao_sustentada": "o servidor de autorização não autentica o cliente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "be exposed to the resource owner or other applications with access to",
+   "alegacao_sustentada": "o token de acesso pode ser exposto ao dono do recurso ou a outras aplicações com acesso ao agente do usuário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "However, this convenience should be weighed against",
+   "alegacao_sustentada": "pesar a conveniência contra as implicações de segurança"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 61 na extração do PDF; caracteres 0–2478. Numeração impressa não presumida.",
+   "evidencia_literal": "Authenticating resource owners to clients is out of scope for this",
+   "alegacao_sustentada": "autenticar o dono do recurso perante o cliente está fora do seu escopo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authentication result is returned in an",
+   "alegacao_sustentada": "o OpenID Connect, no ID Token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Authorization Endpoint;",
+   "alegacao_sustentada": "todos os tokens vêm do Authorization Endpoint e o Token Endpoint não é usado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "the Token Endpoint is not used.",
+   "alegacao_sustentada": "o Implicit não usa o Token Endpoint"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client requests a response using the Authorization Code at the",
+   "alegacao_sustentada": "o código é trocado por tokens no Token Endpoint"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Token Endpoint.",
+   "alegacao_sustentada": "todos os tokens vêm do Token Endpoint"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Server does not perform Client Authentication.",
+   "alegacao_sustentada": "o servidor não realiza a autenticação do cliente"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

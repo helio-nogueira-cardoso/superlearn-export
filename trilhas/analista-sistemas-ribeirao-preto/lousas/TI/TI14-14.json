@@ -1,0 +1,353 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-14",
+ "titulo": "Equivalência de expressões e fronteira com SQL",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir quando duas expressões da álgebra relacional são equivalentes, isto é, quando produzem o mesmo resultado em toda instância legal. O critério é aplicado às regras de seleção, projeção e junção teta, sempre com as condições de cada regra, para depois separar o que muda na fronteira com SQL: multiplicidade de tuplas, nulos e junções externas.",
+ "escopo_coberto": "As fontes sustentam a definição de equivalência sobre conjuntos e sobre multiconjuntos em instâncias legais e a irrelevância da ordem das tuplas. Sustentam também superchave, chave candidata e chave estrangeira; seleção, projeção com eliminação de duplicatas, produto cartesiano e junção teta definida como seleção sobre o produto; e as regras de equivalência 1 a 16 com suas condições. Na fronteira com SQL, sustentam a semântica de multiconjunto, as agregações sobre multiconjuntos, a diferença de duplicatas entre subconsulta e junção e a semijunção como correção. Sobre nulos, sustentam apenas que null indica valor desconhecido e complica operações. Sobre junções externas, sustentam somente as regras condicionadas (15 e 16) e o aviso de que equivalências da junção interna não se transferem. Ficam fora desta lousa, por falta de base nos trechos, a aceitação de TRUE no WHERE, a ordenação e o limite de resultados e o plano físico.",
+ "sintese_para_caderno": "Duas expressões são equivalentes quando produzem o mesmo conjunto de tuplas em toda instância legal do banco. A ordem das tuplas não conta, e instâncias que violam restrições de integridade não entram na comparação. Uma amostra pode refutar uma equivalência, mas não prová-la.\n\nAs regras só valem com suas condições. Uma conjunção de seleções pode ser desmembrada, e seleções comutam. Uma seleção desce para um lado da junção teta só se usar apenas atributos desse lado. Uma projeção desce pela junção só se conservar os atributos usados na condição θ.\n\nNa fronteira com SQL, entradas e saídas são multiconjuntos, logo a equivalência exige o mesmo multiconjunto, com a mesma quantidade de cada tupla. Uma reescrita correta em conjuntos pode alterar duplicatas. Null representa valor desconhecido e complica várias operações. Em junções externas, muitas equivalências da junção interna deixam de valer.",
+ "explicacao_encadeada": "A palavra decisiva da definição é \"toda\". Equivalência não é coincidência numa amostra: as duas expressões precisam gerar o mesmo conjunto de tuplas em qualquer instância legal. Por isso uma instância de teste pode refutar uma equivalência, bastando um resultado diferente, mas nunca prová-la. A mesma lógica vale para restrições: uma superchave é um conjunto de atributos que identifica uma única tupla em cada relação possível, e não apenas nos dados atuais. Como instâncias que violam restrições de integridade ficam fora da comparação, uma reescrita pode valer apenas sob restrições declaradas. Se a restrição não existir no esquema, a reescrita perde seu fundamento.\n\nSeleções são o caso mais simples. Uma seleção com conjunção θ1 ∧ θ2 pode ser desmembrada em duas seleções sucessivas, e a ordem dessas seleções pode ser trocada. Em qualquer ordem, uma tupla só sobrevive se satisfizer os dois predicados, e a seleção devolve tuplas completas, sem alterar o esquema. Na prática, isso permite escolher qual filtro aplicar primeiro. Levar a seleção para dentro de uma junção teta exige mais: o predicado θ0 só pode ser aplicado antes da junção, sobre E1, quando todos os seus atributos pertencem a E1. Um predicado que compara atributos dos dois lados não pode ser avaliado antes de a tupla combinada existir; nesse caso, a regra disponível é incorporá-lo à condição da junção.\n\nA projeção pede outro cuidado. Ela apaga as colunas não listadas e, como relações são conjuntos, elimina tuplas repetidas. Se os atributos mantidos contêm uma superchave, nenhuma tupla colapsa; se a lista não contém nenhuma superchave da relação que está sendo projetada, a redução passa a ser possível, embora não obrigatória. Em uma cascata bem formada, ΠL1(ΠL2(r)) = ΠL1(r) quando L1 ⊆ L2: a projeção externa pede apenas atributos que a interna preservou. Assim fica explícito o sentido da inclusão, sem confundir a ordem escrita com a ordem de execução. Ao empurrar projeções para baixo de uma junção, não basta manter os atributos pedidos no resultado: é preciso conservar também os atributos usados na condição θ (os conjuntos L3 e L4 da regra 8b) e só depois projetar o resultado final.\n\nA fronteira com SQL começa na noção de resultado. Em SQL, entradas e saídas são multiconjuntos de tuplas, e a equivalência correspondente exige o mesmo multiconjunto em toda instância legal, isto é, também a mesma quantidade de cada tupla. Isso importa porque funções de agregação operam sobre multiconjuntos de valores: uma reescrita que duplica tuplas pode alterar uma contagem ou uma soma. O material mostra o caso típico: transformar uma subconsulta aninhada em junção gera números diferentes de duplicatas. A semijunção corrige isso, porque cada tupla de r aparece tantas vezes quanto aparece em r, desde que haja ao menos uma tupla correspondente em s.\n\nNulos e junções externas são o segundo limite. O capítulo 2 introduz null como marcador de desconhecido e alerta para complicações nas operações; isso não especifica quais colunas de um SGBD aceitam nulos. O capítulo 16 distingue operadores de junção externa e apresenta regras condicionadas, usando inclusive 'null rejecting', mas os trechos não definem esses conceitos. Portanto, não se generaliza uma regra de um operador externo para todos os outros. Há ainda uma aparente tensão entre o exemplo de desigualdade da página impressa 16.17 e a regra condicionada da página 16.16, registrada como pendência. Esta lousa conserva somente o limite seguro: equivalências da junção interna não se transferem automaticamente, e os detalhes de junções externas e null no WHERE precisam de fonte complementar.",
+ "exemplo_resolvido": "Hipóteses: os dados são fictícios, tratados como conjuntos e sem nulos. A relação instructor(ID, name, dept_name, salary) tem {ID} declarado superchave pelo esquema, e não deduzido da amostra. A relação teaches(ID, course_id, year) tem teaches.ID como chave estrangeira para instructor. Instância: instructor = {(10, Ana, Física, 95000), (20, Bruno, Física, 80000), (30, Caio, Música, 99000)}; teaches = {(10, FIS1, 2019), (10, FIS2, 2019), (20, FIS1, 2019), (30, MUS1, 2019)}. Pergunta: Q1 = σ dept_name='Física' ∧ salary>90000 (instructor ⨝ instructor.ID=teaches.ID teaches) pode ser reescrita como Q2 = (σ dept_name='Física' (σ salary>90000 (instructor))) ⨝ instructor.ID=teaches.ID teaches?\n\nPasso 1: justificar antes de calcular. A conjunção pode ser desmembrada em duas seleções (regra 1). Cada predicado usa só atributos de instructor (dept_name e salary), então cada um satisfaz a condição da regra 7(a) e pode ser aplicado antes da junção. Como a regra vale para toda instância legal, a reescrita é correta em geral; a instância serve apenas para conferir.\n\nPasso 2: conferir. Em Q1, a junção forma os pares com IDs iguais: dois de Ana, um de Bruno e um de Caio, num total de quatro tuplas com sete atributos. O filtro mantém só as duas de Ana: (10, Ana, Física, 95000, 10, FIS1, 2019) e (10, Ana, Física, 95000, 10, FIS2, 2019). Em Q2, σ salary>90000 deixa Ana e Caio, e σ dept_name='Física' deixa só Ana. A junção dela com teaches gera as mesmas duas tuplas, com o mesmo esquema. Nesta instância, a parte de instructor que entra na junção caiu de três tuplas para uma.\n\nPasso 3: consequência ao projetar. Se a consulta final for Π name(Q2), na álgebra de conjuntos o resultado é {(Ana)}: as duas tuplas da junção ficam iguais no atributo projetado name. Manter só ID também fundiria esses dois pares, pois ambos pertencem ao mesmo instrutor; ID é superchave de instructor, mas não identifica sozinho as tuplas da junção com suas várias turmas. Não se pode projetar instructor para name antes da junção, pois ID é usado em θ e precisa ser mantido até ela (regra 8b). Já sob semântica de multiconjunto, em que a multiplicidade faz parte do resultado, as duas ocorrências de Ana contam, e uma contagem sobre esse resultado daria 2, não 1.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, se duas expressões são equivalentes na álgebra de conjuntos, as consultas SQL correspondentes também são intercambiáveis. Um caso concreto é trocar uma subconsulta do tipo ID in (select ...) por uma junção com teaches.\n\nContraexemplo, com a mesma instância e as mesmas hipóteses do exemplo resolvido: nomes de quem lecionou em 2019. A junção instructor ⨝ instructor.ID=teaches.ID ∧ teaches.year=2019 teaches forma um par por tupla correspondente: Ana duas vezes, Bruno e Caio uma vez cada. Projetando name sob multiconjunto, obtêm-se 4 tuplas. A semijunção com a mesma condição mantém cada instrutor tantas vezes quanto aparece em instructor, desde que haja ao menos uma correspondência: Ana, Bruno e Caio uma vez cada, num total de 3 tuplas. Em conjuntos, ambas dão {Ana, Bruno, Caio}; em multiconjunto, diferem.\n\nCondição que muda a decisão: a escolha depende da semântica exigida e das restrições. Se o resultado é tratado como conjunto, a projeção elimina as repetições e a troca é segura. Se é multiconjunto, a junção só preserva a contagem quando, em toda instância legal, cada instrutor tem no máximo uma tupla correspondente, por exemplo se o esquema declarasse {ID, year} como superchave de teaches. Essa hipótese adicional não vale na instância atual, que contém duas tuplas com ID 10 e ano 2019. A amostra, sozinha, não garante isso. Sem essa restrição, use a semijunção ou elimine duplicatas do lado de teaches antes da junção, como faz a versão com select distinct ID do material.",
+ "lacunas": [
+  "Aceitação de TRUE no WHERE e lógica de três valores: os trechos não descrevem como SQL avalia predicados com null, então o recorte 'WHERE e aceitação de TRUE' fica sem base.",
+  "Comparações com NULL em SQL: os trechos só dizem que null indica valor desconhecido e complica operações, sem regras de avaliação.",
+  "Semântica da junção externa e definição de 'null rejecting': as regras 15 e 16 citam esses conceitos sem defini-los, por isso não se constroem aqui exemplos de junção externa com filtros.",
+  "O trecho afirma σyear=2017(instructor ⟕ teaches) ≢ σyear=2017(instructor ⨝ teaches) sem demonstrar. Conciliar essa afirmação com a regra 16 exige definições ausentes dos trechos.",
+  "Ordenação e limite de resultados (ORDER BY, LIMIT): os trechos só afirmam que a ordem das tuplas é irrelevante na relação.",
+  "Expressão lógica versus plano físico: os trechos mencionam apenas que otimizadores SQL transformam subconsultas em junções e não descrevem planos, custos ou algoritmos.",
+  "Junção natural: as regras 5 e 6 a citam, mas os trechos fornecidos não a definem, por isso a lousa se limita à junção por condição.",
+  "Multiplicidade da projeção na álgebra de multiconjuntos: não há definição operador a operador nos trechos; a lousa usa apenas a definição geral de equivalência de multiconjuntos e a definição de semijunção.",
+  "NOT IN: nenhuma regra de reescrita foi estabelecida nos trechos. Para subconsultas escalares ou com agregação, a fonte afirma que a decorrelação é mais complicada, sem fornecer aqui regras completas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-14-01",
+   "TI14-14-02",
+   "TI14-14-03",
+   "TI14-14-04",
+   "TI14-14-05",
+   "TI14-14-06",
+   "TI14-14-07",
+   "TI14-14-08",
+   "TI14-14-09",
+   "TI14-14-10"
+  ],
+  "pre_requisitos": [
+   "TI14-03",
+   "TI14-13"
+  ],
+  "relacionados": [
+   "TI16",
+   "TI18"
+  ]
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "produzem o mesmo conjunto de tuplas em toda instância legal do banco",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "instâncias que violam restrições de integridade não entram na comparação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "(a) When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "Uma seleção desce para um lado da junção teta só se usar apenas atributos desse lado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "Uma projeção desce pela junção só se conservar os atributos usados na condição θ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "entradas e saídas são multiconjuntos, logo a equivalência exige o mesmo multiconjunto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 17 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.17.",
+   "evidencia_literal": "Note that several equivalences that hold for joins do not hold for outerjoins",
+   "alegacao_sustentada": "Em junções externas, muitas equivalências da junção interna deixam de valer"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "instâncias que violam restrições de integridade ficam fora da comparação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "uma superchave é um conjunto de atributos que identifica uma única tupla em cada relação possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "2. Selection operations are commutative.\n                    σθ1(σθ2(E)) ≡ σθ2 (σθ1(E))",
+   "alegacao_sustentada": "a ordem dessas seleções pode ser trocada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "(a) When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "quando todos os seus atributos pertencem a E1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "4. Selections can be combined with Cartesian products and theta joins.\n         a. σθ (E1 x E2) ≡ E1 ⨝ θ E2\n              b. σ θ (E1 ⨝θ2 E2) ≡          E1 ⨝ θ […]",
+   "alegacao_sustentada": "a regra disponível é incorporá-lo à condição da junção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "como relações são conjuntos, elimina tuplas repetidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "ΠL1(ΠL2(r)) = ΠL1(r) quando L1 ⊆ L2",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "é preciso conservar também os atributos usados na condição θ"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two expressions in the multiset version of the relational algebra\n                  are said to be equivalent if the two expressions generate the same\n         […]",
+   "alegacao_sustentada": "a equivalência correspondente exige o mesmo multiconjunto em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "funções de agregação operam sobre multiconjuntos de valores",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "transformar uma subconsulta aninhada em junção gera números diferentes de duplicatas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 55 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.57.",
+   "evidencia_literal": "A tuple ri appears n times in r ⋉ θ s if it appears n times in r, and there is\n                  at least one matching tuple si in s",
+   "alegacao_sustentada": "cada tupla de r aparece tantas vezes quanto aparece em r"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "alerta para complicações nas operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.16.",
+   "evidencia_literal": "15. Selection distributes over left and right outerjoins as below, provided\n              θ1 only involves attributes of E1\n              a. σθ1 (E1 ⟕θ E2) ≡ […]",
+   "alegacao_sustentada": "O capítulo 16 distingue operadores de junção externa e apresenta regras condicionadas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.16.",
+   "evidencia_literal": "16. Outerjoins can be replaced by inner joins under some conditions\n           a. σθ1 (E1 ⟕θ E2) ≡ σθ1 (E1 ⨝θ E2)\n           b. σθ1 (E1 ⟖θ E1) ≡ σθ1 (E1 ⨝θ […]",
+   "alegacao_sustentada": "usando inclusive 'null rejecting'",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{ID} declarado superchave pelo esquema, e não deduzido da amostra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "teaches.ID como chave estrangeira para instructor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "A conjunção pode ser desmembrada em duas seleções"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "7. The selection operation distributes over the theta join operation under",
+   "alegacao_sustentada": "cada um satisfaz a condição da regra 7(a) e pode ser aplicado antes da junção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "a junção forma os pares com IDs iguais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A junção dela com teaches gera as mesmas duas tuplas, com o mesmo esquema"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as duas tuplas da junção ficam iguais no atributo projetado name"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "pois ID é usado em θ e precisa ser mantido até ela (regra 8b)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "uma contagem sobre esse resultado daria 2, não 1",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "SQL optimizers attempt to transform nested subqueries to joins where\n            possible, enabling use of efficient join techniques",
+   "alegacao_sustentada": "trocar uma subconsulta do tipo ID in (select ...) por uma junção com teaches"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "forma um par por tupla correspondente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 55 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.57.",
+   "evidencia_literal": "A tuple ri appears n times in r ⋉ θ s if it appears n times in r, and there is\n                  at least one matching tuple si in s",
+   "alegacao_sustentada": "mantém cada instrutor tantas vezes quanto aparece em instructor, desde que haja ao menos uma correspondência"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two expressions in the multiset version of the relational algebra\n                  are said to be equivalent if the two expressions generate the same\n         […]",
+   "alegacao_sustentada": "a junção só preserva a contagem quando, em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 56 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.58.",
+   "evidencia_literal": "This could also be written using only joins (in SQL) as\n          with t1 as\n             (select distinct ID\n             from teaches\n             where year […]",
+   "alegacao_sustentada": "como faz a versão com select distinct ID do material",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 17 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.17.",
+   "evidencia_literal": "Note that several equivalences that hold for joins do not hold for outerjoins",
+   "alegacao_sustentada": "equivalências da junção interna não se transferem automaticamente"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,512 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-01-01",
+ "titulo": "Papéis e tokens",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir papéis (RBAC e papéis do OAuth) e tokens (access token, refresh token, token de autenticação de multifatores, MFA) e justificar cada alternativa de uma questão do estilo Vunesp sobre o ponto.",
+ "escopo_coberto": "As fontes sustentam: a diretriz de RBAC, privilégio mínimo e segregação de funções no Anexo VI (Gestão de Identidades) da Portaria 162/2021 do Conselho Nacional de Justiça; a validação periódica de tokens e os acessos administrativos temporários em outros itens do texto compilado da Portaria 162/2021; a definição de RBAC no glossário do Instituto Nacional de Padrões e Tecnologia (NIST) e no glossário de segurança da informação; os quatro papéis do OAuth, o access token, o refresh token e suas regras de segurança na RFC 6749; o token como exemplo de fator de MFA (autenticação de multifatores). Não sustentam: fluxos de concessão (grant types), formatos de token e comparação com outros protocolos.",
+ "sintese_para_caderno": "RBAC (controle de acesso baseado em papéis, em inglês role-based access control; a Portaria o escreve “baseado em funções”): modelo em que as ações permitidas são ligadas a papéis, e não a identidades individuais, o que simplifica o gerenciamento das permissões dadas aos usuários. Quem decide: cada órgão do Poder Judiciário, em normativo próprio; a Portaria 162/2021 do Conselho Nacional de Justiça, no Anexo VI, pede o RBAC “preferencialmente” (item 3.2.5).\n\nOAuth define quatro papéis. Resource owner concede acesso ao recurso protegido; resource server hospeda o recurso e aceita requisições com access tokens; client é a aplicação que pede o recurso em nome do dono; authorization server emite access tokens após autenticar o dono e obter autorização. RFC (request for comments) é um documento formal de padrões desenvolvido em grupos de trabalho do Internet Engineering Task Force (IETF). OAuth 2.0 é o framework de autorização descrito na RFC 6749 (The OAuth 2.0 Authorization Framework); as fontes não expandem a sigla OAuth.\n\nAccess token: credencial usada para acessar recursos protegidos, que representa escopo e duração de acesso concedidos pelo dono. Refresh token: credencial usada para obter novo access token quando o atual expira; sua emissão é opcional, a critério do servidor de autorização.\n\nSegurança dos tokens: os tokens devem ser mantidos confidenciais em trânsito e armazenamento e transmitidos apenas por Transport Layer Security (TLS), cuja versão apropriada varia com o tempo segundo a RFC; já o cliente SHOULD pedir o escopo mínimo necessário, formulação distinta do MUST usado para a confidencialidade. No Judiciário, o processo de verificação de identidade deve apresentar soluções de validação de tokens em períodos regulares, conforme a criticidade das transações. Princípio distinto, de resiliência: reduzir a superfície de ataque também em duração, por exemplo com tokens de conexão temporários.\n\nQuadro de memorização: papel do RBAC = conjunto de permissões ligado a funções; papel do OAuth = posição de cada participante no protocolo; access token = acessa o recurso; refresh token = obtém novo access token e é opcional; MFA (autenticação de multifatores) = dois ou mais fatores, e no glossário da Portaria GSI/PR nº 93/2021 tokens são exemplo do fator “algo que o usuário possui” (ao lado de certificado digital e códigos enviados por SMS); os outros fatores são: algo que o usuário conhece, algo que o usuário é e onde o usuário está.",
+ "explicacao_encadeada": "A prova mistura duas camadas: quem tem permissão (papéis) e como essa permissão circula (tokens). Na primeira, o Anexo VI da Portaria 162/2021 do Conselho Nacional de Justiça determina que os órgãos do Poder Judiciário devem efetuar a gestão de identidade e o controle de acessos de seus usuários, com regramento próprio de cada órgão. Entre as diretrizes, o item 3.2.2 pede o princípio de privilégio mínimo e a segregação de funções, para evitar acessos indevidos e reduzir os riscos de vazamento de informações.\n\nNa segunda camada, a RFC 6749 trata o token como instrumento de delegação. O cliente age em nome do dono do recurso e com a autorização dele; o servidor de autorização emite o access token e o servidor de recursos o aceita. O access token substitui construções como usuário e senha por um único token compreendido pelo servidor de recursos, e por isso pode ser mais restritivo que a concessão usada para obtê-lo. O refresh token existe para obter novo access token quando o atual se torna inválido ou expira, mas sua emissão é opcional.\n\nA ponte está no texto compilado da Portaria 162/2021: identidades verificadas e vinculadas a credenciais, com validação de tokens em períodos regulares conforme a criticidade das transações; acessos administrativos ofertados somente quando necessário e por tempo limitado. Os princípios de resiliência da Portaria buscam reduzir a superfície de ataque em duração (por exemplo, tokens de conexão temporários) e em abertura (por exemplo, privilégio mínimo). A RFC traz ideia análoga de escopo mínimo, mas é outro texto: o cliente SHOULD pedir o escopo mínimo necessário, e o servidor de autorização MAY emitir token com menos direitos do que o solicitado. Quem escolhe como atender ao escopo pedido é o servidor de autorização.",
+ "exemplo_resolvido": "Imagine um tribunal fictício em que um aplicativo de relatórios consulta o sistema de processos em nome de uma analista. Pelos papéis da RFC 6749, a analista é o resource owner, o aplicativo é o client, o sistema de processos é o resource server e o servidor que emite os tokens é o authorization server. Esse mapeamento vem antes de qualquer discussão de permissão.\n\nO aplicativo só precisa de leitura. Como o cliente SHOULD pedir o escopo mínimo necessário, ele solicita apenas leitura; o servidor de autorização poderia até emitir um token com menos direitos que o pedido. O access token resultante carrega escopo e duração limitados, concedidos pela analista e impostos pelos servidores.\n\nNo órgão, o acesso da analista vem de um papel de leitura (RBAC), e não de permissão dada só a ela; se outra analista assumir a função, o mesmo papel serve a várias pessoas. Se o servidor de autorização emitir refresh token, ele fica vinculado ao cliente e é compartilhado apenas entre o authorization server e o client a quem foi emitido, sempre por Transport Layer Security (TLS). Neste exemplo fictício, o RBAC do órgão define o papel de leitura e o OAuth delimita o escopo do token; as fontes tratam os dois temas separadamente e não dizem que o RBAC alimenta o escopo do token. Além disso, a Portaria 162/2021 pede validação de tokens em períodos regulares, conforme a criticidade das transações.",
+ "erro_comum_e_contraexemplo": "Erro: tratar “papel” como uma única coisa. No RBAC, papel é um conjunto de autorizações que o usuário recebe ao assumir uma função; no OAuth, role é a posição de cada participante na interação. Contraexemplo: o authorization server é um papel do protocolo, não um perfil de acesso de servidor público. A condição que decide é o contexto da questão: privilégio por função do usuário indica RBAC; quem emite ou aceita token indica OAuth.\n\nErro: achar que o refresh token é sempre emitido ou que substitui o access token. Contraexemplo: um servidor de autorização que não emite refresh token continua válido, pois a emissão é opcional; e o refresh token só serve para obter novos access tokens. A condição que muda a decisão é a escolha do servidor de autorização: se ele emitir, o refresh token acompanha a emissão do access token.\n\nErro: confundir os vários “tokens”. Na MFA, tokens são exemplo do fator “algo que o usuário possui”, o access token é credencial de acesso a recursos protegidos, e em modelos de linguagem token é a menor unidade de modelagem de linguagem. Contraexemplo: um token de linguagem é unidade de texto, não credencial. A condição é o domínio da questão: autenticação, autorização ou modelos de linguagem.",
+ "lacunas": [
+  "As fontes não explicam o funcionamento do TLS; só o nomeiam e indicam que a versão apropriada varia com o tempo.",
+  "As fontes não expandem OAuth, JWT nem OpenID Connect; OAuth é tratado aqui como o framework de autorização descrito na RFC 6749.",
+  "Não há trecho sobre tipos de concessão (grant types), formato de token ou OpenID Connect; o trecho do OASIS sobre Security Assertion Markup Language (SAML) foi fornecido, mas não foi usado.",
+  "A Portaria não fixa o intervalo da validação de tokens: diz só “períodos regulares” conforme a criticidade.",
+  "O glossário de segurança da informação grafa a sigla como RBCA, enquanto a Portaria e o NIST usam RBAC; a sigla GSI/PR do órgão que edita o glossário não é expandida nos trechos.",
+  "O formato exigido para este JSON não comporta cinco questões de fixação nem a questão discursiva com resposta-modelo; apenas o quadro de memorização foi incluído na síntese.",
+  "Os trechos não explicam como o servidor de recursos confere se o token foi emitido ao cliente: a RFC diz que não fornece método para isso.",
+  "As fontes não ligam o RBAC do órgão ao escopo do token OAuth; tratam os temas separadamente."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Papéis e tokens: mapa do ponto",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Papéis e tokens\"))\n    n1[\"RBAC (Anexo VI)\"]\n      n2[\"Ações ligadas a papéis\"]\n      n3[\"Órgão decide em normativo\"]\n      n4[\"Item 3.2.5: preferencialmente\"]\n    n5[\"Papéis do OAuth\"]\n      n6[\"Resource owner\"]\n      n7[\"Resource server\"]\n      n8[\"Client\"]\n      n9[\"Authorization server\"]\n    n10[\"Access token\"]\n      n11[\"Acessa recurso protegido\"]\n      n12[\"Escopo e duração\"]\n    n13[\"Refresh token\"]\n      n14[\"Obtém novo access token\"]\n      n15[\"Emissão opcional\"]\n    n16[\"Segurança\"]\n      n17[\"Confidencial e por TLS\"]\n      n18[\"Escopo mínimo\"]\n      n19[\"Validação periódica\"]\n      n20[\"Tokens temporários\"]\n    n21[\"Confusões\"]\n      n22[\"Papel RBAC × papel OAuth\"]\n      n23[\"Token de MFA × access token\"]\n      n24[\"Token de linguagem\"]",
+   "como_desenhar": "Escreva “Papéis e tokens” no centro do caderno e trace seis ramos, um para cada grupo do quadro. Em cada ramo, anote os itens curtos listados como filhos.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S25:nist_gl_rbac",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A model for controlling access to resources where permitted actions on resources are identified with roles rather than with individual subject identities.",
+   "alegacao_sustentada": "modelo em que as ações permitidas são ligadas a papéis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Esta estratégia simplifica o gerenciamento das permissões dadas aos usuários;",
+   "alegacao_sustentada": "o que simplifica o gerenciamento das permissões dadas aos usuários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "cada órgão do Poder Judiciário, em normativo próprio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de acesso baseado em funções (RBAC) em que as credenciais recebam os",
+   "alegacao_sustentada": "pede o RBAC “preferencialmente” (item 3.2.5)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "An entity capable of granting access to a protected resource.",
+   "alegacao_sustentada": "Resource owner concede acesso ao recurso protegido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "An application making protected resource requests on behalf of the",
+   "alegacao_sustentada": "client é a aplicação que pede o recurso em nome do dono"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "The server issuing access tokens to the client after successfully",
+   "alegacao_sustentada": "authorization server emite access tokens após autenticar o dono e obter autorização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "RFC 6749                        OAuth 2.0                   October 2012",
+   "alegacao_sustentada": "OAuth 2.0 é o framework de autorização descrito na RFC 6749 (The OAuth 2.0 Authorization Framework)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "represent specific scopes and durations of access, granted by the",
+   "alegacao_sustentada": "escopo e duração de acesso concedidos pelo dono"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "used to obtain a new access token when the current access token",
+   "alegacao_sustentada": "credencial usada para obter novo access token quando o atual expira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Issuing a refresh token is optional at the discretion of the",
+   "alegacao_sustentada": "sua emissão é opcional, a critério do servidor de autorização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "attributes) MUST be kept confidential in transit and storage, and",
+   "alegacao_sustentada": "os tokens devem ser mantidos confidenciais em trânsito e armazenamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "Access token credentials MUST only be transmitted using TLS\n   as",
+   "alegacao_sustentada": "transmitidos apenas por Transport Layer Security (TLS)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 12 na extração do PDF; caracteres 658–874. Passagem que expande a sigla TLS.",
+   "evidencia_literal": "specification, the appropriate version (or versions) of TLS will vary",
+   "alegacao_sustentada": "cuja versão apropriada varia com o tempo segundo a RFC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "The client SHOULD request access tokens with the minimal scope",
+   "alegacao_sustentada": "o cliente SHOULD pedir o escopo mínimo necessário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–2070. Numeração impressa não presumida.",
+   "evidencia_literal": "de validações de tokens em período regulares de tempo de acordo com a criticidade das transações;",
+   "alegacao_sustentada": "validação de tokens em períodos regulares"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 62 na extração do PDF; caracteres 0–1838. Numeração impressa não presumida.",
+   "evidencia_literal": "a redução de duração (como na implementação de tokens de conexão temporários)",
+   "alegacao_sustentada": "reduzir a superfície de ataque também em duração, por exemplo com tokens de conexão temporários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S25:nist_gl_rbac",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "typically reflect the permissions needed to perform defined functions within an organization.",
+   "alegacao_sustentada": "papel do RBAC = conjunto de permissões ligado a funções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Issuing a refresh token is optional at the discretion of the",
+   "alegacao_sustentada": "refresh token = obtém novo access token e é opcional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "AUTENTICAÇÃO DE MULTIFATORES (MFA) - utilização de dois ou mais fatores de autenticação para concessão de acesso a um sistema.",
+   "alegacao_sustentada": "MFA (autenticação de multifatores) = dois ou mais fatores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "algo que o usuário possui (certificado digital, tokens, códigos enviados por SMS, dentre outros)",
+   "alegacao_sustentada": "tokens são exemplo do fator “algo que o usuário possui” (ao lado de certificado digital e códigos enviados por SMS)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "algo que o usuário conhece (senhas, frases de segurança, PIN, dentre outros); algo que o usuário possui (certificado digital, tokens, códigos enviados por SMS, dentre outros); algo que o usuário é (aferível por meios biométricos",
+   "alegacao_sustentada": "os outros fatores são: algo que o usuário conhece, algo que o usuário é e onde o usuário está"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "e onde o usuário está (quando o acesso só pode ser feito em uma máquina específica, cujo acesso é restrito);",
+   "alegacao_sustentada": "os outros fatores são: algo que o usuário conhece, algo que o usuário é e onde o usuário está"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.1. Os órgãos do Poder Judiciário devem efetuar a gestão de identidade e o controle",
+   "alegacao_sustentada": "os órgãos do Poder Judiciário devem efetuar a gestão de identidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "com regramento próprio de cada órgão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.2. Consideração do princípio de privilégio mínimo e de segregação de funções,",
+   "alegacao_sustentada": "o item 3.2.2 pede o princípio de privilégio mínimo e a segregação de funções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "visando a evitar acessos indevidos e reduzir os riscos de vazamento de informações;",
+   "alegacao_sustentada": "para evitar acessos indevidos e reduzir os riscos de vazamento de informações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "An application making protected resource requests on behalf of the",
+   "alegacao_sustentada": "O cliente age em nome do dono do recurso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization constructs (e.g., username and password) with a single",
+   "alegacao_sustentada": "substitui construções como usuário e senha por um único token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "issuing access tokens more restrictive than the authorization grant",
+   "alegacao_sustentada": "pode ser mais restritivo que a concessão usada para obtê-lo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "used to obtain a new access token when the current access token",
+   "alegacao_sustentada": "para obter novo access token quando o atual se torna inválido ou expira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–2070. Numeração impressa não presumida.",
+   "evidencia_literal": "de validações de tokens em período regulares de tempo de acordo com a criticidade das transações;",
+   "alegacao_sustentada": "validação de tokens em períodos regulares conforme a criticidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–2070. Numeração impressa não presumida.",
+   "evidencia_literal": "Que acessos administrativos sejam ofertados somente quando necessário e por tempo limitado;",
+   "alegacao_sustentada": "acessos administrativos ofertados somente quando necessário e por tempo limitado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 62 na extração do PDF; caracteres 0–1838. Numeração impressa não presumida.",
+   "evidencia_literal": "a redução de duração (como na implementação de tokens de conexão temporários)",
+   "alegacao_sustentada": "em duração (por exemplo, tokens de conexão temporários)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 62 na extração do PDF; caracteres 0–1838. Numeração impressa não presumida.",
+   "evidencia_literal": "de abertura (como na implantação de estratégia de privilégio mínimo).",
+   "alegacao_sustentada": "em abertura (por exemplo, privilégio mínimo)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "issue an access token with less rights than requested.",
+   "alegacao_sustentada": "o servidor de autorização MAY emitir token com menos direitos do que o solicitado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "into account when choosing how to honor the requested scope and MAY",
+   "alegacao_sustentada": "Quem escolhe como atender ao escopo pedido é o servidor de autorização"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "An entity capable of granting access to a protected resource.",
+   "alegacao_sustentada": "a analista é o resource owner"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "An application making protected resource requests on behalf of the",
+   "alegacao_sustentada": "o aplicativo é o client"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "The server issuing access tokens to the client after successfully",
+   "alegacao_sustentada": "o servidor que emite os tokens é o authorization server"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "The client SHOULD request access tokens with the minimal scope",
+   "alegacao_sustentada": "Como o cliente SHOULD pedir o escopo mínimo necessário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "issue an access token with less rights than requested.",
+   "alegacao_sustentada": "o servidor de autorização poderia até emitir um token com menos direitos que o pedido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "represent specific scopes and durations of access, granted by the",
+   "alegacao_sustentada": "carrega escopo e duração limitados, concedidos pela analista e impostos pelos servidores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S25:nist_gl_rbac",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A given role may apply to a single individual or to several individuals.",
+   "alegacao_sustentada": "o mesmo papel serve a várias pessoas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "shared only among the authorization server and the client to whom the",
+   "alegacao_sustentada": "é compartilhado apenas entre o authorization server e o client a quem foi emitido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "the binding between a refresh token and the client to whom it was",
+   "alegacao_sustentada": "ele fica vinculado ao cliente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "Refresh tokens MUST only be transmitted using TLS as",
+   "alegacao_sustentada": "sempre por Transport Layer Security (TLS)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–2070. Numeração impressa não presumida.",
+   "evidencia_literal": "de validações de tokens em período regulares de tempo de acordo com a criticidade das transações;",
+   "alegacao_sustentada": "a Portaria 162/2021 pede validação de tokens em períodos regulares, conforme a criticidade das transações"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S25:nist_gl_rbac",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a collection of access authorizations that a user receives based on an explicit or implicit assumption of a given role",
+   "alegacao_sustentada": "papel é um conjunto de autorizações que o usuário recebe ao assumir uma função"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1318. Numeração impressa não presumida.",
+   "evidencia_literal": "The server issuing access tokens to the client after successfully",
+   "alegacao_sustentada": "o authorization server é um papel do protocolo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Issuing a refresh token is optional at the discretion of the",
+   "alegacao_sustentada": "pois a emissão é opcional"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "token, it is included when issuing an access token (i.e., step (D) in",
+   "alegacao_sustentada": "se ele emitir, o refresh token acompanha a emissão do access token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "algo que o usuário possui (certificado digital, tokens, códigos enviados por SMS, dentre outros)",
+   "alegacao_sustentada": "tokens são exemplo do fator “algo que o usuário possui”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Access tokens are credentials used to access protected resources.",
+   "alegacao_sustentada": "o access token é credencial de acesso a recursos protegidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S17:google_llm",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Tokens are the atomic unit or smallest unit of language modeling.",
+   "alegacao_sustentada": "token é a menor unidade de modelagem de linguagem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S17:google_llm",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A token could be a word, a subword (a subset of a word), or even a single character.",
+   "alegacao_sustentada": "um token de linguagem é unidade de texto, não credencial"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

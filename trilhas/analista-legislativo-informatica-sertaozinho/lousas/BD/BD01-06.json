@@ -1,0 +1,265 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-06",
+ "titulo": "Relação, tupla, atributo e domínio",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Relacionar a estrutura de uma relação (atributos, tuplas, grau) ao conjunto de valores admissíveis (domínio). Ao final, o aluno deve decidir, com critério explícito, se duas relações podem ser combinadas por operações de conjunto e prever quantas tuplas um resultado pode ter.",
+ "escopo_coberto": "Atributos/colunas, tuplas/linhas, domínio, atomicidade na apresentação adotada pelos slides, ausência de ordem entre tuplas, aridade, projeção, compatibilidade para operações de conjunto e restrições de chave. A revisão consultou as páginas correspondentes do capítulo 2 completo. Os exemplos excluem null e distinguem condições do esquema de coincidências de uma instância; não especificam regras de nulabilidade de um SGBD.",
+ "sintese_para_caderno": "Relação = conjunto de tuplas sobre um esquema de atributos nomeados. Na tabela, atributos aparecem como colunas e tuplas como linhas. Mesmo assim, a ordem das tuplas é irrelevante e, por ser conjunto, a relação não guarda tuplas repetidas.\n\nDomínio = conjunto de valores permitidos para um atributo. Na apresentação dos slides, os valores são normalmente atômicos. Grau (aridade) = número de atributos. União, diferença e interseção exigem esquemas compatíveis: mesmo grau e correspondência adequada entre domínios. O slide de atributos introduz null como marcador especial de desconhecido, mas isso não autoriza concluir que qualquer coluna ou chave de um SGBD aceite null; essas regras não são desenvolvidas aqui.",
+ "explicacao_encadeada": "O ponto de partida é separar a imagem da tabela do objeto do modelo. A tabela mostra atributos como colunas e tuplas como linhas, e isso ajuda a ler uma instância. A relação, porém, é um conjunto: a ordem em que as tuplas aparecem ou são armazenadas não carrega informação. Na prática, nenhuma pergunta legítima ao modelo pode depender de 'a terceira linha'. A tupla é identificada pelos valores que associa a cada atributo, não pela posição.\n\nComo a relação é conjunto, duas tuplas com os mesmos valores em todos os atributos são a mesma tupla. Isso tem efeito concreto: a projeção apaga as colunas não listadas e, em seguida, remove linhas que ficaram iguais. Por isso o número de tuplas não é garantidamente preservado pelas operações. Uma projeção pode devolver menos tuplas do que a relação de entrada, e o grau do resultado passa a ser o número de atributos mantidos.\n\nO domínio atua sobre cada atributo: é o conjunto de valores permitidos naquela posição do esquema. Os slides indicam que os valores são normalmente atômicos, isto é, indivisíveis na representação adotada. Também apresentam null como valor especial de desconhecido e alertam que ele complica várias operações. Essa apresentação não documenta regras de nulabilidade, comparações SQL com null ou admissibilidade em chaves. Para não usar uma regra não conferida, todos os dados dos exemplos desta lousa são não nulos. Domínio e demais restrições precisam ser considerados em conjunto ao julgar uma instância.\n\nGrau e domínio se encontram nas operações de conjunto. Para unir r e s, ambas precisam ter a mesma aridade (mesmo número de atributos) e domínios compatíveis: a 2ª coluna de r deve tratar do mesmo tipo de valores que a 2ª coluna de s. A diferença e a interseção impõem as mesmas condições. Há um limite: a regra fala de tipo de valores, comparado por posição. As fontes não afirmam que compatibilidade de domínio garanta que os atributos tenham o mesmo significado. Essa verificação semântica fica fora do que os trechos sustentam.\n\nHá restrições que não cabem no domínio de um atributo isolado. Uma superchave K deve identificar unicamente as tuplas de toda instância admissível do esquema, e não apenas da amostra atual. A chave estrangeira, no exemplo não nulo dos slides, exige correspondência com a relação referenciada. Esses limites envolvem conjuntos de tuplas e relações. Já uma restrição que compare atributos da mesma tupla, como início anterior ao fim, seria outra espécie de condição: ela não é formalizada nos trechos usados aqui e não será inventada como regra automática do esquema.",
+ "exemplo_resolvido": "Situação autoral: ativos(id, nome) contém (1, Ana) e (2, Bruno); alocacao(id, nome, setor) contém (2, Bruno, Física), (2, Bruno, Música) e (3, Clara, Física). Assuma id inteiro, nome e setor textuais, todos não nulos, e o mesmo significado de id e nome nas duas relações. Não se declara id como chave de alocacao. Quer-se obter os pares (id, nome) presentes em ativos ou em alocacao.\n\nPasso 1: conferir o grau. ativos tem grau 2 e alocacao tem grau 3. A união direta ativos ∪ alocacao é inválida, porque a união exige o mesmo número de atributos.\n\nPasso 2: ajustar o grau com projeção, Π id,nome(alocacao). Apagada a coluna setor, as duas tuplas de Bruno ficam idênticas, (2, Bruno), e uma delas desaparece. O resultado tem grau 2 e apenas duas tuplas: (2, Bruno) e (3, Clara).\n\nPasso 3: alinhar os esquemas e conferir os domínios. Na forma (id, nome), a posição de id corresponde a inteiros em ambos os lados, e a de nome corresponde a texto. Se uma representação vier como (nome, id), é necessário alinhar seus atributos antes de combinar posições; não se deve comparar o nome textual de um lado com o id inteiro do outro. O ponto é a correspondência entre atributos e domínios, não a posição visual das linhas. A lousa segue a convenção posicional usada no slide de união.\n\nConsequência: ativos ∪ Π id,nome(alocacao) = {(1, Ana), (2, Bruno), (3, Clara)}. Entram 2 + 2 tuplas, mas o resultado tem 3. Isso ocorre porque (2, Bruno) aparece nos dois lados e o resultado, sendo relação, é conjunto. A ordem em que as três tuplas forem exibidas não altera a resposta.",
+ "erro_comum_e_contraexemplo": "Erro comum: ler a tabela como lista e supor que uma projeção preserva o número de linhas, apenas 'cortando colunas'. Contraexemplo: no caso acima, alocacao tem três tuplas, mas Π id,nome(alocacao) tem duas, porque as tuplas de Bruno coincidem após a remoção de setor.\n\nCondição suficiente para impedir colapso: manter os atributos de uma superchave. Por definição, duas tuplas distintas de uma instância admissível não podem coincidir nesses atributos; logo continuam distintas após a projeção. A ausência de uma superchave mantida apenas permite colapso, não o obriga em toda instância. Neste exemplo ele ocorreu porque duas tuplas de alocacao coincidem exatamente nos atributos retidos (id, nome); o setor era o atributo que as distinguia.\n\nUm segundo engano é achar que mesmo grau basta para a união. Compare uma representação (id inteiro, nome textual) com outra cujas posições estejam invertidas. Ambas têm grau 2, mas não se deve unir posições sem alinhar os esquemas e conferir os domínios correspondentes. Compatibilidade de tipo, por si só, também não fornece a identidade semântica entre campos: no exemplo ela foi assumida expressamente para id e nome.",
+ "lacunas": [
+  "A definição formal de relação como subconjunto de produto cartesiano e de tupla como função atributo→valor não foi conferida nestes slides.",
+  "Nulabilidade de colunas/chaves, lógica de comparação com null e restrições entre atributos da mesma tupla não são detalhadas nesta lousa.",
+  "As tabelas desenhadas nos slides não foram utilizadas como dados do exemplo: os dados acima são autorais e suas hipóteses estão declaradas.",
+  "A contagem de tuplas foi conferida nos exemplos; não se infere de uma única instância que um conjunto de atributos seja chave do esquema.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01",
+  "filhos": [
+   "BD01-06-01",
+   "BD01-06-02",
+   "BD01-06-03",
+   "BD01-06-04",
+   "BD01-06-05",
+   "BD01-06-06"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 3; marcador impresso 2.3. Página conferida na extração local integral.",
+   "evidencia_literal": "attributes\n                                                             (or columns)\n\n\n\n                                                              tuples\n   […]",
+   "alegacao_sustentada": "Relação = conjunto de tuplas sobre um esquema de atributos nomeados. Na tabela, atributos aparecem como colunas e tuplas como linhas. Mesmo assim, a ordem das tuplas é irrelevante ",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Relação = conjunto de tuplas sobre um esquema de atributos nomeados. Na tabela, atributos aparecem como colunas e tuplas como linhas. Mesmo assim, a ordem das tuplas é irrelevante "
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Relação = conjunto de tuplas sobre um esquema de atributos nomeados. Na tabela, atributos aparecem como colunas e tuplas como linhas. Mesmo assim, a ordem das tuplas é irrelevante "
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "Domínio = conjunto de valores permitidos para um atributo. Na apresentação dos slides, os valores são normalmente atômicos. Grau (aridade) = número de atributos. União, diferença e"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Domínio = conjunto de valores permitidos para um atributo. Na apresentação dos slides, os valores são normalmente atômicos. Grau (aridade) = número de atributos. União, diferença e",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 23; marcador impresso 2.25. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "Domínio = conjunto de valores permitidos para um atributo. Na apresentação dos slides, os valores são normalmente atômicos. Grau (aridade) = número de atributos. União, diferença e"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Domínio = conjunto de valores permitidos para um atributo. Na apresentação dos slides, os valores são normalmente atômicos. Grau (aridade) = número de atributos. União, diferença e"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 3; marcador impresso 2.3. Página conferida na extração local integral.",
+   "evidencia_literal": "attributes\n                                                             (or columns)\n\n\n\n                                                              tuples\n   […]",
+   "alegacao_sustentada": "O ponto de partida é separar a imagem da tabela do objeto do modelo. A tabela mostra atributos como colunas e tuplas como linhas, e isso ajuda a ler uma instância. A relação, porém",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "O ponto de partida é separar a imagem da tabela do objeto do modelo. A tabela mostra atributos como colunas e tuplas como linhas, e isso ajuda a ler uma instância. A relação, porém"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como a relação é conjunto, duas tuplas com os mesmos valores em todos os atributos são a mesma tupla. Isso tem efeito concreto: a projeção apaga as colunas não listadas e, em segui"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Como a relação é conjunto, duas tuplas com os mesmos valores em todos os atributos são a mesma tupla. Isso tem efeito concreto: a projeção apaga as colunas não listadas e, em segui",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "O domínio atua sobre cada atributo: é o conjunto de valores permitidos naquela posição do esquema. Os slides indicam que os valores são normalmente atômicos, isto é, indivisíveis n"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Grau e domínio se encontram nas operações de conjunto. Para unir r e s, ambas precisam ter a mesma aridade (mesmo número de atributos) e domínios compatíveis: a 2ª coluna de r deve",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 23; marcador impresso 2.25. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "Grau e domínio se encontram nas operações de conjunto. Para unir r e s, ambas precisam ter a mesma aridade (mesmo número de atributos) e domínios compatíveis: a 2ª coluna de r deve"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Grau e domínio se encontram nas operações de conjunto. Para unir r e s, ambas precisam ter a mesma aridade (mesmo número de atributos) e domínios compatíveis: a 2ª coluna de r deve"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Há restrições que não cabem no domínio de um atributo isolado. Uma superchave K deve identificar unicamente as tuplas de toda instância admissível do esquema, e não apenas da amost"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "Situação autoral: ativos(id, nome) contém (1, Ana) e (2, Bruno); alocacao(id, nome, setor) contém (2, Bruno, Física), (2, Bruno, Música) e (3, Clara, Física). Assuma id inteiro, no"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Situação autoral: ativos(id, nome) contém (1, Ana) e (2, Bruno); alocacao(id, nome, setor) contém (2, Bruno, Física), (2, Bruno, Música) e (3, Clara, Física). Assuma id inteiro, no",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Passo 1: conferir o grau. ativos tem grau 2 e alocacao tem grau 3. A união direta ativos ∪ alocacao é inválida, porque a união exige o mesmo número de atributos.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 2: ajustar o grau com projeção, Π id,nome(alocacao). Apagada a coluna setor, as duas tuplas de Bruno ficam idênticas, (2, Bruno), e uma delas desaparece. O resultado tem grau"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Passo 3: alinhar os esquemas e conferir os domínios. Na forma (id, nome), a posição de id corresponde a inteiros em ambos os lados, e a de nome corresponde a texto. Se uma represen",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Consequência: ativos ∪ Π id,nome(alocacao) = {(1, Ana), (2, Bruno), (3, Clara)}. Entram 2 + 2 tuplas, mas o resultado tem 3. Isso ocorre porque (2, Bruno) aparece nos dois lados e "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Consequência: ativos ∪ Π id,nome(alocacao) = {(1, Ana), (2, Bruno), (3, Clara)}. Entram 2 + 2 tuplas, mas o resultado tem 3. Isso ocorre porque (2, Bruno) aparece nos dois lados e ",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Erro comum: ler a tabela como lista e supor que uma projeção preserva o número de linhas, apenas 'cortando colunas'. Contraexemplo: no caso acima, alocacao tem três tuplas, mas Π i"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Condição suficiente para impedir colapso: manter os atributos de uma superchave. Por definição, duas tuplas distintas de uma instância admissível não podem coincidir nesses atribut"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Condição suficiente para impedir colapso: manter os atributos de uma superchave. Por definição, duas tuplas distintas de uma instância admissível não podem coincidir nesses atribut"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 20; marcador impresso 2.22. Página conferida na extração local integral.",
+   "evidencia_literal": "The attribute domains must be compatible (example: 2nd\n                     column of r deals with the same type of values as does the\n                     2nd […]",
+   "alegacao_sustentada": "Um segundo engano é achar que mesmo grau basta para a união. Compare uma representação (id inteiro, nome textual) com outra cujas posições estejam invertidas. Ambas têm grau 2, mas",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

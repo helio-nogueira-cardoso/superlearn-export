@@ -1,0 +1,161 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-03",
+ "titulo": "Comparação entre atributos",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Saber decidir quando o predicado de uma seleção deve comparar dois atributos da mesma tupla, avaliar essa comparação tupla a tupla e distingui-la da comparação entre atributos de tuplas diferentes. Na formulação algébrica usada nesta lousa, essa segunda comparação é representada por produto cartesiano ou junção, com renomeação quando a relação aparece duas vezes.",
+ "escopo_coberto": "Seleção σ com predicado do tipo A θ B, em que A e B pertencem ao esquema da mesma relação, conforme o slide do capítulo 2 que admite comparações entre dois atributos e dá o exemplo σ dept_name=building (department). A lousa trata dos operadores de comparação listados no slide e da combinação com conectivos. Também trata da composição com projeção e do contraste com a junção definida como σθ(r × s). A semântica de null fica pendente, e outer joins e junção natural ficam fora do escopo.",
+ "sintese_para_caderno": "Em σ A θ B (r), cada tupla de r é testada isoladamente: o valor de A dessa tupla é comparado com o valor de B da mesma tupla. Se o teste for verdadeiro, a tupla entra inteira no resultado, com o mesmo esquema de r.\n\nA comparação entre atributos pode ser combinada com comparações contra constantes no mesmo predicado, por meio de ∧, ∨ e ¬. Exemplo de forma: σ gasto > orcamento ∧ cod ≠ \"P0\" (projeto).\n\nSe algum dos atributos comparados puder ser nulo, o resultado do teste não está definido nestes trechos. Por isso, esse caso fica anotado como pendente.",
+ "explicacao_encadeada": "A decisão central deste recorte é saber de onde vêm os dois lados da comparação. No predicado dept_name=building aplicado a department, os dois valores pertencem à mesma tupla. O operador percorre a relação e, para cada departamento, verifica se o nome coincide com o nome do prédio. Nenhuma informação de outra tupla participa do teste. A consulta, portanto, não pergunta se existe um prédio com o nome de algum departamento. Ela pergunta quais departamentos têm, na própria linha, nome igual ao prédio.\n\nA comparação só faz sentido quando os valores dos dois atributos são comparáveis. Os trechos definem domínio como o conjunto de valores permitidos para cada atributo. A partir disso, por inferência e não por regra literal dos slides, é necessário declarar um operador de comparação bem definido para os valores e uma interpretação coerente no problema. Serem ambos numéricos não basta se representarem unidades ou períodos incompatíveis. Comparar um nome com um salário, sem regra adicional de interpretação, não estabelece um teste válido para o problema; tipagem e conversões de um SGBD ficam fora do escopo. A exigência explícita de domínios compatíveis aparece nos slides apenas para as operações de conjuntos.\n\nO contraste com a junção esclarece o limite do recorte. Quando os atributos comparados vêm de relações diferentes, ou de tuplas diferentes da mesma relação, a expressão algébrica considerada forma pares com o produto cartesiano e aplica a seleção aos pares. Isso descreve a operação lógica; não exige que uma execução física materialize previamente todos os pares. A junção r ⋈θ s é exatamente σθ(r × s), com θ definido sobre atributos de R ∪ S. A seleção entre atributos da mesma tupla dispensa esse passo, porque a tupla já contém os dois valores.\n\nComo o resultado da seleção é uma relação, ele pode ser projetado. A projeção elimina tuplas repetidas. Manter uma superchave da relação efetivamente projetada evita esse colapso. Uma lista sem nenhuma superchave permite, mas não obriga, que tuplas distintas se fundam. A chave deve ser da relação efetivamente projetada: cod identifica tuplas de projeto, mas não identifica sozinho cada par de projetos do autoproduto.",
+ "exemplo_resolvido": "Hipóteses: projeto(cod, orcamento, gasto), tratada como conjunto. orcamento e gasto são numéricos do mesmo domínio e não nulos, medidos na mesma moeda e período, com as comparações usuais de números, e cod é assumido como chave por restrição de esquema, não pela amostra. A instância hipotética é {(P1, 100, 120), (P2, 200, 150), (P3, 80, 80)}. Pergunta: quais projetos estouraram o orçamento?\n\nPasso 1, escrever σ gasto > orcamento (projeto) e testar cada tupla com seus próprios valores. P1: 120 > 100 é verdadeiro. P2: 150 > 200 é falso. P3: 80 > 80 é falso. O resultado é {(P1, 100, 120)}, com o esquema completo. Trocando > por ≥, P3 também passa, porque 80 ≥ 80. O resultado passa a ser {(P1, 100, 120), (P3, 80, 80)}. A escolha do operador muda, portanto, a fronteira da decisão.\n\nPasso 2, obter só os códigos com Π cod(σ gasto ≥ orcamento (projeto)), que resulta em {(P1), (P3)}. Como cod foi assumido como chave, nenhuma linha colapsa. Já Π gasto aplicado a um resultado em que dois projetos tivessem o mesmo gasto devolveria esse valor uma única vez.",
+ "erro_comum_e_contraexemplo": "Erro comum: ler σ gasto > orcamento como se comparasse o gasto de um projeto com o orçamento de qualquer projeto. Contraexemplo na mesma instância: alguém inclui P2 porque 150 > 100, que é o orçamento de P1. Isso está errado, pois na tupla de P2 o teste é 150 > 200, que é falso. A seleção não cruza tuplas.\n\nA decisão muda quando a pergunta é outra: projetos cujo gasto supera o orçamento de algum outro projeto. Nesse caso é preciso renomear uma cópia, ρ p2(projeto), e formar pares com σ projeto.gasto > p2.orcamento ∧ projeto.cod ≠ p2.cod (projeto × p2). Os pares válidos são (P1, P3), (P2, P1) e (P2, P3). Aplicando Π projeto.cod, o resultado é {(P1), (P2)}. P2 aparece em dois pares, mas a projeção o mantém uma única vez.",
+ "lacunas": [
+  "Os trechos não definem o valor de verdade de uma comparação entre atributos quando um deles é null. Apenas afirmam que null complica a definição de muitas operações.",
+  "Os slides não enunciam um requisito formal de compatibilidade de domínio para comparações dentro do predicado de seleção. Esse requisito aparece somente para união, interseção e diferença.",
+  "Os trechos não tratam do comportamento de SQL (multiplicidade, NULL, conversão de tipos) em comparações entre colunas, que fica fora do escopo.",
+  "A junção natural e os outer joins não estão definidos nos trechos recebidos, e por isso o contraste ficou restrito à junção por condição θ."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "cada tupla de r é testada isoladamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Se o teste for verdadeiro, a tupla entra inteira no resultado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "A comparação entre atributos pode ser combinada com comparações contra constantes no mesmo predicado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o resultado do teste não está definido nestes trechos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "s dept_name=building (department)",
+   "alegacao_sustentada": "Nenhuma informação de outra tupla participa do teste."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "Os trechos definem domínio como o conjunto de valores permitidos para cada atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "Let “theta” be a predicate on attributes in the schema R “union” S. The\n                 join operation r ⋈! s is defined as follows:\n                          […]",
+   "alegacao_sustentada": "com θ definido sobre atributos de R ∪ S",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A projeção elimina tuplas repetidas."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "orcamento e gasto são numéricos do mesmo domínio e não nulos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "O resultado é {(P1, 100, 120)}, com o esquema completo."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "devolveria esse valor uma única vez"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "A seleção não cruza tuplas."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "renomear uma cópia, ρ p2(projeto)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "formar pares com σ projeto.gasto > p2.orcamento",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "P2 aparece em dois pares, mas a projeção o mantém uma única vez."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A chave deve ser da relação efetivamente projetada"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

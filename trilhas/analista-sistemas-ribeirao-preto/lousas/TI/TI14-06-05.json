@@ -1,0 +1,176 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-05",
+ "titulo": "Disjunção de condições",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir quando um pedido de seleção exige disjunção (∨), calcular o resultado de σθ1∨θ2(E) numa instância e distingui-lo da conjunção (∧), da cascata de seleções e da interseção.",
+ "escopo_coberto": "Esta lousa usa os slides dos capítulos 2 e 16. Do capítulo 2, usa os conectivos ∧, ∨ e ¬ no predicado de seleção, a definição de seleção, os exemplos resolvidos por união (Fall 2017/Spring 2018; Physics/Music), as condições de validade da união, a interseção e a atomicidade dos atributos. Do capítulo 16, usa a definição de equivalência sobre instâncias legais, a regra 1 (decomposição da conjunção) e a regra 11 (seleção sobre ∪, ∩ e –). A equivalência entre seleção disjuntiva e união de seleções é apresentada como inferência por pertencimento, não como regra escrita nos slides.",
+ "sintese_para_caderno": "Disjunção na seleção: σθ1∨θ2(E) conserva cada tupla de E que satisfaz θ1, θ2 ou as duas, e devolve essa tupla completa. A conjunção θ1∧θ2 é mais restritiva, porque exige as duas condições na mesma tupla.\n\nRegra de cálculo: σθ1∨θ2(E) dá o mesmo conjunto que σθ1(E) ∪ σθ2(E). Isso é uma inferência por pertencimento, não uma regra escrita nos slides. A tupla que atende às duas condições entra uma só vez. Já σθ1∧θ2(E) corresponde a σθ1(E) ∩ σθ2(E).",
+ "explicacao_encadeada": "O ponto de decisão não é a sintaxe, mas o que o pedido exige de cada tupla. O predicado de seleção é avaliado tupla a tupla. Comparações como dept_name = “Music” ou salary > 90000 podem ser combinadas pelos conectivos ∧, ∨ e ¬. Com ∨, basta uma condição verdadeira para a tupla permanecer; com ∧, uma condição falsa já a elimina. Em ambos os casos a seleção não corta colunas: o resultado tem o mesmo esquema de E, e só a quantidade de tuplas varia.\n\nOs slides resolvem pedidos disjuntivos por união. Um exemplo são os cursos dados no Fall 2017, no Spring 2018 ou em ambos. Outro são os docentes de Physics e de Music, obtidos por Physics ∪ Music. A equivalência com uma única seleção disjuntiva decorre de pertencimento (inferência, não citação). Uma tupla t pertence a σθ1∨θ2(E) se e só se t ∈ E e (θ1(t) ou θ2(t)) vale. Isso equivale a t ∈ σθ1(E) ou t ∈ σθ2(E), ou seja, a t ∈ σθ1(E) ∪ σθ2(E). A união é válida porque os dois operandos vêm de E e têm, portanto, a mesma aridade e domínios compatíveis. Como relações são conjuntos, a tupla que satisfaz as duas condições não se duplica.\n\nA distinção com a conjunção aparece nas regras de equivalência. A regra 1 do capítulo 16 permite decompor σθ1∧θ2(E) em σθ1(σθ2(E)). Essa cascata é sempre conjuntiva, porque a seleção externa só enxerga o que a interna deixou passar. Os trechos não trazem regra análoga que transforme ∨ em cascata. A conjunção corresponde à interseção, que reúne as tuplas presentes nas duas entradas; a disjunção corresponde à união.\n\nHá limites a observar. A regra 11a distribui uma seleção sobre a união: σθ(E1 ∪ E2) ≡ σθ(E1) ∪ σθ(E2). Mas a forma abreviada aplicando σθ a só um operando, válida para ∩ e –, não vale para ∪. Essas equivalências são definidas sobre instâncias legais e conjuntos. Ficam fora desta lousa o comportamento de ∨ quando um operando é null, que os slides só apontam como fonte de complicações, e a contagem de duplicatas em SQL.",
+ "exemplo_resolvido": "Hipóteses: a relação instructor(ID, name, dept_name, salary) é tratada como conjunto, sem nulos. ID é assumido como chave por declaração; a amostra não prova isso. dept_name é atômico, um valor por tupla. Instância hipotética: (I1, Ana, Physics, 95000), (I2, Bruno, Music, 70000), (I3, Carla, Biology, 85000), (I4, Davi, Physics, 60000), (I5, Eva, Music, 92000). Pedido: docentes de Music ou com salário acima de 90000.\n\nPasso 1: θ1, dept_name = “Music”, é verdadeiro em I2 e I5. Passo 2: θ2, salary > 90000, é verdadeiro em I1 (95000) e I5 (92000). Passo 3: em σθ1∨θ2(instructor), uma tupla fica se ao menos uma condição vale. I3 (Biology, 85000) e I4 (Physics, 60000) falham nas duas. Resultado: {(I1, Ana, Physics, 95000), (I2, Bruno, Music, 70000), (I5, Eva, Music, 92000)}, três tuplas completas com os quatro atributos. Na conferência a seguir, conjuntos escritos com IDs abreviam essas tuplas completas; não representam uma projeção de ID.\n\nConferência por união: σθ1(instructor) = {I2, I5} e σθ2(instructor) = {I1, I5}. A união dá {I1, I2, I5}, com I5 uma única vez, e não quatro tuplas. Consequência: Πname aplicado ao resultado devolve {Ana, Bruno, Eva}. Se o pedido fosse de Music e acima de 90000, o resultado seria só {I5}, a interseção dos dois conjuntos. A coincidência numa instância confere o cálculo, mas não prova a identidade geral, que vem do argumento de pertencimento.",
+ "erro_comum_e_contraexemplo": "Erro comum: traduzir literalmente o “e” do enunciado para ∧. No slide, docentes de Physics e Music são obtidos por Physics ∪ Music. Considere a escrita σdept_name=“Physics” ∧ dept_name=“Music”(instructor). Sob a hipótese de dept_name atômico com um valor por tupla, ela produz o conjunto vazio na instância do exemplo e em qualquer outra, porque nenhuma tupla tem os dois valores ao mesmo tempo. O “e” do pedido soma grupos; a condição por tupla é ∨.\n\nContraexemplo da cascata: aplicar σdept_name=“Music”(σsalary>90000(instructor)) acreditando expressar ou devolve só {I5}, perdendo I1 e I2. A condição que muda a decisão é o que o pedido exige de cada tupla. Quando se quer quem satisfaz as duas condições, como docentes de Physics com salário acima de 90000, a conjunção, a cascata (regra 1) ou a interseção são corretas. Quando basta uma condição, ∨ ou a união expressam diretamente o pedido; a cascata mostrada exige ambas. Isso não exclui outras expressões logicamente equivalentes à disjunção.",
+ "lacunas": [
+  "O objetivo catalogado fala em interseção de resultados, mas o título trata de disjunção. Nos trechos, a interseção corresponde à exigência de ambas as condições; a lousa seguiu o título e registra a divergência.",
+  "Os trechos não enunciam como regra a equivalência σθ1∨θ2(E) ≡ σθ1(E) ∪ σθ2(E); ela foi demonstrada por pertencimento, como inferência.",
+  "Os trechos não definem a avaliação de ∨ quando há null; o slide apenas diz que null complica muitas operações.",
+  "A multiplicidade de duplicatas na união e na disjunção em SQL (multiconjuntos) não é detalhada nos trechos.",
+  "As tabelas de resultado dos slides (por exemplo, a união Fall/Spring) não estão no texto extraído; por isso não foram usadas.",
+  "Custos e estratégias de execução de seleções disjuntivas não constam dos trechos fornecidos."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "conserva cada tupla de E que satisfaz θ1, θ2 ou as duas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "A tupla que atende às duas condições entra uma só vez",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "basta uma condição verdadeira para a tupla permanecer"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção não corta colunas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "Example: Find all instructor in the “Physics” and Music department.\n                          Physics ¬ s dept_name=“Physics” (instructor)\n                     […]",
+   "alegacao_sustentada": "Os slides resolvem pedidos disjuntivos por união",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "A união é válida porque os dois operandos vêm de E",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "Essa cascata é sempre conjuntiva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "A conjunção corresponde à interseção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "11. The selection operation distributes over ∪, ∩ and –.\n                 a. σθ (E1 ∪ E2) ≡ σθ (E1) ∪ σθ(E2)\n                 b. σθ (E1 ∩ E2) ≡ σθ (E1) ∩ […]",
+   "alegacao_sustentada": "Mas a forma abreviada aplicando σθ a só um operando, válida para ∩ e –, não vale para ∪",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "que os slides só apontam como fonte de complicações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "dept_name é atômico, um valor por tupla"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "uma tupla fica se ao menos uma condição vale"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "A união dá {I1, I2, I5}, com I5 uma única vez",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "não prova a identidade geral",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "Example: Find all instructor in the “Physics” and Music department.\n                          Physics ¬ s dept_name=“Physics” (instructor)\n                     […]",
+   "alegacao_sustentada": "a condição por tupla é ∨",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "nenhuma tupla tem os dois valores ao mesmo tempo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "a conjunção, a cascata (regra 1) ou a interseção são corretas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

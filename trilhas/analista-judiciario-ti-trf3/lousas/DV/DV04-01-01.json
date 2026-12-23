@@ -1,0 +1,490 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV04-01-01",
+ "titulo": "Caso: pipeline seguro de entrega",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Montar a resposta de um estudo de caso sobre pipeline seguro de entrega, distinguindo integração contínua, entrega contínua e implantação contínua, e encaixando os controles de segurança nas etapas certas do pipeline.",
+ "escopo_coberto": "As fontes sustentam: definições de CI (integração contínua), entrega contínua e implantação contínua; DevOps e DevSecOps; riscos e controles de segurança no pipeline; papel dos testes automatizados; tratamento da infraestrutura como código; e os critérios do item 9.38 do edital. Não sustentam um espelho oficial de correção com os pontos técnicos esperados.",
+ "sintese_para_caderno": "Implantação contínua: libera automaticamente do repositório à produção; como não há interferência manual no estágio final, depende de testes automatizados bem desenvolvidos. Por isso exige investimento inicial em automação.\n\nEntrega contínua: o código validado chega ao repositório e a equipe de operações pode implantar as mudanças em produção. A escolha entre entrega e implantação depende da tolerância a riscos e das necessidades das equipes de desenvolvimento e operações.\n\nDevSecOps: segurança como responsabilidade compartilhada em todo o ciclo de vida de TI. Seu componente essencial é um pipeline de CI/CD seguro, porque o desenvolvimento e a implantação ágeis sem segurança adequada podem expor o pipeline a riscos (dados confidenciais, componentes não confiáveis, acesso não autorizado).\n\nConfusão cobrada: CI (integração contínua) integra e valida; entrega e implantação são as duas leituras de CD, diferenciadas pelo nível de automação.",
+ "explicacao_encadeada": "DevOps é uma abordagem organizacional que visa a criar sinergia, fazendo com que o desenvolvimento (incluindo os testes) e as operações trabalhem juntos. O CI/CD, sigla em inglês para integração e entrega/implantação contínuas, forma o “pipeline de CI/CD” quando suas práticas são combinadas, e esse pipeline é parte essencial do DevOps. Seu primeiro elo é a integração contínua (CI, Continuous Integration): a prática de integrar mudanças, de forma automática e frequente, a um repositório compartilhado. A cada consolidação, compilação e testes de unidade e integração validam o código. Isso torna mais fácil corrigir conflitos entre código novo e anterior.\n\nO segundo elo é o CD, que se refere à entrega contínua e/ou à implantação contínua e automatiza os estágios seguintes do pipeline. Entrega contínua é a automação da liberação do código validado para um repositório, apoiada na prática de CI já incorporada ao pipeline (compilação e testes de unidade e integração); dali a equipe de operações pode implantar em produção. Na implantação contínua, a liberação do repositório à produção é automática. A fonte diz que os termos são usados alternadamente, mas separados para ilustrar o nível de automação. Convém distinguir bem essa fronteira na resposta.\n\nA segurança entra em todos os elos, e não como etapa final. O DevSecOps (desenvolvimento, segurança e operação) integra a segurança como responsabilidade compartilhada. Sem segurança adequada, o pipeline pode expor dados confidenciais, usar componentes de terceiros não confiáveis ou permitir acesso não autorizado a ferramentas de compilação e repositórios. Os controles apontados são testes de segurança no CI, com análise estática, forma de teste estático em que o software não precisa ser executado, e verificação de imagens de container conforme são inseridas no pipeline da compilação. Os scanners de segurança entram no processo de adição de containers ao registro, que a fonte da entrega contínua cita como exemplo de repositório (carregá-las em um repositório, como o GitHub ou um registro de containers). Na aceitação, automatizam-se testes de validação de entrada e de autorização e autenticação. Automatizar atualizações de segurança, como patches de vulnerabilidades conhecidas, no pipeline elimina a necessidade de administradores entrarem nos sistemas de produção e cria log de alterações rastreável; automatizar a gestão de configuração promove conformidade com as políticas de segurança e elimina erros manuais. As fontes usam “scanner”, “patch”, “imagem de container” e “registro” sem defini-los (ver lacunas).\n\nOs testes automatizados sustentam essas decisões. O pipeline reduz testes manuais repetitivos e minimiza o risco de regressão. A infraestrutura como código (IaC, Infrastructure as Code, expansão que consta no título da fonte consultada) trata as alterações de infraestrutura como código de aplicação, com versionamento e teste no mesmo pipeline, o que dá consistência entre ambientes.\n\nHá limites. Ferramenta não basta, e o pipeline precisa ser definido e mantido. Na prova discursiva, o item 9.38 avalia conhecimento teórico-prático, clareza, coerência e objetividade. Por isso a resposta deve decidir e justificar, não apenas listar conceitos.",
+ "exemplo_resolvido": "Caso autoral: uma equipe de TI de um órgão público mantém um sistema interno de peticionamento e quer um pipeline seguro. O gestor pergunta se deve liberar automaticamente em produção a cada mudança aprovada.\n\nRaciocínio: primeiro, cada consolidação aciona o CI, com compilação e testes de unidade e integração. Como controle de segurança recomendado, a análise estática entra nas compilações; e, se o sistema usar containers, verificam-se as imagens conforme entram no pipeline da compilação. Depois, o código validado segue para o repositório. A questão central é a tolerância a riscos: se os testes automatizados ainda são poucos, a entrega contínua deixa a equipe de operações com a possibilidade de implantar em produção, sem liberação automática.\n\nConsequência: a implantação contínua só se justifica quando a automação de testes for bem desenvolvida, pois não haverá interferência manual antes da produção. Até lá, adota-se a entrega contínua, que mantém a base sempre pronta para implantar. A decisão não é definitiva, e a equipe pode migrar conforme a automação amadureça.\n\nResposta-modelo para o estudo de caso curto:\n- Definir CI: integração frequente, com build e testes de unidade e integração a cada consolidação.\n- Distinguir entrega (operações pode implantar) de implantação (automática até a produção).\n- Decidir pela tolerância a riscos e pela maturidade dos testes automatizados.\n- Incluir segurança no pipeline: análise estática, verificação de imagens de container (se houver containers), testes de autenticação e autorização.\n- Automatizar patches e configuração, com log rastreável, eliminando a necessidade de administradores entrarem nos sistemas de produção.\n- Concluir com recomendação objetiva e justificada.",
+ "erro_comum_e_contraexemplo": "Erro: tratar entrega contínua e implantação contínua como sinônimos. Contraexemplo: no sistema do caso, com poucos testes automatizados, a entrega contínua deixa a equipe de operações implantar em produção. Com testes bem desenvolvidos e tolerância maior a riscos, a implantação contínua passa a ser possível. A condição que muda a decisão é a maturidade da automação de testes e a tolerância a riscos.\n\nErro: deixar a segurança para uma etapa final, como tarefa só de um time especializado. Contraexemplo: a fonte diz que identificar e mitigar vulnerabilidades ao longo do ciclo assegura testes minuciosos e aderência a padrões de segurança antes da implantação na produção. Os controles também entram no CI, como a análise estática e, se houver containers, a verificação de imagens de container conforme são inseridas no pipeline da compilação. Inferência nossa, não afirmada literalmente pela fonte: se a segurança só entrasse no fim, vulnerabilidades poderiam chegar à produção antes de serem detectadas.\n\nErro: achar que comprar uma ferramenta de CI/CD resolve o problema. Contraexemplo: sem pipeline definido, manutenção e treinamento, a ferramenta não entrega benefício duradouro. A condição que muda a decisão é existir esforço de introdução e manutenção.",
+ "lacunas": [
+  "Os trechos não trazem um espelho oficial de correção com os pontos técnicos esperados para este caso; a resposta-modelo é autoral e apoiada nas fontes.",
+  "Não foram incluídas questões objetivas de fixação com cinco alternativas; o foco desta lousa é o estudo de caso discursivo.",
+  "Os trechos fornecidos não detalham estratégias de implantação como blue-green (o título da fonte V06 a menciona, mas o trecho recebido não a desenvolve) nem ferramentas específicas de varredura além do que consta nas citações.",
+  "Os trechos não definem 'registro de containers', 'imagem de container', 'scanner de segurança' nem 'patch'; aparecem apenas nos usos citados (o registro, como exemplo de repositório para onde as mudanças são carregadas), e a lousa os emprega sem definição própria.",
+  "Nenhum trecho expande 'IaC' no corpo do texto; a expansão Infrastructure as Code consta apenas no título da fonte D02."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do commit à produção: CI, entrega e implantação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Mudança no código\"] --> B[\"CI: integra, compila e testa\"]\nB --> C[\"Código validado no repositório\"]\nC --> D[\"Entrega contínua: operações pode implantar\"]\nC --> F[\"Implantação contínua: liberação automática\"]\nD --> E[\"Produção\"]\nF --> E",
+   "como_desenhar": "Desenhe uma linha da esquerda para a direita: mudança no código, CI (integra, compila e testa) e código validado no repositório. Do repositório, abra duas setas: entrega contínua, em que a equipe de operações pode implantar, e implantação contínua, com liberação automática. Ambas terminam em produção. A entrega contínua se apoia na prática de CI já incorporada ao pipeline.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV04-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "como não há interferência manual no estágio final",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse repositório, a equipe de operações pode implantar essas mudanças em um ambiente de produção ativo.",
+   "alegacao_sustentada": "a equipe de operações pode implantar as mudanças em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "A escolha entre entrega e implantação depende da tolerância a riscos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevSecOps (desenvolvimento, segurança e operação) é uma abordagem de cultura, automação e design de plataforma que integra a segurança como uma […]",
+   "alegacao_sustentada": "segurança como responsabilidade compartilhada em todo o ciclo de vida de TI",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Um componente essencial do DevSecOps é a introdução de um pipeline de CI/CD seguro.",
+   "alegacao_sustentada": "Seu componente essencial é um pipeline de CI/CD seguro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A natureza ágil do desenvolvimento e da implantação sem uma segurança adequada pode expôr o pipeline a riscos como:",
+   "alegacao_sustentada": "o desenvolvimento e a implantação ágeis sem segurança adequada podem expor o pipeline a riscos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Em ambos os casos, trata-se da automação de estágios subsequentes do pipeline, mas são usados separadamente de vez em quando para ilustrar o nível de automação.",
+   "alegacao_sustentada": "diferenciadas pelo nível de automação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "DevOps é uma abordagem organizacional que visa a criar sinergia, fazendo com que o desenvolvimento (incluindo",
+   "alegacao_sustentada": "DevOps é uma abordagem organizacional que visa a criar sinergia, fazendo com que o desenvolvimento (incluindo os testes) e as operações trabalhem juntos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "O propósito da abordagem de CI/CD, sigla em inglês para integração e entrega/implantação contínuas, é otimizar e acelerar o ciclo de vida de desenvolvimento de […]",
+   "alegacao_sustentada": "O CI/CD, sigla em inglês para integração e entrega/implantação contínuas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Juntas, essas práticas relacionadas são muitas vezes chamadas de “pipeline de CI/CD”.",
+   "alegacao_sustentada": "forma o “pipeline de CI/CD” quando suas práticas são combinadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O pipeline de CI/CD é uma parte essencial da metodologia de DevOps, cujo objetivo é promover a colaboração entre as equipes de desenvolvimento e operações.",
+   "alegacao_sustentada": "esse pipeline é parte essencial do DevOps"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.",
+   "alegacao_sustentada": "a prática de integrar mudanças, de forma automática e frequente, a um repositório compartilhado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "essas atualizações são validadas com a automação da compilação e dos testes em diferentes níveis da app.",
+   "alegacao_sustentada": "A cada consolidação, compilação e testes de unidade e integração validam o código."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Um dos benefícios da CI é que, caso os testes automatizados identifiquem um conflito entre o código novo e o anterior, é mais fácil corrigir tais bugs de forma […]",
+   "alegacao_sustentada": "Isso torna mais fácil corrigir conflitos entre código novo e anterior.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "“CD” se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "que se refere à entrega contínua e/ou à implantação contínua"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Entrega contínua se refere à automação da liberação do código validado para um repositório, seguida da automação da compilação e dos testes de unidade e […]",
+   "alegacao_sustentada": "Entrega contínua é a automação da liberação do código validado para um repositório",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada ao pipeline de desenvolvimento.",
+   "alegacao_sustentada": "apoiada na prática de CI já incorporada ao pipeline"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse repositório, a equipe de operações pode implantar essas mudanças em um ambiente de produção ativo.",
+   "alegacao_sustentada": "dali a equipe de operações pode implantar em produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "Na implantação contínua, a liberação do repositório à produção é automática.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No framework colaborativo do DevOps, a segurança é uma responsabilidade compartilhada e integrada do início ao fim.",
+   "alegacao_sustentada": "A segurança entra em todos os elos, e não como etapa final."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevSecOps (desenvolvimento, segurança e operação) é uma abordagem de cultura, automação e design de plataforma que integra a segurança como uma […]",
+   "alegacao_sustentada": "O DevSecOps (desenvolvimento, segurança e operação) integra a segurança como responsabilidade compartilhada.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilização de códigos ou componentes de terceiros não confiáveis.",
+   "alegacao_sustentada": "usar componentes de terceiros não confiáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatize os testes de segurança no processo de CI: isso inclui executar ferramentas de análise de segurança estáticas como parte das compilações",
+   "alegacao_sustentada": "testes de segurança no CI, com análise estática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao contrário dos testes dinâmicos, nos testes estáticos o software em teste não precisa ser executado.",
+   "alegacao_sustentada": "forma de teste estático em que o software não precisa ser executado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar imagens de container pré-cridas em busca de vulnerabilidades conhecidas conforme são inseridas no pipeline da compilação",
+   "alegacao_sustentada": "verificação de imagens de container conforme são inseridas no pipeline da compilação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Integre scanners de segurança aos containers: como parte do processo de adição de containers ao registro.",
+   "alegacao_sustentada": "Os scanners de segurança entram no processo de adição de containers ao registro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "carregá-las em um repositório, como o GitHub ou um registro de containers",
+   "alegacao_sustentada": "carregá-las em um repositório, como o GitHub ou um registro de containers"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Inclua testes automatizados de recursos de segurança no processo do teste de aceitação: automatize os testes de validação de entrada e funcionalidades de […]",
+   "alegacao_sustentada": "testes de validação de entrada e de autorização e autenticação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatize atualizações de segurança, como patches de vulnerabilidades conhecidas: faça isso no pipeline do DevOps.",
+   "alegacao_sustentada": "Automatizar atualizações de segurança, como patches de vulnerabilidades conhecidas, no pipeline"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele deve eliminar a necessidade de os administradores entrarem nos sistemas de produção, ao mesmo tempo que cria um log de alterações documentado e rastreável.",
+   "alegacao_sustentada": "elimina a necessidade de administradores entrarem nos sistemas de produção e cria log de alterações rastreável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatize os recursos de gerenciamento de configurações dos serviços e sistemas: isso promove a conformidade com as políticas de segurança e elimina erros […]",
+   "alegacao_sustentada": "automatizar a gestão de configuração promove conformidade com as políticas de segurança e elimina erros manuais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "O risco na regressão é minimizado devido à escala e ao alcance dos testes de regressão automatizados;",
+   "alegacao_sustentada": "O pipeline reduz testes manuais repetitivos e minimiza o risco de regressão."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "A automação por meio de um pipeline de entrega reduz a necessidade de testes manuais repetitivos;",
+   "alegacao_sustentada": "O pipeline reduz testes manuais repetitivos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma abordagem de IaC, você trata as alterações de infraestrutura como código de aplicação, a fim de controlar a versão, testar e implantar automaticamente […]",
+   "alegacao_sustentada": "trata as alterações de infraestrutura como código de aplicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Como a IaC sempre gera o mesmo ambiente, ela elimina a necessidade de manter manualmente ambientes de implantação individuais.",
+   "alegacao_sustentada": "o que dá consistência entre ambientes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "A simples aquisição de uma ferramenta não garante o sucesso.",
+   "alegacao_sustentada": "Ferramenta não basta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do\ncandidato em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade.",
+   "alegacao_sustentada": "o item 9.38 avalia conhecimento teórico-prático, clareza, coerência e objetividade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "se deve liberar automaticamente em produção a cada mudança aprovada",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatize os testes de segurança no processo de CI: isso inclui executar ferramentas de análise de segurança estáticas como parte das compilações",
+   "alegacao_sustentada": "a análise estática entra nas compilações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar imagens de container pré-cridas em busca de vulnerabilidades conhecidas conforme são inseridas no pipeline da compilação",
+   "alegacao_sustentada": "se o sistema usar containers, verificam-se as imagens conforme entram no pipeline da compilação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a app.",
+   "alegacao_sustentada": "com compilação e testes de unidade e integração"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse repositório, a equipe de operações pode implantar essas mudanças em um ambiente de produção ativo.",
+   "alegacao_sustentada": "a entrega contínua deixa a equipe de operações com a possibilidade de implantar em produção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "não haverá interferência manual antes da produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "a finalidade da entrega contínua é ter uma base de código sempre pronta para a implantação em um ambiente de produção, com o mínimo de esforço para implantar […]",
+   "alegacao_sustentada": "mantém a base sempre pronta para implantar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele deve eliminar a necessidade de os administradores entrarem nos sistemas de produção, ao mesmo tempo que cria um log de alterações documentado e rastreável.",
+   "alegacao_sustentada": "Automatizar patches e configuração, com log rastreável, eliminando a necessidade de administradores entrarem nos sistemas de produção."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do\ncandidato em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade.",
+   "alegacao_sustentada": "Concluir com recomendação objetiva e justificada."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Inclua testes automatizados de recursos de segurança no processo do teste de aceitação: automatize os testes de validação de entrada e funcionalidades de […]",
+   "alegacao_sustentada": "testes de autenticação e autorização",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Em ambos os casos, trata-se da automação de estágios subsequentes do pipeline, mas são usados separadamente de vez em quando para ilustrar o nível de automação.",
+   "alegacao_sustentada": "tratar entrega contínua e implantação contínua como sinônimos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "a maturidade da automação de testes e a tolerância a riscos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No framework colaborativo do DevOps, a segurança é uma responsabilidade compartilhada e integrada do início ao fim.",
+   "alegacao_sustentada": "deixar a segurança para uma etapa final, como tarefa só de um time especializado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Identificar e mitigar vulnerabilidades ao longo do ciclo de desenvolvimento de software assegura a realização de testes minuciosos nos códigos alterados e a […]",
+   "alegacao_sustentada": "identificar e mitigar vulnerabilidades ao longo do ciclo assegura testes minuciosos e aderência a padrões de segurança antes da implantação na produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar imagens de container pré-cridas em busca de vulnerabilidades conhecidas conforme são inseridas no pipeline da compilação",
+   "alegacao_sustentada": "verificação de imagens de container conforme são inseridas no pipeline da compilação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada nova ferramenta exigirá esforço para obter\nbenefícios reais e duradouros (p. ex., para a introdução, manutenção e treinamento da ferramenta).",
+   "alegacao_sustentada": "a ferramenta não entrega benefício duradouro"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

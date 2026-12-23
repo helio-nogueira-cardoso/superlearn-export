@@ -1,0 +1,294 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-01-02",
+ "titulo": "DCL e TCL",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir os comandos de controle de transação (BEGIN, COMMIT, ROLLBACK, SAVEPOINT e ROLLBACK TO) e prever o efeito de cada um sobre os dados e sobre a visibilidade para outras sessões. Cobertura parcial: só a parte transacional (TCL, sigla não expandida nas fontes); DCL não é coberta por falta de fonte.",
+ "escopo_coberto": "As fontes sustentam apenas a parte transacional do ponto, com base na documentação do PostgreSQL: BEGIN, COMMIT, ROLLBACK, SAVEPOINT, ROLLBACK TO, o estado abortado após erro e a ligação com as propriedades ACID. Nenhum trecho trata de DCL (concessão e revogação de permissões). Isso inclui GRANT, REVOKE e privilégios. Nenhum trecho expande as siglas DCL e TCL; por isso elas não são definidas aqui e a lacuna fica declarada.",
+ "sintese_para_caderno": "Regra: a transação é montada com BEGIN e COMMIT em volta dos comandos SQL (Structured Query Language, a linguagem padrão do modelo relacional). Por quê: a transação é atômica, ou acontece por completo ou não acontece.\n\nCancelamento: emitir ROLLBACK no lugar de COMMIT cancela as atualizações feitas até ali. Por quê: permite desistir da operação, por exemplo ao notar um saldo negativo.\n\nSem BEGIN: cada comando recebe BEGIN e COMMIT implícitos, se bem-sucedido. Confusão cobrada: isso não é \"ausência de transação\".\n\nErro dentro do bloco: a transação vai ao estado abortado e só COMMIT e ROLLBACK são aceitos. Os dois revertem e encerram a transação falha.\n\nSAVEPOINT: permite descartar parte da transação e confirmar o resto. Exceção ao \"tudo ou nada\": ROLLBACK TO mantém o que veio antes do ponto.\n\nQuadro de memorização:\nBEGIN abre e COMMIT confirma o bloco; ROLLBACK cancela tudo. Por quê: a transação é tudo ou nada.\nErro no bloco: estado abortado; só COMMIT e ROLLBACK, com o mesmo efeito. Por quê: os dois revertem e encerram a transação falha.\nSAVEPOINT com ROLLBACK TO: descarta só o posterior ao ponto. Confusão cobrada: ROLLBACK TO não é ROLLBACK, pois o que veio antes do ponto é mantido.",
+ "explicacao_encadeada": "O edital lista as propriedades transacionais ACID: Atomicidade, Consistência, Isolamento e Durabilidade. A fonte do PostgreSQL ilustra três delas. Atomicidade: tudo ou nada. Durabilidade: as atualizações são gravadas em disco antes de a transação ser dada como completa. Isolamento: as atualizações de uma transação aberta ficam invisíveis às outras até o fim, quando se tornam visíveis simultaneamente. Consistência: nenhum trecho fornecido a define; lacuna declarada.\n\nEsse desenho explica o papel de cada comando. BEGIN abre o bloco e COMMIT o fecha, tornando as mudanças definitivas e visíveis. ROLLBACK é a saída alternativa, que descarta tudo. Quando ocorre um erro, a transação não termina: ela passa ao estado abortado, e todos os comandos, exceto COMMIT e ROLLBACK, são rejeitados. Nesse estado, os dois comandos se comportam do mesmo modo, porque revertem e devolvem a sessão a um estado em que novos comandos podem ser emitidos.\n\nOs savepoints dão granularidade intermediária. Depois de ROLLBACK TO, o savepoint continua definido e pode ser reutilizado. Liberar um savepoint, ou voltar a ele, libera automaticamente os que foram definidos depois. Tudo isso ocorre dentro do bloco, portanto nenhuma outra sessão enxerga esses passos intermediários.\n\nHá ainda um detalhe operacional. Algumas bibliotecas cliente emitem BEGIN e COMMIT automaticamente, e por isso o efeito de bloco transacional pode existir sem que o programador o peça.",
+ "exemplo_resolvido": "Situação autoral, adaptada do exemplo de Alice, Bob e Wally da documentação do PostgreSQL: uma rotina debita 50 da conta A e deveria creditar 50 na conta B, mas se descobre que o destino correto é a conta C.\n\nRaciocínio: abre-se o bloco com BEGIN e debita-se A. Em seguida define-se SAVEPOINT s1 e credita-se B. Ao perceber o engano, executa-se ROLLBACK TO s1, que descarta o crédito em B e mantém o débito em A, por ser anterior ao ponto. Credita-se C e finaliza-se com COMMIT.\n\nConsequência: só no COMMIT as ações confirmadas ficam visíveis, como unidade, às outras sessões. O crédito em B nunca chega a ser visto por ninguém.\n\nMini-caso discursivo (resposta-modelo em tópicos): por que duas atualizações dependentes devem estar na mesma transação? (1) Atomicidade: ou ocorrem ambas ou nenhuma. (2) Falha no meio: ROLLBACK cancela o que já foi feito. (3) Isolamento: outras sessões não veem o estado intermediário (só um débito sem crédito). (4) Durabilidade: após a confirmação, está em disco.\n\nQuestão 1 (fixação). No PostgreSQL, em um bloco iniciado por BEGIN, ocorre um erro em um dos comandos e, em seguida, a sessão tenta executar um novo UPDATE. Assinale a alternativa correta.\nA) A transação é encerrada automaticamente e o UPDATE roda em nova transação.\nB) O UPDATE é rejeitado, pois a transação está em estado abortado.\nC) Apenas ROLLBACK é aceito; COMMIT é rejeitado.\nD) O UPDATE é aceito e o erro anterior é ignorado.\nE) Apenas COMMIT é aceito, e ele confirma os comandos válidos.\nGabarito: B. Se marcou B, você acertou: o erro não encerra a transação, que vai ao estado abortado, e todos os comandos, exceto COMMIT e ROLLBACK, são rejeitados. As alternativas C e E erram porque os dois se comportam do mesmo modo. Próximo passo: rever o parágrafo sobre o estado abortado.\n\nQuestão 2 (fixação). Um bloco executa: BEGIN; UPDATE 1; SAVEPOINT p; UPDATE 2; ROLLBACK TO p; UPDATE 3; COMMIT. Quais alterações ficam confirmadas?\nA) Nenhuma, pois ROLLBACK TO cancela a transação inteira.\nB) Somente a do UPDATE 2.\nC) As dos UPDATE 1 e UPDATE 3.\nD) As dos três UPDATE, pois COMMIT confirma tudo.\nE) Somente a do UPDATE 3, pois ROLLBACK TO descarta tudo o que veio antes.\nGabarito: C. Se marcou C, você acertou: ROLLBACK TO descarta apenas o que veio depois do savepoint e mantém o anterior. As alternativas A e E confundem ROLLBACK TO com ROLLBACK. Próximo passo: refazer à mão o exemplo de Alice, Bob e Wally.",
+ "erro_comum_e_contraexemplo": "Erro: achar que, sem BEGIN, o comando roda \"fora de transação\". Contraexemplo: no PostgreSQL, sem BEGIN cada comando tem BEGIN e COMMIT implícitos. A condição que muda a decisão é a presença do BEGIN explícito, que agrupa vários comandos em um bloco confirmado só por COMMIT.\n\nErro: achar que ROLLBACK TO desfaz a transação inteira. Contraexemplo: ele descarta apenas o que foi feito depois do savepoint e mantém o que veio antes. A transação só termina com COMMIT ou ROLLBACK, e ROLLBACK sem \"TO\" cancela tudo.",
+ "lacunas": [
+  "DCL: nenhum trecho fornecido trata de GRANT, REVOKE ou privilégios; não é possível ensinar essa metade do tema com base nas fontes.",
+  "As siglas DCL e TCL não são expandidas em nenhum trecho fornecido.",
+  "Consistência (o C de ACID): o edital apenas a lista; nenhum trecho fornecido a define.",
+  "Não há trecho sobre níveis de isolamento nem sobre a sintaxe de SAVEPOINT/ROLLBACK em outros produtos.",
+  "As questões de fixação cobrem só a parte transacional; não há questões de DCL por falta de fonte.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD03-01-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de uma transação com savepoint",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"BEGIN\"] --> B[\"Comandos SQL\"]\nB --> C[\"SAVEPOINT\"]\nC --> D[\"ROLLBACK TO\"]\nD --> B\nB --> E[\"COMMIT: confirma\"]\nB --> F[\"ROLLBACK: cancela\"]\nB --> G[\"Erro: estado abortado\"]\nG --> E\nG --> F",
+   "como_desenhar": "Desenhe BEGIN no topo e, abaixo, a caixa de comandos SQL. Dela saem setas para SAVEPOINT, COMMIT, ROLLBACK e Erro. De SAVEPOINT parte ROLLBACK TO, que volta à caixa de comandos. De Erro saem setas apenas para COMMIT e ROLLBACK.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transaction is said to be atomic: from the point of view of other transactions, it either happens completely or not at all.",
+   "alegacao_sustentada": "a transação é atômica, ou acontece por completo ou não acontece"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "a linguagem padrão do modelo relacional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we can issue the command ROLLBACK instead of COMMIT, and all our updates so far will be canceled.",
+   "alegacao_sustentada": "emitir ROLLBACK no lugar de COMMIT cancela as atualizações feitas até ali"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If you do not issue a BEGIN command, then each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it.",
+   "alegacao_sustentada": "cada comando recebe BEGIN e COMMIT implícitos, se bem-sucedido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "só COMMIT e ROLLBACK são aceitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Savepoints allow you to selectively discard parts of the transaction, while committing the rest.",
+   "alegacao_sustentada": "permite descartar parte da transação e confirmar o resto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "ROLLBACK TO mantém o que veio antes do ponto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we can issue the command ROLLBACK instead of COMMIT, and all our updates so far will be canceled.",
+   "alegacao_sustentada": "ROLLBACK cancela tudo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction",
+   "alegacao_sustentada": "só COMMIT e ROLLBACK, com o mesmo efeito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "descarta só o posterior ao ponto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4569–4674. Passagem que expande a sigla ACID.",
+   "evidencia_literal": "Propriedades transacionais de bancos de dados ACID: Atomicidade, Consistência,\nIsolamento e Durabilidade.",
+   "alegacao_sustentada": "O edital lista as propriedades transacionais ACID: Atomicidade, Consistência, Isolamento e Durabilidade."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "as atualizações são gravadas em disco antes de a transação ser dada como completa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "as atualizações de uma transação aberta ficam invisíveis às outras até o fim"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "When an error occurs within a transaction block the transaction is not ended, but instead goes into an aborted state.",
+   "alegacao_sustentada": "Quando ocorre um erro, a transação não termina: ela passa ao estado abortado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "returning the session to a state where new commands can be issued.",
+   "alegacao_sustentada": "devolvem a sessão a um estado em que novos comandos podem ser emitidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "After rolling back to a savepoint, it continues to be defined, so you can roll back to it several times.",
+   "alegacao_sustentada": "Depois de ROLLBACK TO, o savepoint continua definido e pode ser reutilizado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Keep in mind that either releasing or rolling back to a savepoint will automatically release all savepoints that were defined after it.",
+   "alegacao_sustentada": "libera automaticamente os que foram definidos depois"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Some client libraries issue BEGIN and COMMIT commands automatically, so that you might get the effect of transaction blocks without asking.",
+   "alegacao_sustentada": "Algumas bibliotecas cliente emitem BEGIN e COMMIT automaticamente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "suppose we debit $100.00 from Alice's account, and credit Bob's account, only to find later that we should have credited Wally's account.",
+   "alegacao_sustentada": "uma rotina debita 50 da conta A"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "mantém o débito em A, por ser anterior ao ponto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "When and if you commit the transaction block, the committed actions become visible as a unit to other sessions, while the rolled-back actions never become visible at all.",
+   "alegacao_sustentada": "só no COMMIT as ações confirmadas ficam visíveis, como unidade, às outras sessões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transaction is said to be atomic: from the point of view of other transactions, it either happens completely or not at all.",
+   "alegacao_sustentada": "Atomicidade: ou ocorrem ambas ou nenhuma."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we can issue the command ROLLBACK instead of COMMIT, and all our updates so far will be canceled.",
+   "alegacao_sustentada": "ROLLBACK cancela o que já foi feito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "Isolamento: outras sessões não veem o estado intermediário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "Durabilidade: após a confirmação, está em disco."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "todos os comandos, exceto COMMIT e ROLLBACK, são rejeitados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction",
+   "alegacao_sustentada": "os dois se comportam do mesmo modo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "ROLLBACK TO descarta apenas o que veio depois do savepoint e mantém o anterior"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If you do not issue a BEGIN command, then each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it.",
+   "alegacao_sustentada": "sem BEGIN cada comando tem BEGIN e COMMIT implícitos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "Contraexemplo: ele descarta apenas o que foi feito depois do savepoint e mantém o que veio antes."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

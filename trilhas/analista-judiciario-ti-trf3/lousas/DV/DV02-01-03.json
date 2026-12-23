@@ -1,0 +1,263 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-01-03",
+ "titulo": "Configuração do Git: git config",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver questões no estilo Vunesp sobre git config: distinguir os três níveis de configuração, prever qual valor prevalece, configurar a identidade (user.name e user.email) e conferir de onde vem cada valor.",
+ "escopo_coberto": "Cobre apenas o que o capítulo \"First-Time Git Setup\" do Pro Git sustenta: níveis --system, --global e --local, precedência entre eles, identidade, core.editor, init.defaultBranch e verificação com --list e --show-origin. Não cobre outros comandos do Git nem o padrão de questões da Vunesp.",
+ "sintese_para_caderno": "Regra: o git config obtém e define variáveis de configuração que controlam o funcionamento do Git. Porquê: o ajuste é feito uma vez por computador e persiste entre atualizações.\n\nTrês níveis. --system grava em [path]/etc/gitconfig e vale para todos os usuários; exige privilégio administrativo. --global grava no arquivo do usuário (~/.gitconfig ou ~/.config/git/config) e vale para todos os repositórios dele. --local grava em .git/config, vale só para aquele repositório e é o padrão.\n\nPrecedência: a fonte afirma que \"Each level overrides values in the previous level\", na ordem em que lista os arquivos (system, global, local), e só compara de forma explícita .git/config com [path]/etc/gitconfig: o primeiro prevalece. A posição intermediária do --global deriva da ordem de listagem, não de uma comparação direta.\n\nIdentidade: user.name e user.email entram em todo commit e ficam gravados nele. Quem decide: o próprio usuário, com --global, ou por projeto, sem --global.\n\nConferência: git config --list lista tudo; git config --list --show-origin mostra de qual arquivo vem cada valor; git config user.name consulta uma chave. Se a chave aparece repetida, vale o último valor lido.\n\nConfusão da banca: --global não significa \"todos os usuários\" (isso é --system); --local é o padrão, não precisa ser informado.\n\nQuadro de memorização: system = máquina inteira (admin); global = usuário; local = repositório (padrão); local vence global, que vence system (global no meio: inferido da ordem de listagem).",
+ "explicacao_encadeada": "O git config separa o que é comum a todos do que é específico de um projeto. Por isso há três arquivos, e cada nível sobrescreve o anterior: o valor de .git/config prevalece sobre o de [path]/etc/gitconfig. A pegadinha provável é inverter a ordem. A posição do --global entre os dois deriva da ordem de listagem da fonte (system, global, local).\n\nA identidade é o caso de uso típico. Como user.name e user.email são gravados em cada commit, definir com --global resolve a maioria dos casos, pois o Git passa a usar sempre esses dados para o seu usuário naquela máquina. Para um projeto específico, rodar o comando sem --global dentro de um projeto sobrescreve nome ou e-mail só ali.\n\nO editor e o ramo inicial seguem a mesma lógica de variável com escopo. Se core.editor não estiver configurado, o Git usa o editor padrão do sistema. Já init.defaultBranch, a partir da versão 2.28 do Git, permite trocar o nome master do ramo inicial criado por git init. O comando git config --global init.defaultBranch main define main como nome do ramo inicial (Git 2.28 ou posterior); sem isso, git init cria master.\n\nNa leitura, a mesma chave pode aparecer mais de uma vez em git config --list, porque o Git lê arquivos diferentes; ele usa o último valor visto para cada chave. Para descobrir qual arquivo decidiu, use --show-origin, que mostra o arquivo com a palavra final.",
+ "exemplo_resolvido": "Situação: O Estudante instala o Git no notebook e roda git config --global user.name e git config --global user.email com seu e-mail pessoal. Como usou --global, o dado vale para todos os repositórios do usuário naquela máquina e não precisa ser repetido.\n\nEm um projeto de trabalho, ele entra no repositório e roda git config user.email com o e-mail institucional, sem --global. O comando grava em .git/config, que é o padrão (--local), e só funciona dentro de um repositório.\n\nPara conferir, roda git config --list --show-origin. A chave user.email aparece duas vezes, uma em ~/.gitconfig e outra em .git/config. A fonte diz que o Git usa o último valor visto para cada chave; que o do repositório vença o global é inferência da ordem system, global, local. Consequência: os commits novos nesse projeto levam o e-mail institucional; os antigos não mudam, pois a identidade fica gravada em cada commit.\n\nFixação: qual opção grava a configuração no arquivo que vale para todos os usuários do sistema e exige privilégio administrativo? (A) --local (B) --global (C) --system (D) --show-origin (E) --list. Gabarito: C. --system usa [path]/etc/gitconfig; B é o arquivo pessoal do usuário; A é o padrão; D e E só consultam.\n\nEstudo de caso discursivo: um analista commita no repositório do tribunal com o e-mail pessoal. Resposta-modelo: (1) a identidade vem de user.name e user.email; (2) o e-mail pessoal está em --global; (3) rodar git config user.email sem --global dentro do projeto cria valor local que prevalece; (4) conferir com --show-origin; (5) os commits já feitos mantêm o e-mail antigo.",
+ "erro_comum_e_contraexemplo": "Erro: achar que --global vale para todos os usuários da máquina ou que ele vence o valor local. Contraexemplo: se user.email estiver em ~/.gitconfig e em .git/config com valores diferentes, a ordem system, global, local indica que o do repositório prevalece naquele projeto; a comparação direta entre local e global é inferida dessa ordem, pois a fonte compara explicitamente só .git/config com [path]/etc/gitconfig. O de todos os usuários seria o do --system.\n\nA condição que muda a decisão é o escopo: --local só funciona com o comando executado dentro de um repositório Git, e --system exige privilégio administrativo. Fora de um repositório, use --global; sem permissão de administrador, não é possível alterar o nível do sistema.",
+ "lacunas": [
+  "As fontes não tratam de remoção de chaves, aliases, inclusão condicional de arquivos nem de alterar a autoria de commits já feitos.",
+  "As fontes não informam o padrão de cobrança da Vunesp sobre git config; os pontos de pegadinha são inferências didáticas a partir do texto.",
+  "A fonte compara explicitamente apenas .git/config com [path]/etc/gitconfig; a posição do --global entre system e local e a precedência direta local x global derivam da ordem de listagem e de 'each level overrides the previous'."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Níveis do git config e precedência",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"system: [path]/etc/gitconfig\"] -->|\"sobrescrito por\"| B[\"global: ~/.gitconfig\"]\nB -->|\"sobrescrito por\"| C[\"local: .git/config (padrão)\"]",
+   "como_desenhar": "Desenhe três caixas em coluna: system no topo, global no meio e local embaixo. Ligue com setas descendentes rotuladas 'sobrescrito por' e anote 'padrão' na caixa local. Anote que a posição do global deriva da ordem de listagem da fonte.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Git comes with a tool called git config that lets you get and set configuration variables that control all aspects of how Git looks and operates.",
+   "alegacao_sustentada": "o git config obtém e define variáveis de configuração que controlam o funcionamento do Git"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "[path]/etc/gitconfig file: Contains values applied to every user on the system and all their repositories. If you pass the option --system to git config, it reads and writes from this file specifically. Because this is a system configuration file, you would need administrative or superuser privilege to make changes to it.",
+   "alegacao_sustentada": "--system grava em [path]/etc/gitconfig e vale para todos os usuários; exige privilégio administrativo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "You can force Git to read from and write to this file with the --local option, but that is in fact the default.",
+   "alegacao_sustentada": "--local grava em .git/config, vale só para aquele repositório e é o padrão."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each level overrides values in the previous level, so values in .git/config trump those in [path]/etc/gitconfig.",
+   "alegacao_sustentada": "só compara de forma explícita .git/config com [path]/etc/gitconfig: o primeiro prevalece"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "This is important because every Git commit uses this information, and it’s immutably baked into the commits you start creating:",
+   "alegacao_sustentada": "user.name e user.email entram em todo commit e ficam gravados nele."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "If you want to check your configuration settings, you can use the git config --list command to list all the settings Git can find at that point:",
+   "alegacao_sustentada": "git config --list lista tudo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "You may see keys more than once, because Git reads the same key from different files ([path]/etc/gitconfig and ~/.gitconfig, for example). In this case, Git uses the last value for each unique key it sees.",
+   "alegacao_sustentada": "Se a chave aparece repetida, vale o último valor lido."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "You can make Git read and write to this file specifically by passing the --global option, and this affects all of the repositories you work with on your system.",
+   "alegacao_sustentada": "--global não significa \"todos os usuários\" (isso é --system)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each level overrides values in the previous level, so values in .git/config trump those in [path]/etc/gitconfig.",
+   "alegacao_sustentada": "local vence global, que vence system"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each level overrides values in the previous level, so values in .git/config trump those in [path]/etc/gitconfig.",
+   "alegacao_sustentada": "cada nível sobrescreve o anterior"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If you want to override this with a different name or email address for specific projects, you can run the command without the --global option when you’re in that project.",
+   "alegacao_sustentada": "rodar o comando sem --global dentro de um projeto sobrescreve nome ou e-mail só ali"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Again, you need to do this only once if you pass the --global option, because then Git will always use that information for your user on that system.",
+   "alegacao_sustentada": "o Git passa a usar sempre esses dados para o seu usuário naquela máquina"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If not configured, Git uses your system’s default editor.",
+   "alegacao_sustentada": "Se core.editor não estiver configurado, o Git usa o editor padrão do sistema."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "By default Git will create a branch called master when you create a new repository with git init. From Git version 2.28 onwards, you can set a different name for the initial branch.",
+   "alegacao_sustentada": "permite trocar o nome master do ramo inicial criado por git init"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "git config --global init.defaultBranch main",
+   "alegacao_sustentada": "git config --global init.defaultBranch main define main como nome do ramo inicial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "You may see keys more than once, because Git reads the same key from different files ([path]/etc/gitconfig and ~/.gitconfig, for example). In this case, Git uses the last value for each unique key it sees.",
+   "alegacao_sustentada": "ele usa o último valor visto para cada chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "In cases like that, you can query Git as to the origin for that value, and it will tell you which configuration file had the final say in setting that value:",
+   "alegacao_sustentada": "use --show-origin, que mostra o arquivo com a palavra final"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Again, you need to do this only once if you pass the --global option, because then Git will always use that information for your user on that system.",
+   "alegacao_sustentada": "Como usou --global, o dado vale para todos os repositórios do usuário naquela máquina e não precisa ser repetido."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Unsurprisingly, you need to be located somewhere in a Git repository for this option to work properly.",
+   "alegacao_sustentada": "O comando grava em .git/config, que é o padrão (--local), e só funciona dentro de um repositório."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 6300–8426. Numeração impressa não presumida.",
+   "evidencia_literal": "In this case, Git uses the last value for each unique key it sees.",
+   "alegacao_sustentada": "A fonte diz que o Git usa o último valor visto para cada chave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "This is important because every Git commit uses this information, and it’s immutably baked into the commits you start creating:",
+   "alegacao_sustentada": "os antigos não mudam, pois a identidade fica gravada em cada commit"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "If you pass the option --system to git config, it reads and writes from this file specifically. Because this is a system configuration file, you would need administrative or superuser privilege to make changes to it.",
+   "alegacao_sustentada": "--system usa [path]/etc/gitconfig"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The first thing you should do when you install Git is to set your user name and email address. This is important because every Git commit uses this information",
+   "alegacao_sustentada": "a identidade vem de user.name e user.email"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each level overrides values in the previous level, so values in .git/config trump those in [path]/etc/gitconfig.",
+   "alegacao_sustentada": "a ordem system, global, local indica que o do repositório prevalece naquele projeto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each level overrides values in the previous level, so values in .git/config trump those in [path]/etc/gitconfig.",
+   "alegacao_sustentada": "a comparação direta entre local e global é inferida dessa ordem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Unsurprisingly, you need to be located somewhere in a Git repository for this option to work properly.",
+   "alegacao_sustentada": "--local só funciona com o comando executado dentro de um repositório Git"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V01:git_setup",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Because this is a system configuration file, you would need administrative or superuser privilege to make changes to it.",
+   "alegacao_sustentada": "--system exige privilégio administrativo"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

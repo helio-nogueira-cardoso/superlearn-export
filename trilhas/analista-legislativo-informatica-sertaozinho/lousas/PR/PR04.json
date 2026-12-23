@@ -1,0 +1,483 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR04",
+ "titulo": "Padrões de arquitetura e de projeto",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir a escala arquitetural da escala de projeto e escolher entre estilos de comunicação distribuída (fila de mensagens ou publish/subscribe). Reconhecer padrões de projeto pela intenção declarada e decidir quando um padrão compensa o custo que acrescenta.",
+ "escopo_coberto": "Esta lousa se baseia apenas em trechos dos capítulos 6 e 7 de Engenharia de Software Moderna (Marco Tulio Valente, livro de 2020, versão HTML). O que as fontes sustentam: as duas definições de arquitetura e o critério de relevância dos módulos; padrões arquiteturais como regras sobre quais módulos podem usar quais; os três grupos do MVC; a desvantagem da arquitetura em duas camadas; filas de mensagens (escala, exemplo de telecomunicações) e publish/subscribe (1 para n, tópicos em alguns sistemas, desacoplamento no espaço e no tempo, exemplo de companhia aérea); a diferença entre publish/subscribe e Observador; as categorias de padrões do GoF e o design for change; a intenção de Proxy, Decorador, Strategy, Observador e Template Method; o custo dos padrões, a paternite e a crítica de Ousterhout. Subtemas pedidos que as fontes não sustentam estão listados em lacunas.",
+ "sintese_para_caderno": "Duas escalas: a arquitetural organiza unidades maiores que classes (pacotes, módulos, camadas, serviços) e reúne decisões difíceis de reverter, como a linguagem e o banco de dados. A de projeto descreve objetos e classes que colaboram para resolver um problema recorrente em um contexto particular.\n\nMapa dos subtemas nas fontes: camadas e MVC organizam módulos e dependências. Filas de mensagens (1 para 1, consumidor puxa) e publish/subscribe (1 para n, notificação assíncrona) dão desacoplamento no espaço e no tempo em sistemas distribuídos. Os padrões do GoF dividem-se em criacionais, estruturais e comportamentais.\n\nRegra de decisão: descreva contexto, problema e solução. Depois, adote o padrão só se a flexibilidade que ele compra for de fato necessária, porque padrões têm custo; por exemplo, uma Fábrica exige ao menos mais uma classe e o Strategy exige uma classe abstrata e mais uma por algoritmo.",
+ "explicacao_encadeada": "A primeira pergunta é de escala. Uma definição de arquitetura desloca o foco das classes individuais para unidades maiores e exige que elas sejam relevantes para o objetivo do sistema. Por isso, o módulo de persistência é arquitetural num sistema de informações, mas não num sistema de diagnóstico por inteligência artificial, em que ele é simples e não é relevante para o objetivo principal. Uma segunda definição, mais ampla, trata a arquitetura como o conjunto das decisões mais importantes, justamente porque, uma vez tomadas, dificilmente são revertidas. É por isso que a escolha do banco de dados entra nessa conta.\n\nPadrões arquiteturais fixam os módulos e, sobretudo, quem pode usar quem. No MVC, a Visão apresenta a interface; as Controladoras interpretam eventos de mouse e teclado e pedem mudanças ao Modelo ou à Visão; e o Modelo guarda os dados do domínio sem depender das outras duas partes. Essa direção de dependência é a própria decisão arquitetural. Nas camadas, juntar interface e aplicação no cliente (duas camadas) tem um custo explícito: todo o processamento recai sobre clientes, que precisam de mais poder computacional.\n\nEm sistemas distribuídos, filas e publish/subscribe têm em comum o desacoplamento no espaço e no tempo, mas diferem em duas condições. Na fila, cada mensagem é retirada por um único consumidor, que a puxa; para escalar, basta pôr vários servidores consumindo a mesma fila. No publish/subscribe, um evento notifica todos os assinantes, que são avisados de forma assíncrona depois de assinar. Em alguns sistemas publish/subscribe, os eventos são organizados em tópicos, que funcionam como categorias; assim, os assinantes não precisam assinar todos os eventos do sistema, apenas os de um tópico. A estrutura lembra o Observador, mas este não foi proposto no contexto de arquiteturas distribuídas.\n\nNa escala de projeto, a motivação declarada é o design for change: um código que funciona hoje, mas é rígido, encarece a próxima extensão. As fontes identificam os padrões pela intenção. Proxy fica entre os clientes e um objeto base; serve, por exemplo, para implementar caches, encapsular a comunicação remota (stubs) e controlar o acesso de diversos clientes ao objeto base. Decorador permite personalizar uma classe com novas funcionalidades. Observador permite que um sujeito avise outros objetos sem conhecê-los. Template Method fixa o esqueleto de um algoritmo na classe base e deixa alguns passos para as subclasses. Quando dois padrões parecem semelhantes (a própria fonte propõe comparar Proxy, Decorador e Visitor), a pergunta útil é qual intenção cada um declara.\n\nO limite é o custo. Uma Fábrica exige ao menos mais uma classe; Strategy exige uma classe abstrata e mais uma por algoritmo. O uso precipitado tem até nome, paternite, e a crítica de Ousterhout resume a condição: padrões só melhoram o projeto quando seu uso é justificado.",
+ "exemplo_resolvido": "Situação: uma plataforma de cursos on-line tem um serviço de matrículas. A cada matrícula, três serviços distintos precisam reagir: faturamento, envio de boas-vindas e liberação de acesso. Além disso, a emissão de certificados em PDF é demorada e chega em picos no fim de cada turma.\n\nPasso 1, contar destinatários: a matrícula interessa a três consumidores, ou seja, é uma comunicação de 1 para n, o caso do publish/subscribe. O serviço de matrículas publica o evento (se o sistema organizar eventos em tópicos, no tópico \"matrícula\") e não precisa conhecer quem o assina; isso é desacoplamento no espaço.\n\nPasso 2, testar falhas: se o serviço de boas-vindas estiver fora do ar, o serviço de publish/subscribe reenvia o evento mais tarde, e a matrícula não fica bloqueada. Isso é desacoplamento no tempo.\n\nPasso 3, tratar a carga: cada pedido de certificado deve ser processado uma única vez, por qualquer trabalhador disponível, o que é comunicação ponto a ponto. Uma fila de mensagens atende, e o pico se resolve configurando vários servidores para consumir a mesma fila.\n\nConsequência: a mesma plataforma usa os dois estilos, cada um justificado por uma condição observável (quantos consumidores recebem cada mensagem e se é preciso escalar). Se a reação à matrícula ocorresse dentro de um único processo, por exemplo atualizar um painel na própria aplicação, a situação se aproximaria do padrão Observador, que não foi proposto para arquiteturas distribuídas.",
+ "erro_comum_e_contraexemplo": "Erro: supor que, como padrões tornam o projeto flexível, quanto mais padrões, melhor. Contraexemplo: um módulo de cálculo de frete com uma única regra, sem nenhum cliente pedindo regras alternativas. Envolver essa regra em Strategy cria uma classe abstrata e uma classe concreta sem nenhum ganho; implementar o algoritmo direto no corpo da classe é preferível.\n\nCondição que muda a decisão: se houver, de fato, usuários que precisem de algoritmos alternativos (por exemplo, transportadoras com regras próprias), Strategy passa a compensar. O mesmo teste vale para a Fábrica: ela só compensa se for provável criar objetos de tipos diferentes; caso contrário, use new.\n\nSegundo erro frequente: tratar publish/subscribe e Observador como sinônimos. Ambos desacoplam quem anuncia de quem reage, mas o publish/subscribe pressupõe processos distintos, em geral distribuídos, com um broker de eventos no meio; o Observador não nasceu nesse contexto.",
+ "lacunas": [
+  "Monólito e microsserviços (TI10-04): os trechos só citam microsserviços como seção e em exercícios; não há definição, vantagens nem desvantagens que se possam usar.",
+  "Arquitetura em três camadas: os trechos não descrevem cada camada; só há a menção à arquitetura em duas camadas e à sua desvantagem.",
+  "Fábrica (TI10-07): só aparecem o contexto (TCPChannel) e o custo; a solução e o código do padrão não constam.",
+  "Singleton (TI10-08) e Facade (TI10-11): não há explicação nos trechos, só a classificação.",
+  "Adapter (TI10-10): só aparece o contexto dos projetores; a solução não consta.",
+  "Decorator e Strategy: há só a intenção resumida e o custo (e, no caso do Decorador, o exemplo de Java citado por Ousterhout); faltam a estrutura e o código.",
+  "Visitor (TI10-16): só aparecem a classificação como comportamental e a menção na pergunta de comparação; a intenção não é associada ao nome do padrão nos trechos.",
+  "Template Method: o código do exemplo está truncado no trecho.",
+  "Comparação sistemática de padrões semelhantes (TI10-17): a fonte só propõe a pergunta sobre Proxy, Decorador e Visitor, sem trazer a resposta.",
+  "Os trechos não informam a paginação impressa.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI10), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "PR04-01",
+   "PR04-02",
+   "PR04-03",
+   "PR04-04"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "alto nível. Ou seja, o foco deixa de ser a organização e interfaces",
+   "alegacao_sustentada": "a arquitetural organiza unidades maiores que classes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "vez tomadas, dificilmente poderão ser revertidas no futuro.",
+   "alegacao_sustentada": "reúne decisões difíceis de reverter, como a linguagem e o banco de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto descrevem objetos e classes que se relacionam para",
+   "alegacao_sustentada": "descreve objetos e classes que colaboram para resolver um problema recorrente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções",
+   "alegacao_sustentada": "dividem-se em criacionais, estruturais e comportamentais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, em publish/subscribe temos um estilo de comunicação de 1 para",
+   "alegacao_sustentada": "publish/subscribe (1 para n, notificação assíncrona)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "publish/subscribe também oferecem desacoplamento no espaço e no tempo.",
+   "alegacao_sustentada": "dão desacoplamento no espaço e no tempo em sistemas distribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "projeto, sempre focando nesses elementos: contexto, problema e solução.",
+   "alegacao_sustentada": "descreva contexto, problema e solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "pergunta: vamos mesmo precisar criar objetos de tipos diferentes no",
+   "alegacao_sustentada": "adote o padrão só se a flexibilidade que ele compra for de fato necessária"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "como quase tudo em Computação, o uso de padrões também tem um",
+   "alegacao_sustentada": "porque padrões têm custo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos",
+   "alegacao_sustentada": "uma Fábrica exige ao menos mais uma classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "requer a criação de uma classe abstrata e mais uma classe para cada",
+   "alegacao_sustentada": "o Strategy exige uma classe abstrata e mais uma por algoritmo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse módulo é fundamental em\nsistemas de informações",
+   "alegacao_sustentada": "o módulo de persistência é arquitetural num sistema de informações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "relevante para o objetivo principal do sistema. Logo, ele não faz parte",
+   "alegacao_sustentada": "mas não num sistema de diagnóstico por inteligência artificial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "considera que arquitetura de software inclui as decisões de projeto mais",
+   "alegacao_sustentada": "o conjunto das decisões mais importantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "De fato, uma vez que um sistema é implementado com um determinado banco",
+   "alegacao_sustentada": "a escolha do banco de dados entra nessa conta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "que um módulo A pode (ou não pode) usar os serviços de um módulo B.",
+   "alegacao_sustentada": "Padrões arquiteturais fixam os módulos e, sobretudo, quem pode usar quem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "de modelo não têm qualquer conhecimento ou dependência para classes de",
+   "alegacao_sustentada": "o Modelo guarda os dados do domínio sem depender das outras duas partes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "arquiteturas em duas camadas é que todo o processamento ocorre nos",
+   "alegacao_sustentada": "todo o processamento recai sobre clientes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "sempre consumidas — isto é, retiradas da fila — por um único servidor.",
+   "alegacao_sustentada": "cada mensagem é retirada por um único consumidor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "consumidores das mensagens — têm que puxar (pull) as",
+   "alegacao_sustentada": "por um único consumidor, que a puxa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuído. Para isso, basta configurar múltiplos servidores consumindo",
+   "alegacao_sustentada": "basta pôr vários servidores consumindo a mesma fila"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Em publish/subscribe, os assinantes são notificados",
+   "alegacao_sustentada": "que são avisados de forma assíncrona depois de assinar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Em alguns sistemas publish/subscribe, eventos são organizados em",
+   "alegacao_sustentada": "Em alguns sistemas publish/subscribe, os eventos são organizados em tópicos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, clientes não precisam assinar todos os eventos que ocorrem no",
+   "alegacao_sustentada": "os assinantes não precisam assinar todos os eventos do sistema, apenas os de um tópico"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "projeto Observador não foi proposto no contexto de arquiteturas",
+   "alegacao_sustentada": "mas este não foi proposto no contexto de arquiteturas distribuídas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "ocorrer — eles chamam essa preocupação de design for change.",
+   "alegacao_sustentada": "a motivação declarada é o design for change"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "proxy entre eles e o objeto base.",
+   "alegacao_sustentada": "Proxy fica entre os clientes e um objeto base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Além de ajudar na implementação de caches, proxies podem ser usados",
+   "alegacao_sustentada": "serve, por exemplo, para implementar caches"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "para encapsular protocolos e detalhes de comunicação. Esses proxies são",
+   "alegacao_sustentada": "encapsular a comunicação remota (stubs)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Controlar o acesso de diversos clientes a um objeto base.",
+   "alegacao_sustentada": "controlar o acesso de diversos clientes ao objeto base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Um decorador permite personalizar uma\nclasse com novas funcionalidades",
+   "alegacao_sustentada": "Decorador permite personalizar uma classe com novas funcionalidades"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "sujeitos — como Temperatura, no exemplo — não conhecem os",
+   "alegacao_sustentada": "Observador permite que um sujeito avise outros objetos sem conhecê-los"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "implementar o esqueleto de um algoritmo em uma classe abstrata X,",
+   "alegacao_sustentada": "Template Method fixa o esqueleto de um algoritmo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "5. Qual a semelhança entre Proxy, Decorador e Visitor? E qual a",
+   "alegacao_sustentada": "a própria fonte propõe comparar Proxy, Decorador e Visitor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos",
+   "alegacao_sustentada": "Uma Fábrica exige ao menos mais uma classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "requer a criação de uma classe abstrata e mais uma classe para cada",
+   "alegacao_sustentada": "Strategy exige uma classe abstrata e mais uma por algoritmo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "essa situação: paternite, isto é, uma inflamação",
+   "alegacao_sustentada": "O uso precipitado tem até nome, paternite"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "projeto de um sistema de software; isso só acontece se esse uso for",
+   "alegacao_sustentada": "padrões só melhoram o projeto quando seu uso é justificado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Em publish/subscribe, um evento gera notificações em todos os",
+   "alegacao_sustentada": "três serviços distintos precisam reagir"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, em publish/subscribe temos um estilo de comunicação de 1 para",
+   "alegacao_sustentada": "é uma comunicação de 1 para n, o caso do publish/subscribe"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "(2) desacoplamento no espaço, pois o sistema de vendas não tem",
+   "alegacao_sustentada": "não precisa conhecer quem o assina; isso é desacoplamento no espaço"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "desacoplamento no tempo, pois o sistema de publish/subscribe reenvia os",
+   "alegacao_sustentada": "o serviço de publish/subscribe reenvia o evento mais tarde"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Já em filas de mensagens, a comunicação é 1 para 1, também chamada de",
+   "alegacao_sustentada": "o que é comunicação ponto a ponto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuído. Para isso, basta configurar múltiplos servidores consumindo",
+   "alegacao_sustentada": "configurando vários servidores para consumir a mesma fila"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, em publish/subscribe temos um estilo de comunicação de 1 para",
+   "alegacao_sustentada": "cada um justificado por uma condição observável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "projeto Observador não foi proposto no contexto de arquiteturas",
+   "alegacao_sustentada": "que não foi proposto para arquiteturas distribuídas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "padrões de projeto usarmos, melhor será nosso sistema.",
+   "alegacao_sustentada": "quanto mais padrões, melhor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "requer a criação de uma classe abstrata e mais uma classe para cada",
+   "alegacao_sustentada": "cria uma classe abstrata e uma classe concreta sem nenhum ganho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso contrário, é preferível implementar o",
+   "alegacao_sustentada": "implementar o algoritmo direto no corpo da classe é preferível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "usuários que vão precisar de algoritmos alternativos? Se sim, vale a",
+   "alegacao_sustentada": "usuários que precisem de algoritmos alternativos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "usando o operador new, que é a solução nativa para criação",
+   "alegacao_sustentada": "caso contrário, use new"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap6",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele não acopla os sujeitos a seus observadores. Na verdade, os",
+   "alegacao_sustentada": "Ambos desacoplam quem anuncia de quem reage"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuídos. Ou seja, produtores e assinantes são processos distintos",
+   "alegacao_sustentada": "o publish/subscribe pressupõe processos distintos, em geral distribuídos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "publish/subscribe, às vezes, é chamado também de broker de",
+   "alegacao_sustentada": "com um broker de eventos no meio"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 39900–42498. Numeração impressa não presumida.",
+   "evidencia_literal": "projeto Observador não foi proposto no contexto de arquiteturas",
+   "alegacao_sustentada": "o Observador não nasceu nesse contexto"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

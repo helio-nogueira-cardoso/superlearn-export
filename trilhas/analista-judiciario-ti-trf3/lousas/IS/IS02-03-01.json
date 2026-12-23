@@ -1,0 +1,611 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02-03-01",
+ "titulo": "A01 a A05",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as categorias A01 a A04 do OWASP Top 10:2021 e ligá-las às diretrizes de controle de acesso da Portaria do CNJ, para justificar alternativas em questões no estilo Vunesp.",
+ "escopo_coberto": "Cobre A01 (Broken Access Control), A02 (Cryptographic Failures), A03 (Injection) e A04 (Insecure Design) do Top 10:2021, mais as diretrizes 3.2 e itens do checklist da Portaria 162/2021 do CNJ sobre identidade e acesso. A05 só é tratada pela lista 2025, porque não há trecho da página A05:2021.",
+ "sintese_para_caderno": "A01 Broken Access Control (controle de acesso quebrado): o usuário age fora de suas permissões, em geral por violação do privilégio mínimo ou do deny by default (acesso concedido só a capacidades, papéis ou usuários específicos). A Portaria 162/2021 do Conselho Nacional de Justiça (CNJ), item 3.2, manda estabelecer, em normativo próprio, o regramento de cada órgão do Judiciário, observadas as diretrizes (por exemplo, privilégio mínimo e segregação de funções, 3.2.2).\n\nA02 Cryptographic Failures (falhas criptográficas): o foco é a causa, criptografia falha ou ausente, e não o sintoma, a exposição de dados. Regras: criptografar dados sensíveis em repouso, descartar o que não precisa ser guardado e armazenar senhas com hash adaptativo e salt. O item 2.10 do checklist do CNJ pede \"criptografar ou embaralhar (hash) com a utilização de salt as credenciais de autenticação armazenadas\"; o salt dificulta ataques com tabelas pré-calculadas (rainbow table). Não confundir hash (irreversível, usado para senhas) com cifra (reversível); essa distinção é inferência didática e não consta dos trechos.\n\nA03 Injection (injeção): dados hostis são concatenados a comandos ou consultas SQL (Structured Query Language) e interpretados como estrutura. Prevenção central: separar dados de comandos, de preferência com uma API segura (Interface de Programação de Aplicações, que disponibiliza recursos de uma aplicação para serem usados por outra aplicação).\n\nA04 Insecure Design (design inseguro): o problema está no projeto, na falha em determinar que nível de design de segurança é exigido; design seguro não é complemento nem ferramenta que se acrescenta ao software. Exige ciclo de desenvolvimento seguro e modelagem de ameaças em autenticação, controle de acesso e fluxos-chave.\n\nA05: as fontes não trazem a página A05:2021. A lista 2025 traz A05:2025 Injection e informa que Security Misconfiguration (configuração incorreta de segurança) estava em 5º em 2021. Confira a edição citada no enunciado.\n\nQuadro de memorização (regra | porquê | confusão):\n- A01 | acesso só a capacidades, papéis ou usuários específicos | a falha leva a divulgação, modificação ou destruição de dados fora dos limites do usuário | confundir com A02: A01 trata de quem pode fazer o quê.\n- A02 | criptografar os dados sensíveis em repouso | dado não retido não pode ser roubado | confundir a causa (A02) com o sintoma (exposição de dados sensíveis).\n- A03 | separar dados de comandos e consultas | dado hostil concatenado vira parte do comando | confundir com A01: modificar um parâmetro sem alterar comando é A01.\n- A04 | ciclo de desenvolvimento seguro e modelagem de ameaças | design seguro não é complemento nem ferramenta | confundir com A03: A04 é falha de projeto.\nAgente competente: nos trechos, só o CNJ (3.2) manda cada órgão fixar normativo próprio; para A01 a A04, as fontes do OWASP não indicam quem decide (lacuna).",
+ "explicacao_encadeada": "O OWASP (Open Web Application Security Project) lista, no Top 10:2021, categorias numeradas, como A02:2021 – Cryptographic Failures; a introdução da edição 2025 descreve o Top 10 como os dez riscos mais críticos de segurança de aplicações web. As fontes dão a expansão da sigla, mas não dizem quem mantém o OWASP (lacuna). O manual de gestão de identidades da Portaria 162/2021 do CNJ estabelece diretrizes para o controle de acessos aos sistemas, serviços e equipamentos de tecnologia da informação (TI). A01 e A02 são vizinhas na prova, mas distintas: A01 trata de quem pode fazer o quê, como agir como administrador estando logado como usuário comum. A02 trata de dados que exigem proteção em trânsito e em repouso, como senhas, cartões e prontuários.\n\nRBAC (role-based access control, controle de acesso baseado em funções) é um modelo para controlar o acesso a recursos em que as ações permitidas são identificadas com papéis, e não com identidades individuais. O CNJ pede, preferencialmente, RBAC (item 3.2.5), ou seja, não é obrigação. O CNJ (item 3.2.2) manda considerar o princípio de privilégio mínimo e a segregação de funções para evitar acessos indevidos e reduzir os riscos de vazamento de informações, mas as fontes fornecidas não os definem; é lacuna. Não os trate como sinônimos de RBAC.\n\nA03 e A04 se distinguem pela origem. A injeção nasce da mistura de dados e comandos no interpretador, e a fonte diz que a revisão de código é o melhor método para detectá-la. O design inseguro nasce da falha em determinar que nível de design de segurança é exigido; por isso a modelagem de ameaças deve entrar nas sessões de refinamento, observando mudanças em fluxos de dados e controles de acesso.",
+ "exemplo_resolvido": "Situação autoral: um sistema de consulta processual de um tribunal usa a URL (Uniform Resource Locator) consulta?processo=123. Um usuário troca o número e vê dados de um processo que não é seu. Passo 1: classificar. Ele apenas modificou um parâmetro, como no cenário da fonte em que o atacante modifica o parâmetro 'acct'. Nenhum comando foi alterado, então é A01, não A03.\n\nPasso 2: corrigir. O servidor deve verificar se a identidade tem permissão sobre aquele recurso, negando por padrão (deny by default: acesso só a capacidades, papéis ou usuários específicos), e as permissões devem vir de papéis (RBAC). Passo 3: registrar acessos, operações e período para auditoria; o item 2.7 consta do checklist de controles do Anexo I do manual como controle recomendado, não como regra normativa autônoma. Consequência: o acesso indevido é negado e fica rastreável.\n\nEstudo de caso discursivo: um servidor mudou de setor e manteve acesso ao sistema antigo. Resposta-modelo: (a) revogar o acesso no momento da alteração das responsabilidades, pela regra do item 2.4; (b) revisar privilégios excessivos (item 2.3); (c) conceder acessos por papel, adotando RBAC (item 2.6).\n\nQuestão discursiva (A03 e A04): um tribunal desenvolve um formulário de busca que monta consultas SQL concatenando o texto digitado, sem requisitos de segurança definidos. Distinga A03 de A04 e proponha medidas. Resposta-modelo: (a) concatenar dado hostil em consulta é injeção (A03); (b) prevenção: separar dados de comandos, de preferência com API segura que ofereça interface parametrizada; (c) revisão de código para detectar a injeção; (d) a falta de requisitos e de modelagem de ameaças é design inseguro (A04), pois há falha em determinar o nível de design de segurança exigido; (e) medidas: ciclo de desenvolvimento seguro, modelagem de ameaças em autenticação, controle de acesso e fluxos-chave, e linguagem e controles de segurança nas histórias de usuário.",
+ "erro_comum_e_contraexemplo": "Erro: achar que criptografia automática do banco impede o vazamento. Contraexemplo da fonte: criptografia automática do banco, mas os dados são decifrados na leitura, e uma falha de SQL injection devolve os números de cartão em texto claro. A condição que muda a decisão: se o dado é decifrado automaticamente ao ser lido, a criptografia em repouso não protege contra uma consulta injetada, pois a aplicação recebe o dado já em claro. Por isso A03 (injeção) pode anular A02 (proteção em repouso); é preciso combinar os controles.\n\nOutro erro: guardar senhas só com hash simples, sem salt. Contraexemplo: hashes sem salt podem ser expostos com uma rainbow table (tabela de hashes pré-calculados), por isso a fonte pede funções adaptativas e com salt para armazenar senhas.\n\nQuestão de fixação 1: segundo o OWASP Top 10:2021 (A02), é medida de prevenção: (A) guardar todos os dados sensíveis por prazo indeterminado; (B) transportar dados sensíveis por protocolos legados; (C) armazenar senhas com função de hash adaptativa e com salt; (D) reutilizar o mesmo vetor de inicialização com a mesma chave; (E) manter chaves criptográficas no repositório de código. Gabarito: C. Se você marcou C, acertou: armazenar senhas com função de hash adaptativa e com salt é a orientação da fonte. A contraria a orientação de descartar dados desnecessários; B, D e E aparecem na fonte como falhas ou práticas a evitar, como manter chaves criptográficas no repositório de código.\n\nQuestão de fixação 2: segundo o OWASP Top 10:2021 (A01), é exemplo de falha de controle de acesso: (A) exigir autenticação para acessar páginas restritas; (B) permitir ver ou editar a conta de outra pessoa apenas informando o identificador único dela; (C) negar acesso por padrão; (D) conceder acesso apenas a papéis específicos; (E) verificar permissões em requisições POST, PUT e DELETE da API. Gabarito: B. Se você marcou B, acertou: a falha é permitir ver ou editar a conta alheia por meio do identificador. A alternativa E descreve o controle cuja ausência é a falha. Próximo passo: refaça as duas questões sem consultar o quadro e anote o que errar.",
+ "lacunas": [
+  "As fontes não informam quem mantém o OWASP.",
+  "Não há trecho da página A05:2021 (Security Misconfiguration); só a menção na lista 2025.",
+  "O glossário de segurança da informação citado nas fontes grafa RBCA para controle de acesso baseado em papéis, enquanto o CNJ usa RBAC; as fontes não explicam a divergência.",
+  "As fontes fornecidas não definem privilégio mínimo nem segregação de funções; o CNJ (3.2.2) apenas os cita. A definição fica como lacuna.",
+  "Para A01 a A04, as fontes do OWASP não indicam o agente competente (quem decide ou fiscaliza).",
+  "A distinção entre hash (irreversível) e cifra (reversível) é inferência didática, não consta dos trechos.",
+  "Não foram fornecidas questões reais da Vunesp; as questões de fixação e a discursiva são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "OWASP Top 10:2021 A01 a A04 e controles do CNJ",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"A01 a A05 (OWASP 2021)\"))\n    n1[\"A01 Controle de acesso\"]\n      n2[\"Privilégio mínimo\"]\n      n3[\"Deny by default\"]\n      n4[\"RBAC (CNJ 3.2.5)\"]\n    n5[\"A02 Falhas criptográficas\"]\n      n6[\"Criptografar em repouso\"]\n      n7[\"Descartar dado desnecessário\"]\n      n8[\"Senha: hash adaptativo + salt\"]\n    n9[\"A03 Injeção\"]\n      n10[\"Dado hostil concatenado\"]\n      n11[\"Separar dados de comandos\"]\n      n12[\"Revisão de código\"]\n    n13[\"A04 Design inseguro\"]\n      n14[\"Não é complemento\"]\n      n15[\"Modelagem de ameaças\"]\n      n16[\"Ciclo de desenvolvimento seguro\"]\n    n17[\"A05 Lacuna\"]\n      n18[\"Sem página A05:2021\"]\n      n19[\"Lista 2025: A05 = Injection\"]",
+   "como_desenhar": "Escreva no centro 'A01 a A05 (OWASP 2021)' e trace cinco ramos, um por categoria. Em cada ramo, anote as ideias-chave em até três filhos curtos.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS02-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Violation of the principle of least privilege or deny by default,",
+   "alegacao_sustentada": "violação do privilégio mínimo ou do deny by default"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "where access should only be granted for particular capabilities,",
+   "alegacao_sustentada": "acesso concedido só a capacidades, papéis ou usuários específicos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2. Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "manda estabelecer, em normativo próprio, o regramento de cada órgão do Judiciário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.2. Consideração do princípio de privilégio mínimo e de segregação de funções,",
+   "alegacao_sustentada": "privilégio mínimo e segregação de funções, 3.2.2"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 4 na extração do PDF; caracteres 82–288. Passagem que expande a sigla CIS.",
+   "evidencia_literal": "Conselho Nacional de Justiça\ninicialmente pelo SANS Institute,",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Exposure*, which is more of a broad symptom rather than a root cause,",
+   "alegacao_sustentada": "o foco é a causa, criptografia falha ou ausente, e não o sintoma"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Make sure to encrypt all sensitive data at rest.",
+   "alegacao_sustentada": "criptografar dados sensíveis em repouso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Don't store sensitive data unnecessarily. Discard it as soon as",
+   "alegacao_sustentada": "descartar o que não precisa ser guardado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "armazenar senhas com hash adaptativo e salt"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2537. Numeração impressa não presumida.",
+   "evidencia_literal": "Criptografar ou embaralhar (hash) com a utilização de salt as credenciais de autenticação armazenadas.",
+   "alegacao_sustentada": "criptografar ou embaralhar (hash) com a utilização de salt as credenciais de autenticação armazenadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "with a rainbow table of pre-calculated hashes.",
+   "alegacao_sustentada": "o salt dificulta ataques com tabelas pré-calculadas (rainbow table)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "Prevenção central: separar dados de comandos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hostile data is directly used or concatenated. The SQL or command",
+   "alegacao_sustentada": "dados hostis são concatenados a comandos ou consultas SQL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The preferred option is to use a safe API, which avoids using the",
+   "alegacao_sustentada": "de preferência com uma API segura"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 33251–33283. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "SQL — Structured query language.",
+   "alegacao_sustentada": "SQL (Structured Query Language)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 8989–9578. Passagem que expande a sigla API.",
+   "evidencia_literal": "INTERFACE DE PROGRAMAÇÃO DE APLICAÇÕES (API) - tem por objetivo disponibilizar recursos de uma aplicação para serem usados por outra aplicação,",
+   "alegacao_sustentada": "Interface de Programação de Aplicações, que disponibiliza recursos de uma aplicação para serem usados por outra aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "and thus the failure to determine what level of security design is required.",
+   "alegacao_sustentada": "na falha em determinar que nível de design de segurança é exigido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Secure design is neither an add-on nor a tool that you can add to software.",
+   "alegacao_sustentada": "design seguro não é complemento nem ferramenta que se acrescenta ao software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Use threat modeling for critical authentication, access control,",
+   "alegacao_sustentada": "modelagem de ameaças em autenticação, controle de acesso e fluxos-chave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S21:owasp_top10_2025",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A02:2025 - Security Misconfiguration moved up from #5 in 2021 to #2 in 2025.",
+   "alegacao_sustentada": "Security Misconfiguration (configuração incorreta de segurança) estava em 5º em 2021"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "information disclosure, modification, or destruction of all data or",
+   "alegacao_sustentada": "a falha leva a divulgação, modificação ou destruição de dados fora dos limites do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "where access should only be granted for particular capabilities,",
+   "alegacao_sustentada": "acesso só a capacidades, papéis ou usuários específicos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Make sure to encrypt all sensitive data at rest.",
+   "alegacao_sustentada": "criptografar os dados sensíveis em repouso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Data that is not retained cannot be stolen.",
+   "alegacao_sustentada": "dado não retido não pode ser roubado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "separar dados de comandos e consultas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hostile data is directly used or concatenated. The SQL or command",
+   "alegacao_sustentada": "dado hostil concatenado vira parte do comando"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "attacker simply modifies the browser's 'acct' parameter to send",
+   "alegacao_sustentada": "modificar um parâmetro sem alterar comando é A01"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Establish and use a secure development lifecycle with AppSec",
+   "alegacao_sustentada": "ciclo de desenvolvimento seguro e modelagem de ameaças"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Secure design is neither an add-on nor a tool that you can add to software.",
+   "alegacao_sustentada": "design seguro não é complemento nem ferramenta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2. Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "só o CNJ (3.2) manda cada órgão fixar normativo próprio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 1074–1379. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "The Open Web Application Security Project (OWASP) Application Threat Modeling",
+   "alegacao_sustentada": "O OWASP (Open Web Application Security Project)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "# A02:2021 – Cryptographic Failures",
+   "alegacao_sustentada": "como A02:2021 – Cryptographic Failures"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S21:owasp_top10_2025",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The Ten Most Critical Web Application Security Risks",
+   "alegacao_sustentada": "os dez riscos mais críticos de segurança de aplicações web"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 3 na extração do PDF; caracteres 141–355. Passagem que expande a sigla TI.",
+   "evidencia_literal": "equipamentos de tecnologia da informação (TI).",
+   "alegacao_sustentada": "equipamentos de tecnologia da informação (TI)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "acting as an admin when logged in as a user.",
+   "alegacao_sustentada": "como agir como administrador estando logado como usuário comum"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "and at rest. For example, passwords, credit card numbers, health",
+   "alegacao_sustentada": "como senhas, cartões e prontuários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S25:nist_gl_rbac",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A model for controlling access to resources where permitted actions on resources are identified with roles rather than with individual subject identities.",
+   "alegacao_sustentada": "as ações permitidas são identificadas com papéis, e não com identidades individuais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.5. Adoção de modelo de controle de acesso, preferencialmente utilizando",
+   "alegacao_sustentada": "O CNJ pede, preferencialmente, RBAC"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.2. Consideração do princípio de privilégio mínimo e de segregação de funções,",
+   "alegacao_sustentada": "manda considerar o princípio de privilégio mínimo e a segregação de funções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "visando a evitar acessos indevidos e reduzir os riscos de vazamento de informações;",
+   "alegacao_sustentada": "para evitar acessos indevidos e reduzir os riscos de vazamento de informações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hostile data is directly used or concatenated. The SQL or command",
+   "alegacao_sustentada": "A injeção nasce da mistura de dados e comandos no interpretador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Source code review is the best method of\ndetecting if applications are vulnerable to injections.",
+   "alegacao_sustentada": "a fonte diz que a revisão de código é o melhor método para detectá-la"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "and thus the failure to determine what level of security design is required.",
+   "alegacao_sustentada": "O design inseguro nasce da falha em determinar que nível de design de segurança é exigido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Threat modeling should be integrated into refinement sessions (or similar activities); look for changes in data flows and access control or other security controls.",
+   "alegacao_sustentada": "a modelagem de ameaças deve entrar nas sessões de refinamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 35869–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "a URL (Uniform Resource Locator)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "attacker simply modifies the browser's 'acct' parameter to send",
+   "alegacao_sustentada": "como no cenário da fonte em que o atacante modifica o parâmetro 'acct'"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "attacker can access any user's account.",
+   "alegacao_sustentada": "verificar se a identidade tem permissão sobre aquele recurso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Violation of the principle of least privilege or deny by default,",
+   "alegacao_sustentada": "deny by default: acesso só a capacidades, papéis ou usuários específicos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "Adotar modelo de controle de acesso baseado em funções (RBAC).",
+   "alegacao_sustentada": "as permissões devem vir de papéis (RBAC)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "Registrar em logs acessos, operações e período para fins de auditoria.",
+   "alegacao_sustentada": "registrar acessos, operações e período para auditoria"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "Checklist de controles para o gerenciamento de identidade e controle de acessos.",
+   "alegacao_sustentada": "consta do checklist de controles do Anexo I do manual como controle recomendado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "momento do término do vínculo ou da alteração das responsabilidades de um servidor ou prestador de serviços.",
+   "alegacao_sustentada": "revogar o acesso no momento da alteração das responsabilidades, pela regra do item 2.4"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "Realizar processo de revisão para identificar privilégios excessivos de usuários, administradores de TI e de contas",
+   "alegacao_sustentada": "revisar privilégios excessivos (item 2.3)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2524. Numeração impressa não presumida.",
+   "evidencia_literal": "Adotar modelo de controle de acesso baseado em funções (RBAC).",
+   "alegacao_sustentada": "conceder acessos por papel, adotando RBAC (item 2.6)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hostile data is directly used or concatenated. The SQL or command",
+   "alegacao_sustentada": "concatenar dado hostil em consulta é injeção (A03)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "interpreter entirely, provides a parameterized interface, or",
+   "alegacao_sustentada": "de preferência com API segura que ofereça interface parametrizada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Source code review is the best method of\ndetecting if applications are vulnerable to injections.",
+   "alegacao_sustentada": "revisão de código para detectar a injeção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "and thus the failure to determine what level of security design is required.",
+   "alegacao_sustentada": "falha em determinar o nível de design de segurança exigido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Use threat modeling for critical authentication, access control,",
+   "alegacao_sustentada": "modelagem de ameaças em autenticação, controle de acesso e fluxos-chave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Integrate security language and controls into user stories",
+   "alegacao_sustentada": "linguagem e controles de segurança nas histórias de usuário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "automatically decrypted when retrieved, allowing a SQL injection flaw to",
+   "alegacao_sustentada": "os dados são decifrados na leitura, e uma falha de SQL injection devolve os números de cartão em texto claro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "automatically decrypted when retrieved, allowing a SQL injection flaw to",
+   "alegacao_sustentada": "se o dado é decifrado automaticamente ao ser lido, a criptografia em repouso não protege contra uma consulta injetada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "retrieve the password database. All the unsalted hashes can be exposed",
+   "alegacao_sustentada": "hashes sem salt podem ser expostos com uma rainbow table"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "a fonte pede funções adaptativas e com salt para armazenar senhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "armazenar senhas com função de hash adaptativa e com salt é a orientação da fonte"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Are crypto keys checked into source code repositories?",
+   "alegacao_sustentada": "como manter chaves criptográficas no repositório de código"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Permitting viewing or editing someone else's account, by providing",
+   "alegacao_sustentada": "permitir ver ou editar a conta de outra pessoa apenas informando o identificador único dela"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Accessing API with missing access controls for POST, PUT and DELETE.",
+   "alegacao_sustentada": "verificar permissões em requisições POST, PUT e DELETE da API"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

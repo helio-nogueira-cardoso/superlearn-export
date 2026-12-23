@@ -1,0 +1,221 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-03",
+ "titulo": "Semântica de conjunto e ausência de ordem",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Reconhecer, a partir dos slides do capítulo 2, que a sequência em que as tuplas são listadas ou armazenadas não distingue uma relação de outra, que a projeção opera com semântica de conjunto (removendo linhas duplicadas) e que o multiconjunto aparece em outro contexto, o das agregações.",
+ "escopo_coberto": "Semântica de conjunto, irrelevância da ordem das tuplas, remoção de duplicatas na projeção, papel de uma superchave mantida, igualdade por pertinência e contraste com multiconjuntos de valores usados em agregação. As inferências são explicitadas e os dados do exemplo são autorais, não nulos, com chave declarada. A revisão consultou as páginas relevantes do capítulo 2 completo; não se estende a explicação a SQL ou a estruturas físicas de armazenamento.",
+ "sintese_para_caderno": "Ordem de tuplas: irrelevante, pois as tuplas podem ser armazenadas em ordem arbitrária. Logo, a sequência de listagem não distingue uma relação de outra.\n\nProjeção: apaga colunas e as linhas duplicadas são removidas do resultado, porque relações são conjuntos. Consequência: a cardinalidade pode diminuir.\n\nIdentificação: K é superchave quando os valores de K bastam para identificar uma tupla única; vale por valores de atributos, não por posição na listagem.\n\nMulticonjunto é um conjunto com duplicatas; aparece nas agregações, que operam sobre os valores de uma coluna. Não é o regime do resultado de uma projeção.",
+ "explicacao_encadeada": "O ponto de partida é o slide sobre relações não ordenadas: a ordem das tuplas é irrelevante e elas podem ser armazenadas em ordem arbitrária. Se o mesmo conjunto de tuplas pode aparecer em qualquer sequência, a sequência não pode ser o dado que diferencia duas relações. Essa conclusão é leitura direta de 'irrelevant'; o slide não formaliza a igualdade de relações.\n\nA semântica de conjunto reaparece na projeção. Projetar é apagar colunas; ao fazê-lo, tuplas antes distintas podem ficar com os mesmos valores nas colunas restantes. O slide trata esse caso como consequência da natureza da relação, não como opção: as linhas duplicadas são removidas do resultado porque relações são conjuntos. Cadeia: colunas apagadas, linhas possivelmente iguais, remoção por semântica de conjunto, cardinalidade menor quando houver colapso de tuplas. A remoção é afirmada explicitamente só para a projeção.\n\nFalta separar o que identifica uma tupla do que se perde ao descartar atributos. O slide de chaves define que K é superchave se seus valores bastam para identificar uma tupla única, e que é chave candidata se for mínima. Dedução desta lousa, combinando os dois slides: se a lista da projeção contém uma superchave, tuplas distintas continuam distintas e nada colapsa; se não contém, pode haver colapso. A identificação depende, assim, de valores e de quais atributos permanecem, nunca da posição.\n\nO multiconjunto fornece o contraste. O slide de agregação diz que as funções operam sobre o multiconjunto (multiset: conjunto com duplicatas) de valores de uma coluna, de modo que a repetição faz parte do objeto sobre o qual a função atua. As tuplas de uma relação, porém, formam um conjunto; já os valores de uma coluna podem repetir-se, e a agregação os recebe com suas repetições. O slide lista avg, min, max, sum e count; count é descrito como número de valores. Isso permite conferir o exemplo não nulo abaixo, sem afirmar que todas as funções mudem de resultado quando uma repetição é acrescentada.\n\nComo o resultado de cada operação algébrica é uma relação, as operações se compõem: o argumento de uma projeção pode ser uma expressão, como a seleção por departamento seguida da projeção do nome. Dedução: cada etapa intermediária também é uma relação, logo um conjunto sem ordem relevante. Procedimento de leitura: (1) ver quais atributos sobrevivem à projeção; (2) checar se entre eles há superchave, para saber se pode haver colapso; (3) distinguir projeção, que produz conjunto, de agregação, que opera sobre multiconjunto de valores de coluna; (4) nunca usar a ordem de listagem como critério.",
+ "exemplo_resolvido": "Dados autorais e não nulos, com ID declarado como chave candidata: docente(ID, nome, depto) com as tuplas (10, Ana, Física), (20, Beto, Música) e (30, Carla, Física). Uma listagem as apresenta na ordem 10, 20, 30; outra, na ordem 30, 10, 20. Passo 1: as duas contêm as mesmas três tuplas, mudando só a sequência. Como a ordem das tuplas é irrelevante, a sequência não justifica tratá-las como relações distintas; para sustentar diferença de conteúdo seria preciso apontar uma tupla presente em uma relação e ausente na outra. Isso inclui inserção ou remoção de uma tupla, não apenas troca de valores.\n\nPasso 2: projete sobre depto. Apagadas as colunas ID e nome, restam (Física), (Música) e (Física). Como relações são conjuntos, a linha repetida é removida e o resultado é {(Física), (Música)}: a cardinalidade caiu de 3 para 2.\n\nPasso 3: avalie o que o resultado ainda informa. Pela hipótese declarada, ID é chave candidata de docente e seus valores identificam cada tupla. A projeção descartou ID, então Ana e Carla não são mais distinguíveis no resultado. A linha (Física) responde quais departamentos têm docentes, não quantos docentes há em Física; quem precisa dessa contagem não deve contar as linhas da projeção.\n\nPasso 4: compare com a agregação. A coluna depto de docente, tomada como multiconjunto de valores, é (Física, Música, Física): 3 valores. Uma função que conte valores dessa coluna parte, portanto, de 3, enquanto a projeção tem 2 linhas. Consequência: a mesma pergunta 'quantos?' tem respostas diferentes conforme o objeto contado, e isso deve ser definido antes do cálculo. O capítulo contém notação de agregação e agrupamento; ela é dispensável para esta comparação e não é desenvolvida aqui.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que duas listagens são relações diferentes porque as mesmas tuplas aparecem em sequência diferente, ou comparar relações linha a linha por posição. Contraexemplo: {(10, Ana, Física), (20, Beto, Música)} listado em ordens opostas é o mesmo conjunto de tuplas, e a fonte declara a ordem irrelevante. Condição que muda a decisão: há diferença quando uma tupla pertence a um dos conjuntos e não ao outro. Substituir (20, Beto, Música) por (20, Beto, Física), inserir uma nova tupla ou remover uma existente pode mudar o conteúdo. Trocar apenas a posição de tuplas já presentes não muda sua pertinência.\n\nErro vizinho: supor que a projeção sempre reduz o número de linhas. O slide diz que linhas duplicadas são removidas; se há duplicatas depende dos dados e dos atributos mantidos. Contraexemplo: projetar docente sobre (ID, depto) mantém as 3 linhas, pois ID é superchave e tuplas distintas continuam distintas. Condição que muda a decisão: se a lista projetada inclui superchave, nada colapsa; a ausência de uma superchave mantida apenas permite colapso. Ele ocorre quando duas tuplas distintas coincidem em todos os atributos retidos; na projeção somente de depto, isso acontece com as duas ocorrências de Física.",
+ "lacunas": [
+  "Ordenação solicitada por SQL, índices, planos físicos e distinções detalhadas de armazenamento ficam fora desta lousa.",
+  "Igualdade pelo mesmo conjunto de tuplas e o teste por diferença são inferências da semântica de conjuntos, identificadas como tal; não se afirma que a fonte forneça uma definição formal completa.",
+  "A fonte contém união, interseção e diferença. Não se deve confundir uma omissão da seleção inicial de trechos com ausência desses tópicos na biblioteca.",
+  "Agregações com null ou entrada vazia não são avaliadas no exemplo; os valores usados são não nulos.",
+  "A irrelevância da ordem foi afirmada para tuplas. Compatibilidade de atributos/domínios exige alinhamento de esquema e não autoriza trocar colunas arbitrariamente."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-03-01",
+   "TI14-03-02",
+   "TI14-03-03",
+   "TI14-03-04",
+   "TI14-03-05",
+   "TI14-03-06",
+   "TI14-03-07",
+   "TI14-03-08",
+   "TI14-03-09",
+   "TI14-03-10"
+  ],
+  "pre_requisitos": [
+   "TI14-01"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Ordem de tuplas: irrelevante, pois as tuplas podem ser armazenadas em ordem arbitrária. Logo, a sequência de listagem não distingue uma relação de outra."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Projeção: apaga colunas e as linhas duplicadas são removidas do resultado, porque relações são conjuntos. Consequência: a cardinalidade pode diminuir."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Identificação: K é superchave quando os valores de K bastam para identificar uma tupla única; vale por valores de atributos, não por posição na listagem."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "Multiconjunto é um conjunto com duplicatas; aparece nas agregações, que operam sobre os valores de uma coluna. Não é o regime do resultado de uma projeção."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "O ponto de partida é o slide sobre relações não ordenadas: a ordem das tuplas é irrelevante e elas podem ser armazenadas em ordem arbitrária. Se o mesmo conjunto de tuplas pode apa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A semântica de conjunto reaparece na projeção. Projetar é apagar colunas; ao fazê-lo, tuplas antes distintas podem ficar com os mesmos valores nas colunas restantes. O slide trata "
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Falta separar o que identifica uma tupla do que se perde ao descartar atributos. O slide de chaves define que K é superchave se seus valores bastam para identificar uma tupla única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Falta separar o que identifica uma tupla do que se perde ao descartar atributos. O slide de chaves define que K é superchave se seus valores bastam para identificar uma tupla única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "O multiconjunto fornece o contraste. O slide de agregação diz que as funções operam sobre o multiconjunto (multiset: conjunto com duplicatas) de valores de uma coluna, de modo que "
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 15; marcador impresso 2.16. Página conferida na extração local integral.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "Como o resultado de cada operação algébrica é uma relação, as operações se compõem: o argumento de uma projeção pode ser uma expressão, como a seleção por departamento seguida da p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Como o resultado de cada operação algébrica é uma relação, as operações se compõem: o argumento de uma projeção pode ser uma expressão, como a seleção por departamento seguida da p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como o resultado de cada operação algébrica é uma relação, as operações se compõem: o argumento de uma projeção pode ser uma expressão, como a seleção por departamento seguida da p"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Dados autorais e não nulos, com ID declarado como chave candidata: docente(ID, nome, depto) com as tuplas (10, Ana, Física), (20, Beto, Música) e (30, Carla, Física). Uma listagem "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Dados autorais e não nulos, com ID declarado como chave candidata: docente(ID, nome, depto) com as tuplas (10, Ana, Física), (20, Beto, Música) e (30, Carla, Física). Uma listagem "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 2: projete sobre depto. Apagadas as colunas ID e nome, restam (Física), (Música) e (Física). Como relações são conjuntos, a linha repetida é removida e o resultado é {(Física"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Passo 3: avalie o que o resultado ainda informa. Pela hipótese declarada, ID é chave candidata de docente e seus valores identificam cada tupla. A projeção descartou ID, então Ana "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 3: avalie o que o resultado ainda informa. Pela hipótese declarada, ID é chave candidata de docente e seus valores identificam cada tupla. A projeção descartou ID, então Ana "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "Passo 4: compare com a agregação. A coluna depto de docente, tomada como multiconjunto de valores, é (Física, Música, Física): 3 valores. Uma função que conte valores dessa coluna "
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Erro comum: concluir que duas listagens são relações diferentes porque as mesmas tuplas aparecem em sequência diferente, ou comparar relações linha a linha por posição. Contraexemp"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Erro comum: concluir que duas listagens são relações diferentes porque as mesmas tuplas aparecem em sequência diferente, ou comparar relações linha a linha por posição. Contraexemp"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Erro vizinho: supor que a projeção sempre reduz o número de linhas. O slide diz que linhas duplicadas são removidas; se há duplicatas depende dos dados e dos atributos mantidos. Co"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Erro vizinho: supor que a projeção sempre reduz o número de linhas. O slide diz que linhas duplicadas são removidas; se há duplicatas depende dos dados e dos atributos mantidos. Co"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

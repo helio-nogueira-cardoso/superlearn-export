@@ -1,0 +1,446 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-04-04",
+ "titulo": "Descrição de APIs com OpenAPI",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Entender o que a OpenAPI Specification (OAS) 3.1.0 descreve, como o documento se estrutura e quais distinções (campos obrigatórios, path templating, versões, extensões, filtragem de segurança) uma prova pode explorar.",
+ "escopo_coberto": "Sustentado pelas fontes: finalidade da OAS, definição de documento OpenAPI, formato, versionamento, path templating, parâmetros, extensões, filtragem de segurança, abordagem contrato-primeiro e relação com o estilo REST (fonte da Microsoft). Não coberto: objetos Responses, Components e Security em detalhe, outras versões da OAS, ferramentas específicas além de menções genéricas e padrões de questões da Vunesp.",
+ "sintese_para_caderno": "Regra: a OpenAPI Specification (OAS) define uma interface padrão, independente de linguagem, para APIs HTTP, e por isso humanos e máquinas entendem o serviço sem acesso ao código-fonte. API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações. HTTP: as fontes só trazem a expansão (Hypertext Transfer Protocol), tirada de uma referência ao registro de esquemas de autenticação; não definem o protocolo.\n\nDocumento OpenAPI: o documento deve conter ao menos um dos campos paths, components ou webhooks; cada campo, isoladamente, não é exigido, mas a ausência de todos é inválida. Pode ser representado em JSON (JavaScript Object Notation) ou YAML, sigla sem expansão nas fontes, com raiz recomendada openapi.json ou openapi.yaml.\n\nCampos obrigatórios (regra distinta da anterior): openapi e info. O campo openapi serve para as ferramentas interpretarem o documento; info fornece metadados sobre a API.\n\nConfusão clássica: o campo openapi traz a versão da OAS e não se relaciona com info.version, que é outra informação do documento.\n\nAbordagem contrato-primeiro: o OpenAPI prioriza o contrato, e não a implementação, porque a interface é projetada antes do código.\n\nQuadro de memorização: openapi = versão da OAS usada; info = metadados da API; major.minor = conjunto de recursos; .patch = correções e esclarecimentos, sem mudar o conjunto de recursos; extensões = campos iniciados por x-, porque o objeto pode ser estendido.",
+ "explicacao_encadeada": "A OpenAPI descreve a interface de uma API Web, então vale partir do estilo descrito. REST (Representational State Transfer) é um estilo arquitetônico para sistemas hipermídia distribuídos. Numa API REST, o URI (Uniform Resource Identifier) é o identificador que representa e identifica exclusivamente cada recurso (qualquer objeto, dado ou serviço que o cliente pode acessar), como https://api.contoso.com/orders/1. A Iniciativa OpenAPI foi criada por um consórcio do setor para padronizar as descrições da API REST entre fornecedores, e a especificação se chamava Swagger antes de ser renomeada para OAS.\n\nNo documento, o path templating usa expressões entre chaves para marcar um trecho do caminho como substituível. Cada expressão deve corresponder a um parâmetro de caminho declarado no Path Item ou em suas operações; a exceção é o Path Item vazio, por exemplo por restrições de ACL (Access Control List), sigla que nas fontes só tem a expansão, sem definição própria, caso em que o parâmetro não é exigido. Um parâmetro deve ter schema ou content, mas não os dois. O sentido de MUST, SHALL, SHOULD e MAY vem da BCP 14, referência que os trechos não explicam; o glossário do NIST só traz as expansões Best Current Practice e Business Continuity Plan para BCP. A especificação diz que essas palavras valem assim apenas quando escritas em maiúsculas. Como exemplo de rota parametrizada, a fonte da Microsoft cita que muitas estruturas de API Web podem rotear solicitações com base em caminhos de URI parametrizados, como /customers/{id}.\n\nO filtro de segurança traz uma distinção cobrável: o objeto Paths pode estar presente e vazio, e o Path Item também. Com o Path Item vazio, o leitor sabe que o caminho existe, mas não vê operações nem parâmetros; isso difere de ocultar o caminho do objeto Paths. A razão é permitir uma camada adicional de controle de acesso à documentação, embora o controle em si fique fora da especificação.\n\nQuanto a versões, a parte major.minor designa o conjunto de recursos da OAS, e o patch corrige erros: as ferramentas não devem distinguir 3.1.0 de 3.1.1. Os nomes de campos diferenciam maiúsculas de minúsculas, e extensões devem começar com x-.",
+ "exemplo_resolvido": "Situação autoral: a equipe de um tribunal fictício vai publicar a consulta de movimentações de um processo e adota o contrato-primeiro, escrevendo antes o arquivo openapi.yaml e só depois o código. O contrato recebe o campo openapi, obrigatório, e o campo info, também obrigatório, além de paths.\n\nRaciocínio: o caminho fica /processos/{id}/movimentacoes, no padrão coleção/item/coleção, e não /obter-movimentacoes, pois os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal. Como {id} está entre chaves, declara-se um parâmetro com in: path, required: true e schema do tipo string, como no exemplo da especificação para username. Se o autor esquecesse o parâmetro, violaria a regra de que cada expressão do caminho deve corresponder a um parâmetro.\n\nConsequência: com o contrato válido, ferramentas geram documentação, servidores e clientes em várias linguagens, e o consumidor interage com pouca lógica de implementação. Ponto de atenção: o OAS traz diretrizes opinativas, vantajosas para interoperabilidade, e o autor deve garantir a conformidade do design.\n\nQuestão de fixação: segundo a OAS 3.1.0, o campo openapi de um documento (A) informa a versão da API publicada; (B) traz a versão da OAS usada e não se relaciona com info.version; (C) é opcional; (D) é ignorado pelas ferramentas; (E) aceita apenas versões patch. Gabarito: B, pois o campo é REQUIRED e seu valor é a versão da OAS que o documento usa. A está errada porque confunde o campo com info.version, que não tem relação com ele. C está errada porque o campo é REQUIRED. D está errada porque a especificação diz que o campo SHOULD (deve, em sentido recomendado) ser usado pelas ferramentas para interpretar o documento. E está errada porque o campo traz o número de versão da OAS usada, não apenas a parte patch.\n\nEstudo de caso discursivo: usuários sem permissão devem saber que o caminho /sigilosos existe, mas não ver suas operações. Resposta-modelo: manter o Path Item presente e vazio; o leitor saberá que o caminho existe, sem ver operações; ocultar o caminho do objeto Paths não atende, pois elimina a ciência da existência; o controle de acesso depende de bibliotecas, não da especificação.",
+ "erro_comum_e_contraexemplo": "Erro: supor que, por o documento OpenAPI poder ser JSON ou YAML, as requisições e respostas da API também precisem sê-lo. Contraexemplo: a especificação lista media types como text/plain; charset=utf-8. A condição que muda a decisão é distinguir o documento de descrição (JSON ou YAML) do conteúdo trafegado pela API.\n\nErro: tratar Path Item vazio e caminho ausente do objeto Paths como equivalentes. Contraexemplo: com o Path Item vazio, o leitor sabe que o caminho existe; removido, não sabe. A condição é o que o provedor quer revelar: a especificação permite controlar finamente o que o leitor pode ver.\n\nErro: achar que só mudanças patch podem ser compatíveis e que minor nunca quebra nada. Contraexemplo: a especificação admite que, ocasionalmente, mudanças não retrocompatíveis ocorram em versões minor, com impacto considerado baixo. A condição é o nível da versão: patch trata de erros e esclarecimentos; minor pode alterar o conjunto de recursos.",
+ "lacunas": [
+  "YAML: nenhuma fonte fornecida expande a sigla; ela só aparece como formato do documento.",
+  "HTTP: as fontes trazem apenas a expansão (Hypertext Transfer Protocol), vinda de uma referência ao registro de esquemas de autenticação; não há definição própria do protocolo.",
+  "JSON: as fontes trazem apenas a expansão (JavaScript Object Notation), sem definição própria do formato.",
+  "ACL: as fontes trazem apenas a expansão (Access Control List), sem definição própria.",
+  "BCP 14: a especificação a cita para o sentido de MUST, SHALL, SHOULD e MAY, mas os trechos não a explicam; o glossário do NIST só lista as expansões Best Current Practice e Business Continuity Plan para BCP, sem definição.",
+  "Objetos Responses, Components e Security Requirement não são detalhados nos trechos.",
+  "Modelo de Maturidade Richardson e HATEOAS aparecem nas fontes, mas não foram desenvolvidos nesta lousa.",
+  "Não há trecho sobre padrões de questão da Vunesp; as questões são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "OpenAPI 3.1.0 em um mapa",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"OpenAPI (OAS) 3.1.0\"))\n    n1[\"Finalidade\"]\n      n2[\"Interface padrão para APIs HTTP\"]\n      n3[\"Independente de linguagem\"]\n      n4[\"Contrato-primeiro\"]\n    n5[\"Documento\"]\n      n6[\"openapi e info obrigatórios\"]\n      n7[\"Ao menos um: paths, components ou webhooks\"]\n      n8[\"JSON ou YAML\"]\n    n9[\"Path templating\"]\n      n10[\"Chaves {}\"]\n      n11[\"Parâmetro correspondente\"]\n      n12[\"Exceção: Path Item vazio\"]\n    n13[\"Filtro de segurança\"]\n      n14[\"Paths vazio\"]\n      n15[\"Path Item vazio\"]\n      n16[\"Existência visível\"]\n    n17[\"Versões e extensões\"]\n      n18[\"major.minor = recursos\"]\n      n19[\"patch = correções\"]\n      n20[\"Extensões com x-\"]",
+   "como_desenhar": "Escreva OpenAPI (OAS) 3.1.0 no centro e trace cinco ramos. Em cada ramo, anote os três itens curtos listados.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The OpenAPI Specification (OAS) defines a standard, language-agnostic interface to HTTP APIs which allows both humans and computers to discover and understand the capabilities of the service without access to source code",
+   "alegacao_sustentada": "define uma interface padrão, independente de linguagem, para APIs HTTP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 101457–101586. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP) Authentication Scheme Registry.",
+   "alegacao_sustentada": "HTTP: as fontes só trazem a expansão (Hypertext Transfer Protocol)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The OpenAPI document MUST contain at least one paths field, a components field or a webhooks field.",
+   "alegacao_sustentada": "deve conter ao menos um dos campos paths, components ou webhooks"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "An OpenAPI document that conforms to the OpenAPI Specification is itself a JSON object, which may be represented either in JSON or YAML format.",
+   "alegacao_sustentada": "Pode ser representado em JSON (JavaScript Object Notation) ou YAML"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 103728–103826. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "JavaScript Object Notation (JSON) Pointer.",
+   "alegacao_sustentada": "JSON (JavaScript Object Notation)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "It is RECOMMENDED that the root OpenAPI document be named: openapi.json or openapi.yaml.",
+   "alegacao_sustentada": "raiz recomendada openapi.json ou openapi.yaml"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "The openapi field SHOULD be used by tooling to interpret the OpenAPI document.",
+   "alegacao_sustentada": "campo openapi serve para as ferramentas interpretarem o documento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. Provides metadata about the API.",
+   "alegacao_sustentada": "info fornece metadados sobre a API"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is not related to the API info.version string.",
+   "alegacao_sustentada": "não se relaciona com info.version"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 48300–49667. Numeração impressa não presumida.",
+   "evidencia_literal": "O OpenAPI promove uma abordagem que prioriza o contrato, e não a implementação.",
+   "alegacao_sustentada": "o OpenAPI prioriza o contrato, e não a implementação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": ".patch versions address errors in, or provide clarifications to, this document, not the feature set.",
+   "alegacao_sustentada": ".patch = correções e esclarecimentos, sem mudar o conjunto de recursos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 98700–101300. Numeração impressa não presumida.",
+   "evidencia_literal": "The field name MUST begin with x-, for example, x-internal-id.",
+   "alegacao_sustentada": "campos iniciados por x-"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T35:rest",
+   "localizador": "Extração textual; caracteres 0–424. Passagem que expande a sigla REST.",
+   "evidencia_literal": "Representational State Transfer (REST) architectural style for distributed hypermedia systems",
+   "alegacao_sustentada": "REST (Representational State Transfer) é um estilo arquitetônico para sistemas hipermídia distribuídos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "o URI (Uniform Resource Identifier) é o identificador que representa e identifica exclusivamente cada recurso (qualquer objeto, dado ou serviço que o cliente pode acessar)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "rso é representado por um URI que identifica exclusivamente esse recurso.",
+   "alegacao_sustentada": "identifica exclusivamente cada recurso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "A Iniciativa OpenAPI foi criada por um consórcio do setor para padronizar as descrições da API REST entre fornecedores.",
+   "alegacao_sustentada": "criada por um consórcio do setor para padronizar as descrições da API REST entre fornecedores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Path templating refers to the usage of template expressions, delimited by curly braces ({}), to mark a section of a URL path as replaceable using path parameters.",
+   "alegacao_sustentada": "o path templating usa expressões entre chaves para marcar um trecho do caminho como substituível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each template expression in the path MUST correspond to a path parameter that is included in the Path Item itself",
+   "alegacao_sustentada": "Cada expressão deve corresponder a um parâmetro de caminho declarado no Path Item ou em suas operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "An exception is if the path item is empty, for example due to ACL constraints, matching path parameters are not required.",
+   "alegacao_sustentada": "a exceção é o Path Item vazio, por exemplo por restrições de ACL"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 22229–22298. Passagem que expande a sigla ACL.",
+   "evidencia_literal": "The Paths MAY be empty, due to Access Control List (ACL) constraints.",
+   "alegacao_sustentada": "restrições de ACL (Access Control List)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "A parameter MUST contain either a schema property, or a content property, but not both.",
+   "alegacao_sustentada": "Um parâmetro deve ter schema ou content, mas não os dois"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.",
+   "alegacao_sustentada": "vem da BCP 14, referência que os trechos não explicam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 3999–4053. Passagem que expande a sigla BCP.",
+   "evidencia_literal": "BCP — Best Current Practice; Business Continuity Plan.",
+   "alegacao_sustentada": "o glossário do NIST só traz as expansões Best Current Practice e Business Continuity Plan para BCP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.",
+   "alegacao_sustentada": "essas palavras valem assim apenas quando escritas em maiúsculas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Além disso, muitas estruturas de API Web podem rotear solicitações com base em caminhos de URI parametrizados",
+   "alegacao_sustentada": "muitas estruturas de API Web podem rotear solicitações com base em caminhos de URI parametrizados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 98700–101300. Numeração impressa não presumida.",
+   "evidencia_literal": "The Path Item Object MAY be empty. In this case, the viewer will be aware that the path exists, but will not be able to see any of its operations or parameters.",
+   "alegacao_sustentada": "o leitor sabe que o caminho existe, mas não vê operações nem parâmetros"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 98700–101300. Numeração impressa não presumida.",
+   "evidencia_literal": "The reasoning is to allow an additional layer of access control over the documentation.",
+   "alegacao_sustentada": "permitir uma camada adicional de controle de acesso à documentação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The patch version SHOULD NOT be considered by tooling, making no distinction between 3.1.0 and 3.1.1 for example.",
+   "alegacao_sustentada": "as ferramentas não devem distinguir 3.1.0 de 3.1.1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All field names in the specification are case sensitive.",
+   "alegacao_sustentada": "Os nomes de campos diferenciam maiúsculas de minúsculas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Contrato-primeiro significa que você projeta o contrato de API (a interface) primeiro e, em seguida, escreve o código que implementa o contrato.",
+   "alegacao_sustentada": "adota o contrato-primeiro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. This string MUST be the version number of the OpenAPI Specification that the OpenAPI document uses.",
+   "alegacao_sustentada": "o campo openapi, obrigatório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. Provides metadata about the API.",
+   "alegacao_sustentada": "o campo info, também obrigatório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal.",
+   "alegacao_sustentada": "os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "name: username in: path description: username to fetch required: true schema: type: string",
+   "alegacao_sustentada": "schema do tipo string, como no exemplo da especificação para username"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Each template expression in the path MUST correspond to a path parameter that is included in the Path Item itself",
+   "alegacao_sustentada": "cada expressão do caminho deve corresponder a um parâmetro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "An OpenAPI definition can then be used by documentation generation tools to display the API, code generation tools to generate servers and clients in various programming languages, testing tools",
+   "alegacao_sustentada": "ferramentas geram documentação, servidores e clientes em várias linguagens"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 48300–49667. Numeração impressa não presumida.",
+   "evidencia_literal": "As diretrizes são vantajosas para interoperabilidade, mas exigem que você garanta que seu design esteja em conformidade com as especificações.",
+   "alegacao_sustentada": "vantajosas para interoperabilidade, e o autor deve garantir a conformidade do design"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. This string MUST be the version number of the OpenAPI Specification that the OpenAPI document uses.",
+   "alegacao_sustentada": "Gabarito: B, pois o campo é REQUIRED e seu valor é a versão da OAS que o documento usa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is not related to the API info.version string.",
+   "alegacao_sustentada": "A está errada porque confunde o campo com info.version, que não tem relação com ele"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. This string MUST be the version number of the OpenAPI Specification that the OpenAPI document uses.",
+   "alegacao_sustentada": "C está errada porque o campo é REQUIRED"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "The openapi field SHOULD be used by tooling to interpret the OpenAPI document.",
+   "alegacao_sustentada": "D está errada porque a especificação diz que o campo SHOULD (deve, em sentido recomendado) ser usado pelas ferramentas para interpretar o documento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "REQUIRED. This string MUST be the version number of the OpenAPI Specification that the OpenAPI document uses.",
+   "alegacao_sustentada": "E está errada porque o campo traz o número de versão da OAS usada, não apenas a parte patch"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 98700–101300. Numeração impressa não presumida.",
+   "evidencia_literal": "While not part of the specification itself, certain libraries MAY choose to allow access to parts of the documentation based on some form of authentication/authorization.",
+   "alegacao_sustentada": "o controle de acesso depende de bibliotecas, não da especificação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "the API request and response bodies and other content are not required to be JSON or YAML.",
+   "alegacao_sustentada": "as requisições e respostas da API também precisem sê-lo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "text/plain; charset=utf-8 application/json application/vnd.github+json",
+   "alegacao_sustentada": "a especificação lista media types como text/plain; charset=utf-8"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 98700–101300. Numeração impressa não presumida.",
+   "evidencia_literal": "This allows the documentation provider to finely control what the viewer can see.",
+   "alegacao_sustentada": "a especificação permite controlar finamente o que o leitor pode ver"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Occasionally, non-backwards compatible changes may be made in minor versions of the OAS where impact is believed to be low relative to the benefit provided.",
+   "alegacao_sustentada": "mudanças não retrocompatíveis ocorram em versões minor"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

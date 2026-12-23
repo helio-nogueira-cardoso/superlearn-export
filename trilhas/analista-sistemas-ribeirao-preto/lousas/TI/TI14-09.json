@@ -1,0 +1,367 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09",
+ "titulo": "União, interseção e diferença",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Aplicar união, interseção e diferença a duas relações: verificar a compatibilidade dos operandos, calcular o resultado como conjunto de tuplas e escolher a ordem dos operandos conforme a pergunta.",
+ "escopo_coberto": "Definições de união, interseção e diferença e compatibilidade de aridade/domínios nos slides do capítulo 2. A lousa acrescenta derivações matemáticas explicitadas da semântica de conjuntos: idempotência, vazio, comutatividade, associatividade, contagem e interseção por diferenças. Essas derivações são demonstradas por pertencimento; não são atribuídas como enunciados literais dos slides. Exemplos e cálculos usam relações finitas, compatíveis e valores não nulos. SQL e nulidade ficam fora do escopo.",
+ "sintese_para_caderno": "Validade: r ∪ s, r ∩ s e r − s só são formadas quando r e s têm a mesma aridade e domínios compatíveis, coluna a coluna. Confira isso antes de calcular qualquer tupla.\n\nLeitura: a união combina duas relações; a interseção mantém as tuplas presentes nas duas; a diferença r − s mantém as tuplas de r que não estão em s.\n\nResultado: é uma relação, e relações são conjuntos; por inferência da regra da projeção, uma tupla não se repete no resultado e a ordem das tuplas não importa.\n\nOrientação: na fonte, a expressão com Fall 2017 à esquerda e Spring 2018 à direita encontra os cursos de Fall 2017 que não aparecem em Spring 2018; a ordem inversa faria a pergunta oposta.\n\nLimite: nas fontes usadas, o valor nulo aparece apenas como causa de complicações; as regras abaixo que não são enunciadas literalmente são deduzidas da semântica de conjuntos, com justificativa explícita.",
+ "explicacao_encadeada": "As três operações pertencem à álgebra relacional, cujas operações recebem uma ou duas relações e devolvem uma nova relação. Como o resultado é uma relação, ele pode servir de operando a outra operação, e é assim que expressões maiores se formam. União e diferença constam dos seis operadores básicos listados; a interseção é apresentada em slide próprio, sem que as fontes a relacionem às demais.\n\nO primeiro passo do procedimento é verificar a compatibilidade, porque dela depende a validade da expressão. Para a união, as fontes impõem mesma aridade e domínios compatíveis, ilustrados assim: a segunda coluna de r trata do mesmo tipo de valores que a segunda coluna de s. Interseção e diferença repetem a exigência, e a diferença diz expressamente que deve ser tomada entre relações compatíveis. Como domínio é o conjunto de valores permitidos de um atributo, o mesmo número de colunas, sozinho, não basta: é preciso comparar o tipo de valores posição a posição.\n\nO segundo passo é obter operandos com o mesmo esquema, e a fonte faz isso com seleção e projeção: a seleção devolve tuplas que satisfazem um predicado, e a projeção apaga as colunas não listadas e elimina linhas repetidas, porque relações são conjuntos. Projetar course_id depois de selecionar semestre e ano deixa os dois lados com uma coluna. A atribuição permite guardar subexpressões em variáveis temporárias antes da operação final. Por composição, a verificação recai sobre as relações produzidas pelas subexpressões, não sobre as tabelas originais; isso é inferência, não enunciado à parte.\n\nO terceiro passo é fixar a orientação. A diferença é definida como as tuplas que estão em uma relação mas não em outra; leia o operando da esquerda como a relação de partida e o da direita como o filtro de exclusão. Na prática, escreva primeiro a frase em português com 'mas não' e só depois posicione cada operando. A comutatividade de união e interseção será deduzida abaixo por pertencimento, sem atribuí-la como citação literal desses trechos. Para a diferença, a pergunta 'em Fall 2017 mas não em Spring 2018' não é a pergunta inversa, e o exemplo resolvido mostra resultados distintos.\n\nDerivação por pertencimento: uma tupla entra em r ∪ s quando está em r ou em s; entra em r ∩ s quando está em ambos. Trocar a ordem das duas condições não altera sua verdade, logo união e interseção são comutativas. Agrupar três condições de modo diferente também não altera o “ou” nem o “e”, justificando associatividade para relações compatíveis. Repetir a mesma condição nada acrescenta: r ∪ r = r e r ∩ r = r (idempotência). Com a relação vazia de esquema compatível, r ∪ ∅ = r, r ∩ ∅ = ∅, r − ∅ = r e ∅ − r = ∅. São consequências da interpretação como conjuntos, não regras adicionais transcritas dos slides.\n\nTambém por pertencimento, r ∩ s = r − (r − s): uma tupla de r sobrevive à diferença externa exatamente quando não está entre as tuplas de r ausentes de s, isto é, quando também está em s. Para relações finitas, somar |r| e |s| conta duas vezes as tuplas da interseção; retirar uma dessas cópias dá |r ∪ s| = |r| + |s| − |r ∩ s|. Pela mesma separação, |r − s| = |r| − |r ∩ s|. No exemplo abaixo, 3 + 2 − 1 = 4 tuplas na união e 3 − 1 = 2 na diferença. Essas fórmulas contam tuplas distintas, sob semântica de conjuntos; não devem ser transferidas automaticamente para operações SQL com multiplicidades.",
+ "exemplo_resolvido": "Hipóteses (dados inventados para esta lousa, não retirados do PDF): relações são conjuntos, valores são não nulos e nenhuma chave é suposta, pois uma amostra não prova chave. Sejam F a projeção de course_id sobre as seções de Fall 2017 e S a projeção de course_id sobre as seções de Spring 2018, ambas com o esquema (course_id). Na instância hipotética, F = {CS-101, CS-347, PHY-101} e S = {CS-101, MU-199}.\n\nPasso 1, compatibilidade: F e S têm uma coluna cada, logo a mesma aridade, e ambas guardam códigos de curso, logo domínios compatíveis. Portanto união, interseção e diferença são válidas entre elas.\n\nPasso 2, cálculo: a união F ∪ S = {CS-101, CS-347, PHY-101, MU-199}, com CS-101 uma só vez; a interseção F ∩ S = {CS-101}; a diferença F − S = {CS-347, PHY-101}, pois CS-101 está em S; a diferença S − F = {MU-199}. Conferência: toda tupla de F − S está em F e fora de S.\n\nPasso 3, decisão e consequência: para listar os cursos de Fall 2017 que não aparecem em Spring 2018, a expressão é F − S, com 2 tuplas. Usar S − F devolveria só MU-199 e responderia a outra pergunta. A consequência prática é que a ordem escolhida define quais cursos entram na lista.",
+ "erro_comum_e_contraexemplo": "Erro 1: tratar a diferença como simétrica, ou escrever S − F quando a pergunta pede F − S. Contraexemplo, com as hipóteses do exemplo resolvido: F − S = {CS-347, PHY-101}, mas S − F = {MU-199}; os resultados diferem até no número de tuplas.\n\nCondição que muda a decisão: se F e S fossem o mesmo conjunto, nenhuma tupla estaria em uma e fora da outra, e as duas ordens dariam o mesmo resultado, sem tuplas. Uma instância assim esconderia o erro: acertar em uma instância não demonstra uma identidade geral, pois a fonte só chama consultas de equivalentes quando dão o mesmo resultado em qualquer instância admissível aos esquemas e às restrições assumidos.\n\nErro 2: achar que a mesma aridade basta. Seja C a projeção de year sobre as seções de Fall 2017, com uma coluna de números (hipótese). F e C têm aridade 1, mas F ∪ C não é válida, pois o domínio de course_id e o de year não são compatíveis. Renomear C apenas dá novo nome ao resultado da expressão e não troca seus valores; a decisão só muda se a coluna de C passar a guardar o mesmo tipo de valores, como a projeção de course_id de outra seleção.",
+ "lacunas": [
+  "Comportamento SQL de multiplicidade e nulos não foi desenvolvido; as contas e identidades desta lousa usam conjuntos finitos e valores não nulos.",
+  "Os slides apresentam as operações; idempotência, vazio, fórmulas de contagem e identidades por diferenças foram derivados explicitamente por pertencimento nesta revisão, não citados como texto da fonte.",
+  "O esquema completo de section e as tuplas dos slides ilustrativos não foram usados; as instâncias apresentadas são autorais."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-09-01",
+   "TI14-09-02",
+   "TI14-09-03",
+   "TI14-09-04",
+   "TI14-09-05",
+   "TI14-09-06",
+   "TI14-09-07",
+   "TI14-09-08",
+   "TI14-09-09",
+   "TI14-09-10"
+  ],
+  "pre_requisitos": [
+   "TI14-01",
+   "TI14-03"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "só são formadas quando r e s têm a mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "domínios compatíveis, coluna a coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "attribute domains of r and s must be compatible",
+   "alegacao_sustentada": "têm a mesma aridade e domínios compatíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "attributes of r and s are compatible",
+   "alegacao_sustentada": "domínios compatíveis, coluna a coluna"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "The union operation allows us to combine two relations",
+   "alegacao_sustentada": "a união combina duas relações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "a interseção mantém as tuplas presentes nas duas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "mantém as tuplas de r que não estão em s"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das tuplas não importa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "encontra os cursos de Fall 2017 que não aparecem em Spring 2018",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o valor nulo aparece apenas como causa de complicações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.11.",
+   "evidencia_literal": "An algebraic language consisting of a set of operations that take one or\n                 two relations as input and produce a new relation as their result.",
+   "alegacao_sustentada": "recebem uma ou duas relações e devolvem uma nova relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "ele pode servir de operando a outra operação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a segunda coluna de r trata do mesmo tipo de valores que a segunda coluna de s",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "a diferença diz expressamente que deve ser tomada entre relações compatíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "domínio é o conjunto de valores permitidos de um atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção devolve tuplas que satisfazem um predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "a projeção apaga as colunas não listadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "elimina linhas repetidas, porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "A atribuição permite guardar subexpressões em variáveis temporárias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "Por composição, a verificação recai sobre as relações produzidas pelas subexpressões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "A diferença é definida como as tuplas que estão em uma relação mas não em outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "a pergunta 'em Fall 2017 mas não em Spring 2018' não é a pergunta inversa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Na instância hipotética, F = {CS-101, CS-347, PHY-101} e S = {CS-101, MU-199}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "nenhuma chave é suposta, pois uma amostra não prova chave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "F e S têm uma coluna cada, logo a mesma aridade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "attributes of r and s are compatible",
+   "alegacao_sustentada": "ambas guardam códigos de curso, logo domínios compatíveis"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "a união F ∪ S = {CS-101, CS-347, PHY-101, MU-199}, com CS-101 uma só vez",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "Example: Find the set of all courses taught in both the Fall 2017 and the\n                 Spring 2018 semesters.\n                      Õcourse_id (s […]",
+   "alegacao_sustentada": "a interseção F ∩ S = {CS-101}",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "a diferença F − S = {CS-347, PHY-101}, pois CS-101 está em S",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "a expressão é F − S, com 2 tuplas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "F − S = {CS-347, PHY-101}, mas S − F = {MU-199}"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "nenhuma tupla estaria em uma e fora da outra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "acertar em uma instância não demonstra uma identidade geral"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "F ∪ C não é válida, pois o domínio de course_id e o de year não são compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "Renomear C apenas dá novo nome ao resultado da expressão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "The union operation allows us to combine two relations",
+   "alegacao_sustentada": "uma tupla entra em r ∪ s quando está em r ou em s"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "entra em r ∩ s quando está em ambos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Também por pertencimento, r ∩ s = r − (r − s)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

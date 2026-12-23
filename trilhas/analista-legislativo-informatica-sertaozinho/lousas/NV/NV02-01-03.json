@@ -1,0 +1,286 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "NV02-01-03",
+ "titulo": "Docker Compose",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Explicar o modelo do Docker Compose (serviços, redes, volumes, configs e secrets), o arquivo compose.yaml, os comandos básicos e a confusão com docker container prune, para resolver questões de múltipla escolha sobre o tema.",
+ "escopo_coberto": "Os trechos sustentam: o que é o Compose, o modelo de aplicação, o arquivo e a mescla de vários arquivos, o projeto, os comandos up, down, logs e ps, a relação entre imagem, contêiner e volume, e o docker container prune com seus filtros. O edital cita 'conceitos de Docker, gerenciamento de imagens, containers e uso do docker-compose'. Os trechos não detalham a sintaxe completa do Compose file, o Compose Bridge nem Kubernetes ou Rancher.",
+ "sintese_para_caderno": "Regra: Docker Compose é uma ferramenta para definir e executar aplicações com vários contêineres. Porquê: um único arquivo de configuração no formato YAML (sigla que os trechos não expandem) descreve serviços, redes e volumes, e um comando cria e inicia tudo. Confusão cobrada: Compose Specification é a especificação formal; Docker Compose é a implementação dela.\n\nModelo: serviço é conceito abstrato (mesma imagem e configuração executada uma ou mais vezes); rede estabelece rota entre contêineres; volume guarda dado persistente; config é dado de configuração montado como arquivo; secret é config para dado sensível. Confusão cobrada: config × secret.\n\nArquivo: o caminho padrão é compose.yaml (preferido) ou compose.yml no diretório de trabalho. Exceção: docker-compose.yaml e docker-compose.yml valem por compatibilidade, mas, se ambos existirem, Compose prefere compose.yaml. Vários arquivos: atributos simples e mapas são sobrescritos pelo de maior ordem; listas são mescladas por acréscimo.\n\nComandos: docker compose up inicia os serviços e cria redes e volumes necessários; docker compose ps mostra o estado. Confusão cobrada: docker container prune, cuja descrição é \"Removes all stopped containers\", é um comando distinto dos subcomandos docker compose listados nos trechos. Pede confirmação, salvo com -f/--force.",
+ "explicacao_encadeada": "Os trechos dizem que se roda, em geral, um contêiner para cada parte da aplicação, como um para o backend e outro para o banco, e que cada um é iniciado, parado e substituído por conta própria. O Compose, por sua vez, reúne serviços, redes e volumes em um único arquivo de configuração no formato YAML (sigla que os trechos não expandem) e cria e inicia todos os serviços com um único comando.\n\nO termo serviço não equivale a contêiner: serviço é um conceito abstrato implementado ao rodar a mesma imagem e configuração uma ou mais vezes. Como imagens são imutáveis, dez contêineres de uma imagem partem exatamente dos mesmos arquivos. O que o contêiner grava vai para uma camada gravável própria e some com ele. Por isso o modelo tem volumes, que guardam dados persistentes fora do contêiner.\n\nO projeto é a implantação individual de uma especificação. Seu nome, definido pelo atributo name de nível superior, agrupa recursos e os isola de outras aplicações. Consequência: o mesmo compose.yaml pode ser implantado duas vezes na mesma infraestrutura, sem alterações, bastando passar um nome distinto. Para reutilizar partes do modelo, como uma aplicação mantida por outra equipe, usa-se include.\n\nHá limites a registrar. Docker Engine é uma tecnologia de contêineres de código aberto, com daemon dockerd, APIs e a CLI docker (CLI é sigla que os trechos não expandem). O Docker CLI é a interface pela qual se interage com as aplicações Compose por meio do comando docker compose e seus subcomandos. Jobs, para tarefas pontuais como migrações e backups, são experimentais, e jobs agendados exigem a extensão ligada no Docker Engine. Quanto ao prune, filtros com chaves diferentes combinam-se por E (AND) e filtros com a mesma chave por OU (OR). Por exemplo, --filter \"label=foo\" --filter \"until=24h\" remove contêineres com o label foo e criados há mais de 24 horas, enquanto --filter \"label=foo\" --filter \"label=bar\" remove os que têm foo ou bar.",
+ "exemplo_resolvido": "Situação: uma equipe tem um frontend web e um banco de dados. No compose.yaml, ela declara dois serviços, um web e um de banco, cada um com sua imagem, além de redes e de um volume para o banco.\n\nRaciocínio: se o banco gravasse só na camada gravável, remover o contêiner apagaria os dados. Por isso o dado vai para um volume persistente anexado ao serviço de banco. Os dois serviços conversam em uma rede isolada, e só o serviço web se conecta também a uma rede voltada ao exterior.\n\nConsequência: docker compose up inicia os dois serviços, cria as redes e volumes necessários e injeta config e secret. Depois, docker compose ps permite conferir o estado dos serviços. Se o arquivo for implantado de novo com outro nome de projeto, os recursos ficam isolados da primeira implantação.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que secret é só uma variável de ambiente. Contraexemplo: segundo o texto, \"Secrets are made available to services as files mounted into their containers\"; configs também são montados como arquivos. O que distingue secret de config é a natureza do dado: secret é \"a specific flavor of configuration data for sensitive data\". Os trechos não tratam de variáveis de ambiente.\n\nErro comum: achar que, ao mesclar arquivos, toda lista é substituída. Contraexemplo: só atributos simples e mapas são sobrescritos; listas são acrescentadas. A condição é o tipo do elemento e a ordem dos arquivos.\n\nErro comum: achar que prune com dois filtros exige sempre ambos. Contraexemplo: --filter \"label=foo\" --filter \"label=bar\" remove contêineres que têm foo ou bar, porque filtros com a mesma chave combinam-se por OU; já --filter \"label=foo\" --filter \"until=24h\" exige os dois, porque chaves diferentes combinam-se por E. A condição que muda o resultado é a chave dos filtros: diferentes (E) ou a mesma (OU).",
+ "lacunas": [
+  "Os trechos não expandem a sigla YAML, usada apenas como nome do formato do arquivo; a expansão fica sem definição ancorada.",
+  "Os trechos usam 'CLI' (Compose CLI, Docker CLI) sem expandir a sigla; só descrevem sua função de interagir com as aplicações Compose.",
+  "Kubernetes, Rancher e Compose Bridge aparecem apenas em menções soltas (edital, índice); não há base para explicá-los aqui.",
+  "Os trechos não dizem se docker compose down preserva volumes nem detalham as opções de docker compose up.",
+  "O formato de saída não tem campo para as questões de fixação nem para o estudo de caso discursivo pedidos pelo perfil; ficam para outra etapa.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (DV02-03-03), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Modelo do Compose e comando up",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"compose.yaml\"] --> B[\"Serviços\"]\nB --> C[\"Redes\"]\nB --> D[\"Volumes\"]\nB --> E[\"Configs\"]\nB --> F[\"Secrets\"]\nG[\"docker compose up\"] --> A\nH[\"docker compose ps\"] --> B",
+   "como_desenhar": "Escreva compose.yaml no topo e ligue-o a Serviços. De Serviços saem quatro setas: Redes, Volumes, Configs e Secrets. Ao lado, desenhe docker compose up apontando para o arquivo e docker compose ps apontando para os serviços.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "NV02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G30:docker_compose",
+   "localizador": "Extração textual; caracteres 0–1634. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker Compose is a tool for defining and running multi-container applications.",
+   "alegacao_sustentada": "Docker Compose é uma ferramenta para definir e executar aplicações com vários contêineres"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "This is the Docker Compose implementation of the formal Compose Specification.",
+   "alegacao_sustentada": "Docker Compose é a implementação dela"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A secret is a specific flavor of configuration data for sensitive data that should not be exposed without security considerations.",
+   "alegacao_sustentada": "secret é config para dado sensível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A service is an abstract concept implemented on platforms by running the same container image, and configuration, one or more times.",
+   "alegacao_sustentada": "serviço é conceito abstrato"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The default path for a Compose file is compose.yaml (preferred) or compose.yml that is placed in the working directory.",
+   "alegacao_sustentada": "o caminho padrão é compose.yaml (preferido) ou compose.yml no diretório de trabalho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Simple attributes and maps get overridden by the highest order Compose file, lists get merged by appending.",
+   "alegacao_sustentada": "listas são mescladas por acréscimo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 6300–7542. Numeração impressa não presumida.",
+   "evidencia_literal": "The docker compose up command starts the frontend and backend services, creates the necessary networks and volumes, and injects the configuration and secret into the frontend service.",
+   "alegacao_sustentada": "docker compose up inicia os serviços e cria redes e volumes necessários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G30:docker_prune",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Removes all stopped containers.",
+   "alegacao_sustentada": "Removes all stopped containers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G30:docker_prune",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "-f, --force\nDo not prompt for confirmation",
+   "alegacao_sustentada": "Pede confirmação, salvo com -f/--force"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G35:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "You’ll usually run one container for each part of an app: one for the backend, one for the database. Each is started, stopped, and replaced on its own.",
+   "alegacao_sustentada": "cada um é iniciado, parado e substituído por conta própria"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G30:docker_compose",
+   "localizador": "Extração textual; caracteres 0–1634. Numeração impressa não presumida.",
+   "evidencia_literal": "Compose simplifies the control of your entire application stack, making it easy to manage services, networks, and volumes in a single YAML configuration file.",
+   "alegacao_sustentada": "reúne serviços, redes e volumes em um único arquivo de configuração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G30:docker_compose",
+   "localizador": "Extração textual; caracteres 0–1634. Numeração impressa não presumida.",
+   "evidencia_literal": "Then, with a single command, you create and start all the services from your configuration file.",
+   "alegacao_sustentada": "cria e inicia todos os serviços com um único comando"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A service is an abstract concept implemented on platforms by running the same container image, and configuration, one or more times.",
+   "alegacao_sustentada": "serviço é um conceito abstrato implementado ao rodar a mesma imagem e configuração uma ou mais vezes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G35:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes. Ten containers started from the same image start from exactly the same files, today or next month.",
+   "alegacao_sustentada": "Como imagens são imutáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "so that the same compose.yaml file can be deployed twice on the same infrastructure, without changes, by just passing a distinct name.",
+   "alegacao_sustentada": "o mesmo compose.yaml pode ser implantado duas vezes na mesma infraestrutura"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A project's name, set with the top-level name attribute, is used to group resources together and isolate them from other applications or other installation of the same Compose-specified application with distinct parameters.",
+   "alegacao_sustentada": "Seu nome, definido pelo atributo name de nível superior, agrupa recursos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G35:docker_engine",
+   "localizador": "Extração textual; caracteres 0–1717. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker Engine is an open source containerization technology for building and containerizing your applications.",
+   "alegacao_sustentada": "Docker Engine é uma tecnologia de contêineres de código aberto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The Docker CLI lets you interact with your Docker Compose applications through the docker compose command and its subcommands.",
+   "alegacao_sustentada": "O Docker CLI é a interface pela qual se interage com as aplicações Compose por meio do comando docker compose e seus subcomandos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Jobs are experimental. Scheduled jobs require the jobs extension to be turned on in Docker Engine.",
+   "alegacao_sustentada": "jobs agendados exigem a extensão ligada no Docker Engine"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G30:docker_prune",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Multiple filters with different keys are combined using AND logic. A container must satisfy all filter conditions to be pruned.",
+   "alegacao_sustentada": "filtros com chaves diferentes combinam-se por E (AND)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G30:docker_prune",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "For example, --filter \"label=foo\" --filter \"until=24h\" prunes containers that have the foo label and were created more than 24 hours ago.",
+   "alegacao_sustentada": "remove contêineres com o label foo e criados há mais de 24 horas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 4200–6798. Numeração impressa não presumida.",
+   "evidencia_literal": "Two services, backed by Docker images: webapp and database",
+   "alegacao_sustentada": "ela declara dois serviços, um web e um de banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 4200–6798. Numeração impressa não presumida.",
+   "evidencia_literal": "The backend stores data in a persistent volume.",
+   "alegacao_sustentada": "o dado vai para um volume persistente anexado ao serviço de banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 6300–7542. Numeração impressa não presumida.",
+   "evidencia_literal": "docker compose ps provides a snapshot of the current state of your services",
+   "alegacao_sustentada": "docker compose ps permite conferir o estado dos serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "is used to group resources together and isolate them from other applications or other installation of the same Compose-specified application with distinct parameters.",
+   "alegacao_sustentada": "os recursos ficam isolados da primeira implantação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Secrets are made available to services as files mounted into their containers",
+   "alegacao_sustentada": "Secrets are made available to services as files mounted into their containers"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A secret is a specific flavor of configuration data for sensitive data that should not be exposed without security considerations.",
+   "alegacao_sustentada": "a specific flavor of configuration data for sensitive data"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G30:compose_how",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Simple attributes and maps get overridden by the highest order Compose file, lists get merged by appending.",
+   "alegacao_sustentada": "listas são acrescentadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G30:docker_prune",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Multiple filters with the same key are combined using OR logic. A container is pruned if it matches any of the values for that key.",
+   "alegacao_sustentada": "filtros com a mesma chave combinam-se por OU"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

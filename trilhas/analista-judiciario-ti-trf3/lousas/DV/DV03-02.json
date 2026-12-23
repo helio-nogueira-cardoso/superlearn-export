@@ -1,0 +1,428 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03-02",
+ "titulo": "TDD",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Aplicar o ciclo do desenvolvimento orientado a testes (TDD): escrever o teste, fazer passar, refatorar; distinguir TDD de ATDD, BDD e de código autotestável; e ligar o TDD à integração e à entrega contínuas.",
+ "escopo_coberto": "Cobre: definição e ciclo Red–Green–Refactor segundo Fowler; enquadramento do TDD, ATDD e BDD no syllabus Certified Tester Foundation Level; benefícios (código autotestável, foco na interface, confiança para refatorar); o erro de negligenciar o refactor; a relação com integração contínua (CI), entrega contínua e implantação contínua. Não cobre: limites do TDD além do descuido com o refactor (custo, código legado, dublês de teste, cobertura), as seções 1.3 (teste antecipado) e 2.1.5 (shift-left) do syllabus e a forma como a Vunesp cobra o tema.",
+ "sintese_para_caderno": "Ciclo do TDD (desenvolvimento orientado por teste), Red–Green–Refactor: escrever um teste para o próximo trecho de funcionalidade; escrever o código até o teste passar; refatorar código novo e antigo. Antes, monta-se uma lista de casos de teste e escolhe-se um por vez. Por quê: o código funcional só nasce em resposta a um teste que precisa passar.\n\nBenefício 1: gera código autotestável, mas o autotestável também se obtém escrevendo testes depois; por isso TDD ≠ código autotestável. Benefício 2: leva a pensar na interface antes da implementação, o que ajuda a separar interface de implementação. Limite: negligenciar o refactor deixa um agregado bagunçado de fragmentos de código, ainda que com testes. Quem decide: as fontes não atribuem a um agente externo; é prática da própria equipe.\n\nConfusões que a prova pode explorar: TDD parte de casos de teste; ATDD (desenvolvimento orientado por teste de aceite) deriva testes de critérios de aceite; BDD (desenvolvimento orientado pelo comportamento) expressa o comportamento em linguagem natural, no formato Dado/Quando/Então; código autotestável exige ter os testes, não importa como se chegou a eles. Por quê: a diferença está em onde nasce o teste (caso de teste, critério de aceite ou comportamento descrito).\n\nQuadro de memorização: TDD = teste primeiro, código para passar, refatorar | ATDD = testes vindos de critérios de aceite | BDD = Dado/Quando/Então | autotestável = ter os testes e eles passarem | CI (integração contínua) = testes automáticos a cada consolidação | implantação contínua = depende de automação de testes bem desenvolvida.\n\nEntrega contínua automatiza a liberação do código validado para um repositório; implantação contínua é a extensão que libera automaticamente até a produção. As fontes observam que entrega contínua e implantação contínua são conceitos relacionados e às vezes usados alternadamente; a banca pode explorar a diferença: na entrega contínua a equipe de operações pode implantar em produção, na implantação contínua a liberação é automática. Quem decide entre elas: a tolerância a riscos e as necessidades das equipes de desenvolvimento e operações.",
+ "explicacao_encadeada": "O TDD (desenvolvimento orientado por teste) pertence ao grupo de abordagens em que os testes são definidos como meio de direcionar o desenvolvimento, ao lado de ATDD (desenvolvimento orientado por teste de aceite) e BDD (desenvolvimento orientado pelo comportamento). Ao definir os testes antes de o código ser escrito, a abordagem implementa o princípio do teste antecipado e segue a abordagem shift-left, além de dar suporte a um modelo iterativo. O syllabus remete o teste antecipado à seção 1.3 e o shift-left à seção 2.1.5, que não constam nos trechos; aqui só se afirma que os testes são definidos antes do código. Na prática, o TDD direciona a codificação por casos de teste, em vez de um projeto de software extenso: o guia do trabalho passa a ser o caso de teste.\n\nO ciclo tem um passo inicial e três passos repetidos. Primeiro, escreve-se a lista de casos de teste; depois escolhe-se um e aplica-se os três passos, resumidos como Red - Green - Refactor; só então se escolhe o próximo. Sequenciar bem os testes é uma habilidade, porque convém escolher os que levam rapidamente aos pontos centrais do projeto. O terceiro passo é o que mais se perde: Fowler aponta que a forma mais comum de errar no TDD é negligenciar o terceiro passo, o refactor.\n\nHá uma distinção que importa: TDD não é sinônimo de código autotestável. Para Fowler, TDD é uma prática particular cujos benefícios incluem produzir código autotestável, mas também se chega a ele escrevendo testes depois do código. O ponto central é ter os testes, e o trabalho só está pronto quando eles existem e passam. O ganho maior é a confiança: com testes, as pessoas corrigem pequenos problemas para limpar o código com segurança, porque, se errarem, o detector de bugs dispara. Daí a conexão com o refactor do ciclo.\n\nEssa suíte de testes alimenta a integração contínua (CI), processo de automação em que, à medida que as atualizações são feitas na ramificação compartilhada, etapas de teste automatizadas são acionadas para garantir a confiabilidade das mudanças consolidadas. Os testes das abordagens orientadas por teste podem persistir como testes automatizados. Na implantação contínua, que libera automaticamente do repositório à produção, não há interferência manual no estágio final; por isso ela depende de testes automatizados bem desenvolvidos. Como os trechos não incluem as seções 1.3 e 2.1.5 do syllabus, shift-left e teste antecipado ficam restritos ao uso acima: testes definidos antes do código.",
+ "exemplo_resolvido": "O Estudante precisa implementar uma função somarCustas(lista) que soma valores de uma lista. Antes de codificar, escreve a lista de testes: lista vazia resulta em zero; um item resulta no próprio valor; vários itens resultam na soma. Escolhe o primeiro caso, escreve o teste da lista vazia e depois escreve apenas o código necessário para que ele passe (retornar zero).\n\nSegue para o teste de um item, faz passar e, ao ficar com os testes passando, refatora o código novo e o antigo para ficar bem estruturado antes de escolher o próximo caso. Se pulasse esse passo, restaria um agregado de fragmentos, ainda que testados. Os testes permanecem como testes automatizados e, quando ele consolida a mudança na ramificação compartilhada, a integração contínua os executa.\n\nMeses depois surge, hipoteticamente, um bug em produção com valores negativos. A reação típica de uma equipe com código autotestável é escrever primeiro um teste que expõe o bug e só então corrigi-lo. Consequência: o teste assegura que, uma vez corrigido, o bug continue corrigido, e a suíte maior dá segurança para a próxima refatoração.\n\nCaso discursivo: uma equipe diz que faz TDD porque escreve testes unitários ao terminar cada implementação e nunca refatora. Avalie. Resposta-modelo:\n- escrever testes depois do código pode gerar código autotestável, desde que os testes existam e passem, mas não é o ciclo do TDD, que escreve os testes primeiro;\n- sem o terceiro passo, o resultado tende a ser um agregado bagunçado de fragmentos de código;\n- recomendação: montar a lista de casos, aplicar Red - Green - Refactor a cada caso e manter os testes automatizados para a integração contínua.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar como TDD qualquer prática de escrever testes, inclusive depois do código. Contraexemplo: a equipe escreve os testes após o código e todos passam; ela tem código autotestável, mas não fez TDD. A condição que muda a decisão é a ordem: se os testes são escritos primeiro e o código depois, para satisfazê-los, é TDD.\n\nSegundo erro: encerrar o ciclo ao fazer o teste passar. Contraexemplo: sem o refactor, restam fragmentos de código bagunçados, ainda que com testes. A condição que muda o resultado é refatorar código novo e antigo a cada ciclo.\n\nQuestão 1. Segundo a descrição de TDD de Fowler, a sequência repetida para cada teste é:\nA) escrever o código, escrever o teste e liberar a implantação;\nB) escrever o teste, escrever o código até o teste passar e refatorar código novo e antigo;\nC) refatorar, escrever o código e só então escrever o teste;\nD) derivar testes de critérios de aceite antes do desenho do sistema;\nE) traduzir casos de teste em linguagem natural para testes executáveis.\nGabarito: B. Quem marcou B reconheceu o ciclo Red - Green - Refactor; D descreve o ATDD e E descreve o BDD. Próximo passo: refazer o ciclo no caderno com três testes de uma função simples.\n\nQuestão 2. Sobre as abordagens orientadas por teste, assinale a correta:\nA) o TDD deriva testes de critérios de aceite;\nB) o ATDD deriva testes de critérios de aceite como parte do processo de desenho do sistema;\nC) o BDD evita linguagem natural;\nD) a implantação contínua dispensa testes automatizados;\nE) código autotestável só existe com TDD.\nGabarito: B. A descarta-se porque o TDD direciona a codificação por casos de teste; D contradiz a dependência da automação de testes; E contradiz Fowler, para quem o importante é ter os testes. Próximo passo: reler o quadro de memorização e comparar TDD, ATDD e BDD.",
+ "lacunas": [
+  "Os trechos não tratam de limites do TDD além do descuido com o refactor (custo, código legado, dublês de teste, cobertura).",
+  "O syllabus remete o shift-left à seção 2.1.5 e o teste antecipado à seção 1.3, que não constam nos trechos; aqui só se afirma que os testes são definidos antes do código.",
+  "A sigla SDLC (ciclo de vida de desenvolvimento de software) não é usada nesta lousa; shift-left e teste antecipado não têm definição própria nos trechos.",
+  "As fontes não dizem como a Vunesp cobra o tema nem apresentam questões de prova.",
+  "Não há trecho que defina teste de unidade em detalhe nem que trate de dublês de teste ou de cobertura.",
+  "A sigla BSTQB, que aparece no título da fonte do syllabus, não é expandida nos trechos e não foi usada."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ciclo do TDD por teste",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Lista de casos de teste\"] --> B[\"Escolher um teste\"]\nB --> C[\"Red: escrever o teste\"]\nC --> D[\"Green: código até passar\"]\nD --> E[\"Refactor: código novo e antigo\"]\nE --> F[\"Próximo teste da lista\"]\nF --> B",
+   "como_desenhar": "Desenhe uma caixa com a lista de casos de teste no topo, seguida de uma coluna de quatro caixas ligadas por setas (escolher, Red, Green, Refactor). Feche com uma seta que volta do próximo teste para a escolha.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV03",
+  "filhos": [
+   "DV03-02-01",
+   "DV03-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write a test for the next bit of functionality you want to add.",
+   "alegacao_sustentada": "escrever um teste para o próximo trecho de funcionalidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactor both new and old code to make it well structured.",
+   "alegacao_sustentada": "refatorar código novo e antigo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "Antes, monta-se uma lista de casos de teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "to get SelfTestingCode , since we can only write some functional",
+   "alegacao_sustentada": "o código funcional só nasce em resposta a um teste que precisa passar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "to get SelfTestingCode , since we can only write some functional",
+   "alegacao_sustentada": "gera código autotestável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "o autotestável também se obtém escrevendo testes depois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "about the test first forces us to think about the interface to the code first.",
+   "alegacao_sustentada": "leva a pensar na interface antes da implementação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "negligenciar o refactor deixa um agregado bagunçado de fragmentos de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Deriva testes de critérios de aceite como parte do processo de desenho do sistema (Gärtner 2011);",
+   "alegacao_sustentada": "deriva testes de critérios de aceite"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Expressa o comportamento desejado de um aplicativo com casos de teste escritos em uma forma simples",
+   "alegacao_sustentada": "expressa o comportamento em linguagem natural"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de linguagem natural, que é fácil de entender pelos stakeholders - geralmente usando o formato",
+   "alegacao_sustentada": "no formato Dado/Quando/Então"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The important point of self-testing code is that you have the tests, not how you got to them.",
+   "alegacao_sustentada": "código autotestável exige ter os testes, não importa como se chegou a eles"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "À medida que as atualizações são feitas, etapas de teste automatizadas são acionadas para garantir a confiabilidade das mudanças consolidadas no código.",
+   "alegacao_sustentada": "CI (integração contínua) = testes automáticos a cada consolidação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "implantação contínua = depende de automação de testes bem desenvolvida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Entrega contínua se refere à automação da liberação do código validado para um repositório",
+   "alegacao_sustentada": "Entrega contínua automatiza a liberação do código validado para um repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "implantação contínua é a extensão que libera automaticamente até a produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "são conceitos relacionados e às vezes usados alternadamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "na entrega contínua a equipe de operações pode implantar em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a tolerância a riscos e as necessidades das equipes de desenvolvimento e operações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O TDD, ATDD e BDD são abordagens de desenvolvimento semelhantes, em que os testes são definidos como um",
+   "alegacao_sustentada": "pertence ao grupo de abordagens em que os testes são definidos como meio de direcionar o desenvolvimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "(ver seção 1.3) e segue uma abordagem shift-left (ver seção 2.1.5), pois os testes são definidos antes de o código",
+   "alegacao_sustentada": "Ao definir os testes antes de o código ser escrito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Direciona a codificação por meio de casos de teste (em vez de um projeto de software extenso)",
+   "alegacao_sustentada": "direciona a codificação por casos de teste, em vez de um projeto de software extenso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "Primeiro, escreve-se a lista de casos de teste"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Sequencing the tests properly is a skill, we want to pick tests that drive us",
+   "alegacao_sustentada": "Sequenciar bem os testes é uma habilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "a forma mais comum de errar no TDD é negligenciar o terceiro passo, o refactor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "também se chega a ele escrevendo testes depois do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Here people are confident that fixing small problems to clean the code can be done safely",
+   "alegacao_sustentada": "as pessoas corrigem pequenos problemas para limpar o código com segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "À medida que as atualizações são feitas, etapas de teste automatizadas são acionadas para garantir a confiabilidade das mudanças consolidadas no código.",
+   "alegacao_sustentada": "à medida que as atualizações são feitas na ramificação compartilhada, etapas de teste automatizadas são acionadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para todas as abordagens acima, os testes podem persistir como testes automatizados para garantir a qualidade",
+   "alegacao_sustentada": "Os testes das abordagens orientadas por teste podem persistir como testes automatizados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "não há interferência manual no estágio final",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "Antes de codificar, escreve a lista de testes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write the functional code until the test passes.",
+   "alegacao_sustentada": "escreve apenas o código necessário para que ele passe"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactor both new and old code to make it well structured.",
+   "alegacao_sustentada": "refatora o código novo e o antigo para ficar bem estruturado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para todas as abordagens acima, os testes podem persistir como testes automatizados para garantir a qualidade",
+   "alegacao_sustentada": "Os testes permanecem como testes automatizados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The usual reaction of a team using self-testing code is to first write a test that exposes the bug, and only then to try to fix it.",
+   "alegacao_sustentada": "escrever primeiro um teste que expõe o bug e só então corrigi-lo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "This is useful as a debugging technique, it's also essential to ensure that once the bug is fixed it stays fixed.",
+   "alegacao_sustentada": "o teste assegura que, uma vez corrigido, o bug continue corrigido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "escrever testes depois do código pode gerar código autotestável",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes são escritos primeiro, depois o código é escrito para satisfazer os testes e, em seguida, os",
+   "alegacao_sustentada": "o ciclo do TDD, que escreve os testes primeiro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "I think of TDD as a particular practice whose benefits include producing self-testing code.",
+   "alegacao_sustentada": "ela tem código autotestável, mas não fez TDD"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes são escritos primeiro, depois o código é escrito para satisfazer os testes e, em seguida, os",
+   "alegacao_sustentada": "se os testes são escritos primeiro e o código depois, para satisfazê-los, é TDD"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "restam fragmentos de código bagunçados, ainda que com testes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactor both new and old code to make it well structured.",
+   "alegacao_sustentada": "refatorar código novo e antigo a cada ciclo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write the functional code until the test passes.",
+   "alegacao_sustentada": "escrever o teste, escrever o código até o teste passar e refatorar código novo e antigo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Deriva testes de critérios de aceite como parte do processo de desenho do sistema (Gärtner 2011);",
+   "alegacao_sustentada": "D descreve o ATDD e E descreve o BDD"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Deriva testes de critérios de aceite como parte do processo de desenho do sistema (Gärtner 2011);",
+   "alegacao_sustentada": "o ATDD deriva testes de critérios de aceite como parte do processo de desenho do sistema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The important point of self-testing code is that you have the tests, not how you got to them.",
+   "alegacao_sustentada": "E contradiz Fowler, para quem o importante é ter os testes"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,289 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD03-03-02",
+ "titulo": "Funções de janela",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir função de janela de agregado comum, ler a cláusula OVER (PARTITION BY, ORDER BY, moldura), saber onde a função pode aparecer e como filtrar pelo seu resultado.",
+ "escopo_coberto": "As fontes sustentam o tutorial e a seção 7.2.5 da documentação do PostgreSQL (mantida por The PostgreSQL Global Development Group): conceito, OVER, PARTITION BY, ORDER BY, moldura padrão, row_number, sum e avg como janela, WINDOW, ordem de avaliação e uso de sub-select. O edital cita \"funções de agregação e de janela\" em consultas avançadas de Linguagem de Consulta Estruturada (SQL). Os trechos sobre esquema em estrela e NoSQL não tratam de função de janela.",
+ "sintese_para_caderno": "Conceito: função de janela calcula sobre linhas relacionadas à linha atual sem colapsá-las. Razão: as linhas mantêm identidade própria, ao contrário do agregado comum, que gera uma linha por grupo. O edital a lista entre as consultas avançadas.\n\nSintaxe: a cláusula OVER vem logo após o nome e os argumentos da função e é o que a distingue de um agregado comum. PARTITION BY divide as linhas em partições; se omitido, há uma única partição com todas as linhas. ORDER BY dentro de OVER define a ordem de processamento.\n\nMoldura (window frame): com ORDER BY, vai do início da partição até a linha atual, incluindo empates; sem ORDER BY, é a partição inteira.\n\nOnde pode: apenas no SELECT e no ORDER BY; é vedada em WHERE, GROUP BY e HAVING, porque executa logicamente depois deles. Para filtrar pelo resultado, use sub-select.\n\nConfusões da banca: avg(x) sem OVER é agregado e colapsa; avg(x) OVER (...) é janela e preserva linhas. A ordem da saída só é garantida com ORDER BY de nível superior explícito.\n\nHomônimo: janela de inconsistência é o intervalo em que réplicas estão desatualizadas; nada tem a ver com OVER.",
+ "explicacao_encadeada": "O ponto de partida é o contraste com a agregação. Segundo o tutorial do PostgreSQL (documentação mantida pelo PostgreSQL Global Development Group), a função de janela calcula sobre um conjunto de linhas relacionadas à linha corrente, mas não agrupa as linhas em uma só de saída. Por isso se pode exibir, em cada linha, o salário do empregado e a média do seu departamento. Os exemplos são consultas em Linguagem de Consulta Estruturada (SQL), a linguagem padrão dos sistemas gerenciadores de banco de dados relacionais (SGBDRs). Nelas, WHERE descarta as linhas que não atendem à condição, GROUP BY usa seus atributos para formar os grupos e HAVING aplica condições aos grupos já formados.\n\nA janela é definida em OVER. PARTITION BY separa as linhas em partições, e a função é calculada dentro da partição da linha atual. No exemplo de row_number, a numeração é sequencial em cada partição, e linhas empatadas recebem numeração em ordem não especificada. Na consulta do sub-select, o tutorial usa ORDER BY salary DESC, empno, o que torna a ordem determinística entre salários iguais.\n\nA moldura explica resultados que surpreendem. Com ORDER BY em OVER, a soma é acumulada, e os dois salários 4800 aparecem com 25700, pois a soma inclui os pares do empate. Sem ORDER BY e sem PARTITION BY, sum(salary) OVER () repete 47100 em todas as linhas.\n\nA ordem lógica explica a restrição de uso. A janela vê a tabela virtual, isto é, o resultado de FROM filtrado por WHERE, GROUP BY e HAVING, se houver. Se a consulta tem agregados, GROUP BY ou HAVING, a janela enxerga as linhas de grupo, não as originais. Daí ser vedada em WHERE, GROUP BY e HAVING. Também é válido usar um agregado nos argumentos da janela, mas não o inverso.\n\nDuas ferramentas completam o quadro. Para filtrar depois do cálculo, usa-se sub-select. Para reutilizar a mesma janela em várias funções, nomeia-se a janela na cláusula WINDOW e a referencia em OVER. Quanto à saída, o PostgreSQL desaconselha confiar na ordem herdada das janelas e recomenda ORDER BY de nível superior.",
+ "exemplo_resolvido": "Situação: a tabela servidor(lotacao, matricula, gratificacao) precisa informar as duas maiores gratificações de cada lotação. Primeiro passo: numerar dentro de cada lotação com SELECT lotacao, matricula, gratificacao, row_number() OVER (PARTITION BY lotacao ORDER BY gratificacao DESC, matricula) AS pos FROM servidor.\n\nSegundo passo: escrever WHERE pos < 3 na mesma consulta falharia, pois a função de janela é vedada em WHERE. Por isso a consulta acima vira subconsulta com apelido, e o filtro pos < 3 fica no SELECT externo.\n\nConsequência: o resultado traz no máximo duas linhas por lotação. O desempate por matricula evita depender da ordem não especificada entre gratificações iguais. Se o relatório precisar de ordem específica, inclui-se ORDER BY no nível externo.",
+ "erro_comum_e_contraexemplo": "Erro: tratar a função de janela como agregado que colapsa linhas, ou escrevê-la em WHERE ou HAVING. Contraexemplo: avg(salary) OVER (PARTITION BY depname) devolve uma linha de saída por linha da tabela, cada uma com a média do departamento. Condição que muda a decisão: se a consulta usa GROUP BY, a janela passa a operar sobre linhas de grupo.\n\nErro: achar que sum(salary) OVER (ORDER BY salary) é o total geral. Contraexemplo: sem ORDER BY, sum(salary) OVER () devolve 47100 em todas as linhas; com ORDER BY, vira soma acumulada. A condição que muda o resultado é a presença de ORDER BY em OVER.",
+ "lacunas": [
+  "As fontes não trazem o catálogo de funções de janela (rank, dense_rank, lag, lead, ntile): a Seção 9.23 é só citada, sem texto.",
+  "Molduras explícitas (ROWS, RANGE) não são cobertas: o tutorial diz que não as cobre.",
+  "Não há trecho sobre diferenças entre sistemas de banco de dados na sintaxe de janela.",
+  "Nenhum trecho define PostgreSQL como sistema gerenciador de banco de dados; as fontes só indicam que sua documentação é de direitos autorais do PostgreSQL Global Development Group.",
+  "Quadro de memorização, questões de fixação e questão discursiva não cabem nos campos deste formato."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ordem lógica: onde a função de janela entra",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"FROM\"] --> B[\"WHERE\"]\nB --> C[\"GROUP BY\"]\nC --> D[\"HAVING\"]\nD --> E[\"Funções de janela (OVER)\"]\nE --> F[\"SELECT / ORDER BY\"]\nE --> G[\"Sub-select externo filtra (ex.: pos < 3)\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, de FROM até HAVING, depois a caixa das funções de janela. Dela saem duas setas: uma para SELECT/ORDER BY (onde é permitida) e outra para o sub-select externo que filtra pelo resultado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD03-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "However, window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would. Instead, the rows retain their separate identities.",
+   "alegacao_sustentada": "calcula sobre linhas relacionadas à linha atual sem colapsá-las"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Consultas avançadas: junções (JOINs), subconsultas, funções de agregação e de janela.",
+   "alegacao_sustentada": "O edital a lista entre as consultas avançadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A window function call always contains an OVER clause directly following the window function's name and argument(s).",
+   "alegacao_sustentada": "a cláusula OVER vem logo após o nome e os argumentos da função"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "It is also possible to omit PARTITION BY , in which case there is a single partition containing all rows.",
+   "alegacao_sustentada": "se omitido, há uma única partição com todas as linhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "When ORDER BY is omitted the default frame consists of all rows in the partition.",
+   "alegacao_sustentada": "sem ORDER BY, é a partição inteira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Window functions are permitted only in the SELECT list and the ORDER BY clause of the query. They are forbidden elsewhere, such as in GROUP BY , HAVING and WHERE clauses. This is because they logically execute after the processing of those clauses.",
+   "alegacao_sustentada": "é vedada em WHERE, GROUP BY e HAVING, porque executa logicamente depois deles"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "This actually is the same function as the non-window avg aggregate, but the OVER clause causes it to be treated as a window function and computed across the window frame.",
+   "alegacao_sustentada": "avg(x) OVER (...) é janela e preserva linhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 31500–32562. Numeração impressa não presumida.",
+   "evidencia_literal": "Use an explicit top-level ORDER BY clause if you want to be sure the results are sorted in a particular way.",
+   "alegacao_sustentada": "A ordem da saída só é garantida com ORDER BY de nível superior explícito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2484. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse intervalo de tempo em que as réplicas estão desatualizadas é chamado\nde janela de inconsistência.",
+   "alegacao_sustentada": "janela de inconsistência é o intervalo em que réplicas estão desatualizadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A window function performs a calculation across a set of table rows that are somehow related to the current row.",
+   "alegacao_sustentada": "a função de janela calcula sobre um conjunto de linhas relacionadas à linha corrente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "Copyright © 1996-2026 The PostgreSQL Global Development Group",
+   "alegacao_sustentada": "documentação mantida pelo PostgreSQL Global Development Group"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 10 na extração do PDF; caracteres 2100–4321. Numeração impressa não presumida.",
+   "evidencia_literal": "linguagem padrão para o SGBDRs, esta criou o ponto de divisão lógica entre o cliente e o",
+   "alegacao_sustentada": "a linguagem padrão dos sistemas gerenciadores de banco de dados relacionais (SGBDRs)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "a row removed because it does not meet the WHERE condition is not seen by any window function",
+   "alegacao_sustentada": "WHERE descarta as linhas que não atendem à condição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "seus atributos são utilizados para formar os grupos).",
+   "alegacao_sustentada": "GROUP BY usa seus atributos para formar os grupos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicá-las a tuplas. Isto é feito pela cláusula having.",
+   "alegacao_sustentada": "HAVING aplica condições aos grupos já formados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "the row_number window function assigns sequential numbers to the rows within each partition, in the order defined by the ORDER BY clause (with tied rows numbered in an unspecified order)",
+   "alegacao_sustentada": "linhas empatadas recebem numeração em ordem não especificada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "row_number() OVER (PARTITION BY depname ORDER BY salary DESC, empno) AS pos",
+   "alegacao_sustentada": "o tutorial usa ORDER BY salary DESC, empno"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Here the sum is taken from the first (lowest) salary up through the current one, including any duplicates of the current one (notice the results for the duplicated salaries).",
+   "alegacao_sustentada": "os dois salários 4800 aparecem com 25700, pois a soma inclui os pares do empate"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Above, since there is no ORDER BY in the OVER clause, the window frame is the same as the partition, which for lack of PARTITION BY is the whole table; in other words each sum is taken over the whole table and so we get the same result for each output row.",
+   "alegacao_sustentada": "Sem ORDER BY e sem PARTITION BY, sum(salary) OVER () repete 47100 em todas as linhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The rows considered by a window function are those of the “ virtual table ” produced by the query's FROM clause as filtered by its WHERE , GROUP BY , and HAVING clauses if any.",
+   "alegacao_sustentada": "o resultado de FROM filtrado por WHERE, GROUP BY e HAVING, se houver"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "if the query uses any aggregates, GROUP BY, or HAVING, then the rows seen by the window functions are the group rows instead of the original table rows from FROM/WHERE.",
+   "alegacao_sustentada": "a janela enxerga as linhas de grupo, não as originais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "This means it is valid to include an aggregate function call in the arguments of a window function, but not vice versa.",
+   "alegacao_sustentada": "é válido usar um agregado nos argumentos da janela, mas não o inverso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "each windowing behavior can be named in a WINDOW clause and then referenced in OVER",
+   "alegacao_sustentada": "nomeia-se a janela na cláusula WINDOW"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 31500–32562. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not recommended to rely on this, however. Use an explicit top-level ORDER BY clause if you want to be sure the results are sorted in a particular way.",
+   "alegacao_sustentada": "recomenda ORDER BY de nível superior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "the row_number window function assigns sequential numbers to the rows within each partition, in the order defined by the ORDER BY clause (with tied rows numbered in an unspecified order)",
+   "alegacao_sustentada": "numerar dentro de cada lotação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "They are forbidden elsewhere, such as in GROUP BY , HAVING and WHERE clauses. This is because they logically execute after the processing of those clauses.",
+   "alegacao_sustentada": "a função de janela é vedada em WHERE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "The above query only shows the rows from the inner query having row_number less than 3 (that is, the first two rows for each department).",
+   "alegacao_sustentada": "o resultado traz no máximo duas linhas por lotação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The first three output columns come directly from the table empsalary , and there is one output row for each row in the table.",
+   "alegacao_sustentada": "devolve uma linha de saída por linha da tabela"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "then the rows seen by the window functions are the group rows instead of the original table rows from FROM/WHERE.",
+   "alegacao_sustentada": "a janela passa a operar sobre linhas de grupo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T34:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Above, since there is no ORDER BY in the OVER clause, the window frame is the same as the partition, which for lack of PARTITION BY is the whole table; in other words each sum is taken over the whole table and so we get the same result for each output row.",
+   "alegacao_sustentada": "sem ORDER BY, sum(salary) OVER () devolve 47100 em todas as linhas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

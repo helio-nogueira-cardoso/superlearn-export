@@ -1,0 +1,292 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI08",
+ "titulo": "OO: encapsulamento, ocultação de informação, separação comportamento/implementação, classes/subclasses, herança e polimorfismo",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-31",
+ "objetivo": "Encadear objeto, classe, interface, ocultação de informação, herança, composição e substituição em um raciocínio de projeto: saber decidir entre herança e composição e verificar se uma subclasse pode, de fato, ocupar o lugar da superclasse sem quebrar o contrato com os clientes.",
+ "escopo_coberto": "As fontes sustentam: objeto como conjunto de estado (campos) e comportamento (métodos); classe como molde de instâncias; interface Java como contrato verificado pelo compilador; ocultação de informação (esconder decisões sujeitas a mudança, modificador privado, interface pública estável); acoplamento aceitável versus ruim; herança de classes versus herança de interfaces; superclasse única direta em Java; custos da herança (caixa-branca, acoplamento) e preferência por composição (exemplo Stack); declarar tipos por interface (List); Princípio de Substituição de Liskov (contrato das redefinições, exemplos getPrimo e soma). Polimorfismo aparece só em uso (um cliente recebe subclasses diversas), sem definição formal. Não cobrem sobrecarga, construtores e invariantes, classes abstratas, identidade de objeto nem o mecanismo interno de despacho.",
+ "sintese_para_caderno": "Objeto: conjunto de estado e comportamento relacionados; o estado fica em campos e o comportamento é exposto por métodos. Classe: o molde a partir do qual objetos individuais (instâncias) são criados.\n\nOcultação de informação: a classe esconde decisões de projeto sujeitas a mudança (algoritmos, estruturas de dados), em geral com o modificador privado. O conjunto de métodos públicos forma sua interface, que deve ser estável, porque mudá-la obriga a alterar os clientes.\n\nHerança de classes (extends) reaproveita código e expressa uma relação é-um; em Java, cada classe tem uma única superclasse direta. O custo é um reúso caixa-branca e um acoplamento forte com a superclasse. Regra prática: havendo uma solução por herança e outra por composição, a composição normalmente é melhor.\n\nSubstituição: um cliente que declara o tipo da base ou de uma interface aceita objetos de qualquer subclasse ou implementação. Isso só é seguro se cada redefinição respeitar o contrato do método original, uma exigência semântica que o compilador não verifica.",
+ "explicacao_encadeada": "O ponto de partida é o objeto: ele reúne um estado e o comportamento que opera sobre esse estado. A classe é o molde comum a muitos objetos do mesmo tipo, e cada objeto criado a partir dela é uma instância. Os métodos expostos definem como o objeto interage com o mundo externo, e daí vem a ideia de interface: aquilo que o cliente pode chamar, separado de como o objeto guarda e manipula seus dados. Em Java, uma interface declarada explicitamente funciona como um contrato cobrado pelo compilador: a classe que diz implementá-la só compila se apresentar todos os métodos prometidos.\n\nEssa separação entre o que se oferece e como se implementa tem uma razão de manutenção. Se os detalhes de uma classe estão ocultos, é possível trocá-la por uma implementação mais eficiente com menor risco de quebrar outras classes. Por isso se escondem justamente as decisões sujeitas a mudança, como algoritmos e estruturas de dados. Mas ocultar tudo tornaria a classe inútil: algo precisa ser público, e esse algo deve ser estável. O acoplamento a uma interface estável é aceitável; o acoplamento ruim é aquele que não passa por uma interface estável (uma variável global compartilhada, por exemplo), porque as mudanças se propagam sem aviso.\n\nA herança entra como mecanismo de reúso: a subclasse recebe os campos e métodos da superclasse e concentra seu código no que a diferencia. O mesmo movimento, porém, enfraquece a ocultação de informação: a subclasse fica exposta a detalhes de implementação da classe pai, e mudanças nesta podem forçar mudanças nas subclasses. Por isso a fonte de engenharia de software chama a herança de reúso caixa-branca e a composição (a classe A ter um atributo do tipo B) de reúso caixa-preta. Se o atributo for declarado com um tipo de interface e recebido no construtor, a implementação concreta pode variar de um objeto para outro.\n\nDaí vem o elo com o polimorfismo, que as fontes não definem formalmente, mas mostram em funcionamento: um método f(A a) pode receber objetos de quaisquer subclasses de A, e a chamada a.g() executa a versão redefinida pela subclasse do objeto recebido. Declarar parâmetros e atributos com o tipo da interface (List, em vez de ArrayList) prepara o código para receber vários tipos concretos. O Princípio de Substituição de Liskov completa a cadeia: essas redefinições não podem violar o contrato da implementação original, de modo que trocar o objeto não altere o comportamento esperado pelo cliente.",
+ "exemplo_resolvido": "Situação: um sistema de pedidos precisa de (a) uma fila que libere os pedidos na ordem de chegada e (b) um cálculo de frete com várias transportadoras. O cliente de cotação é void cotar(CalculadoraFrete c, double pesoKg), e o contrato documentado de calcular(pesoKg) é: aceitar qualquer peso de 0,1 kg a 30 kg e devolver um valor não negativo.\n\nPasso 1, a fila. A tentação é escrever class FilaPedidos extends ArrayList. A pergunta de teste é: uma fila de pedidos é um ArrayList? Não, ela apenas usa uma lista internamente. Com herança, FilaPedidos herdaria get e set, o que permitiria mexer em um pedido do meio e furar a ordem, uma operação que não pertence à especificação de fila. Decisão: class FilaPedidos { private List itens; ... }, recebendo a List no construtor e expondo só enfileirar e proximo.\n\nPasso 2, o frete. FreteEconomico e FreteExpresso estendem CalculadoraFrete e redefinem calcular. Suponha que FreteExpresso lance uma exceção não verificada (por exemplo, IllegalArgumentException) para peso acima de 10 kg. O código compila, porque a assinatura é a mesma e exceções não verificadas não precisam ser declaradas, mas cotar(new FreteExpresso(), 25) falha onde cotar(new FreteEconomico(), 25) funciona: a subclasse aceita menos do que o contrato promete, como o algoritmo de primos que só chega a 900 mil. Há violação do Princípio de Substituição de Liskov.\n\nConsequência: há duas saídas. Na primeira, FreteExpresso passa a honrar a faixa inteira, podendo usar internamente outro algoritmo de cálculo, invisível ao cliente; assim, cotar continua aceitando qualquer calculadora sem testar o tipo. Na segunda, FreteExpresso deixa de ser subclasse de CalculadoraFrete e ganha um tipo próprio, cujo contrato declara o limite de 10 kg; assim, o cliente fica sabendo do limite pela interface, e não por uma falha em execução.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, se B estende A e o código compila, um objeto B pode ocupar o lugar de um A em qualquer cliente. O compilador verifica assinaturas, não significado. Contraexemplo: A.soma(a, b) devolve a+b; B, subclasse, redefine soma concatenando os dígitos e convertendo o resultado de volta para inteiro. Um cliente f(A a) que chama a.soma(1,2) recebe 3 com um objeto A e 12 com um objeto B: a mesma chamada e o mesmo tipo declarado produzem resultados incompatíveis.\n\nCondição que muda a decisão: a substituição é legítima quando a redefinição realiza as mesmas tarefas que o método original e preserva seu contrato, ainda que por outro caminho, como um algoritmo mais eficiente. O critério, portanto, não é a assinatura idêntica, e sim o cliente não perceber diferença de comportamento ao trocar o objeto.\n\nErro vizinho: ler \"prefira composição\" como proibição de herança. O princípio não proíbe herança; recomenda composição quando ambas as soluções existirem. Além disso, a cautela vale para a herança de classes, que envolve reúso de código; a herança de interfaces (interface I extends J) não envolve reúso de código e não levanta as mesmas preocupações.",
+ "lacunas": [
+  "Sobrecarga de métodos (TI08-08): as fontes tratam apenas de redefinição (sobrescrita), sem definir nem exemplificar sobrecarga.",
+  "Construção e invariantes do objeto (TI08-06): não há trecho sobre construtores, inicialização ou invariantes de classe, salvo o uso incidental de um construtor no exemplo Stack.",
+  "Classes abstratas (TI08-10): os trechos tratam de interfaces, mas não de classes abstratas nem da diferença entre ambas.",
+  "Identidade de objeto (TI08-02): não há definição de identidade distinta de estado ou igualdade.",
+  "Polimorfismo e despacho (TI08-09): falta uma definição formal de polimorfismo e do mecanismo de despacho dinâmico (ligação tardia); as fontes só mostram o efeito.",
+  "Visibilidade (TI08-13): só os modificadores privado e público aparecem; os níveis protected e de pacote não são cobertos.",
+  "Coesão: aparece apenas como recomendação (maximizar coesão, responsabilidade única), sem definição ou métricas.",
+  "Exceções em redefinições: a regra de Java sobre exceções verificadas e não verificadas (só as não verificadas dispensam declaração no método da base), usada no Passo 2 do exemplo resolvido, não aparece nas fontes fornecidas; convém conferir na documentação oficial de Java.",
+  "O trecho do MDN (JavaScript) lista apenas títulos sobre herança por protótipos, sem conteúdo explicativo; os trechos do NIST (IDPS) e de Database System Concepts (SVM) não tratam do tema."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI08-01",
+   "TI08-02",
+   "TI08-03",
+   "TI08-04",
+   "TI08-05",
+   "TI08-06",
+   "TI08-07",
+   "TI08-08",
+   "TI08-09",
+   "TI08-10",
+   "TI08-11",
+   "TI08-12",
+   "TI08-13"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An object stores its state in fields (variables in some programming languages) and exposes its behavior through methods (functions in some programming […]",
+   "alegacao_sustentada": "o estado fica em campos e o comportamento é exposto por métodos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "A class is the blueprint from which individual objects are created.",
+   "alegacao_sustentada": "Classe: o molde a partir do qual objetos individuais (instâncias) são criados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "elas devem esconder\ndecisões de projeto que são sujeitas a mudanças.",
+   "alegacao_sustentada": "a classe esconde decisões de projeto sujeitas a mudança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Interfaces devem ser estáveis, pois mudanças na interface de uma",
+   "alegacao_sustentada": "O conjunto de métodos públicos forma sua interface, que deve ser estável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "é-um entre objetos de uma classe base e objetos de subclasses. A",
+   "alegacao_sustentada": "Herança de classes (extends) reaproveita código e expressa uma relação é-um"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "In the Java programming language, each class is allowed to have one direct superclass, and each superclass has the potential for an unlimited number of […]",
+   "alegacao_sustentada": "em Java, cada classe tem uma única superclasse direta",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "composição, a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "havendo uma solução por herança e outra por composição, a composição normalmente é melhor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "semânticas e não sintáticas — que as subclasses devem atender para que",
+   "alegacao_sustentada": "uma exigência semântica que o compilador não verifica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "If your class claims to implement an interface, all methods defined by that interface must appear in its source code before the class will successfully compile.",
+   "alegacao_sustentada": "a classe que diz implementá-la só compila se apresentar todos os métodos prometidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Interfaces form a contract between the class and the outside world, and this contract is enforced at build time by the compiler.",
+   "alegacao_sustentada": "funciona como um contrato cobrado pelo compilador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, se uma classe encapsular toda a sua implementação ela não será\nútil.",
+   "alegacao_sustentada": "Mas ocultar tudo tornaria a classe inútil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "dependência entre as classes não é mediada por uma interface estável.",
+   "alegacao_sustentada": "o acoplamento ruim é aquele que não passa por uma interface estável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança expõe para subclasses detalhes de implementação das",
+   "alegacao_sustentada": "a subclasse fica exposta a detalhes de implementação da classe pai"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "caixa-branca, pois as subclasses costumam ter acesso a detalhes",
+   "alegacao_sustentada": "chama a herança de reúso caixa-branca"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T03:java-poo",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "This gives MountainBike all the same fields and methods as Bicycle, yet allows its code to focus exclusively on the features that make it unique.",
+   "alegacao_sustentada": "a subclasse recebe os campos e métodos da superclasse e concentra seu código no que a diferencia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "f pode receber objetos da subclasse B1",
+   "alegacao_sustentada": "um método f(A a) pode receber objetos de quaisquer subclasses de A"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "Substituição de Liskov prescreve que essas redefinições não podem violar",
+   "alegacao_sustentada": "essas redefinições não podem violar o contrato da implementação original"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "preparando para receber parâmetros de vários tipos concretos que",
+   "alegacao_sustentada": "prepara o código para receber vários tipos concretos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "Suponha ainda que o contrato do método getPrimo(n)",
+   "alegacao_sustentada": "o contrato documentado de calcular(pesoKg) é"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "uma operação que não pertence à especificação de fila"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "termos conceituais, não é um ArrayList, mas sim uma",
+   "alegacao_sustentada": "Não, ela apenas usa uma lista internamente."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "algoritmo implementado calcule apenas números primos até 900 mil.",
+   "alegacao_sustentada": "a subclasse aceita menos do que o contrato promete"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "semânticas e não sintáticas — que as subclasses devem atender para que",
+   "alegacao_sustentada": "Há violação do Princípio de Substituição de Liskov."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "subclasses de NumeroPrimo devem realizar as mesmas tarefas",
+   "alegacao_sustentada": "FreteExpresso passa a honrar a faixa inteira"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "a.soma(1,2); // pode retornar 3 ou 12",
+   "alegacao_sustentada": "recebe 3 com um objeto A e 12 com um objeto B"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "semânticas e não sintáticas — que as subclasses devem atender para que",
+   "alegacao_sustentada": "O compilador verifica assinaturas, não significado."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "que o método original, possivelmente de modo mais eficiente.",
+   "alegacao_sustentada": "como um algoritmo mais eficiente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 58800–61400. Numeração impressa não presumida.",
+   "evidencia_literal": "substituição de métodos não deve ter impacto no comportamento do",
+   "alegacao_sustentada": "o cliente não perceber diferença de comportamento ao trocar o objeto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "O princípio não proíbe herança"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "a herança de interfaces (interface I extends J) não envolve reúso de código"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

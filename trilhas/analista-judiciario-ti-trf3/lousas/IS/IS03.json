@@ -1,0 +1,728 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03",
+ "titulo": "Autenticação, autorização e federação de identidade",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Ligar autenticação, autorização e federação de identidade aos três subtemas: o OAuth 2.0 Authorization Framework, o OpenID Connect e o Security Assertion Markup Language (SAML) 2.0. Mostrar quem confirma a identidade, quem decide o acesso e como as organizações compartilham identidade sem multiplicar contas locais.",
+ "escopo_coberto": "As fontes sustentam: (1) a distinção entre autenticação e autorização e os princípios de acesso da Portaria 162/2021 do Conselho Nacional de Justiça (CNJ), Anexo VI; (2) o OpenID Connect Core 1.0, incluindo o ID Token, o escopo openid e os três fluxos; (3) o SAML V2.0 Technical Overview, com os papéis de provedor de identidade e de provedor de serviços, o login único, os fluxos e os mecanismos de federação; (4) o OAuth 2.0, apenas como base descrita pelo OpenID Connect. Não há trecho sobre os fluxos (grants) do OAuth 2.0 em si.",
+ "sintese_para_caderno": "Regra: autenticação e autorização são etapas distintas. Autenticação confirma quem é o solicitante; autorização é a permissão para usar um recurso associado a uma conta. Quem decide: a gestão das autorizações é responsabilidade compartilhada da área de tecnologia da informação (TI) e dos gestores de sistemas (Portaria do Conselho Nacional de Justiça (CNJ) 162/2021, Anexo VI, itens 5.1 e 6.1). Porquê: só com a conta autenticada o sistema pode decidir o que ela usa. Confusão cobrada: autenticar não é autorizar.\n\nOpenID Connect: é uma camada de identidade sobre o OAuth 2.0 Authorization Framework, que fornece um arcabouço geral para aplicações de terceiros obterem e usarem acesso limitado a recursos. A Authentication Request é uma Authorization Request do OAuth 2.0 que pede a autenticação do usuário, e ela deve conter o escopo openid. O resultado da autenticação volta em um ID Token, um JSON Web Token (JWT), em que JSON é a sigla de JavaScript Object Notation. Definições: Claim é uma informação afirmada sobre uma entidade; ID Token é um JWT que contém Claims sobre o evento de autenticação. Porquê: o OAuth 2.0 só define como obter e usar Access Tokens e não traz método padrão de informação de identidade. Quem faz o quê: o OpenID Provider (OP) é o servidor de autenticação do OAuth 2.0 que implementa o OpenID Connect; o Relying Party (RP) é o cliente que o usa.\n\nSAML 2.0: o Security Assertion Markup Language (SAML), da OASIS (Organization for the Advancement of Structured Information Standards), troca informação de segurança entre parceiros. Para o login único entre domínios (Multi-Domain Single Sign-On, MDSSO, ou apenas SSO), define os papéis identity provider (IdP) e service provider (SP): o IdP emite a asserção que o SP usa para validar o acesso. Quando se aplica: o SAML V2.0 suporta o fluxo iniciado pelo IdP e o iniciado pelo SP. Confusão: no SAML o IdP emite a asserção e o SP a consome; no OpenID Connect o OP devolve o ID Token ao RP.\n\nFederação: identidade federada é o acordo entre parceiros sobre como referir-se ao usuário. No Judiciário, a conta criada centralmente com autenticação federada é sempre o método preferido. Exceção: conta local quando a federação não é prática ou possível. Porquê: evitar a criação de contas e autorizações locais.\n\nMenor privilégio (item 6.3.1.1): a autorização deve fornecer apenas os privilégios necessários para a função a ser executada e nada mais. Porquê: o princípio ajuda a garantir que o acesso às funções que podem expor os dados seja contido tanto quanto possível. Separação de funções (item 6.3.2.1): a autorização concedida a uma conta deve ser aprovada preferencialmente por um ou vários indivíduos. Exige-se que o aprovador administrativo e o aprovador técnico não sejam a mesma pessoa ou, quando for o caso, que o custodiante de dados não desempenhe nenhuma dessas funções. Porquê: diminui o conflito de interesses e a fraude e reduz o risco de erro. Quem decide: a aprovação cabe a indivíduos distintos nesses papéis, e a gestão das autorizações é da TI e dos gestores de sistemas (item 6.1). Confusão cobrada: o menor privilégio limita o que a conta recebe; a separação de funções impede o acúmulo dos papéis de aprovador.\n\nControle de acesso baseado em funções (RBAC): é o modelo preferencial (diretriz 3.2.5 do Anexo VI), em que as credenciais recebem os privilégios conforme os papéis e as responsabilidades dos usuários. Porquê: o privilégio acompanha o papel exercido. Quem decide: cada órgão, em normativo próprio (item 3.2). Autenticação multifator (MFA): envolve a combinação de mais de um tipo de autenticação, e dois tipos formam a autenticação de dois fatores (2FA). Exceção: a autenticação é dispensada para informação pública, conforme previsão legal e política de classificação de informações (item 5.3.5). Confusão: MFA é o gênero; 2FA é a combinação de apenas dois tipos.\n\nQuadro de memorização (regra → quando se aplica → exceção → quem decide). (1) Autenticar × autorizar → todo uso de conta → informação pública dispensa autenticação → TI e gestores de sistemas gerem as autorizações. (2) Conta central federada → contas de usuário → conta local se a federação não for prática ou possível → área de TI, que gerencia o diretório central. (3) Menor privilégio → toda autorização → nenhuma exceção nos trechos → quem aprova a autorização. (4) Separação de funções → concessão de autorização → custodiante de dados, quando for o caso → aprovadores administrativo e técnico distintos. (5) RBAC → modelo de acesso do órgão → é preferencial, não obrigatório → cada órgão, em normativo próprio. (6) OP/IdP = quem autentica; RP/SP = quem confia no resultado; federar = acordar o identificador do usuário.",
+ "explicacao_encadeada": "O ponto de partida é um problema técnico. Produtos antigos de SSO usavam cookies do navegador, mas como esses cookies nunca são transmitidos entre domínios, o estado de autenticação de um domínio não chega ao outro. Por isso dependiam de mecanismos proprietários, inviáveis entre parceiros com ambientes heterogêneos. O SAML resolve o problema ao oferecer uma gramática e um protocolo padrão, independentes de fornecedor, para transferir informações sobre o usuário de um servidor web a outro.\n\nNo SAML, o fluxo iniciado pelo IdP começa com o usuário já autenticado no IdP. O mais comum é o iniciado pelo SP: o usuário acessa o SP, tenta um recurso protegido e o SP o envia ao IdP com uma requisição de autenticação. Depois do login, o IdP produz uma asserção que o SP usa para validar os direitos de acesso. A federação complementa esse quadro. O SAML V2.0 admite vinculação de contas fora de banda (sem protocolos SAML), pseudônimo persistente, pseudônimo transitório (identificador temporário durante a sessão de SSO), atributos e a terminação da federação.\n\nNo OpenID Connect há três caminhos: Authorization Code Flow, Implicit Flow e Hybrid Flow, e o fluxo é definido pelo valor de response_type da Authorization Request. No Authorization Code Flow todos os tokens vêm do Token Endpoint e não são expostos ao User Agent. O servidor também pode autenticar o cliente, por isso o fluxo serve a clientes que mantêm um Client Secret com segurança. No Implicit Flow todos os tokens vêm do Authorization Endpoint e não se usam Token Endpoint nem código de autorização; no Hybrid Flow, alguns tokens vêm do Authorization Endpoint e outros do Token Endpoint. Authorization Endpoint, Token Endpoint, User Agent e Client Secret não têm definição própria nas fontes (ver lacunas).\n\nA Portaria CNJ 162/2021 (Anexo VI) orienta o órgão a utilizar “login único para acesso a serviços de diretório corporativo e para acesso aos sistemas”, com o objetivo de evitar contas e autorizações locais. Ela não cita SAML nem OpenID Connect nos trechos disponíveis. A ligação é conceitual: federar é permitir que sistemas consumam identidade e autenticação de um repositório central. Atenção às palavras da norma: o RBAC é adotado “preferencialmente” e a MFA aparece como “empenho”, não como obrigação absoluta.",
+ "exemplo_resolvido": "Cenário autoral: um tribunal hipotético tem um portal de serviços (Client, que no OpenID Connect é o RP) e um provedor central de identidade (OP). O portal prepara uma Authentication Request com response_type=code e escopo openid e a envia ao provedor. Passo 1: o provedor autentica o usuário e obtém seu consentimento. Passo 2: devolve ao portal um Authorization Code. Passo 3: o portal o troca, no Token Endpoint, por um ID Token e um Access Token. Passo 4: o portal valida o ID Token e obtém o identificador do usuário (Subject Identifier).\n\nConsequência: o ID Token é um JWT com Claims sobre o evento de autenticação (emissor, identificador do sujeito, momento da autenticação). Portanto ele informa quem foi autenticado. A decisão sobre o que o usuário pode fazer é autorização, responsabilidade compartilhada da TI e dos gestores de sistemas (Portaria CNJ 162/2021, Anexo VI, item 6.1). No portal, o órgão pode aplicar menor privilégio e, preferencialmente, perfis por função (RBAC) ao identificador recebido. Sem o escopo openid o comportamento é totalmente não especificado.\n\nVariante SAML: se o tribunal usasse SAML, o usuário que chega ao portal (SP) por um favorito e tenta um recurso protegido seria enviado ao IdP. Depois do login, o IdP emite uma asserção e o portal a valida. Se o IdP usasse pseudônimo persistente, cada SP receberia um identificador diferente para o mesmo usuário.\n\nQuestão de fixação 1: segundo o OpenID Connect Core 1.0, a Authentication Request deve conter obrigatoriamente: (A) o escopo openid; (B) um Refresh Token; (C) uma asserção SAML; (D) o valor response_type=token; (E) um certificado do cliente. Gabarito: A, porque as requisições OpenID Connect devem conter o escopo openid. Se você marcou A, acertou. A alternativa D erra porque response_type=token não é usado pelo OpenID Connect. Próximo passo: refazer de memória a tabela dos três fluxos.\n\nQuestão de fixação 2: no OpenID Connect Core 1.0, qual fluxo não expõe tokens ao User Agent? (A) Implicit Flow com response_type=id_token; (B) Authorization Code Flow, com response_type=code; (C) Implicit Flow com response_type=id_token token; (D) o OAuth 2.0 sem o escopo openid; (E) qualquer fluxo, pois todos entregam os tokens só ao servidor. Gabarito: B. Se você marcou B, acertou: no Authorization Code Flow todos os tokens vêm do Token Endpoint e ficam fora do User Agent. As alternativas A e C são Implicit Flow, em que todos os tokens vêm do Authorization Endpoint. Próximo passo: reler a diferença entre os três fluxos.\n\nQuestão de fixação 3: segundo o Anexo VI da Portaria CNJ 162/2021, quando a autenticação é dispensada? (A) para contas privilegiadas; (B) para contas de serviço; (C) para informação pública, conforme previsão legal e definição em política de classificação de informações; (D) para acesso remoto; (E) para contas compartilhadas. Gabarito: C (item 5.3.5). Se você marcou C, acertou: é a exceção expressa à regra de que é necessário autenticar antes de usar qualquer conta (item 5.1). Próximo passo: reler os itens 5.1 e 5.3.5.\n\nQuestão discursiva (estudo de caso): o portal de serviços de um tribunal passará a usar o provedor central de identidade do órgão. Explique, em tópicos, como o portal confirma quem é o usuário e quem decide o que ele pode fazer. Resposta-modelo: (1) Fluxo: o portal (Relying Party) envia uma Authentication Request com response_type=code e escopo openid, recebe o Authorization Code e o troca por ID Token e Access Token; (2) Autenticação: o ID Token, um JWT com Claims sobre o evento de autenticação, informa quem foi autenticado; (3) Autorização: é decisão distinta, de responsabilidade compartilhada da TI e dos gestores de sistemas, com menor privilégio e, preferencialmente, RBAC; (4) Federação: a conta criada centralmente com autenticação federada é sempre o método preferido, com login único para evitar a criação de contas e autorizações locais; (5) Cuidado: sem o escopo openid o comportamento é totalmente não especificado.",
+ "erro_comum_e_contraexemplo": "Erro comum: afirmar que o OAuth 2.0, por si só, autentica o usuário. Contraexemplo: o OAuth 2.0 define mecanismos para obter e usar Access Tokens, mas sem perfilamento não informa sobre a autenticação do usuário. A condição que muda a decisão é o uso do OpenID Connect com o escopo openid, que devolve o ID Token. Autorizar acesso a um recurso não equivale a provar quem é o usuário.\n\nErro comum: achar que federar significa que todos os SPs recebem o mesmo identificador. Contraexemplo: com pseudônimo persistente, o IdP identificou John como azqu3H7 para um SP e como f78q9C0 para outro. A condição que muda a regra é o mecanismo de federação: na vinculação fora de banda, as contas usam o mesmo identificador local (john) e os repositórios são sincronizados por outros meios. Outra confusão é entre fluxo iniciado pelo IdP e fluxo iniciado pelo SP: no segundo, é o SP que envia o usuário ao IdP.",
+ "lacunas": [
+  "Nenhum trecho descreve os fluxos (grants) do OAuth 2.0 em si, seus papéis ou seus parâmetros; o OAuth 2.0 só aparece como base do OpenID Connect. Por isso este subtema fica parcial.",
+  "As fontes fornecidas não trazem definição própria de Access Token, Token Endpoint, Authorization Endpoint, User Agent, Client Secret, Subject Identifier, Authorization Code e Refresh Token; seu uso aqui é apenas descritivo do fluxo.",
+  "As fontes não trazem a estrutura da asserção SAML, os detalhes de transporte das mensagens (bindings) nem a segurança do SAML; a lousa só trata do conceito, dos fluxos e da federação.",
+  "A Portaria CNJ 162/2021 não menciona SAML nem OpenID Connect nos trechos fornecidos; não se afirma que o CNJ exija um deles.",
+  "Não há trecho sobre expiração, revogação ou escopos do OAuth 2.0 além do openid."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa do tema IS03",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"IS03 Identidade: autenticação, autorização e federação\"))\n    n1[\"Autenticação × autorização\"]\n      n2[\"Autenticar: confirmar quem é\"]\n      n3[\"Autorizar: permissão sobre recurso\"]\n      n4[\"TI e gestores decidem autorizações\"]\n    n5[\"OAuth 2.0\"]\n      n6[\"Base do OpenID Connect\"]\n      n7[\"Access Tokens\"]\n      n8[\"Não informa autenticação sozinho\"]\n    n9[\"OpenID Connect\"]\n      n10[\"Camada sobre OAuth 2.0\"]\n      n11[\"Escopo openid\"]\n      n12[\"ID Token (JWT)\"]\n      n13[\"OP e RP\"]\n    n14[\"SAML 2.0\"]\n      n15[\"IdP e SP\"]\n      n16[\"Fluxo IdP-initiated\"]\n      n17[\"Fluxo SP-initiated\"]\n      n18[\"Asserção\"]\n    n19[\"Federação\"]\n      n20[\"Acordo sobre identificador\"]\n      n21[\"Fora de banda\"]\n      n22[\"Pseudônimo persistente\"]\n      n23[\"Pseudônimo transitório\"]\n    n24[\"Princípios CNJ\"]\n      n25[\"Menor privilégio\"]\n      n26[\"Separação de funções\"]\n      n27[\"RBAC preferencial\"]\n      n28[\"MFA e 2FA\"]",
+   "como_desenhar": "Escreva o tema no centro e trace seis ramos, um para cada grande ideia. Em cada ramo anote até quatro palavras-chave da lousa. Sublinhe a ideia que une tudo: autenticar não é autorizar.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  },
+  {
+   "titulo": "Authorization Code Flow no OpenID Connect",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Client prepara Authentication Request\"] --> B[\"Servidor autentica o End-User\"]\nB --> C[\"Servidor obtém consentimento\"]\nC --> D[\"Retorna Authorization Code\"]\nD --> E[\"Client chama o Token Endpoint\"]\nE --> F[\"Recebe ID Token e Access Token\"]\nF --> G[\"Client valida o ID Token\"]",
+   "como_desenhar": "Desenhe sete caixas em coluna, ligadas por setas de cima para baixo, na ordem: requisição, autenticação, consentimento, código, Token Endpoint, tokens e validação do ID Token. Marque ao lado que todos os tokens vêm do Token Endpoint.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "IS03-01",
+   "IS03-02",
+   "IS03-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "A autenticação é o processo pelo qual um sistema ou serviço confirma que uma",
+   "alegacao_sustentada": "Autenticação confirma quem é o solicitante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "a gestão das autorizações é responsabilidade compartilhada da área de tecnologia da informação (TI) e dos gestores de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 3 na extração do PDF; caracteres 141–355. Passagem que expande a sigla TI.",
+   "evidencia_literal": "equipamentos de tecnologia da informação (TI).",
+   "alegacao_sustentada": "tecnologia da informação (TI)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "Conselho Nacional de Justiça\n5. Autenticação",
+   "alegacao_sustentada": "Conselho Nacional de Justiça"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois que o uso de uma conta é autenticado, um sistema ou",
+   "alegacao_sustentada": "só com a conta autenticada o sistema pode decidir o que ela usa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect 1.0 is a simple identity layer on top of the OAuth 2.0",
+   "alegacao_sustentada": "uma camada de identidade sobre o OAuth 2.0 Authorization Framework"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "specifications provide a general framework for third-party applications",
+   "alegacao_sustentada": "um arcabouço geral para aplicações de terceiros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect requests MUST contain the openid scope value.",
+   "alegacao_sustentada": "ela deve conter o escopo openid"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "an OAuth 2.0 Authorization Request that requests that the End-User",
+   "alegacao_sustentada": "A Authentication Request é uma Authorization Request do OAuth 2.0 que pede a autenticação do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Information about the authentication performed is returned",
+   "alegacao_sustentada": "O resultado da autenticação volta em um ID Token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 22957–23083. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "Bray, T., Ed., “The JavaScript Object Notation (JSON) Data Interchange Format,”",
+   "alegacao_sustentada": "JSON é a sigla de JavaScript Object Notation"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "do not define standard methods to provide identity information.",
+   "alegacao_sustentada": "não traz método padrão de informação de identidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "are also referred to as OpenID Providers (OPs).",
+   "alegacao_sustentada": "o OpenID Provider (OP) é o servidor de autenticação do OAuth 2.0 que implementa o OpenID Connect"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "are also referred to as Relying Parties (RPs).",
+   "alegacao_sustentada": "o Relying Party (RP) é o cliente que o usa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) standard defines a framework for exchanging security information between online business partners.",
+   "alegacao_sustentada": "troca informação de segurança entre parceiros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 22016–22093. Passagem que expande a sigla OASIS.",
+   "evidencia_literal": "OASIS — Organization for the Advancement of Structured Information Standards.",
+   "alegacao_sustentada": "Organization for the Advancement of Structured Information Standards"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23227–23387. Passagem que expande a sigla SP.",
+   "evidencia_literal": "For example, to support Multi-Domain Single Sign-On (MDSSO, or often just SSO), SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "Multi-Domain Single Sign-On, MDSSO, ou apenas SSO"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23227–23387. Passagem que expande a sigla SP.",
+   "evidencia_literal": "SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "define os papéis identity provider (IdP) e service provider (SP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Once logged in, the IdP can produce an assertion that can be used by the SP to validate the user's access rights to the protected resource.",
+   "alegacao_sustentada": "emite a asserção que o SP usa para validar o acesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML V2.0 supports both the IdP-initiated and SP-initiated flows.",
+   "alegacao_sustentada": "o SAML V2.0 suporta o fluxo iniciado pelo IdP e o iniciado pelo SP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "The user is said to have a federated identity when partners have established such an agreement on how to refer to the user.",
+   "alegacao_sustentada": "identidade federada é o acordo entre parceiros sobre como referir-se ao usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso da conta criada centralmente com autenticação federada é sempre o método",
+   "alegacao_sustentada": "a conta criada centralmente com autenticação federada é sempre o método preferido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1715. Numeração impressa não presumida.",
+   "evidencia_literal": "localmente em um sistema ou dispositivo em que a federação não é prática ou possível.",
+   "alegacao_sustentada": "conta local quando a federação não é prática ou possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2410. Numeração impressa não presumida.",
+   "evidencia_literal": "evitar a criação de contas e autorizações locais.",
+   "alegacao_sustentada": "evitar a criação de contas e autorizações locais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma autorização deve fornecer apenas os privilégios necessários para a",
+   "alegacao_sustentada": "fornecer apenas os privilégios necessários para a função a ser executada e nada mais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "de trabalho adequados sejam seguidos e o acesso às funções que podem expor os dados",
+   "alegacao_sustentada": "o acesso às funções que podem expor os dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "preferencialmente por um ou vários indivíduos.",
+   "alegacao_sustentada": "deve ser aprovada preferencialmente por um ou vários indivíduos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "Conforme aplicada a autorização, exige-se que as funções de aprovador",
+   "alegacao_sustentada": "o aprovador administrativo e o aprovador técnico não sejam a mesma pessoa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "for o caso, que o custodiante de dados não desempenhe nenhuma dessas funções.",
+   "alegacao_sustentada": "quando for o caso, que o custodiante de dados não desempenhe nenhuma dessas funções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "diminui a oportunidade de conflito de interesses ou fraude e reduz o risco de",
+   "alegacao_sustentada": "diminui o conflito de interesses e a fraude e reduz o risco de erro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Adoção de modelo de controle de acesso, preferencialmente utilizando",
+   "alegacao_sustentada": "é o modelo preferencial (diretriz 3.2.5 do Anexo VI)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "privilégios de acesso conforme os papéis e as responsabilidades executadas pelos",
+   "alegacao_sustentada": "as credenciais recebem os privilégios conforme os papéis e as responsabilidades dos usuários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "cada órgão, em normativo próprio (item 3.2)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "A autenticação multifator (MFA) envolve a combinação de mais de um tipo",
+   "alegacao_sustentada": "envolve a combinação de mais de um tipo de autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "combinação de apenas dois dos tipos é chamada de autenticação de dois fatores (2FA).",
+   "alegacao_sustentada": "dois tipos formam a autenticação de dois fatores (2FA)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "É dispensada a autenticação quando se tratar de informação pública,",
+   "alegacao_sustentada": "a autenticação é dispensada para informação pública"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "É dispensada a autenticação quando se tratar de informação pública,",
+   "alegacao_sustentada": "informação pública dispensa autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "TI e gestores de sistemas gerem as autorizações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2410. Numeração impressa não presumida.",
+   "evidencia_literal": "são armazenadas no diretório central gerenciado pela área de TI.",
+   "alegacao_sustentada": "área de TI, que gerencia o diretório central"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "for o caso, que o custodiante de dados não desempenhe nenhuma dessas funções.",
+   "alegacao_sustentada": "custodiante de dados, quando for o caso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "cada órgão, em normativo próprio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "since browser cookies are never transmitted between DNS domains, the authentication state information in the cookies from one domain is never available to […]",
+   "alegacao_sustentada": "esses cookies nunca são transmitidos entre domínios",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML solves the MDSSO problem by providing a standard vendor-independent grammar and protocol for transferring information about a user from one web server to […]",
+   "alegacao_sustentada": "O SAML resolve o problema ao oferecer uma gramática e um protocolo padrão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "the SP will send the user to the IdP with an authentication request in order to have the user log in.",
+   "alegacao_sustentada": "o SP o envia ao IdP com uma requisição de autenticação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Once logged in, the IdP can produce an assertion that can be used by the SP to validate the user's access rights to the protected resource.",
+   "alegacao_sustentada": "o IdP produz uma asserção que o SP usa para validar os direitos de acesso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Transient Pseudonym Identifiers: A temporary identifier is used to federate between the IdP and the SP for the life of the user's web SSO […]",
+   "alegacao_sustentada": "pseudônimo transitório (identificador temporário durante a sessão de SSO)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "o fluxo é definido pelo valor de response_type da Authorization Request"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Token Endpoint.",
+   "alegacao_sustentada": "No Authorization Code Flow todos os tokens vêm do Token Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "This provides the benefit of not exposing any tokens to the",
+   "alegacao_sustentada": "não são expostos ao User Agent"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "authenticate the Client before exchanging the Authorization Code for an",
+   "alegacao_sustentada": "O servidor também pode autenticar o cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Code flow is suitable for Clients that",
+   "alegacao_sustentada": "o fluxo serve a clientes que mantêm um Client Secret com segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "OAuth 2.0 flow in which all tokens are returned from the Authorization Endpoint",
+   "alegacao_sustentada": "No Implicit Flow todos os tokens vêm do Authorization Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "some tokens are returned from the Authorization Endpoint,",
+   "alegacao_sustentada": "no Hybrid Flow, alguns tokens vêm do Authorization Endpoint e outros do Token Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilização de login único para acesso a serviços de diretório corporativo e",
+   "alegacao_sustentada": "orienta o órgão a utilizar “login único para acesso a serviços de diretório corporativo e para acesso aos sistemas”"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1715. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas contas podem existir em um repositório central ao qual os sistemas podem federar",
+   "alegacao_sustentada": "federar é permitir que sistemas consumam identidade e autenticação de um repositório central"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Empenho pela adoção de múltiplo fator de autenticação;",
+   "alegacao_sustentada": "a MFA aparece como “empenho”"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client prepares an Authentication Request containing the desired",
+   "alegacao_sustentada": "O portal prepara uma Authentication Request com response_type=code e escopo openid"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client requests a response using the Authorization Code at the",
+   "alegacao_sustentada": "o portal o troca, no Token Endpoint, por um ID Token e um Access Token"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Client validates the ID token and retrieves the End-User's",
+   "alegacao_sustentada": "o portal valida o ID Token e obtém o identificador do usuário (Subject Identifier)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "emissor, identificador do sujeito, momento da autenticação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "responsabilidade compartilhada da TI e dos gestores de sistemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Consideração do princípio de privilégio mínimo e de segregação de funções,",
+   "alegacao_sustentada": "aplicar menor privilégio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "Adoção de modelo de controle de acesso, preferencialmente utilizando",
+   "alegacao_sustentada": "perfis por função (RBAC)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "If the openid scope value is not present,",
+   "alegacao_sustentada": "Sem o escopo openid o comportamento é totalmente não especificado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "a more common scenario starts with a user visiting an SP site through a browser bookmark,",
+   "alegacao_sustentada": "o usuário que chega ao portal (SP) por um favorito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "the SP will send the user to the IdP with an authentication request in order to have the user log in.",
+   "alegacao_sustentada": "tenta um recurso protegido seria enviado ao IdP"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "The airline.example.com IdP will identify John as azqu3H7 to cars.example.co.uk and as f78q9C0 to hotels.example.ca.",
+   "alegacao_sustentada": "cada SP receberia um identificador diferente para o mesmo usuário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect requests MUST contain the openid scope value.",
+   "alegacao_sustentada": "Gabarito: A, porque as requisições OpenID Connect devem conter o escopo openid"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "for the Implicit Flow, OpenID Connect does not use this Response Type,",
+   "alegacao_sustentada": "response_type=token não é usado pelo OpenID Connect"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "This provides the benefit of not exposing any tokens to the",
+   "alegacao_sustentada": "no Authorization Code Flow todos os tokens vêm do Token Endpoint e ficam fora do User Agent"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "OAuth 2.0 flow in which all tokens are returned from the Authorization Endpoint",
+   "alegacao_sustentada": "em que todos os tokens vêm do Authorization Endpoint"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "conforme previsão legal e definição em política de classificação de informações.",
+   "alegacao_sustentada": "para informação pública, conforme previsão legal e definição em política de classificação de informações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "É necessário a autenticação antes do uso de qualquer conta.",
+   "alegacao_sustentada": "é a exceção expressa à regra de que é necessário autenticar antes de usar qualquer conta (item 5.1)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client prepares an Authentication Request containing the desired",
+   "alegacao_sustentada": "o portal (Relying Party) envia uma Authentication Request com response_type=code e escopo openid"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "de responsabilidade compartilhada da TI e dos gestores de sistemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso da conta criada centralmente com autenticação federada é sempre o método",
+   "alegacao_sustentada": "a conta criada centralmente com autenticação federada é sempre o método preferido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2410. Numeração impressa não presumida.",
+   "evidencia_literal": "evitar a criação de contas e autorizações locais.",
+   "alegacao_sustentada": "para evitar a criação de contas e autorizações locais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "If the openid scope value is not present,",
+   "alegacao_sustentada": "sem o escopo openid o comportamento é totalmente não especificado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Notably, without profiling OAuth 2.0, it is incapable of",
+   "alegacao_sustentada": "sem perfilamento não informa sobre a autenticação do usuário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "The airline.example.com IdP will identify John as azqu3H7 to cars.example.co.uk and as f78q9C0 to hotels.example.ca.",
+   "alegacao_sustentada": "o IdP identificou John como azqu3H7 para um SP e como f78q9C0 para outro"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

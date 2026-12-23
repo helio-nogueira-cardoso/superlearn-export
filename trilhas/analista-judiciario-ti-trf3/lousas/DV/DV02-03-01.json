@@ -1,0 +1,264 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-03-01",
+ "titulo": "Contêiner x máquina virtual",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir contêiner de máquina virtual (VM) pelo critério do kernel e do isolamento, e justificar cada alternativa de uma questão no estilo Vunesp sobre o ponto.",
+ "escopo_coberto": "As fontes sustentam: a definição de contêiner como processo isolado, a comparação com a VM (kernel próprio × kernel compartilhado, tempo de inicialização, força do isolamento), o uso combinado de VMs e contêineres, o papel de Docker, cgroup e imagem, e o nó do Kubernetes como VM ou máquina física. Os kernel namespaces são citados pelo glossário apenas como recurso de isolamento do kernel Linux, sem definição. Os trechos não definem o Kubernetes como plataforma; usa-se apenas a descrição de cluster e de nó. Não há nas fontes enunciados reais da Vunesp nem dados de desempenho em números além do 'cerca de um segundo'. As questões de fixação de cinco alternativas não estão neste JSON, porque o formato pedido não tem campo para elas.",
+ "sintese_para_caderno": "Regra: contêiner é um processo comum que roda isolado, com sistema de arquivos próprio e limites de memória e processamento. Por quê: o isolamento permite que cada aplicação traga suas próprias dependências.\n\nDiferença central: a máquina virtual (VM) inicializa um sistema operacional completo, com kernel próprio; os contêineres de uma máquina compartilham o kernel dela. Por quê: sem sistema operacional para inicializar, o contêiner sobe em cerca de um segundo e a máquina comporta muitos deles.\n\nRessalva: o isolamento da VM é mais forte, pois ela é separada pela fronteira de hardware criada pelo hypervisor, enquanto os contêineres são separados pelo kernel compartilhado. A pegadinha é trocar 'mais leve e rápido' por 'mais isolado'.\n\nQuadro de memorização: contêiner = processo + kernel compartilhado + início rápido; VM = kernel próprio + isolamento mais forte; imagem = pacote imutável a partir do qual o contêiner inicia. Confusão cobrada: contêiner × imagem × VM. Agente decisor: as fontes não indicam um; a escolha depende do requisito de isolamento.",
+ "explicacao_encadeada": "Comece pelo que o contêiner é: um processo, e não um computador simulado. Ele enxerga só os arquivos com que foi iniciado e pode ter memória e processamento limitados. Como tudo o que a aplicação precisa está dentro, ele não depende do que está instalado na máquina hospedeira. Por isso duas aplicações com versões diferentes da mesma linguagem convivem sem se enxergar.\n\nNo Linux, esse isolamento se apoia no kernel, que a fonte descreve como o núcleo do sistema operacional que conversa com o hardware. O Docker (Docker Engine) é um software que provê virtualização a nível do sistema operacional, também conhecida como contêineres. Ele usa funcionalidades de isolamento de recursos do kernel Linux, como cgroups e kernel namespaces, para permitir a execução independente de contêineres dentro de uma única instância Linux. Os kernel namespaces aparecem no glossário apenas como recurso de isolamento do kernel Linux, sem definição nos trechos fornecidos. O cgroup é um grupo de processos do Linux com isolamento de recursos opcional, contagem e limites. Com isso se evita o custo de inicialização e manutenção de máquinas virtuais (VMs).\n\nA consequência do kernel compartilhado aparece na prática. Contêineres Linux precisam de um kernel Linux para compartilhar; por isso, no macOS e no Windows, o Docker Desktop os executa dentro de uma pequena VM Linux. Em nuvem, os servidores costumam ser VMs que rodam muitos contêineres cada uma. No Kubernetes (plataforma cujo cluster é descrito na documentação), o cluster consiste em um conjunto de nós que executam aplicações conteinerizadas, e um nó pode ser máquina virtual ou física, dependendo do cluster.\n\nPor fim, a imagem. Ela é o pacote imutável a partir do qual o contêiner nasce, e dez contêineres iniciados da mesma imagem partem exatamente dos mesmos arquivos. Para mudar a imagem, constrói-se outra.",
+ "exemplo_resolvido": "Situação: um servidor Linux precisa hospedar o backend de um sistema em Node.js 22 e, ao lado, um projeto antigo que exige versão anterior do Node.js. Passo 1: como cada contêiner traz seu próprio Node.js e suas bibliotecas, dois contêineres resolvem sem conflito, e remover um deles não altera o outro.\n\nPasso 2: suponha que surja o requisito de isolar com o máximo rigor cargas de donos diferentes. O critério da fonte é a ressalva de que o isolamento da VM é mais forte, porque a VM é separada pela fronteira de hardware criada pelo hypervisor, e não apenas pelo kernel compartilhado. Logo, esse requisito pesa a favor da VM, ainda que ela custe mais para inicializar.\n\nConsequência: em nuvem, os servidores costumam ser VMs que rodam muitos contêineres cada uma (fonte: Docker Learn). Combinam-se, assim, o kernel próprio de cada VM e o início rápido dos contêineres.\n\nEstudo de caso discursivo: explique por que um contêiner inicia mais rápido que uma VM e qual é a contrapartida. Resposta-modelo: (a) o contêiner é um processo e compartilha o kernel da máquina; (b) não há sistema operacional para inicializar; (c) a contrapartida é um isolamento mais fraco que o da VM, pois a separação depende só do kernel compartilhado.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que o contêiner é uma VM leve, com sistema operacional e kernel próprios. Contraexemplo: o contêiner continua sendo um processo, e todos os contêineres de uma máquina compartilham o kernel dela. O kernel próprio é característica da VM.\n\nCondição que muda a leitura: no macOS e no Windows, o contêiner Linux roda dentro de uma VM Linux gerenciada pelo Docker Desktop. A VM existe porque o contêiner Linux precisa de um kernel Linux para compartilhar. Ela não transforma o contêiner em VM.\n\nOutra confusão: achar que alterações feitas durante a execução mudam a imagem. A alteração fica na camada gravável do contêiner; a imagem não muda, e por isso um novo estado exige construir outra imagem.",
+ "lacunas": [
+  "Os trechos fornecidos não trazem uma definição de Kubernetes como plataforma; usa-se aqui apenas a descrição de cluster e de nó.",
+  "As fontes citam o hypervisor apenas como quem cria a fronteira de hardware entre VMs; não o definem além disso.",
+  "Kernel namespaces aparecem só de passagem no glossário (como recurso de isolamento do kernel Linux usado pelo Docker); não há definição detalhada nos trechos.",
+  "As fontes não trazem medições de desempenho nem comparam custos além de 'cerca de um segundo' de inicialização.",
+  "Os trechos não trazem questões reais da Vunesp; as pegadinhas indicadas são inferidas das distinções do texto.",
+  "Questões de fixação com cinco alternativas não foram incluídas, porque o formato de saída não tem campo para elas."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Contêiner × VM em um olhar",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Contêiner × VM\"))\n    n1[\"Contêiner\"]\n      n2[\"Processo isolado\"]\n      n3[\"Kernel compartilhado\"]\n      n4[\"Inicia em cerca de 1 s\"]\n    n5[\"VM\"]\n      n6[\"Sistema operacional completo\"]\n      n7[\"Kernel próprio\"]\n      n8[\"Isolamento mais forte\"]\n    n9[\"Uso combinado\"]\n      n10[\"VMs rodam contêineres\"]\n      n11[\"Docker Desktop usa VM Linux\"]\n    n12[\"Kubernetes (só cluster e nó)\"]\n      n13[\"Cluster = nós que executam aplicações conteinerizadas\"]\n      n14[\"Nó: VM ou máquina física\"]\n    n15[\"Imagem\"]\n      n16[\"Pacote imutável\"]\n      n17[\"Camada gravável no contêiner\"]",
+   "como_desenhar": "Escreva 'Contêiner × VM' no centro e trace cinco ramos: Contêiner, VM, Uso combinado, Kubernetes (só cluster e nó) e Imagem. Anote os filhos curtos em cada ramo. Dê destaque à dupla 'kernel compartilhado' × 'kernel próprio'.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A container is an ordinary process on your computer, such as a Node.js server, that runs in isolation.",
+   "alegacao_sustentada": "contêiner é um processo comum que roda isolado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Every VM boots its own complete operating system, including its own kernel, the core of the operating system that talks to the hardware.",
+   "alegacao_sustentada": "a máquina virtual (VM) inicializa um sistema operacional completo, com kernel próprio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "There is no operating system to boot, which is why a container starts in about a second and why one machine can run many of them.",
+   "alegacao_sustentada": "sem sistema operacional para inicializar, o contêiner sobe em cerca de um segundo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The trade-off is that a VM’s isolation is stronger: containers that share a kernel are separated by that kernel, while VMs are separated by the hardware […]",
+   "alegacao_sustentada": "o isolamento da VM é mais forte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes.",
+   "alegacao_sustentada": "imagem = pacote imutável a partir do qual o contêiner inicia"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "An image is a package of everything a container needs to start: the operating system files, the language runtime, the app’s dependencies and code, and settings […]",
+   "alegacao_sustentada": "imagem = pacote imutável a partir do qual o contêiner inicia",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Because everything the app needs is inside, a container doesn’t depend on what is installed on your machine.",
+   "alegacao_sustentada": "Como tudo o que a aplicação precisa está dentro, ele não depende do que está instalado na máquina hospedeira."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Every VM boots its own complete operating system, including its own kernel, the core of the operating system that talks to the hardware.",
+   "alegacao_sustentada": "o núcleo do sistema operacional que conversa com o hardware"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker (especificamente, Docker Engine) é um software que provê virtualização a nível do sistema operacional, também conhecida como contêineres.",
+   "alegacao_sustentada": "O Docker (Docker Engine) é um software que provê virtualização a nível do sistema operacional, também conhecida como contêineres."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker utiliza as funcionalidades de isolamento de recursos do kernel Linux como cgroups e kernel namespaces, e a capacidade de unir o sistema de arquivos como OverlayFS e outros para permitir a execução independente de contêineres dentro de uma única instância Linux, evitando o custo de inicialização e manutenção de máquinas virtuais (VMs).",
+   "alegacao_sustentada": "Ele usa funcionalidades de isolamento de recursos do kernel Linux, como cgroups e kernel namespaces"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "evitando o custo de inicialização e manutenção de máquinas virtuais (VMs).",
+   "alegacao_sustentada": "se evita o custo de inicialização e manutenção de máquinas virtuais (VMs)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Um grupo de processos do Linux com isolamento de recursos opcional, contagem e limites.",
+   "alegacao_sustentada": "O cgroup é um grupo de processos do Linux com isolamento de recursos opcional, contagem e limites."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "And on macOS and Windows, Docker Desktop runs your Linux containers inside a small Linux VM that it manages for you, because Linux containers need a Linux […]",
+   "alegacao_sustentada": "no macOS e no Windows, o Docker Desktop os executa dentro de uma pequena VM Linux",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Cloud servers are usually VMs that run many containers each.",
+   "alegacao_sustentada": "os servidores costumam ser VMs que rodam muitos contêineres cada uma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cluster Kubernetes consiste em um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas.",
+   "alegacao_sustentada": "o cluster consiste em um conjunto de nós que executam aplicações conteinerizadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Um Nó pode ser uma máquina virtual ou física, dependendo do cluster.",
+   "alegacao_sustentada": "um nó pode ser máquina virtual ou física, dependendo do cluster"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Ten containers started from the same image start from exactly the same files, today or next month.",
+   "alegacao_sustentada": "dez contêineres iniciados da mesma imagem partem exatamente dos mesmos arquivos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "To change an image, you build a new one.",
+   "alegacao_sustentada": "Para mudar a imagem, constrói-se outra."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Your to-do app’s backend can run on Node.js 22 in one container while another project runs on an older Node.js in another, and neither knows the other exists.",
+   "alegacao_sustentada": "dois contêineres resolvem sem conflito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The trade-off is that a VM’s isolation is stronger: containers that share a kernel are separated by that kernel, while VMs are separated by the hardware […]",
+   "alegacao_sustentada": "o isolamento da VM é mais forte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Cloud servers are usually VMs that run many containers each.",
+   "alegacao_sustentada": "os servidores costumam ser VMs que rodam muitos contêineres cada uma"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "It’s still a process, so every container on a machine shares that machine’s kernel. There is no operating system to boot, which is why a container starts in […]",
+   "alegacao_sustentada": "o contêiner é um processo e compartilha o kernel da máquina",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A container doesn’t. It’s still a process, so every container on a machine shares that machine’s kernel.",
+   "alegacao_sustentada": "todos os contêineres de uma máquina compartilham o kernel dela"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "And on macOS and Windows, Docker Desktop runs your Linux containers inside a small Linux VM that it manages for you, because Linux containers need a Linux […]",
+   "alegacao_sustentada": "o contêiner Linux roda dentro de uma VM Linux",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 10500–11738. Numeração impressa não presumida.",
+   "evidencia_literal": "Changes when the app saves a new to-do: the container, in its writable layer. The image doesn’t change.",
+   "alegacao_sustentada": "A alteração fica na camada gravável do contêiner"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

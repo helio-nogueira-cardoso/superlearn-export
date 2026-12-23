@@ -1,0 +1,338 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04",
+ "titulo": "Big Data, Data Warehouse e ETL",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Encadear data warehouse, modelagem dimensional e pipelines ETL/ELT, do motivo de existirem até a carga dos dados, e delimitar o que as fontes não sustentam sobre Big Data.",
+ "escopo_coberto": "As fontes sustentam: finalidade do data warehouse frente aos sistemas OLTP; as seis características da apostila e a não volatilidade; modelo dimensional (fato, dimensão, chaves, versionamento de dimensão); carga como etapa mais complexa; pipelines de dados, ETL × ELT e lote × fluxo. Não sustentam uma definição de Big Data (só há menção a \"projetos de big data\" e uma lista de componentes do ecossistema Hadoop sem definição do conceito).",
+ "sintese_para_caderno": "Data warehouse × OLTP. Um data warehouse existe para responder as questões que as pessoas têm sobre os negócios. Porquê: sistemas OLTP (OnLine Transaction Processing, os sistemas transacionais que capturam os eventos de forma individual) tratam cada transação isoladamente e não respondem bem a perguntas sobre o processo como um todo. Confusão cobrada: no OLTP pesam normalização e consistência de transações; o data warehouse segue outros princípios de desenho.\n\nModelo dimensional. Tabelas de dimensões descrevem as entidades de negócios – os itens que você modela. As tabelas fato contêm as métricas ou os fatos a serem analisados dentro do modelo de negócios, e a ligação entre fato e dimensão é feita por chaves. Porquê: o desenho precisa refletir a forma como o gestor enxerga o negócio. Confusão: fato (métrica) × dimensão (parâmetro pelo qual a métrica é vista).\n\nNão volatilidade, com exceção. Por definição, os dados em um data warehouse não são voláteis, ou seja, eles não mudam, salvo quando é necessário fazer correções de dados previamente carregados. Porquê: o valor está na série histórica. Quem decide a correção: as fontes não dizem.\n\nETL × ELT. Um pipeline de extração, transformação e carregamento (ETL) é um tipo especial de pipeline de dados. Na sequência de extração, carregamento e transformação (ELT), a transformação ocorre depois da carga. Confusão: a ordem das etapas distingue ETL de ELT.\n\nBig Data: as fontes fornecidas não definem o termo. Só consta que pipelines de dados bem organizados oferecem suporte a vários projetos de big data; a definição fica como lacuna.\n\nSeis características do data warehouse (apostila). Os dados são:\n1) Separados dos sistemas transacionais da empresa e populados a partir destes; porquê: o warehouse é alimentado pelos sistemas transacionais, não os substitui.\n2) Disponíveis, na sua totalidade, para a atividade de serem interrogados pelos usuários de negócios; porquê: ele existe para responder perguntas do negócio.\n3) Integrados para ser uma base única e padrão para o modelo da empresa; porquê: reúne dados de várias fontes em um só padrão.\n4) Associados à informação temporal e a períodos de tempo definidos, como fechamentos mensais ou baseados no ano fiscal; porquê: sustenta a análise histórica.\n5) Orientados por assunto, ou seja, organizado para descrever o desempenho do negócio; porquê: o desenho segue a visão do negócio, não a da transação.\n6) Acessível aos usuários que tenham um conhecimento limitado de sistemas computacionais ou estruturas de dados; porquê: o usuário de negócio consulta sem dominar a estrutura técnica.\nAlém delas, a apostila cita a não-volatilidade. Confusão: a apostila diz que o dado carregado não deve mais sofrer alterações, enquanto a Wikipédia admite correções de dados previamente carregados.",
+ "explicacao_encadeada": "O edital lista como conteúdo \"Conceitos de Big Data, Data Warehouse, modelagem dimensional e pipelines de ETL/ELT.\" e as fontes cobrem bem a segunda parte dessa cadeia, mas não o primeiro item. A lógica que une o restante é causal: a empresa opera sistemas transacionais, esses sistemas não respondem a perguntas sobre o negócio inteiro, e por isso se constrói um data warehouse, alimentado por um processo de carga.\n\nO ponto de partida é a diferença de propósito. O data warehouse é construído para responder questões que não estão limitadas às transações individuais, ao contrário do OLTP, que registra eventos um a um. Daí decorre a modelagem dimensional: em vez de normalizar para proteger a transação, organiza-se fatos (métricas) em torno de dimensões (por exemplo tempo, produto, cliente). A consulta é feita por ferramentas OLAP (On-Line Analytical Processing, processamento analítico on-line), que permitem navegar pelos dados do data warehouse. A não volatilidade completa o quadro: os dados são lidos, não reescritos, com a ressalva de que correções de dados previamente carregados são admitidas.\n\nChega-se então à carga, que a apostila considera a etapa mais complexa, porque reúne dados de vários sistemas, com verificação, padronização, limpeza e transformação antes de carregar. Aqui as fontes divergem em ênfase e a prova pode explorar isso: a apostila coloca a transformação dentro do processo de carga, enquanto a Wikipédia descreve ETL (Extract, Transform, Load, em português Extrair, Transformar, Carregar) com extração e carregamento obrigatórios e a transformação/limpeza opcional, embora boa prática. Em ambas, o destino típico é o data warehouse ou o data mart (subconjunto do data warehouse voltado a um tipo de usuário).\n\nPor fim, o pipeline de dados é o gênero e o ETL é a espécie. Pipelines de lote rodam com pouca frequência, fora do horário de pico, e exigem muito poder de computação por pouco tempo. Pipelines de fluxo rodam continuamente com pouco poder de computação, mas dependem de rede confiável e de baixa latência. Se a ordem for extração, carregamento e transformação (ELT), a transformação acontece depois de os dados chegarem ao destino. Sobre Big Data, nada além da menção a projetos de big data apoiados por pipelines é sustentado.",
+ "exemplo_resolvido": "Considere uma rede fictícia de lojas cujo sistema de pedidos é transacional. A diretoria quer saber quais produtos mais venderam no mês passado, uma pergunta de processo, não de transação individual. O raciocínio: o data warehouse é construído para responder questões que não estão limitadas às transações individuais; então modela-se o fato \"quantidade vendida\" e as dimensões tempo e produto. Cada fato está diretamente relacionado às dimensões, que descrevem suas condições de ocorrência, e a ligação é feita por chaves.\n\nPróximo passo: a carga. A periodicidade depende da natureza do negócio e do tipo de informação armazenada. Para um relatório mensal, uma carga diária basta. Consequência: o data warehouse não está sincronizado em tempo real com o sistema de pedidos e, para essa análise, isso não compromete o resultado.\n\nAgora um vendedor muda de região. Se a tabela de dimensão sobrescrevesse a região, as vendas antigas passariam a aparecer na região nova. Pelo versionamento descrito na fonte, uma nova versão do vendedor deve ser criada para que os fatos históricos permaneçam associados à região anterior. Consequência: a análise histórica fica correta e a dimensão passa a ter uma linha por versão.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que o data warehouse espelha o sistema transacional em tempo real. Contraexemplo: pela apostila, o data warehouse tradicional é carregado periodicamente e não está sincronizado em tempo real. Para algumas aplicações, essa característica estática não compromete a análise; para outras, um data warehouse dinâmico é essencial. A condição que muda a decisão é a necessidade da aplicação, e o modelo dinâmico exige arquitetura que propague as atualizações no instante em que ocorrem.\n\nErro comum: tratar todo pipeline de dados como ETL, ou ETL e ELT como sinônimos. Contraexemplo: nem todos os pipelines de dados seguem a sequência ETL. Alguns carregam sem transformação e outros seguem a ordem extração, carregamento e transformação. A condição que muda a decisão é a posição da transformação em relação à carga: no ELT ela vem depois de mover os dados.\n\nErro comum: afirmar que dimensão é sempre uma tabela desnormalizada. Contraexemplo: o data warehouse usa dados desnormalizados, mas a fonte da Microsoft descreve a dimensão de floco de neve como tabelas normalizadas de uma mesma entidade. Ela diz que, no Power BI, em geral compensa combiná-las em uma única tabela desnormalizada, e que a decisão pode depender de volume de dados e usabilidade. A condição que muda a decisão é o desenho escolhido para a dimensão (estrela × floco de neve).",
+ "lacunas": [
+  "Big Data: nenhuma fonte fornecida define o termo, suas características ou a diferença para bancos tradicionais; o ecossistema Hadoop aparece apenas como lista de componentes em inglês.",
+  "Data lake aparece como destino de pipeline, mas nenhuma fonte fornecida o define nem o distingue do data warehouse.",
+  "Granularidade da tabela fato, citada no título da fonte do esquema em estrela, não está explicada nos trechos disponíveis.",
+  "Não há trecho que compare formalmente ETL e ELT quanto a vantagens, custo ou quando escolher cada um.",
+  "Não consta quem autoriza correções em dados já carregados no data warehouse; a fonte apenas admite a exceção."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: Big Data, Data Warehouse e ETL",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"BD04 Big Data, DW e ETL\"))\n    n1[\"Big Data (lacuna)\"]\n      n2[\"Sem definição nas fontes\"]\n      n3[\"Pipelines apoiam projetos\"]\n    n4[\"Data warehouse\"]\n      n5[\"Responde perguntas de negócio\"]\n      n6[\"Seis características da apostila\"]\n      n7[\"Não volátil, salvo correções\"]\n      n8[\"Contraste com OLTP\"]\n    n9[\"Modelo dimensional\"]\n      n10[\"Fato = métrica\"]\n      n11[\"Dimensão = entidade\"]\n      n12[\"Ligação por chaves\"]\n    n13[\"Carga\"]\n      n14[\"Etapa mais complexa\"]\n      n15[\"Periodicidade varia\"]\n      n16[\"Não é tempo real\"]\n    n17[\"Pipelines ETL e ELT\"]\n      n18[\"ETL é tipo de pipeline\"]\n      n19[\"ELT transforma depois\"]\n      n20[\"Lote × fluxo\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos. Em cada ramo, anote os filhos curtos como tópicos. Marque o ramo de Big Data como lacuna.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  },
+  {
+   "titulo": "ETL × ELT: ordem das etapas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"Fontes\"] --> B[\"Extrair\"]\n B --> C[\"Transformar na área de preparação\"]\n C --> D[\"Carregar no destino (ETL)\"]\n B --> E[\"Carregar no destino (ELT)\"]\n E --> F[\"Transformar depois da carga\"]",
+   "como_desenhar": "Desenhe as fontes e a caixa Extrair. Parta dela em dois caminhos: ETL (transformar e depois carregar) e ELT (carregar e depois transformar).",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "BD04-01",
+   "BD04-02",
+   "BD04-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "Um data warehouse existe para responder as questões que as pessoas têm sobre os negócios.",
+   "alegacao_sustentada": "Um data warehouse existe para responder as questões que as pessoas têm sobre os negócios."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "sistemas OLTP (OnLine Transaction Processing, os sistemas transacionais que capturam os eventos de forma individual)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Tabelas de dimensões descrevem as entidades de negócios – os itens que você modela.",
+   "alegacao_sustentada": "Tabelas de dimensões descrevem as entidades de negócios – os itens que você modela."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas fato contêm as métricas ou os fatos a serem analisados dentro do modelo de",
+   "alegacao_sustentada": "As tabelas fato contêm as métricas ou os fatos a serem analisados dentro do modelo de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Por definição, os dados em um data warehouse não são voláteis, ou seja, eles não mudam, salvo quando é necessário fazer correções de dados previamente carregados.",
+   "alegacao_sustentada": "Por definição, os dados em um data warehouse não são voláteis, ou seja, eles não mudam, salvo quando é necessário fazer correções de dados previamente carregados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pipeline de extração, transformação e carregamento (ETL) é um tipo especial de pipeline de dados.",
+   "alegacao_sustentada": "Um pipeline de extração, transformação e carregamento (ETL) é um tipo especial de pipeline de dados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles realizam alterações depois de mover as informações para data warehouses na nuvem.",
+   "alegacao_sustentada": "Na sequência de extração, carregamento e transformação (ELT), a transformação ocorre depois da carga."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Pipelines de dados bem organizados oferecem suporte a vários projetos de big data, como visualizações de dados, análises exploratórias de dados e tarefas de […]",
+   "alegacao_sustentada": "pipelines de dados bem organizados oferecem suporte a vários projetos de big data",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "Separados dos sistemas transacionais da empresa e populados a partir destes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integrados para ser uma base única e padrão para o modelo da empresa;",
+   "alegacao_sustentada": "Integrados para ser uma base única e padrão para o modelo da empresa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Associados à informação temporal e a períodos de tempo definidos, como",
+   "alegacao_sustentada": "Associados à informação temporal e a períodos de tempo definidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Orientados por assunto, ou seja, organizado para descrever o desempenho do",
+   "alegacao_sustentada": "Orientados por assunto, ou seja, organizado para descrever o desempenho do"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Além destas características, podemos citar sua não-volatilidade, ou seja, uma vez que o dado",
+   "alegacao_sustentada": "a apostila cita a não-volatilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Conceitos de Big Data, Data Warehouse, modelagem dimensional e pipelines de ETL/ELT.",
+   "alegacao_sustentada": "Conceitos de Big Data, Data Warehouse, modelagem dimensional e pipelines de ETL/ELT."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "O data warehouse é construído para responder questões que não estão limitadas às transações individuais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "para consultas e análises através de aplicações OLAP (On-Line Analytical Processing) e",
+   "alegacao_sustentada": "ferramentas OLAP (On-Line Analytical Processing, processamento analítico on-line)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "eles não mudam, salvo quando é necessário fazer correções de dados previamente carregados.",
+   "alegacao_sustentada": "com a ressalva de que correções de dados previamente carregados são admitidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Dentre todas as etapas citadas acima, a que envolve o processo de carga é de longe a mais",
+   "alegacao_sustentada": "a apostila considera a etapa mais complexa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_etl",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A extração e carregamento são obrigatórios para o processo, sendo a transformação/limpeza opcional, mas que são boas práticas",
+   "alegacao_sustentada": "extração e carregamento obrigatórios e a transformação/limpeza opcional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Os pipelines de processamento em lote são executados com pouca frequência e geralmente fora dos horários de pico.",
+   "alegacao_sustentada": "Pipelines de lote rodam com pouca frequência, fora do horário de pico"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles realizam alterações depois de mover as informações para data warehouses na nuvem.",
+   "alegacao_sustentada": "a transformação acontece depois de os dados chegarem ao destino"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "o data warehouse é construído para responder questões que não estão limitadas às transações individuais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada um destes fatos está diretamente relacionado às dimensões, que descrevem",
+   "alegacao_sustentada": "Cada fato está diretamente relacionado às dimensões, que descrevem suas condições de ocorrência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A definição da periodicidade da carga depende da natureza do negócio que compõe o",
+   "alegacao_sustentada": "A periodicidade depende da natureza do negócio e do tipo de informação armazenada."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um vendedor realoca a região, uma nova versão do vendedor deve ser criada para garantir que os fatos históricos permaneçam associados à região anterior.",
+   "alegacao_sustentada": "uma nova versão do vendedor deve ser criada para que os fatos históricos permaneçam associados à região anterior"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "com os sistemas transacionais. Para algumas aplicações, esta característica estática do data",
+   "alegacao_sustentada": "Para algumas aplicações, essa característica estática não compromete a análise"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "as atualizações nas bases transacionais no instante em que elas ocorrem.",
+   "alegacao_sustentada": "exige arquitetura que propague as atualizações no instante em que ocorrem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Nem todos os pipelines de dados seguem a sequência ETL.",
+   "alegacao_sustentada": "nem todos os pipelines de dados seguem a sequência ETL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um data warehouse utiliza dados em formato de-normalizados.",
+   "alegacao_sustentada": "o data warehouse usa dados desnormalizados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão de floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios.",
+   "alegacao_sustentada": "a fonte da Microsoft descreve a dimensão de floco de neve como tabelas normalizadas de uma mesma entidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "a decisão pode depender de volume de dados e usabilidade"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

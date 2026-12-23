@@ -1,0 +1,645 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-02",
+ "titulo": "SOA e Microsserviços",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Comparar SOA e microsserviços e ligar essa comparação a três mecanismos de resiliência e distribuição: circuit breaker, bulkhead e DNS round-robin. Inclui o uso de microsserviços na política da PDPJ-Br, nos limites do que as fontes sustentam.",
+ "escopo_coberto": "Sustentado pelas fontes: definição e características de microsserviços (Fowler e Lewis); a ambiguidade do rótulo SOA e a crítica ao SOA centrado em ESB; gestão descentralizada de dados e design para falha; circuit breaker (Fowler); bulkhead (Azure Architecture Center); DNS round-robin e seus limites (Cloudflare); microsserviços na definição cloud native da CNCF; uso de microsserviços modulares na PDPJ-Br (guia do CNJ e Portaria CNJ nº 252/2020). Fora do alcance das fontes: definição formal única de SOA, balanceadores dedicados (camadas 4 e 7), service mesh além de sua citação em lista, e qualquer dado sobre questões anteriores da banca.",
+ "sintese_para_caderno": "Microsserviços: estilo em que se desenvolve uma aplicação única como suíte de pequenos serviços, cada um em seu processo, com comunicação leve, organizados por capacidade de negócio e implantáveis de forma independente. Por quê: o limite do serviço é explícito e permite reimplantar só o que mudou. Pegadinha: Fowler e Lewis registram que não há definição precisa, apenas características comuns.\n\nSOA (Service Oriented Architecture, arquitetura orientada a serviços) é um rótulo ambíguo. Segundo Fowler e Lewis, o SOA mais encontrado gira em torno de ESBs (Enterprise Service Bus) para integrar aplicações monolíticas. ESB (Enterprise Service Bus): produto de integração que, segundo Fowler e Lewis, costuma incluir recursos sofisticados de roteamento de mensagens, coreografia, transformação e aplicação de regras de negócio. Microsserviços preferem “smart endpoints and dumb pipes”. Exceção: alguns autores tratam microsserviços como uma forma de SOA, talvez a orientação a serviços bem feita. A comparação depende de qual SOA se tem em mente.\n\nDados e falhas: cada serviço gerencia seu próprio banco. Sem transações distribuídas, aceita-se consistência eventual, com operações compensatórias. Como qualquer chamada de serviço pode falhar, o cliente deve tolerar a falha, um custo de complexidade que o monolito não tem.\n\nResiliência: o circuit breaker (interruptor de circuito) reduz recursos presos em operações com provável falha e evita carga sobre servidor em dificuldade. Mudanças de estado devem ser registradas, e a equipe de operações deve poder abri-lo ou reiniciá-lo. O bulkhead isola consumidores e serviços para evitar falhas em cascata, por exemplo com um pool de conexões por serviço. Os padrões podem ser combinados.\n\nDNS (Domain Name System) round-robin: técnica de balanceamento de carga feita pelo nameserver autoritativo, que devolve a cada consulta um endereço IP (Internet Protocol) diferente, sem hardware dedicado. Limites: cache, ausência de verificação de saúde (servidor fora do ar continua no rodízio) e a técnica não considera carga do servidor, tempo de transação nem distância geográfica.\n\nNo Judiciário: o Guia da Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br) foi instituído pelo Conselho Nacional de Justiça (CNJ). Ele exige que os microsserviços modulares depositados na plataforma sejam “públicos e universais”. Exceção. Excepcionalmente e segundo avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ, admite-se desenvolver projetos com padrões tecnológicos diversos dos definidos pelo CNJ, quando justificado pelas características do projeto ou do ambiente organizacional do tribunal proponente. As soluções fora do padrão arquitetural estabelecido não serão incorporadas ao repositório de serviços.\n\nQuadro de memorização: (1) Microsserviços: serviços pequenos, processo próprio, implantação independente; razão: reimplantar só o que mudou; confusão: não é sinônimo de SOA com ESB. (2) Circuit breaker × bulkhead: o primeiro reduz recursos presos em operações com provável falha; o segundo isola consumidores e serviços para evitar falhas em cascata. (3) DNS round-robin: rodízio no nameserver autoritativo, sem checar saúde; o balanceamento tradicional, sim, pode considerar carga e distância. (4) PDPJ-Br: microsserviços públicos e universais; padrão diverso só excepcionalmente e por avaliação autorizativa do DTI do CNJ, e a solução fora do padrão arquitetural estabelecido não é incorporada ao repositório de serviços.",
+ "explicacao_encadeada": "Comece pelo que define o estilo. Microsserviços tratam a aplicação como um conjunto de serviços pequenos, cada um em seu processo, organizados em torno de capacidades de negócio. O artigo acrescenta que há o mínimo de gestão centralizada e que cada serviço pode usar linguagens e tecnologias de armazenamento diferentes. Daí decorre o resto: se cada serviço tem dados próprios e é implantado sozinho, a coordenação por uma única transação deixa de servir.\n\nAgora a distinção com SOA. O texto não compara dois conceitos fechados. Ele afirma que SOA significa coisas demais e que o SOA mais comum esconde complexidade em ESBs e adota governança centralizada que inibe mudança. Microsserviços respondem com serviços tão desacoplados e coesos quanto possível, que têm sua própria lógica de domínio. O resumo dos autores aponta ainda controle descentralizado de linguagens e dados. Como regra de estudo: inteligência no ESB e governança central são o alvo da crítica; inteligência nos serviços e controle descentralizado caracterizam microsserviços.\n\nDescentralizar tem custo, e as fontes o tratam. A chamada remota pode falhar, então o cliente precisa responder da melhor forma possível. Dois padrões entram com funções distintas. O circuit breaker protege quem chama: evita esperar timeouts e evita pôr carga sobre servidor em dificuldade. Nem todo erro deve abrir o circuito, porque alguns são falhas normais tratadas pela lógica regular. O bulkhead limita o alcance do dano: com um pool de conexões por serviço, a falha de um serviço afeta apenas o pool atribuído a ele. A fonte da Azure recomenda combiná-los com nova tentativa e limitação.\n\nBalanceamento é outra camada. No DNS round-robin, o nameserver autoritativo mantém vários registros A com o mesmo nome e endereços diferentes, e por isso a técnica é fácil de implementar. Mas o cache do resolvedor e do cliente desequilibra a distribuição. Além disso, um servidor fora do ar continua no rodízio: com seis servidores e um off-line, um em cada seis usuários é negado. Serviços avançados detectam servidores não responsivos e os retiram do rodízio, mas o cache não tem contorno.\n\nNo Judiciário, microsserviços aparecem como diretriz. O guia do CNJ liga o consumo dos serviços pelos tribunais a uma arquitetura orientada a serviços. Quem decide sobre os projetos? Conforme a Portaria CNJ nº 252/2020, art. 6º, inciso II, o Comitê Gestor Nacional da PDPJ-Br deve homologar e propor ajustes aos projetos de desenvolvimento de microsserviços. A nuvem nacional coordenada pelo CNJ não se destina à sustentação de sistemas legados, e cada tribunal mantém a infraestrutura enquanto a conversão não termina.\n\nA definição cloud native da CNCF (Cloud Native Computing Foundation, fundação que fomenta um ecossistema de projetos de código aberto e neutros quanto a fornecedores) lista microsserviços entre tecnologias típicas, junto com contêineres, service meshes e infraestrutura imutável, e a lista é declarada não exaustiva. Serve como contexto, não como critério para distinguir SOA de microsserviços.",
+ "exemplo_resolvido": "Situação autoral: o módulo de peticionamento de um tribunal fictício chama três serviços: A (validação de documentos), B (protocolo) e C (notificação). O serviço A fica lento. Passo 1: sem proteção, cada chamada a A espera o timeout e prende recursos do consumidor. Passo 2: com circuit breaker em volta de A, após as falhas o circuito abre. O cliente deixa de esperar timeouts, e o servidor em dificuldade deixa de receber carga. Consequência: o consumidor se preserva e A tem chance de se recuperar.\n\nPasso 3: com bulkhead, o consumidor usa um pool de conexões para cada serviço. Como a lentidão de A afeta apenas o pool atribuído a ele, as cargas de trabalho que usam B e C continuam sem interrupção. Consequência: o protocolo (B) segue funcionando mesmo com a validação (A) degradada.\n\nPasso 4: o cliente precisa reagir ao circuito aberto. Por analogia com a fonte, em que uma autorização de cartão pode ser enfileirada para depois, a validação de documentos (A) poderia ser enfileirada para processamento posterior, enquanto B e C seguem normalmente. Condição que muda a decisão: se o erro for uma falha normal, como documento rejeitado, ele não deve abrir o circuito, porque é tratado pela lógica regular.\n\nQuestão de fixação 1. Sobre o DNS round-robin, é correto afirmar que: (A) distribui a carga sempre de modo uniforme, mesmo com cache; (B) o DNS round-robin básico retira automaticamente do rodízio o servidor inoperante; (C) é feito pelo nameserver autoritativo, que devolve endereços diferentes em rodízio, mas o cache pode desequilibrar a carga; (D) considera a carga do servidor e a distância geográfica; (E) exige hardware dedicado de balanceamento. Gabarito: C. Se você marcou C, acertou: o nameserver autoritativo faz o rodízio, e o cache impede a uniformidade. A é falsa pelo cache. B é falsa porque, no round-robin básico, o servidor inoperante continua no rodízio; só serviços avançados o retiram. D é falsa porque a técnica não considera carga nem distância geográfica. E é falsa porque dispensa hardware dedicado. Próximo passo: refaça o quadro de memorização (3).\n\nQuestão de fixação 2, discursiva (estudo de caso). Um tribunal discute integrar seus sistemas por um ESB central ou por microsserviços. Resposta-modelo em tópicos: (i) SOA é rótulo ambíguo, e o SOA comum se centra em ESB e governança central; (ii) microsserviços colocam a lógica nos serviços (smart endpoints and dumb pipes) e descentralizam dados e governança; (iii) o custo é tolerar falhas remotas, com circuit breaker e bulkhead; (iv) no contexto do CNJ, a PDPJ-Br consome serviços numa arquitetura orientada a serviços, com microsserviços modulares públicos e universais; (v) o Comitê Gestor Nacional homologa os projetos. Próximo passo de revisão: reescreva (i) a (iii) de memória e compare com a síntese.",
+ "erro_comum_e_contraexemplo": "Erro: tratar SOA e microsserviços como conceitos fechados e opostos, ou afirmar que SOA equivale a ESB. Contraexemplo: Fowler e Lewis registram que a Netflix chamava seu estilo de “fine-grained SOA” (SOA de granularidade fina) e que alguns consideram microsserviços uma forma de SOA. Condição que muda a decisão: o alvo da crítica é o SOA com ESBs e governança central; sem essas marcas, a oposição deixa de valer.\n\nErro: afirmar que o DNS round-robin balanceia por saúde e carga dos servidores. Contraexemplo: com seis servidores e um off-line, um em cada seis usuários tem o serviço negado, porque o IP continua no rodízio. Condição que muda a decisão: apenas serviços de round-robin avançados detectam servidores não responsivos e os retiram, e ainda assim o problema do cache permanece.\n\nErro: tomar circuit breaker e bulkhead como sinônimos, ou abrir o circuito diante de qualquer erro. Contraexemplo: o circuit breaker reduz recursos presos em operações com provável falha, enquanto o bulkhead particiona recursos, como um pool por serviço, para conter a falha. Condição que muda a decisão: erros que refletem falhas normais devem ser tratados pela lógica regular, sem abrir o circuito.\n\nErro: adotar microsserviços como solução universal. Contraexemplo: os autores relatam equipes para as quais microsserviços viraram um fardo que drena produtividade, e lembram que refatorar fronteiras entre serviços remotos é bem mais difícil do que entre bibliotecas no mesmo processo. Condição que muda a decisão: o contexto específico, pois custos e benefícios dependem dele.",
+ "lacunas": [
+  "As fontes não trazem definição formal única de SOA; Fowler e Lewis dizem que o termo significa coisas muito diferentes.",
+  "REST/RESTful, WS-Choreography e BPEL aparecem nas fontes sem expansão ou definição; por isso não foram usados como conceitos explicados.",
+  "Não há fonte sobre balanceadores dedicados (camadas 4 e 7), health checks ou integração do DNS round-robin com circuit breaker.",
+  "Service mesh, contêineres e infraestrutura imutável são citados apenas em lista da CNCF, sem definição individual.",
+  "Não há dados sobre o item exato do edital nem sobre questões anteriores da Vunesp; os pontos de pegadinha são inferências didáticas das distinções do texto.",
+  "Consistência eventual e operações compensatórias são mencionadas, mas sem detalhamento de padrões de implementação nas fontes.",
+  "Os sistemas legados da PDPJ-Br são citados nominalmente no guia, mas as siglas não são expandidas nos trechos; por isso não foram listados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Bulkhead: um pool de conexões por serviço",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nC[\"Consumidor\"] --> PA[\"Pool do Serviço A\"]\nC --> PB[\"Pool do Serviço B\"]\nC --> PC[\"Pool do Serviço C\"]\nPA --> SA[\"Serviço A com falha\"]\nPB --> SB[\"Serviço B segue funcionando\"]\nPC --> SC[\"Serviço C segue funcionando\"]",
+   "como_desenhar": "Desenhe o consumidor no topo e três caixas de pool abaixo dele, uma por serviço. Ligue cada pool ao seu serviço. Marque o Serviço A como com falha e anote que B e C continuam funcionando, pois só o pool de A é afetado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02",
+  "filhos": [
+   "ES02-02-01",
+   "ES02-02-02",
+   "ES02-02-03",
+   "ES02-02-04"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "to developing a single application as a suite of small services,",
+   "alegacao_sustentada": "uma aplicação única como suíte de pequenos serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "around business capabilities and independently deployable by fully",
+   "alegacao_sustentada": "implantáveis de forma independente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "redeploy the service(s) you modified. This can simplify and",
+   "alegacao_sustentada": "reimplantar só o que mudou"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "there is no precise definition of this architectural style, there",
+   "alegacao_sustentada": "não há definição precisa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "whether this is just Service Oriented Architecture (SOA) that we",
+   "alegacao_sustentada": "SOA (Service Oriented Architecture, arquitetura orientada a serviços)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "A good example of this is the Enterprise Service Bus",
+   "alegacao_sustentada": "ESBs (Enterprise Service Bus)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "(ESB), where ESB products often include sophisticated",
+   "alegacao_sustentada": "produto de integração que, segundo Fowler e Lewis, costuma incluir recursos sofisticados de roteamento de mensagens, coreografia, transformação e aplicação de regras de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "The microservice community favours an alternative approach:",
+   "alegacao_sustentada": "smart endpoints and dumb pipes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "its own database, either different instances of the same",
+   "alegacao_sustentada": "cada serviço gerencia seu próprio banco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "explicit recognition that consistency may only be eventual",
+   "alegacao_sustentada": "aceita-se consistência eventual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "applications need to be designed so that they can tolerate the",
+   "alegacao_sustentada": "o cliente deve tolerar a falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "On their own, circuit breakers help reduce resources tied up in operations which are likely to fail.",
+   "alegacao_sustentada": "reduz recursos presos em operações com provável falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Operations staff should be able to trip or reset breakers.",
+   "alegacao_sustentada": "a equipe de operações deve poder abri-lo ou reiniciá-lo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Isolar os consumidores e os serviços para que não haja falhas em cascata.",
+   "alegacao_sustentada": "isola consumidores e serviços para evitar falhas em cascata"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para proporcionar um tratamento de falhas mais sofisticado, considere combinar bulkheads com nova tentativa, interruptor de circuito e padrões de limitação.",
+   "alegacao_sustentada": "Os padrões podem ser combinados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "DNS round-robin é uma técnica de balanceamento de carga em que o balanceamento é feito por um tipo de servidor de DNS chamado nameserver autoritativo, em vez […]",
+   "alegacao_sustentada": "técnica de balanceamento de carga feita pelo nameserver autoritativo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 9207–9421. Passagem que expande a sigla DNS.",
+   "evidencia_literal": "DNS — Domain Name System. Definição: The system by which Internet domain names and addresses are tracked and regulated",
+   "alegacao_sustentada": "DNS (Domain Name System)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 7 na extração do PDF; caracteres 2592–2851. Passagem que expande a sigla IP.",
+   "evidencia_literal": "do IP (Internet Protocol) em um dispositivo de redes de computadores.",
+   "alegacao_sustentada": "endereço IP (Internet Protocol) diferente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "se um dos servidores ficar inoperante, o servidor DNS ainda manterá o IP desse servidor no rodízio do round-robin.",
+   "alegacao_sustentada": "servidor fora do ar continua no rodízio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores",
+   "alegacao_sustentada": "não considera carga do servidor, tempo de transação nem distância geográfica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "Conselho Nacional de Justiça (CNJ) na Portaria da Presidência n.",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "Digital do Poder Judiciário Brasileiro (PDPJ-Br) foi instituído pelo",
+   "alegacao_sustentada": "Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "PDPJ-Br devem ser públicos e universais.",
+   "alegacao_sustentada": "sejam “públicos e universais”"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "Excepcionalmente e segundo avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "admitido o desenvolvimento de projetos com padrões tecnológicos",
+   "alegacao_sustentada": "admite-se desenvolver projetos com padrões tecnológicos diversos dos definidos pelo CNJ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "quando justificado pelas características do projeto ou do ambiente organizacional do tribunal proponente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "As soluções fora do padrão arquitetural estabelecido não serão incorporadas ao repositório de serviços."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "On their own, circuit breakers help reduce resources tied up in operations which are likely to fail.",
+   "alegacao_sustentada": "o primeiro reduz recursos presos em operações com provável falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Isolar os consumidores e os serviços para que não haja falhas em cascata.",
+   "alegacao_sustentada": "o segundo isola consumidores e serviços para evitar falhas em cascata"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores",
+   "alegacao_sustentada": "o balanceamento tradicional, sim, pode considerar carga e distância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "padrão diverso só excepcionalmente e por avaliação autorizativa do DTI do CNJ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "a solução fora do padrão arquitetural estabelecido não é incorporada ao repositório de serviços"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "around business capabilities and independently deployable by fully",
+   "alegacao_sustentada": "organizados em torno de capacidades de negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "different programming languages and use different data storage",
+   "alegacao_sustentada": "cada serviço pode usar linguagens e tecnologias de armazenamento diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "service orientation - from the tendency to hide complexity away",
+   "alegacao_sustentada": "esconde complexidade em ESBs"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "governance models that actively inhibit change, that it is",
+   "alegacao_sustentada": "governança centralizada que inibe mudança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "built from microservices aim to be as decoupled and as",
+   "alegacao_sustentada": "serviços tão desacoplados e coesos quanto possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "endpoints, and decentralized control of languages and data.",
+   "alegacao_sustentada": "controle descentralizado de linguagens e dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "applications need to be designed so that they can tolerate the",
+   "alegacao_sustentada": "A chamada remota pode falhar, então o cliente precisa responder da melhor forma possível."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "You avoid waiting on timeouts for the client, and a broken circuit avoids putting load on a struggling server.",
+   "alegacao_sustentada": "evita esperar timeouts e evita pôr carga sobre servidor em dificuldade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all errors should trip the circuit, some should reflect normal failures and be dealt with as part of regular logic.",
+   "alegacao_sustentada": "Nem todo erro deve abrir o circuito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.",
+   "alegacao_sustentada": "um pool de conexões por serviço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para proporcionar um tratamento de falhas mais sofisticado, considere combinar bulkheads com nova tentativa, interruptor de circuito e padrões de limitação.",
+   "alegacao_sustentada": "combiná-los com nova tentativa e limitação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente.",
+   "alegacao_sustentada": "o nameserver autoritativo mantém vários registros A com o mesmo nome e endereços diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O método round-robin nem sempre fornece balanceamento de carga distribuído uniformemente devido ao armazenamento do DNS em cache e ao armazenamento em cache do […]",
+   "alegacao_sustentada": "o cache do resolvedor e do cliente desequilibra a distribuição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se houver seis servidores e um ficar off-line, um em cada seis usuários terá o serviço negado.",
+   "alegacao_sustentada": "com seis servidores e um off-line, um em cada seis usuários é negado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas não há como contornar o problema de armazenamento em cache",
+   "alegacao_sustentada": "o cache não tem contorno"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "uma arquitetura orientada a serviços, capaz de proporcionar integrações",
+   "alegacao_sustentada": "uma arquitetura orientada a serviços"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2126. Numeração impressa não presumida.",
+   "evidencia_literal": "II – homologar e propor ajustes aos projetos de desenvolvimento de",
+   "alegacao_sustentada": "homologar e propor ajustes aos projetos de desenvolvimento de microsserviços"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2177. Numeração impressa não presumida.",
+   "evidencia_literal": "A nuvem nacional, cuja contratação e implantação é coordenada",
+   "alegacao_sustentada": "A nuvem nacional coordenada pelo CNJ não se destina à sustentação de sistemas legados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 5637–5678. Passagem que expande a sigla CNCF.",
+   "evidencia_literal": "CNCF — Cloud Native Computing Foundation.",
+   "alegacao_sustentada": "CNCF (Cloud Native Computing Foundation"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "E11:cncf_cloudnative",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Cloud native technologies and architectures typically consist of some combination of containers, service meshes, multi-tenancy, microservices,",
+   "alegacao_sustentada": "lista microsserviços entre tecnologias típicas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "You avoid waiting on timeouts for the client, and a broken circuit avoids putting load on a struggling server.",
+   "alegacao_sustentada": "O cliente deixa de esperar timeouts, e o servidor em dificuldade deixa de receber carga."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço.",
+   "alegacao_sustentada": "o consumidor usa um pool de conexões para cada serviço"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.",
+   "alegacao_sustentada": "a lentidão de A afeta apenas o pool atribuído a ele"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A credit card authorization could be put on a queue to deal with later",
+   "alegacao_sustentada": "uma autorização de cartão pode ser enfileirada para depois"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all errors should trip the circuit, some should reflect normal failures and be dealt with as part of regular logic.",
+   "alegacao_sustentada": "ele não deve abrir o circuito, porque é tratado pela lógica regular"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "DNS round-robin é uma técnica de balanceamento de carga em que o balanceamento é feito por um tipo de servidor de DNS chamado nameserver autoritativo, em vez […]",
+   "alegacao_sustentada": "é feito pelo nameserver autoritativo, que devolve endereços diferentes em rodízio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "B é falsa porque, no round-robin básico, o servidor inoperante continua no rodízio; só serviços avançados o retiram",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores",
+   "alegacao_sustentada": "D é falsa porque a técnica não considera carga nem distância geográfica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "many different things , and that most of the time that we come",
+   "alegacao_sustentada": "SOA é rótulo ambíguo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "style we're describing here, usually due to a focus on ESBs used",
+   "alegacao_sustentada": "o SOA comum se centra em ESB"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "governance models that actively inhibit change, that it is",
+   "alegacao_sustentada": "se centra em ESB e governança central"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "uma arquitetura orientada a serviços, capaz de proporcionar integrações",
+   "alegacao_sustentada": "a PDPJ-Br consome serviços numa arquitetura orientada a serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2126. Numeração impressa não presumida.",
+   "evidencia_literal": "II – homologar e propor ajustes aos projetos de desenvolvimento de",
+   "alegacao_sustentada": "o Comitê Gestor Nacional homologa os projetos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "their architectural style as fine-grained SOA.",
+   "alegacao_sustentada": "a Netflix chamava seu estilo de “fine-grained SOA”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se houver seis servidores e um ficar off-line, um em cada seis usuários terá o serviço negado.",
+   "alegacao_sustentada": "com seis servidores e um off-line, um em cada seis usuários tem o serviço negado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "apenas serviços de round-robin avançados detectam servidores não responsivos e os retiram",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "On their own, circuit breakers help reduce resources tied up in operations which are likely to fail.",
+   "alegacao_sustentada": "o circuit breaker reduz recursos presos em operações com provável falha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço.",
+   "alegacao_sustentada": "o bulkhead particiona recursos, como um pool por serviço, para conter a falha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all errors should trip the circuit, some should reflect normal failures and be dealt with as part of regular logic.",
+   "alegacao_sustentada": "erros que refletem falhas normais devem ser tratados pela lógica regular, sem abrir o circuito"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "have found them to be a productivity-sapping burden. Like any",
+   "alegacao_sustentada": "microsserviços viraram um fardo que drena produtividade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "refactoring is much harder than with in-process libraries.",
+   "alegacao_sustentada": "refatorar fronteiras entre serviços remotos é bem mais difícil"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

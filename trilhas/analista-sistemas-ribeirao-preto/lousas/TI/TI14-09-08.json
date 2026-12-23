@@ -1,0 +1,226 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-08",
+ "titulo": "Comutatividade e assimetria",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir, para cada operação estudada, se trocar a ordem dos operandos preserva o resultado em toda instância legal, e justificar a decisão pela regra de equivalência correspondente. O caso central é a diferença de conjuntos, que é assimétrica, comparada com a união e a interseção, que são comutativas.",
+ "escopo_coberto": "As fontes sustentam o seguinte, na álgebra relacional de conjuntos: união e interseção são comutativas e a diferença não é (regra 9 do capítulo 16); seleções sucessivas comutam (regra 2); junções theta comutam (regra 5); a diferença exige relações compatíveis; a equivalência é definida sobre toda instância legal. Ficam fora desta lousa, como pendências: junções externas, junção natural, a versão de multiconjuntos (SQL) e valores nulos.",
+ "sintese_para_caderno": "Trocar operandos não altera o resultado em união e interseção: E1 ∪ E2 ≡ E2 ∪ E1 e E1 ∩ E2 ≡ E2 ∩ E1. Na diferença a troca muda a pergunta. r − s guarda o que está em r e falta em s; s − r guarda o contrário.\n\nDizer que uma operação comuta é afirmar igualdade em toda instância legal. Dizer que não comuta é afirmar que existe ao menos uma instância legal em que os dois lados diferem. Não significa que os dois lados difiram sempre.\n\nOutras trocas permitidas pelas fontes: inverter a ordem de duas seleções encadeadas e inverter os operandos de uma junção theta.",
+ "explicacao_encadeada": "A assimetria da diferença vem dos papéis distintos dos operandos. O primeiro operando fornece as tuplas candidatas. O segundo atua apenas como filtro de exclusão. Uma tupla de r − s precisa estar em r e não estar em s. Ao trocar os operandos, a tupla passa a precisar estar em s e não em r. As duas condições não são a mesma condição de pertencimento, portanto descrevem conjuntos diferentes sempre que r e s diferem.\n\nNa união e na interseção, a condição de pertencimento é simétrica. Por inferência elementar de conjuntos: t ∈ r ∪ s exige t em r ou em s, e a disjunção não depende da ordem; t ∈ r ∩ s exige t em ambos, e a conjunção também não depende da ordem. A condição de validade igualmente não distingue lados: mesma aridade e domínios compatíveis valem nos dois sentidos. Por isso a compatibilidade autoriza a operação, mas não decide a comutatividade, que depende da definição do operador.\n\nO critério de decisão é a definição de equivalência: os dois lados devem gerar o mesmo conjunto de tuplas em toda instância legal, e a ordem das tuplas é irrelevante. Quando a regra existe, a substituição vale nos dois sentidos. Esse é o uso prático: reescrever E1 ∪ E2 como E2 ∪ E1 é seguro, enquanto reescrever r − s como s − r é uma troca de consulta.\n\nA mesma lógica se aplica a operadores além dos conjuntistas. As seleções puras e determinísticas da álgebra apresentada comutam. As junções theta também, segundo a regra 5, preservando o mesmo predicado sobre os mesmos atributos identificados pelas suas origens; trocar operandos não autoriza reinterpretar os nomes no predicado. Os trechos não discutem a ordem das colunas no resultado de uma junção theta após a troca dos operandos, de modo que esse detalhe de esquema fica registrado como lacuna.\n\nLimites: os slides registram que as junções externas à esquerda e à direita não são comutativas, mas os trechos não definem junção externa. Esses casos ficam pendentes. Toda a análise acima usa conjuntos; no SQL, entradas e saídas são multiconjuntos, e as fontes não enunciam como a comutatividade se comporta nesse caso.",
+ "exemplo_resolvido": "Hipóteses: as relações são conjuntos, não há valores nulos e o domínio de course_id é o mesmo nos dois operandos. Seja F = Π course_id(σ semester=“Fall” ∧ year=2017(section)) e P = Π course_id(σ semester=“Spring” ∧ year=2018(section)). Numa instância hipotética legal, F = {(BIO-101), (CS-190)} e P = {(CS-190), (FIS-201)}. As duas relações têm aridade 1, então a diferença é válida nos dois sentidos.\n\nPasso a passo de F − P: (BIO-101) está em F e não está em P, logo permanece; (CS-190) está em P, logo sai. O resultado é F − P = {(BIO-101)}. Para P − F: (FIS-201) permanece e (CS-190) sai. O resultado é P − F = {(FIS-201)}. Os resultados diferem nessa instância legal, o que basta para refutar a identidade geral r − s ≡ s − r.\n\nNa mesma instância, F ∪ P = P ∪ F = {(BIO-101), (CS-190), (FIS-201)} e F ∩ P = P ∩ F = {(CS-190)}. Esses resultados são compatíveis com a regra 9, mas a garantia geral vem da regra, não desta amostra. Listar as tuplas em outra ordem não altera os conjuntos.\n\nConsequência: F − P responde quais cursos foram dados no outono de 2017 e não na primavera de 2018. P − F responde a pergunta inversa. Quem troca os operandos ao reescrever a consulta entrega outro relatório, enquanto a mesma troca em F ∪ P ou F ∩ P é uma reescrita segura.",
+ "erro_comum_e_contraexemplo": "Há dois erros opostos. O primeiro é estender à diferença a comutatividade da união. O segundo é supor que r − s e s − r sempre diferem. Contraexemplo ao segundo: com r = s = {(CS-190)}, temos r − s = ∅ e s − r = ∅. Essa igualdade numa instância não torna a diferença comutativa, porque a regra exige igualdade em todas as instâncias legais.\n\nCondição que muda a decisão, por inferência de pertencimento: r − s = s − r se e somente se r = s. Se existisse t em r − s, então t não estaria em s e, portanto, não estaria em s − r. Logo, a igualdade obriga r − s a ser vazio, isto é, r ⊆ s; pelo mesmo raciocínio, s ⊆ r. A recíproca é imediata: se r = s, as duas diferenças são vazias. Assim, a troca de operandos só é segura se as restrições garantirem r = s em toda instância legal. Basta que uma instância legal tenha r ≠ s para a troca ser inválida.",
+ "lacunas": [
+  "Os trechos não definem junção natural; a regra 5 a menciona, mas sem definição não se explica sua comutatividade.",
+  "Os trechos não definem junção externa; as regras 14 a 16 do capítulo 16 ficam pendentes nesta lousa, inclusive a relação entre E1 ⟕ E2 e E2 ⟖ E1.",
+  "Os trechos não tratam da ordem ou da posição das colunas no esquema resultante após trocar os operandos de uma junção theta.",
+  "As fontes não enunciam regras de comutatividade para a versão de multiconjuntos (SQL); apenas registram que nela entradas e saídas são multiconjuntos.",
+  "O produto cartesiano não aparece como regra de comutatividade própria nos trechos fornecidos.",
+  "O efeito de valores nulos sobre essas equivalências não é detalhado; o capítulo 2 apenas diz que null complica a definição de muitas operações."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "Trocar operandos não altera o resultado em união e interseção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "r − s guarda o que está em r e falta em s"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Dizer que uma operação comuta é afirmar igualdade em toda instância legal.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "2. Selection operations are commutative.\n                    σθ1(σθ2(E)) ≡ σθ2 (σθ1(E))",
+   "alegacao_sustentada": "inverter a ordem de duas seleções encadeadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.10.",
+   "evidencia_literal": "5. Theta-join operations (and natural joins) are commutative.\n                                         E1 ⨝ E2   ≡    E2 ⨝ E1",
+   "alegacao_sustentada": "inverter os operandos de uma junção theta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Uma tupla de r − s precisa estar em r e não estar em s."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "mesma aridade e domínios compatíveis valem nos dois sentidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "t ∈ r ∩ s exige t em ambos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "os dois lados devem gerar o mesmo conjunto de tuplas em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Can replace expression of first form by second, or vice versa",
+   "alegacao_sustentada": "Quando a regra existe, a substituição vale nos dois sentidos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.10.",
+   "evidencia_literal": "5. Theta-join operations (and natural joins) are commutative.\n                                         E1 ⨝ E2   ≡    E2 ⨝ E1",
+   "alegacao_sustentada": "As junções theta também, segundo a regra 5"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "2. Selection operations are commutative.\n                    σθ1(σθ2(E)) ≡ σθ2 (σθ1(E))",
+   "alegacao_sustentada": "As seleções puras e determinísticas da álgebra apresentada comutam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.16.",
+   "evidencia_literal": "14. a. Full outerjoin is commutative:\n                 E1 ⟗ E2 ≡ E2 ⟗ E1\n              b. Left and right outerjoin are not commutative, but:\n                 […]",
+   "alegacao_sustentada": "os slides registram que as junções externas à esquerda e à direita não são comutativas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no SQL, entradas e saídas são multiconjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "As duas relações têm aridade 1, então a diferença é válida nos dois sentidos."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "(BIO-101) está em F e não está em P, logo permanece"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "Esses resultados são compatíveis com a regra 9",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Listar as tuplas em outra ordem não altera os conjuntos."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "F − P responde quais cursos foram dados no outono de 2017 e não na primavera de 2018",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "a mesma troca em F ∪ P ou F ∩ P é uma reescrita segura",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "O primeiro é estender à diferença a comutatividade da união.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "porque a regra exige igualdade em todas as instâncias legais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Se existisse t em r − s, então t não estaria em s"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

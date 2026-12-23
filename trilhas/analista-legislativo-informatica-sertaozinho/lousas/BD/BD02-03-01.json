@@ -1,0 +1,484 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-03-01",
+ "titulo": "Agregação",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir WHERE, GROUP BY, HAVING e FILTER em consultas SQL com agregação (SQL, Structured Query Language), prever o resultado de uma consulta e evitar o erro de usar agregação no WHERE.",
+ "escopo_coberto": "As fontes sustentam, para consultas em SQL (Structured Query Language): funções de agregação, GROUP BY, HAVING, FILTER, GROUPING SETS, ROLLUP, CUBE e a relação com funções de janela, tudo na documentação do PostgreSQL (o sistema de banco de dados cuja documentação é a fonte; nenhum trecho fornecido o define além disso). Sustentam também, em linhas gerais, a agregação na álgebra relacional (operação FUNCTION), o objeto agregado no modelo entidade-relacionamento (MER) e os agregados pré-armazenados em data warehouse, consultado por aplicações OLAP (On-Line Analytical Processing). Não sustentam o que a Vunesp cobra nem a lista completa de funções de agregação.",
+ "sintese_para_caderno": "Função de agregação: calcula um único resultado a partir de várias linhas (count, sum, avg, max, min). Aplica-se em consultas SQL. SQL (Structured Query Language) é a linguagem padrão do modelo relacional para definição, manipulação e consulta de dados. Confusão: a função de janela não agrupa; as linhas mantêm sua identidade.\n\nGROUP BY: junta linhas com os mesmos valores nas colunas listadas; coluna fora do GROUP BY só aparece dentro de agregação, porque não há valor único dela no grupo. Exceção (exemplo da documentação do PostgreSQL): se product_id é chave primária, basta agrupar por ele, pois name e price são funcionalmente dependentes dele e não há ambiguidade.\n\nWHERE × HAVING: WHERE filtra linhas antes de agrupar e não aceita agregação; HAVING filtra grupos depois de calculados. Razão: o WHERE define quais linhas entram no cálculo, então vem antes dele.\n\nFILTER: restringe apenas as linhas de uma agregação específica. ROLLUP serve a hierarquias; CUBE gera todos os subconjuntos; GROUPING SETS lista agrupamentos explícitos.\n\nHomônimos (nenhum deles é a cláusula GROUP BY): na álgebra relacional a agregação é a operação FUNCTION, usada para especificar consultas que agrupam tuplas por atributos e aplicam funções como SUM e COUNT; o resultado de qualquer função de agregação é sempre uma relação, não um número, e sem atributo de agrupamento a relação resultante tem uma única tupla. No modelo entidade-relacionamento (MER), o objeto agregado se origina de um relacionamento. Em um data warehouse, que sumariza dados organizados em dimensões e os disponibiliza para consultas e análises por aplicações OLAP (On-Line Analytical Processing), há agregados pré-armazenados.\n\nQuadro de memorização (regra; porquê; agente; confusão):\n1) WHERE não aceita agregação; o WHERE define quais linhas entram no cálculo, então é avaliado antes dele; agente: quem escreve a consulta escolhe a cláusula, e as fontes não citam outro; confusão: WHERE × HAVING.\n2) HAVING filtra grupos já calculados; por isso é nele que entra a condição sobre agregado; agente: o autor da consulta; confusão: WHERE × HAVING.\n3) A agregação comum colapsa linhas, e a função de janela mantém as linhas; confusão: agregação × janela.\n4) ROLLUP gera os prefixos da lista, incluindo o conjunto vazio, e CUBE gera todos os subconjuntos; ROLLUP segue a hierarquia; agente: o autor da consulta; confusão: ROLLUP × CUBE × GROUPING SETS.",
+ "explicacao_encadeada": "Agregar é reduzir várias linhas a uma só, e por isso a ordem de avaliação importa. A documentação do PostgreSQL explica que a restrição existe porque o WHERE determina quais linhas entram no cálculo; logo, ele precisa ser avaliado antes das funções de agregação. Consequência prática: usar max() no WHERE é erro, e a saída é reescrever a consulta com uma subconsulta, que calcula o próprio agregado de forma independente da consulta externa.\n\nDepois do WHERE, a tabela derivada pode ser agrupada por GROUP BY e ter grupos eliminados por HAVING. O GROUP BY forma os grupos; sobre cada grupo são calculados os agregados; o HAVING filtra os grupos já agregados. Cada grupo vira uma linha, por isso o select list só aceita colunas agrupadas ou expressões agregadas. Mesmo sem GROUP BY o agrupamento ocorre se há agregação: o resultado é um único grupo, que o HAVING pode eliminar, deixando zero linhas.\n\nAs janelas vêm depois: as funções de janela são avaliadas depois de agrupamento, agregação e filtro do HAVING, então, numa consulta agregada, enxergam as linhas de grupo. Diferença central: a agregação comum colapsa linhas; a janela preserva cada linha e acrescenta o cálculo.\n\nGROUPING SETS calcula agregados por vários agrupamentos numa só consulta; o conjunto vazio agrega tudo num único grupo. Onde uma coluna não participa do agrupamento, ela aparece como nulo, e um nulo real dos dados fica indistinguível desse nulo.",
+ "exemplo_resolvido": "Situação autoral: tabela pedido(cliente, valor, data_pedido). Pede-se os clientes cujo total de pedidos em 2026 passe de 1000. Consulta: SELECT cliente, sum(valor) FROM pedido WHERE data_pedido >= '2026-01-01' GROUP BY cliente HAVING sum(valor) > 1000;\n\nRaciocínio: primeiro o WHERE descarta pedidos fora de 2026, pois a data não é agregada; depois o GROUP BY forma uma linha por cliente; por fim o HAVING descarta grupos com soma até 1000. Pôr a data no WHERE é mais eficiente, porque evita agrupar e calcular linhas que já falhariam.\n\nConsequência: mover sum(valor) > 1000 para o WHERE gera erro, e escrever SELECT * com GROUP BY cliente também, pois não há valor único de cada coluna restante para o grupo.\n\nFixação 1: em consulta com função de agregação, é correto afirmar que (A) o WHERE aceita sum() para filtrar grupos; (B) o HAVING seleciona linhas antes de formar os grupos; (C) o WHERE seleciona linhas antes do cálculo dos agregados e o HAVING seleciona grupos depois; (D) o HAVING não pode citar colunas agrupadas; (E) o FILTER remove linhas de todas as agregações do SELECT. Gabarito: C. Se marcou C, acertou a diferença fundamental. A e B invertem as cláusulas; D erra porque o HAVING pode citar tanto expressões agrupadas quanto expressões não agrupadas (estas com agregação); E erra porque o FILTER age só na agregação a que está ligado. Próximo passo: reescrever o exemplo da fonte com count(*) FILTER (WHERE temp_lo < 45) e comparar com o uso de WHERE, observando que max continua vendo todas as linhas.\n\nFixação 2: sobre GROUP BY ROLLUP (a, b) no PostgreSQL, é correto afirmar que (A) equivale a CUBE (a, b), pois ambos geram todos os subconjuntos; (B) equivale a GROUPING SETS ((a, b), (a), ()), isto é, a lista e seus prefixos, incluindo o conjunto vazio; (C) gera apenas (a, b) e o total geral; (D) gera também o agrupamento só por b; (E) não admite o conjunto vazio. Gabarito: B. Se marcou B, acertou: ROLLUP percorre os prefixos da lista, enquanto CUBE gera todos os subconjuntos. A e D confundem ROLLUP com CUBE; C omite o prefixo (a); E erra porque o conjunto vazio agrega todas as linhas num único grupo e faz parte do ROLLUP. Próximo passo: escrever à mão os conjuntos de CUBE (a, b, c) e de ROLLUP (a, b, c) e comparar.",
+ "erro_comum_e_contraexemplo": "Erro: escrever WHERE temp_lo = max(temp_lo) para achar a cidade da maior leitura. Contraexemplo: WHERE temp_lo = (SELECT max(temp_lo) FROM weather) funciona, porque a subconsulta calcula o próprio agregado de forma independente da consulta externa.\n\nCondição que muda a decisão: se a restrição não precisa de agregação, como o nome da cidade começar com S, ela vai no WHERE; o HAVING sem agregação é permitido, mas raramente útil. Se a condição depende de agregado do grupo, vai no HAVING.\n\nCaso discursivo: um analista quer o total salarial por departamento e o total geral numa consulta. Dispositivos: seção 7.2.3 (GROUP BY e HAVING) e seção 7.2.4 (GROUPING SETS, CUBE, and ROLLUP) da documentação do PostgreSQL. Resposta-modelo: (1) agrupar por departamento com função de soma; (2) incluir o total geral com ROLLUP, que gera a lista e seus prefixos, inclusive o conjunto vazio, ou com GROUPING SETS e conjunto vazio, que agrega todas as linhas num único grupo; (3) restringir linhas de entrada no WHERE; (4) restringir grupos no HAVING; (5) alertar que o nulo das linhas de total pode se confundir com nulo real.",
+ "lacunas": [
+  "Nenhum trecho informa o que a Vunesp cobra nem seu estilo; não há base para afirmar pegadinhas específicas da banca.",
+  "Nenhum trecho fornecido define PostgreSQL além de ser o sistema de banco de dados cuja documentação serve de fonte.",
+  "A lista completa de funções de agregação (Section 9.22) e a tabela que distingue linhas de GROUPING SETS (Table 9.67) são citadas, mas não estão nos trechos.",
+  "Agregação no modelo entidade-relacionamento e agregados em data warehouse aparecem só em passagens curtas; não há detalhamento.",
+  "Nenhum trecho define formalmente 'data warehouse' além da descrição de que ele sumariza dados organizados em dimensões e os disponibiliza para consultas e análises por aplicações OLAP.",
+  "A fonte afirma que o resultado de uma função de agregação na álgebra relacional é uma relação, mas não explica o porquê além de a operação FUNCTION produzir uma relação com atributos de agrupamento e funções.",
+  "Tratamento de nulos em count e sum não foi desenvolvido por falta de trecho com texto contínuo suficiente.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD03-03-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ordem de avaliação de uma consulta com agregação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"WHERE: filtra linhas\"] --> B[\"GROUP BY: forma grupos (agregados calculados por grupo)\"]\nB --> C[\"HAVING: filtra grupos já agregados\"]\nC --> D[\"Funções de janela\"]",
+   "como_desenhar": "Desenhe quatro caixas em fila, da esquerda para a direita, ligadas por setas: WHERE, GROUP BY, HAVING e funções de janela. Anote sob a primeira 'linhas, sem agregação', sob a segunda 'forma grupos (agregados calculados por grupo)' e sob a terceira 'filtra grupos já agregados'. Observação: o diagrama mostra apenas a ordem sustentada pelas fontes (WHERE, grupos, HAVING, janelas) e não cobre SELECT nem ORDER BY.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "An aggregate function computes a single result from multiple input rows.",
+   "alegacao_sustentada": "calcula um único resultado a partir de várias linhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "ção e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "SQL (Structured Query Language) é a linguagem padrão do modelo relacional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would.",
+   "alegacao_sustentada": "a função de janela não agrupa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, if a table is grouped, columns that are not listed in GROUP BY cannot be referenced except in aggregate expressions.",
+   "alegacao_sustentada": "coluna fora do GROUP BY só aparece dentro de agregação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "If the products table is set up so that, say, product_id is the primary key, then it would be enough to group by product_id in the above example",
+   "alegacao_sustentada": "se product_id é chave primária, basta agrupar por ele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, the WHERE clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates.",
+   "alegacao_sustentada": "WHERE filtra linhas antes de agrupar e não aceita agregação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "WHERE selects input rows before groups and aggregates are computed (thus, it controls which rows go into the aggregate computation), whereas HAVING selects group rows after groups and aggregates are computed.",
+   "alegacao_sustentada": "HAVING filtra grupos depois de calculados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 4200–5120. Numeração impressa não presumida.",
+   "evidencia_literal": "FILTER is much like WHERE , except that it removes rows only from the input of the particular aggregate function that it is attached to.",
+   "alegacao_sustentada": "FILTER: restringe apenas as linhas de uma agregação específica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "This is commonly used for analysis over hierarchical data; e.g., total salary by department, division, and company-wide total.",
+   "alegacao_sustentada": "ROLLUP serve a hierarquias"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list and all of its possible subsets (i.e., the power set).",
+   "alegacao_sustentada": "CUBE gera todos os subconjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Pode-se definir uma operação FUNCTION, que pode ser usada para especificar estes tipos de",
+   "alegacao_sustentada": "operação FUNCTION, usada para especificar consultas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um outro tipo comum de consulta envolve o agrupamento de tuplas de uma relação pelo valor",
+   "alegacao_sustentada": "que agrupam tuplas por atributos e aplicam funções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "É importante destacar que o resultado da aplicação de qualquer função de agregação sempre",
+   "alegacao_sustentada": "o resultado de qualquer função de agregação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "será uma relação e não um número.",
+   "alegacao_sustentada": "é sempre uma relação, não um número"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tal que a relação resultante terá uma única tupla.",
+   "alegacao_sustentada": "sem atributo de agrupamento a relação resultante tem uma única tupla"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 2 na extração do PDF; caracteres 3379–3548. Passagem que expande a sigla MER.",
+   "evidencia_literal": "MODELAGEM DE DADOS USANDO O MODELO ENTIDADE-RELACIONAMENTO\n(MER) 22",
+   "alegacao_sustentada": "No modelo entidade-relacionamento (MER)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–846. Numeração impressa não presumida.",
+   "evidencia_literal": "I quando o relacionamento que o deu origem deve ter o seu",
+   "alegacao_sustentada": "se origina de um relacionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 386–592. Passagem que expande a sigla OLAP.",
+   "evidencia_literal": "Um data warehouse sumaria os dados que são organizados em dimensões, disponibilizando-os",
+   "alegacao_sustentada": "sumariza dados organizados em dimensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 386–592. Passagem que expande a sigla OLAP.",
+   "evidencia_literal": "para consultas e análises através de aplicações OLAP (On-Line Analytical Processing) e",
+   "alegacao_sustentada": "aplicações OLAP (On-Line Analytical Processing)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 119 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A melhor alternativa para a utilização dos agregados é, sem dúvida, o pré-armazenamento dos",
+   "alegacao_sustentada": "há agregados pré-armazenados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "the WHERE clause determines which rows will be included in the aggregate calculation; so obviously it has to be evaluated before aggregate functions are computed.",
+   "alegacao_sustentada": "o WHERE define quais linhas entram no cálculo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "whereas HAVING selects group rows after groups and aggregates are computed.",
+   "alegacao_sustentada": "HAVING filtra grupos já calculados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would.",
+   "alegacao_sustentada": "a função de janela mantém as linhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list of expressions and all prefixes of the list including the empty list; thus it is equivalent to",
+   "alegacao_sustentada": "ROLLUP gera os prefixos da lista, incluindo o conjunto vazio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list and all of its possible subsets (i.e., the power set).",
+   "alegacao_sustentada": "CUBE gera todos os subconjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "the WHERE clause determines which rows will be included in the aggregate calculation; so obviously it has to be evaluated before aggregate functions are computed.",
+   "alegacao_sustentada": "o WHERE determina quais linhas entram no cálculo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "This is OK because the subquery is an independent computation that computes its own aggregate separately from what is happening in the outer query.",
+   "alegacao_sustentada": "a saída é reescrever a consulta com uma subconsulta, que calcula o próprio agregado de forma independente da consulta externa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "After passing the WHERE filter, the derived input table might be subject to grouping, using the GROUP BY clause, and elimination of group rows using the HAVING clause.",
+   "alegacao_sustentada": "Depois do WHERE, a tabela derivada pode ser agrupada por GROUP BY"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Each aggregate result is computed over the table rows matching that city.",
+   "alegacao_sustentada": "sobre cada grupo são calculados os agregados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "whereas HAVING selects group rows after groups and aggregates are computed.",
+   "alegacao_sustentada": "o HAVING filtra os grupos já agregados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "If a query contains aggregate function calls, but no GROUP BY clause, grouping still occurs: the result is a single group row (or perhaps no rows at all, if the single row is then eliminated by HAVING).",
+   "alegacao_sustentada": "o resultado é um único grupo, que o HAVING pode eliminar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "these functions are evaluated after any grouping, aggregation, and HAVING filtering is performed.",
+   "alegacao_sustentada": "as funções de janela são avaliadas depois de agrupamento, agregação e filtro do HAVING"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would.",
+   "alegacao_sustentada": "a janela preserva cada linha e acrescenta o cálculo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "An empty grouping set means that all rows are aggregated down to a single group",
+   "alegacao_sustentada": "o conjunto vazio agrega tudo num único grupo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "If any of the ungrouped columns contains NULL, it will be indistinguishable from the NULL used when that same column is grouped.",
+   "alegacao_sustentada": "um nulo real dos dados fica indistinguível desse nulo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "while the HAVING clause restricts the output to groups with total gross sales over 5000.",
+   "alegacao_sustentada": "WHERE data_pedido >= '2026-01-01' GROUP BY cliente HAVING sum(valor) > 1000"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "This is more efficient than adding the restriction to HAVING , because we avoid doing the grouping and aggregate calculations for all rows that fail the WHERE check.",
+   "alegacao_sustentada": "Pôr a data no WHERE é mais eficiente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "In the second query, we could not have written SELECT * FROM test1 GROUP BY x, because there is no single value for the column y that could be associated with each group.",
+   "alegacao_sustentada": "escrever SELECT * com GROUP BY cliente também"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, the WHERE clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates.",
+   "alegacao_sustentada": "mover sum(valor) > 1000 para o WHERE gera erro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "WHERE selects input rows before groups and aggregates are computed (thus, it controls which rows go into the aggregate computation), whereas HAVING selects group rows after groups and aggregates are computed.",
+   "alegacao_sustentada": "o WHERE seleciona linhas antes do cálculo dos agregados e o HAVING seleciona grupos depois"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Expressions in the HAVING clause can refer both to grouped expressions and to ungrouped expressions (which necessarily involve an aggregate function).",
+   "alegacao_sustentada": "D erra porque o HAVING pode citar tanto expressões agrupadas quanto expressões não agrupadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 4200–5120. Numeração impressa não presumida.",
+   "evidencia_literal": "FILTER is much like WHERE , except that it removes rows only from the input of the particular aggregate function that it is attached to.",
+   "alegacao_sustentada": "E erra porque o FILTER age só na agregação a que está ligado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 4200–5120. Numeração impressa não presumida.",
+   "evidencia_literal": "but the max aggregate is still applied to all rows, so it still finds the reading of 46.",
+   "alegacao_sustentada": "observando que max continua vendo todas as linhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list of expressions and all prefixes of the list including the empty list; thus it is equivalent to",
+   "alegacao_sustentada": "equivale a GROUPING SETS ((a, b), (a), ()), isto é, a lista e seus prefixos, incluindo o conjunto vazio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list and all of its possible subsets (i.e., the power set).",
+   "alegacao_sustentada": "enquanto CUBE gera todos os subconjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "An empty grouping set means that all rows are aggregated down to a single group",
+   "alegacao_sustentada": "o conjunto vazio agrega todas as linhas num único grupo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "This is OK because the subquery is an independent computation that computes its own aggregate separately from what is happening in the outer query.",
+   "alegacao_sustentada": "WHERE temp_lo = (SELECT max(temp_lo) FROM weather) funciona"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "but this will not work since the aggregate max cannot be used in the WHERE clause.",
+   "alegacao_sustentada": "Erro: escrever WHERE temp_lo = max(temp_lo)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "you are allowed to write a HAVING clause that doesn't use aggregates, but it's seldom useful.",
+   "alegacao_sustentada": "o HAVING sem agregação é permitido, mas raramente útil"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "7.2.3. The GROUP BY and HAVING Clauses #",
+   "alegacao_sustentada": "seção 7.2.3 (GROUP BY e HAVING)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "7.2.4. GROUPING SETS, CUBE, and ROLLUP #",
+   "alegacao_sustentada": "seção 7.2.4 (GROUPING SETS, CUBE, and ROLLUP)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list of expressions and all prefixes of the list including the empty list; thus it is equivalent to",
+   "alegacao_sustentada": "ROLLUP, que gera a lista e seus prefixos, inclusive o conjunto vazio"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "An empty grouping set means that all rows are aggregated down to a single group",
+   "alegacao_sustentada": "GROUPING SETS e conjunto vazio, que agrega todas as linhas num único grupo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "If any of the ungrouped columns contains NULL, it will be indistinguishable from the NULL used when that same column is grouped.",
+   "alegacao_sustentada": "o nulo das linhas de total pode se confundir com nulo real"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

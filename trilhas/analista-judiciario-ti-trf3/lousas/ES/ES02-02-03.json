@@ -1,0 +1,320 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-02-03",
+ "titulo": "Resiliência entre serviços: circuit breaker",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir circuit breaker de bulkhead, ler os três estados do disjuntor e decidir o que o cliente faz quando o circuito está aberto.",
+ "escopo_coberto": "As fontes sustentam: o padrão circuit breaker segundo Martin Fowler (2014): limite de falhas, estados fechado, aberto e semiaberto, autorreset, monitoramento e reação do cliente. Sustentam também o padrão bulkhead (Azure Architecture Center) como complemento de isolamento. Não sustentam: parâmetros de bibliotecas específicas, normativos do CNJ ou do TRF3 e o estilo de cobrança da Vunesp sobre este ponto.",
+ "sintese_para_caderno": "Conceito: o circuit breaker envolve a chamada protegida num objeto que monitora falhas; ao atingir um limite (threshold), ele desarma e devolve erro sem fazer a chamada. Por quê: chamadas remotas podem falhar ou travar, e a falha se propaga em cascata.\n\nEstados: fechado (chamada passa), aberto (erro imediato) e semiaberto, ou half open (chamada de teste). Sucesso no teste rearma o breaker; falha reinicia a espera.\n\nExceção e decisores: nem todo erro deve abrir o circuito. A operação pode abrir ou rearmar manualmente; o cliente decide a reação (fila, dado desatualizado).\n\nConfusão cobrada: circuit breaker corta chamadas a um fornecedor falho; bulkhead isola recursos em pools para que a falha de um elemento não derrube os outros. Os padrões se combinam.",
+ "explicacao_encadeada": "Em chamadas remotas, a falha pode ser um travamento sem resposta até o limite de tempo (timeout), e não apenas um erro imediato. Se muitos chamadores esperam um fornecedor sem resposta, os recursos críticos se esgotam e a falha se propaga. O breaker corta essa espera: o cliente não aguarda timeouts e o servidor em dificuldade não recebe mais carga.\n\nO exemplo mais simples tem dois estados e exigiria intervenção externa para rearmar, algo razoável num disjuntor elétrico predial (electrical circuit breaker), mas não em software. Por isso se acrescenta o autorreset: após um intervalo adequado, tenta-se a chamada protegida de novo. Surge o terceiro estado, semiaberto, que é a chamada real de teste. Distinção de prova: no estado aberto a chamada protegida não ocorre; no semiaberto a chamada protegida é tentada como teste; se tiver sucesso, o breaker é rearmado, e se falhar, a espera reinicia.\n\nO critério de abertura pode ser mais refinado que uma contagem que zera após sucesso: pode-se observar a frequência de erros, como 50% de falhas, ou usar limites diferentes por tipo de erro, como 10 para timeouts e 3 para falhas de conexão. Em comunicação assíncrona com fila, o circuito abre quando a fila enche.\n\nO breaker sozinho não basta: o cliente precisa reagir à falha. Toda mudança de estado deve ser registrada, porque o comportamento do breaker avisa sobre problemas mais profundos. O bulkhead (anteparo) resolve outro problema: o nome vem das divisórias do casco de um navio, e ele isola os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando. Um exemplo é dar a cada serviço chamado seu próprio pool de conexões, o conjunto de recursos que o consumidor usa para chamar aquele serviço; assim, um serviço falho afeta só o seu pool, e os demais serviços continuam acessíveis.",
+ "exemplo_resolvido": "Situação autoral: o serviço de emissão de certidões de um tribunal fictício consulta um serviço de pagamentos que parou de responder, e o breaker está configurado com limite de 5 falhas.\n\nRaciocínio: nas primeiras chamadas o circuito está fechado e cada uma espera o timeout. Quando a quinta falha atinge o limite, o circuito abre e as chamadas seguintes retornam erro sem acionar o pagamento. Passado o intervalo, o estado vira semiaberto e uma chamada de teste decide: sucesso rearma; falha reinicia a espera.\n\nConsequência: o cliente escolhe a alternativa, por exemplo colocar a autorização numa fila para processar depois, e a operação pode rearmar o breaker manualmente. Se a falha fosse um erro normal de regra de negócio, ela seria tratada na lógica regular e não deveria abrir o circuito.\n\nEstudo de caso discursivo: por que o circuit breaker não substitui o bulkhead? Resposta-modelo: (a) o breaker interrompe chamadas a um fornecedor que falha; (b) o bulkhead particiona recursos em pools para que o esgotamento de um não afete os outros; (c) os dois podem ser combinados no tratamento de falhas.",
+ "erro_comum_e_contraexemplo": "Erro: achar que o circuito aberto sempre exige humano para voltar. Contraexemplo: na versão simples isso é verdade, mas no breaker com autorreset ele tenta a chamada protegida de novo após um intervalo adequado e se rearma se ela tiver sucesso. A condição que muda a decisão é a existência do intervalo de reset e do estado semiaberto.\n\nErro: tratar circuit breaker como bulkhead. Contraexemplo: um cliente que chama vários serviços com um único pool pode, eventualmente, esgotá-lo com um serviço lento e ficar sem enviar solicitações a nenhum outro serviço. Uma solução possível é um pool de conexões por serviço; o bulkhead também pode usar processos, pools de threads, semáforos, contêineres ou conjuntos de filas separados. Condição: se o problema é esgotamento compartilhado de recursos, particiona-se; se é insistir num fornecedor falho, abre-se o circuito.\n\nFixação: no circuit breaker com autorreset, o estado em que a chamada protegida é tentada como teste é: A) fechado; B) aberto; C) semiaberto (half open); D) isolado; E) particionado. Gabarito: C, pois o semiaberto está pronto para uma chamada real de teste; no aberto a chamada protegida não é feita.",
+ "lacunas": [
+  "As fontes não trazem normativos do CNJ ou do TRF3 sobre resiliência entre serviços.",
+  "Não há trecho que defina retry (nova tentativa) ou limitação de taxa além de citá-los como padrões combináveis com bulkhead.",
+  "Bibliotecas citadas (resilience4j, Polly, Hystrix) aparecem só como nomes; as fontes fornecidas não detalham seu uso.",
+  "Não há trecho sobre como a Vunesp cobra o tema; as questões aqui são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Estados do circuit breaker com autorreset",
+   "tipo": "mermaid",
+   "mermaid": "stateDiagram-v2\n[*] --> Fechado\nFechado --> Aberto : falhas atingem limite\nAberto --> SemiAberto : passa o intervalo\nSemiAberto --> Fechado : teste com sucesso\nSemiAberto --> Aberto : teste falha",
+   "como_desenhar": "Desenhe três caixas em triângulo: Fechado, Aberto e SemiAberto. Ligue Fechado a Aberto (falhas atingem o limite), Aberto a SemiAberto (passa o intervalo), SemiAberto a Fechado (teste com sucesso) e SemiAberto a Aberto (teste falha).",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Circuit breaker × bulkhead",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Resiliência entre serviços\"))\n    n1[\"Circuit breaker\"]\n      n2[\"Envolve a chamada protegida\"]\n      n3[\"Abre ao atingir o limite\"]\n      n4[\"Erro sem chamar o fornecedor\"]\n    n5[\"Estados\"]\n      n6[\"Fechado\"]\n      n7[\"Aberto\"]\n      n8[\"Semiaberto: chamada de teste\"]\n    n9[\"Reação do cliente\"]\n      n10[\"Fila para depois\"]\n      n11[\"Dado desatualizado\"]\n    n12[\"Bulkhead\"]\n      n13[\"Pools isolados\"]\n      n14[\"Exemplo: pool de conexões por serviço\"]\n      n15[\"Falha não se espalha\"]\n    n16[\"Operação\"]\n      n17[\"Registrar mudanças de estado\"]\n      n18[\"Abrir ou rearmar manualmente\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos: circuit breaker, estados, reação do cliente, bulkhead e operação. Anote os filhos curtos em cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Once the failures reach a certain threshold, the circuit breaker trips, and all further calls to the circuit breaker return with an error, without the […]",
+   "alegacao_sustentada": "ao atingir um limite (threshold), ele desarma e devolve erro sem fazer a chamada",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Asked to call in the half-open state results in a trial call, which will either reset the breaker if successful or restart the timeout if not.",
+   "alegacao_sustentada": "Sucesso no teste rearma o breaker; falha reinicia a espera."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all errors should trip the circuit, some should reflect normal failures and be dealt with as part of regular logic.",
+   "alegacao_sustentada": "nem todo erro deve abrir o circuito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Operations staff should be able to trip or reset breakers.",
+   "alegacao_sustentada": "A operação pode abrir ou rearmar manualmente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando.",
+   "alegacao_sustentada": "bulkhead isola recursos em pools"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para proporcionar um tratamento de falhas mais sofisticado, considere combinar bulkheads com nova tentativa, interruptor de circuito e padrões de limitação.",
+   "alegacao_sustentada": "Os padrões se combinam."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "remote calls can fail, or hang without a response until some timeout limit is reached.",
+   "alegacao_sustentada": "a falha pode ser um travamento sem resposta até o limite de tempo (timeout)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "What's worse if you have many callers on a unresponsive supplier, then you can run out of critical resources leading to cascading failures across multiple […]",
+   "alegacao_sustentada": "Se muitos chamadores esperam um fornecedor sem resposta, os recursos críticos se esgotam e a falha se propaga.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "You avoid waiting on timeouts for the client, and a broken circuit avoids putting load on a struggling server.",
+   "alegacao_sustentada": "o cliente não aguarda timeouts e o servidor em dificuldade não recebe mais carga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "This simple circuit breaker avoids making the protected call when the circuit is open, but would need an external intervention to reset it when things are well […]",
+   "alegacao_sustentada": "exigiria intervenção externa para rearmar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "There is now a third state present - half open - meaning the circuit is ready to make a real call as trial to see if the problem is fixed.",
+   "alegacao_sustentada": "Surge o terceiro estado, semiaberto, que é a chamada real de teste."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Asked to call in the half-open state results in a trial call, which will either reset the breaker if successful or restart the timeout if not.",
+   "alegacao_sustentada": "no semiaberto a chamada protegida é tentada como teste; se tiver sucesso, o breaker é rearmado, e se falhar, a espera reinicia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A more sophisticated approach might look at frequency of errors, tripping once you get, say, a 50% failure rate.",
+   "alegacao_sustentada": "pode-se observar a frequência de erros, como 50% de falhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "In this case the circuit breaks when the queue fills up.",
+   "alegacao_sustentada": "Em comunicação assíncrona com fila, o circuito abre quando a fila enche."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 6300–7522. Numeração impressa não presumida.",
+   "evidencia_literal": "Breakers on their own are valuable, but clients using them need to react to breaker failures.",
+   "alegacao_sustentada": "o cliente precisa reagir à falha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Any change in breaker state should be logged and breakers should reveal details of their state for deeper monitoring.",
+   "alegacao_sustentada": "Toda mudança de estado deve ser registrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando.",
+   "alegacao_sustentada": "isola os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço. Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.",
+   "alegacao_sustentada": "um serviço falho afeta só o seu pool"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "@invocation_timeout = 0.01 @failure_threshold = 5 @monitor = acquire_monitor reset end",
+   "alegacao_sustentada": "o breaker está configurado com limite de 5 falhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Asked to call in the half-open state results in a trial call, which will either reset the breaker if successful or restart the timeout if not.",
+   "alegacao_sustentada": "o estado vira semiaberto e uma chamada de teste decide: sucesso rearma; falha reinicia a espera"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 6300–7522. Numeração impressa não presumida.",
+   "evidencia_literal": "A credit card authorization could be put on a queue to deal with later, failure to get some data may be mitigated by showing some stale data that's good enough […]",
+   "alegacao_sustentada": "colocar a autorização numa fila para processar depois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all errors should trip the circuit, some should reflect normal failures and be dealt with as part of regular logic.",
+   "alegacao_sustentada": "não deveria abrir o circuito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando.",
+   "alegacao_sustentada": "o bulkhead particiona recursos em pools para que o esgotamento de um não afete os outros"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We can implement this self-resetting behavior by trying the protected call again after a suitable interval, and resetting the breaker should it succeed.",
+   "alegacao_sustentada": "ele tenta a chamada protegida de novo após um intervalo adequado e se rearma se ela tiver sucesso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Eventualmente, o consumidor não pode enviar solicitações para nenhum outro serviço, não apenas o serviço original sem resposta.",
+   "alegacao_sustentada": "ficar sem enviar solicitações a nenhum outro serviço"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço.",
+   "alegacao_sustentada": "Uma solução possível é um pool de conexões por serviço"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você particionar consumidores em bulkheads, considere usar processos, pools de threads e semáforos.",
+   "alegacao_sustentada": "o bulkhead também pode usar processos, pools de threads, semáforos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao particionar serviços em bulkheads, considere implantá-los em máquinas virtuais, contêineres ou processos separados.",
+   "alegacao_sustentada": "contêineres ou conjuntos de filas separados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Os serviços que se comunicam usando mensagens assíncronas podem ser isolados por meio de diferentes conjuntos de filas.",
+   "alegacao_sustentada": "conjuntos de filas separados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_circuit",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "There is now a third state present - half open - meaning the circuit is ready to make a real call as trial to see if the problem is fixed.",
+   "alegacao_sustentada": "o semiaberto está pronto para uma chamada real de teste"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

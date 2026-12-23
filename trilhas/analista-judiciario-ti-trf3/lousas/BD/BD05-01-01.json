@@ -1,0 +1,391 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-01-01",
+ "titulo": "Caso: modelar um cadastro processual",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Decompor um cadastro processual em entidades, atributos e relacionamentos, mapear cada decisão para estrutura relacional e redigir a resposta de modo que atenda aos critérios do item 9.38 do edital.",
+ "escopo_coberto": "Sustentado pelas fontes: tipos de atributo (composto, multivalorado, derivado) e null; leitura de cardinalidade nos dois sentidos; mapeamento de relacionamentos um-para-muitos (1:N), muitos-para-muitos (M:N) e de atributos multivalorados; critérios de correção e causas de nota zero da prova discursiva (itens 9.34 a 9.40 e 11.1 do edital). O cenário do cadastro processual, as questões e o estudo de caso são autorais e fictícios. Não sustentado: o conteúdo do Anexo VI, regras reais do cadastro do TRF3 ou do CNJ e o limite de linhas da resposta.",
+ "sintese_para_caderno": "Atributo composto: só subdivida quando os usuários também consultarem os componentes; se for sempre usado como um todo, não há razão para subdividi-lo, pois o detalhe seria inútil.\n\nNull tem dois usos: não aplicável (Apartamento só vale para quem mora em prédio) ou desconhecido (CEP não informado). O null serve para distinguir ausência de sentido (não aplicável) de ausência de informação (desconhecido). Não confunda os dois: apartamento de quem mora em casa é não aplicável, e CEP que o cliente não respondeu é desconhecido.\n\nRelacionamento muitos-para-muitos (M:N) sempre vira nova relação com as chaves-primárias dos participantes como chaves-estrangeiras, porque a cardinalidade M:N impede uma simples chave-estrangeira. No um-para-muitos (1:N), a chave-primária do lado 1 entra como chave-estrangeira no lado N.\n\nAtributo multivalorado (conjunto de valores) vira nova relação com o valor e a chave-primária de quem o possui. Não o confunda com o composto, que se divide em componentes.\n\nAtributo de relacionamento: se o valor depende da combinação das entidades participantes, ele pertence ao relacionamento (caso típico do M:N). No 1:N ele pode ficar no lado N, por escolha subjetiva do projetista de esquemas.\n\nProva: avaliam-se conhecimento teórico-prático, clareza, coerência, objetividade, organização, análise e síntese, correção gramatical, raciocínio e fundamentação. Só vale o campo de resposta definitiva, e ele não pode ter marca que identifique o candidato.\n\nQuadro de memorização\n- Regra: M:N gera nova relação; 1:N leva a chave-primária do lado 1 para o lado N. Porquê: a cardinalidade M:N impede representar o vínculo por uma simples chave-estrangeira. Quem decide: o projetista de esquemas escolhe onde fica o atributo de relacionamento no 1:1 e no 1:N, de modo subjetivo.\n- Confusão composto × multivalorado: o composto se divide em componentes; o multivalorado tem um conjunto de valores e vira relação própria.\n- Confusão de null: não aplicável (Apartamento de quem mora em prédio) × desconhecido (CEP não informado).\n- Confusão 1:N × M:N: no 1:N o atributo de relacionamento pode ir ao lado N; no M:N ele pertence ao relacionamento, porque depende da combinação das entidades.\n- Prova: o item 9.38 lista os critérios de correção e o item 9.40, alínea a, zera a resposta inadequada ao caso; a Banca Examinadora constitui última instância para recurso (item 15.10).",
+ "explicacao_encadeada": "O item 9.37 do edital define que a prova discursiva - estudo de caso \"abordará os conhecimentos específicos previstos no Anexo VI\". A lista oficial de assuntos está nesse anexo, não neste material, que treina só um recorte: a modelagem de dados de um cadastro. A resposta nasce de decisões encadeadas: o que é entidade, o que é atributo, como as entidades se relacionam e como isso vira estrutura de armazenamento.\n\nO primeiro passo é medir a cardinalidade nos dois sentidos. A publicação FIPS PUB 184, Integration Definition for Information Modeling (IDEF1X), manda examinar o relacionamento nos dois sentidos, supondo uma instância de uma entidade e contando quantas da outra podem se associar, e depois invertendo. Um estudante pode estar em zero, uma ou mais turmas, e uma turma pode ter zero, um ou mais estudantes; logo a relação é muitos-para-muitos. Já um comprador emite várias ordens de compra, mas cada ordem tem um único comprador, o que a torna um-para-muitos. Essa leitura decide o mapeamento: no um-para-muitos, a chave-primária do lado 1 vira chave-estrangeira no lado N; no muitos-para-muitos, nasce uma nova relação; o atributo multivalorado também gera relação própria.\n\nPor fim, a resposta é avaliada por critérios explícitos. O item 9.38 prevê que serão analisados \"o conhecimento e a capacidade teórico-prática do candidato em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade\", além de organização, análise e síntese, correção gramatical, raciocínio e fundamentação. Na prática, cada decisão de modelagem deve vir com o seu porquê, e a resposta tem de aderir ao caso: o item 9.40, alínea a, zera a prova que apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta apresentada. A prova é eliminatória e classificatória (item 11.1). A nota zero do item 9.40 fica abaixo do mínimo de 5,00 pontos para ampla concorrência (item 11.1.1), e o item 11.2 exclui o candidato não habilitado.",
+ "exemplo_resolvido": "Situação autoral e fictícia: um sistema de cadastro tem Processo e Parte. Um processo tem várias partes e uma parte figura em vários processos. Cada parte tem endereço (rua, número, apartamento, cidade, estado, CEP) e vários telefones. Primeiro, a cardinalidade nos dois sentidos: o processo se liga a zero, uma ou mais partes, e a parte a zero, um ou mais processos. É a mesma estrutura de estudante e turma, exemplo da publicação FIPS PUB 184, Integration Definition for Information Modeling (IDEF1X), ou seja, muitos-para-muitos (M:N).\n\nMapeamento: por ser M:N, cria-se uma relação própria, PROCESSO_PARTE, que recebe as chaves-primárias de Processo e de Parte como chaves-estrangeiras, e a combinação delas forma a chave-primária. Raciocínio autoral, fora das fontes: adotamos a premissa de que cada parte tem um único papel (autora ou ré) em cada processo; se o cenário permitisse mais de um papel, seria preciso reavaliar a chave. A fonte sustenta só o critério geral: se o valor é determinado pela combinação das entidades participantes, ele é atributo do relacionamento, como as horas de empregado e projeto. Aqui o papel depende da combinação processo-parte, e não de uma das entidades isoladas; por isso é atributo do relacionamento.\n\nTratamento dos atributos: o endereço é composto e só será subdividido se a consulta usar cidade ou CEP separadamente. Os telefones são multivalorados e geram a relação TELEFONE_PARTE, com o número e a chave-primária da parte. Apartamento recebe null com o sentido de não aplicável quando a parte não mora em prédio. Sem a relação de telefones, só caberia um valor por parte.\n\nQuestão 1. Um processo tem várias partes e uma parte figura em vários processos. Na modelagem relacional, o vínculo deve ser mapeado:\nA) com uma coluna parte_id em Processo, como chave-estrangeira única.\nB) com uma coluna processo_id em Parte, como chave-estrangeira única.\nC) com uma nova relação que recebe as chaves-primárias dos dois participantes como chaves-estrangeiras, e a combinação delas forma a chave-primária.\nD) com um atributo multivalorado de Processo, sem relação própria.\nE) com um valor null em ambas as tabelas.\nGabarito: C. Se você leu a cardinalidade nos dois sentidos e chegou ao M:N, acertou o essencial. A apostila afirma que \"Relacionamentos M:N sempre derivam uma nova relação\", o que elimina A e B. Próximo passo: refazer o mapeamento de PROCESSO_PARTE sem consultar o texto.\n\nQuestão 2. Cada parte pode ter vários telefones. Nesse caso, o telefone é um atributo:\nA) composto, e deve ser subdividido em rua e número.\nB) derivado, calculado a partir da data atual.\nC) multivalorado, e gera uma nova relação com o número e a chave-primária da parte.\nD) univalorado, e cabe em uma única coluna de Parte.\nE) de relacionamento, e fica na relação PROCESSO_PARTE.\nGabarito: C. Se você reconheceu o conjunto de valores, acertou o ponto central. Pelo Passo 6, \"Para cada atributo A multivalorado, criar uma nova relação R\", que inclui o valor e a chave-primária de quem o possui. Próximo passo: revisar a diferença entre composto (divide-se em componentes) e multivalorado (conjunto de valores).\n\nQuestão 3. Segundo o edital, a prova discursiva - estudo de caso recebe nota 0 (zero) quando:\nA) apresenta resposta inadequada ao caso proposto, ainda que possível, que não se coadune de forma imediata à proposta apresentada.\nB) é escrita com caneta esferográfica de tinta preta.\nC) é escrita em letra legível.\nD) deixa o campo de rascunho em branco.\nE) é entregue com o caderno de prova completo ao fiscal.\nGabarito: A. Se você descartou B a E, acertou ao separar as regras de forma das causas de nota zero. O item 9.40, alínea a, zera a resposta inadequada ao caso proposto; o item 9.34 exige letra legível e caneta esferográfica de tinta preta ou azul escura, ou seja, B e C descrevem o permitido. Próximo passo: reler os itens 9.34 a 9.40 e listar as causas de nota zero.\n\nEstudo de caso (discursivo curto, autoral e fictício). Enunciado: um tribunal fictício quer cadastrar processos e seus envolvidos. Cada processo tem número e data de distribuição; cada parte tem nome, endereço (rua, número, apartamento, cidade, estado e CEP) e vários telefones; uma parte pode figurar em vários processos, com um papel (autora ou ré) em cada um. Proponha a modelagem relacional e justifique cada decisão.\nResposta-modelo, em tópicos (na prova, redija em prosa):\n- Cardinalidade M:N lida nos dois sentidos: um processo se liga a zero, uma ou mais partes, e uma parte a zero, um ou mais processos.\n- A relação PROCESSO_PARTE recebe as chaves-primárias de Processo e de Parte como chaves-estrangeiras, e a combinação das duas chaves forma a chave-primária, sob a premissa de um papel por parte em cada processo.\n- O papel é atributo do relacionamento, porque depende da combinação processo-parte.\n- Os telefones são multivalorados e ficam em relação própria, com o número e a chave-primária da parte.\n- O endereço é composto, subdividido só se a consulta usar seus componentes.\n- Apartamento recebe null com o sentido de não aplicável.\n- Cada item vem com o seu porquê e adere ao caso dado, conforme os critérios do item 9.38.",
+ "erro_comum_e_contraexemplo": "Erro comum: relacionar processo e parte com uma única coluna de chave-estrangeira em uma das tabelas, como parte_id em Processo. Contraexemplo: se um processo tem várias partes e uma parte está em vários processos, uma coluna única guarda só um valor por linha e não comporta o vínculo. A fonte diz que não se pode representar um tipo de relacionamento M:N como uma simples chave-estrangeira em uma das relações participantes por causa da razão de cardinalidade M:N. A condição que muda a decisão é a cardinalidade: se cada parte pertencesse a um único processo (1:N), processo_id ficaria em Parte, o lado N, como TRABALHA-PARA, que leva a chave de DEPARTAMENTO para EMPREGADO.\n\nSegundo erro: tratar a prova como só desenho e ignorar a aderência e a forma. O item 9.40, alínea a, zera a prova com resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta apresentada; logo, uma modelagem tecnicamente possível, mas que não responde de imediato ao caso, leva nota zero. Quanto à identificação, o item 9.36 prevê que qualquer informação, sinal, marca, desenho, rubrica, assinatura ou nome inserido pelo candidato na folha de resposta definitiva, que possa permitir a sua identificação, acarretará a atribuição de nota zero à prova de estudo de caso e a consequente eliminação do candidato. Contraexemplo: a mesma modelagem, escrita com foco no cenário dado e sem sinal de identificação, é avaliada pelos critérios de clareza, coerência e fundamentação.",
+ "lacunas": [
+  "O conteúdo do Anexo VI (conhecimentos específicos) não consta nos trechos fornecidos.",
+  "O limite de 30 linhas e a exigência de prosa constam só na nota do catálogo, não em trecho-fonte do edital; confira o caderno de prova.",
+  "Nenhuma fonte descreve o cadastro processual real do TRF3 ou normas do CNJ sobre ele; as entidades do exemplo, as questões e o estudo de caso são autorais.",
+  "Não há espelho ou gabarito oficial de correção nas fontes; a resposta-modelo é autoral.",
+  "Os trechos do FIPS PUB 184 não informam o que a sigla FIPS PUB significa nem quem mantém a publicação; só consta o título Integration Definition for Information Modeling (IDEF1X).",
+  "Modelagem NoSQL (agregados, grafos) está nos trechos, mas não foi tratada aqui.",
+  "Ponto a conferir apontado pelo revisor e não corrigido: lacunas §1: O achado 2 foi resolvido de fato. A lousa traz quadro de memorização (§7 da síntese), três questões objetivas de cinco alternativas (§4 a §6) e estudo de caso com enunciado e resposta-modelo em tópicos (§7). Resta um erro na correção: na Questão 3, a alternativa E ('é entregue com o caderno de prova completo ao fiscal') e a D são descartadas sem apoio explícito no gabarito. O item 9.39.1 e o item 9.35 (rascunho facultativo) sustentariam o descarte, mas o gabarito cita só 9.34 e 9.40. Além disso, o feedback usa 'Se você descartou B a E' sem dizer o porquê de D e E."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do caso à modelagem relacional",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Identificar entidades e atributos\"] --> B[\"Cardinalidade nos dois sentidos\"]\nB --> C{\"Tipo?\"}\nC -->|\"1:N\"| D[\"Chave-estrangeira no lado N\"]\nC -->|\"M:N\"| E[\"Nova relação com as duas chaves\"]\nD --> F[\"Tratar atributos: multivalorado vira relação própria; atributo de relacionamento no M:N\"]\nE --> F\nF --> G[\"Redigir com fundamentação (9.38)\"]",
+   "como_desenhar": "Desenhe, em coluna, a caixa de identificação de entidades e atributos e a de cardinalidade nos dois sentidos. Em seguida abra um losango com duas saídas, 1:N e M:N, cada uma com sua caixa de mapeamento. As duas saídas voltam a se unir na caixa 'Tratar atributos: multivalorado vira relação própria; atributo de relacionamento no M:N', que independe da cardinalidade, e terminam na caixa de redação da resposta (9.38).",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Atributos compostos são úteis quando os usuários referenciam o atributo composto como uma",
+   "alegacao_sustentada": "só subdivida quando os usuários também consultarem os componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O significado para o primeiro uso\ndo null é “não aplicável” e, para o segundo, “desconhecido”.",
+   "alegacao_sustentada": "Null tem dois usos: não aplicável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Relacionamentos M:N sempre derivam uma nova relação, para o",
+   "alegacao_sustentada": "sempre vira nova relação com as chaves-primárias dos participantes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para TRABALHA-PARA incluiu-se a chave-primária da relação",
+   "alegacao_sustentada": "a chave-primária do lado 1 entra como chave-estrangeira no lado N."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 2100–4258. Numeração impressa não presumida.",
+   "evidencia_literal": "Passo 6: Para cada atributo A multivalorado, criar uma nova relação R que inclua um atributo",
+   "alegacao_sustentada": "Atributo multivalorado (conjunto de valores) vira nova relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor de um atributo é determinado pela combinação das entidades participantes em",
+   "alegacao_sustentada": "se o valor depende da combinação das entidades participantes, ele pertence ao relacionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.35 O campo reservado para a resposta definitiva será o único válido para a avaliação da resposta do candidato. Campos",
+   "alegacao_sustentada": "Só vale o campo de resposta definitiva"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Note-se que não se pode representar um tipo de relacionamento M:N\n        como uma",
+   "alegacao_sustentada": "Porquê: a cardinalidade M:N impede representar o vínculo por uma simples chave-estrangeira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocar um atributo de relacionamento é determinada subjetivamente pelo projetista de\n   esquemas.",
+   "alegacao_sustentada": "o projetista de esquemas escolhe onde fica o atributo de relacionamento no 1:1 e no 1:N"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "um conjunto de valores. Tais atributos são chamados de atributos multivalorados (exemplo,",
+   "alegacao_sustentada": "o multivalorado tem um conjunto de valores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O significado para o primeiro uso\ndo null é “não aplicável” e, para o segundo, “desconhecido”.",
+   "alegacao_sustentada": "não aplicável (Apartamento de quem mora em prédio) × desconhecido (CEP não informado)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.38 Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "o item 9.38 lista os critérios de correção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 32 na extração do PDF; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "15.10 A Banca Examinadora constitui última instância para recurso, sendo soberana em suas decisões, razão pela qual não caberão",
+   "alegacao_sustentada": "a Banca Examinadora constitui última instância para recurso (item 15.10)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.37 A prova discursiva - estudo de caso abordará os conhecimentos específicos previstos no Anexo VI.",
+   "alegacao_sustentada": "abordará os conhecimentos específicos previstos no Anexo VI"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B04:fips184",
+   "localizador": "Posição 80 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "In order to establish dependency, the relationship between two entities must be examined",
+   "alegacao_sustentada": "supondo uma instância de uma entidade e contando quantas da outra podem se associar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B04:fips184",
+   "localizador": "Posição 80 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An individual PURCHASE-ORDER is always issued by a single BUYER.",
+   "alegacao_sustentada": "cada ordem tem um único comprador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Relacionamentos M:N sempre derivam uma nova relação, para o",
+   "alegacao_sustentada": "no muitos-para-muitos, nasce uma nova relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a) apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à",
+   "alegacao_sustentada": "o item 9.40, alínea a, zera a prova que apresentar resposta inadequada ao caso proposto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "11.1 A prova discursiva – estudo de caso terá caráter eliminatório e classificatório, e a questão será avaliada na escala de 0 (zero) a",
+   "alegacao_sustentada": "A prova é eliminatória e classificatória (item 11.1)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "obtido nota igual ou superior a 5,00 (cinco) pontos.",
+   "alegacao_sustentada": "fica abaixo do mínimo de 5,00 pontos para ampla concorrência (item 11.1.1)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "11.2 O candidato não habilitado na prova discursiva – estudo de caso será excluído do concurso.",
+   "alegacao_sustentada": "o item 11.2 exclui o candidato não habilitado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B04:fips184",
+   "localizador": "Posição 80 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An\nindividual STUDENT may be enrolled in zero, one, or more CLASSES.",
+   "alegacao_sustentada": "É a mesma estrutura de estudante e turma"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que representam os tipos de entidade participantes; sua combinação irá formar a",
+   "alegacao_sustentada": "a combinação delas forma a chave-primária"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor de um atributo é determinado pela combinação das entidades participantes em",
+   "alegacao_sustentada": "depende da combinação processo-parte, e não de uma das entidades isoladas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 2100–4258. Numeração impressa não presumida.",
+   "evidencia_literal": "Passo 6: Para cada atributo A multivalorado, criar uma nova relação R que inclua um atributo",
+   "alegacao_sustentada": "Os telefones são multivalorados e geram a relação TELEFONE_PARTE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o atributo Apartamento aplica-se somente àqueles empregados que residam em algum prédio.",
+   "alegacao_sustentada": "Apartamento recebe null com o sentido de não aplicável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Relacionamentos M:N sempre derivam uma nova relação, para o",
+   "alegacao_sustentada": "Relacionamentos M:N sempre derivam uma nova relação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 2100–4258. Numeração impressa não presumida.",
+   "evidencia_literal": "Passo 6: Para cada atributo A multivalorado, criar uma nova relação R que inclua um atributo",
+   "alegacao_sustentada": "Para cada atributo A multivalorado, criar uma nova relação R"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a) apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à",
+   "alegacao_sustentada": "zera a resposta inadequada ao caso proposto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.34 A prova deverá ser manuscrita, em letra legível, com caneta esferográfica de tinta preta ou azul escura, fabricada em material",
+   "alegacao_sustentada": "caneta esferográfica de tinta preta ou azul escura"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B04:fips184",
+   "localizador": "Posição 80 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An\nindividual STUDENT may be enrolled in zero, one, or more CLASSES.",
+   "alegacao_sustentada": "Cardinalidade M:N lida nos dois sentidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que representam os tipos de entidade participantes; sua combinação irá formar a",
+   "alegacao_sustentada": "a combinação das duas chaves forma a chave-primária"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor de um atributo é determinado pela combinação das entidades participantes em",
+   "alegacao_sustentada": "porque depende da combinação processo-parte"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 2100–4258. Numeração impressa não presumida.",
+   "evidencia_literal": "Passo 6: Para cada atributo A multivalorado, criar uma nova relação R que inclua um atributo",
+   "alegacao_sustentada": "Os telefones são multivalorados e ficam em relação própria"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Atributos compostos são úteis quando os usuários referenciam o atributo composto como uma",
+   "alegacao_sustentada": "O endereço é composto, subdividido só se a consulta usar seus componentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o atributo Apartamento aplica-se somente àqueles empregados que residam em algum prédio.",
+   "alegacao_sustentada": "Apartamento recebe null com o sentido de não aplicável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.38 Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "adere ao caso dado, conforme os critérios do item 9.38"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Note-se que não se pode representar um tipo de relacionamento M:N\n        como uma",
+   "alegacao_sustentada": "não se pode representar um tipo de relacionamento M:N como uma simples chave-estrangeira"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "feito para os tipos de relacionamentos 1:1 e 1:N - por causa da razão de",
+   "alegacao_sustentada": "por causa da razão de cardinalidade M:N"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para TRABALHA-PARA incluiu-se a chave-primária da relação",
+   "alegacao_sustentada": "processo_id ficaria em Parte, o lado N"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a) apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à",
+   "alegacao_sustentada": "resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta apresentada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.36 Qualquer informação, sinal, marca, desenho, rubrica, assinatura ou nome inserido pelo candidato, em qualquer local da folha",
+   "alegacao_sustentada": "acarretará a atribuição de nota zero à prova de estudo de caso e a consequente eliminação do candidato"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

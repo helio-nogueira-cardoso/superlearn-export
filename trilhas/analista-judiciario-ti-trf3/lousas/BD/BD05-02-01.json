@@ -1,0 +1,313 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-02-01",
+ "titulo": "Caso: concorrência em operações simultâneas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Preparar o Estudante para responder, no estudo de caso discursivo, a uma situação de operações simultâneas sobre os mesmos dados. A resposta deve ligar causa e consequência (concorrência, bloqueio, espera, consistência) e atender aos critérios que a banca declara no item 9.38 do edital.",
+ "escopo_coberto": "As fontes sustentam o seguinte: o conceito de controle de concorrência; o bloqueio como mecanismo, com o exemplo do Bloqueio em Duas Fases (Two-Phase Locking - 2PL); a lista das quatro propriedades ACID; o monitoramento de operações que esperam bloqueio no MongoDB; e as regras do edital sobre o estudo de caso (itens 9.26, 9.35, 9.38, 9.40 e 11.1). Elas não cobrem níveis de isolamento, deadlock, versionamento multiversão nem o espelho de correção. O limite de 30 linhas vem da nota do catálogo, não de trecho do edital fornecido.",
+ "sintese_para_caderno": "Conceito: o controle de concorrência existe para que transações distintas acessem os mesmos dados sem inconsistência. Quem o oferece é o SGBD (Sistema de Gerenciamento de Banco de Dados), e os SGBDs multiusuários devem fornecê-lo para que atualizações simultâneas resultem em modificações corretas.\n\nMecanismo e razão: o Bloqueio em Duas Fazes (Two-Phase Locking - 2PL) é um exemplo de protocolo de controle de concorrência baseado em bloqueio; a maioria dos bancos relacionais utiliza algum protocolo desse tipo, como o 2PL. Nele a transação adquire bloqueios nos dados antes de modificá-los. T1 adquire bloqueios antes de modificar e T2, que precisa alterar os mesmos dados, espera. A razão técnica é manter a consistência dos dados durante o processamento concorrente.\n\nConfusão a evitar: ACID é um acrônimo derivado da primeira letra das quatro principais propriedades dos SGBDs relacionais (atomicidade, consistência, isolamento e durabilidade), usado para garantir a consistência dos dados durante o processamento das transações. A atomicidade, que é o tudo ou nada da transação, não é o bloqueio. Controle de concorrência é o objetivo (assegurar acesso simultâneo sem inconsistência) e bloqueio/2PL é um método para obtê-lo. Quem aplica o método é o SGBD; as fontes não dizem quem escolhe o protocolo. Na prova discursiva, a banca aplica os critérios do item 9.38, e só o campo da resposta definitiva vale (item 9.35).",
+ "explicacao_encadeada": "O ponto de partida é o problema: quando vários usuários compartilham uma base, o SGBD precisa garantir que as atualizações simultâneas não se atropelem. A apostila Introdução a Banco de Dados, de Takai, Italiano e Ferreira, afirma que SGBDs multiusuários devem fornecer controle de concorrência, e o fim desse controle é a correção das modificações. O minicurso sobre NoSQL e Hadoop acrescenta o objetivo em termos de transações: o controle assegura que transações distintas acessem os dados ao mesmo tempo sem levar o sistema a uma inconsistência.\n\nA solução usual é o bloqueio. A maioria dos bancos relacionais adota protocolo baseado em bloqueio, e o exemplo da fonte é o 2PL. Antes de modificar, a transação T1 adquire bloqueios sobre os dados. A transação T2, que precisa alterar dados bloqueados por T1, espera até T1 não precisar mais deles e desbloqueá-los. Os bloqueios são utilizados para manter a consistência dos dados durante o processamento concorrente de transações.\n\nA consequência prática é a espera. No MongoDB, o comando currentOp retorna as operações em execução e pode receber um filtro (waitingForLock: true) para listar só as operações de escrita que esperam por um bloqueio. Isso permite verificar se há operações aguardando bloqueio. A fonte do 2PL trata de bancos relacionais e o currentOp é do MongoDB; o caso da prova é genérico.\n\nNa prova, o item 9.26.2 diz que o estudo de caso traz uma questão prática, e o item 9.38 avalia a capacidade teórico-prática, a clareza, a coerência e a objetividade. A resposta deve, portanto, aplicar o conceito ao caso: identificar quem disputa o dado, explicar o bloqueio e dizer o que acontece com quem espera. Recitar definições não basta. O item 11.1 fixa escala de 0 a 10 pontos, e o item 11.1.1 exige nota igual ou superior a 5,00 na ampla concorrência; quem não for habilitado é excluído (11.2).",
+ "exemplo_resolvido": "Situação autoral: dois servidores de um tribunal abrem ao mesmo tempo o mesmo registro de um cadastro para alterar o campo de situação. O sistema usa bloqueio no estilo 2PL. Chamemos de T1 a transação do primeiro servidor e de T2 a do segundo.\n\nRaciocínio passo a passo. Primeiro, T1 adquire o bloqueio do dado antes de modificá-lo. Segundo, T2 precisa alterar o mesmo dado, então deve esperar. Terceiro, T1 deixa de precisar do dado e o desbloqueia. Quarto, T2 pode então alterar o dado.\n\nConsequência: T2 precisa esperar. Se o segundo servidor reclamar de lentidão, um administrador que use MongoDB pode consultar as operações de escrita que aguardam bloqueio (hipótese do exemplo, não afirmação da fonte sobre lentidão). Numa resposta discursiva, a sequência causa, mecanismo e efeito mostra o raciocínio que o item 9.38 pede.",
+ "erro_comum_e_contraexemplo": "Erro comum: listar as propriedades ACID sem ligá-las ao caso. O item 9.40, alínea a, prevê nota zero para resposta que não se coadune de forma imediata à proposta apresentada. Condição que muda a decisão: a resposta precisa tratar das operações simultâneas descritas (bloqueio e espera de T2). A atomicidade (tudo ou nada) trata da execução da transação, não da espera por bloqueio.\n\nSegundo erro: achar que o bloqueio não custa nada. Contraexemplo: T2 deve esperar quando precisa alterar dados bloqueados por T1. A condição é essa: a espera existe quando há disputa pelo mesmo dado, e nesse caso é possível monitorar operações aguardando bloqueio.",
+ "lacunas": [
+  "As fontes não definem isolamento por completo: o trecho do minicurso sobre NoSQL e Hadoop está truncado depois de 'O isolamento permite que cada transação não perce'. Níveis de isolamento, deadlock e controle multiversão não estão nelas.",
+  "As fontes não detalham as duas fases do 2PL; só dizem que a transação adquire bloqueios antes de modificar e que outra transação espera até o desbloqueio.",
+  "O espelho de correção e o limite de 30 linhas constam só da nota do catálogo, que não é fonte. O edital fornecido não traz o limite.",
+  "As fontes não dizem quem decide o protocolo de bloqueio; só afirmam que o SGBD o utiliza.",
+  "O quadro de memorização, as questões de fixação de cinco alternativas e a pergunta discursiva com resposta-modelo não cabem neste formato de saída e precisam de outra etapa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Bloqueio entre T1 e T2",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"T1 adquire o bloqueio\"] --> B[\"T1 modifica o dado\"]\nC[\"T2 quer alterar o mesmo dado\"] --> D[\"T2 espera\"]\nB --> E[\"T1 deixa de precisar do dado e desbloqueia\"]\nE --> F[\"T2 pode alterar o dado\"]\nD --> F",
+   "como_desenhar": "Desenhe duas colunas, uma para T1 e outra para T2. Em T1, ponha as caixas adquirir bloqueio, modificar e desbloquear. Em T2, ponha as caixas querer o mesmo dado e esperar. Ligue o desbloqueio de T1 à caixa final 'T2 pode alterar o dado'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de concorrência em um banco de dados assegura que transações distintas",
+   "alegacao_sustentada": "o controle de concorrência existe para que transações distintas acessem os mesmos dados sem inconsistência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "software fez o SGBD (Sistema de Gerenciamento de Banco de Dados) relacional se",
+   "alegacao_sustentada": "o SGBD (Sistema de Gerenciamento de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concorrência para assegurar que atualizações simultâneas resultem em modificações",
+   "alegacao_sustentada": "os SGBDs multiusuários devem fornecê-lo para que atualizações simultâneas resultem em modificações corretas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de concorrência baseado em bloqueio, como o Bloqueio em Duas Fazes (Two-Phase",
+   "alegacao_sustentada": "é um exemplo de protocolo de controle de concorrência baseado em bloqueio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A maioria dos bancos de dados relacionais utiliza algum protocolo de controle",
+   "alegacao_sustentada": "a maioria dos bancos relacionais utiliza algum protocolo desse tipo, como o 2PL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "bloqueios nos dados que necessita antes de começar a modificá-los.",
+   "alegacao_sustentada": "a transação adquire bloqueios nos dados antes de modificá-los"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "T1 adquire bloqueios antes de modificar e T2, que precisa alterar os mesmos dados, espera"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2351. Numeração impressa não presumida.",
+   "evidencia_literal": "Bloqueios são utilizados para manter a consistência dos dados durante o processa-",
+   "alegacao_sustentada": "manter a consistência dos dados durante o processamento concorrente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ACID é um acrônimo derivado da primeira letra das suas qua-",
+   "alegacao_sustentada": "ACID é um acrônimo derivado da primeira letra das quatro principais propriedades dos SGBDs relacionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "principais propriedades: atomicidade, consistência, isolamento e durabilidade.",
+   "alegacao_sustentada": "(atomicidade, consistência, isolamento e durabilidade)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os SGBDs relacionais utilizam o modelo ACID para garantir consistência dos",
+   "alegacao_sustentada": "usado para garantir a consistência dos dados durante o processamento das transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os SGBDs comumente utilizam algum método de controle de concorrência",
+   "alegacao_sustentada": "Quem aplica o método é o SGBD"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.35 O campo reservado para a resposta definitiva será o único válido para a avaliação da resposta do candidato. Campos",
+   "alegacao_sustentada": "só o campo da resposta definitiva vale (item 9.35)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concorrência para assegurar que atualizações simultâneas resultem em modificações",
+   "alegacao_sustentada": "SGBDs multiusuários devem fornecer controle de concorrência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de concorrência em um banco de dados assegura que transações distintas",
+   "alegacao_sustentada": "o controle assegura que transações distintas acessem os dados ao mesmo tempo sem levar o sistema a uma inconsistência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "A transação T2, que precisa alterar dados bloqueados por T1, espera até T1 não precisar mais deles e desbloqueá-los."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2351. Numeração impressa não presumida.",
+   "evidencia_literal": "Bloqueios são utilizados para manter a consistência dos dados durante o processa-",
+   "alegacao_sustentada": "Os bloqueios são utilizados para manter a consistência dos dados durante o processamento concorrente de transações."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "apenas as operações de escrita em execução que estão esperando por um bloqueio",
+   "alegacao_sustentada": "pode receber um filtro (waitingForLock: true) para listar só as operações de escrita que esperam por um bloqueio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "candidato em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade. Serão avaliados, ainda, a",
+   "alegacao_sustentada": "o item 9.38 avalia a capacidade teórico-prática, a clareza, a coerência e a objetividade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 24 na extração do PDF; caracteres 4200–5522. Numeração impressa não presumida.",
+   "evidencia_literal": "9.26.2 A prova discursiva – estudo de caso constará de 1 (uma) questão prática, para a qual o candidato deverá apresentar a solução",
+   "alegacao_sustentada": "o item 9.26.2 diz que o estudo de caso traz uma questão prática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "11.1 A prova discursiva – estudo de caso terá caráter eliminatório e classificatório, e a questão será avaliada na escala de 0 (zero) a",
+   "alegacao_sustentada": "O item 11.1 fixa escala de 0 a 10 pontos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "obtido nota igual ou superior a 5,00 (cinco) pontos.",
+   "alegacao_sustentada": "o item 11.1.1 exige nota igual ou superior a 5,00 na ampla concorrência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "11.2 O candidato não habilitado na prova discursiva – estudo de caso será excluído do concurso.",
+   "alegacao_sustentada": "quem não for habilitado é excluído (11.2)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de concorrência baseado em bloqueio, como o Bloqueio em Duas Fazes (Two-Phase",
+   "alegacao_sustentada": "O sistema usa bloqueio no estilo 2PL."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "Segundo, T2 precisa alterar o mesmo dado, então deve esperar."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "bloqueios nos dados que necessita antes de começar a modificá-los.",
+   "alegacao_sustentada": "T1 adquire o bloqueio do dado antes de modificá-lo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "T1 deixa de precisar do dado e o desbloqueia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "apenas as operações de escrita em execução que estão esperando por um bloqueio",
+   "alegacao_sustentada": "pode consultar as operações de escrita que aguardam bloqueio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "organização do texto, a análise e a síntese dos fatos examinados, a correção gramatical, o raciocínio, a fundamentação, bem como",
+   "alegacao_sustentada": "mostra o raciocínio que o item 9.38 pede"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a) apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta",
+   "alegacao_sustentada": "prevê nota zero para resposta que não se coadune de forma imediata à proposta apresentada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A atomicidade faz uma transação indivisível, ou seja, todas as operações de uma",
+   "alegacao_sustentada": "A atomicidade (tudo ou nada) trata da execução da transação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "T2 deve esperar quando precisa alterar dados bloqueados por T1"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "apenas as operações de escrita em execução que estão esperando por um bloqueio",
+   "alegacao_sustentada": "nesse caso é possível monitorar operações aguardando bloqueio"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

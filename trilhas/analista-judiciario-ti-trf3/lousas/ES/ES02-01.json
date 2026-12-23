@@ -1,0 +1,479 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-01",
+ "titulo": "Princípios SOLID",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Reconhecer e aplicar os cinco princípios SOLID: SRP (Single Responsibility Principle, responsabilidade única), OCP (Open/Closed Principle, aberto/fechado), LSP (Liskov Substitution Principle, substituição de Liskov), ISP (Interface Segregation Principle, segregação de interfaces) e DIP (Dependency Inversion Principle, inversão de dependências), distinguindo-os entre si e identificando violações em trechos de código.",
+ "escopo_coberto": "As fontes sustentam: a definição da sigla SOLID; o enunciado de cada um dos cinco princípios (em Martin e no livro Engenharia de Software Moderna); a relação entre SRP e ISP; exemplos de violação e correção de SRP, ISP e OCP; e a justificativa do DIP (abstrações são mais estáveis). Não sustentam as regras detalhadas do LSP nem o restante da explicação do DIP, porque os trechos terminam antes. Coesão e acoplamento são citados, mas não são definidos nos trechos recebidos.",
+ "sintese_para_caderno": "SOLID é a sigla de Single Responsibility Principle (SRP), Open/Closed Principle (OCP), Liskov Substitution Principle (LSP), Interface Segregation Principle (ISP) e Dependency Inversion Principle (DIP), cunhada por Robert Martin e Michael Feathers, e reúne cinco princípios de projeto de classes. Por quê: a manutenção tende a ficar gradativamente mais lenta, custosa e arriscada, e os princípios tentam reduzir essa degradação. Pegadinha: a seção estuda sete princípios de projeto, mas só cinco são SOLID.\n\nSRP (Single Responsibility Principle, Princípio da Responsabilidade Única): toda classe deve ter uma única responsabilidade, entendida como motivo para modificar a classe. Por quê: é aplicação direta da ideia de coesão. Corolário: separar apresentação de regras de negócio, que evoluem por razões distintas.\n\nOCP (Open/Closed Principle, Princípio Aberto/Fechado): a classe deve estar fechada para modificações e aberta para extensões. Quando se aplica: só nos pontos de extensão que o projetista antecipou, via herança, funções de mais alta ordem ou padrões de projeto. Limite: nenhuma classe acomoda todas as extensões possíveis.\n\nLSP (Liskov Substitution Principle, Princípio de Substituição de Liskov): classes derivadas devem ser substituíveis por suas classes base; o princípio trata das regras para redefinir métodos da classe base nas classes filhas. Lacuna: as regras em si não aparecem nos trechos.\n\nISP (Interface Segregation Principle, Princípio da Segregação de Interfaces): interfaces pequenas, coesas e específicas para cada tipo de cliente, para que o cliente não dependa de métodos que não usa. Confusão da banca: o ISP é caso particular do SRP com foco em interfaces, não sinônimo dele.\n\nDIP (Dependency Inversion Principle, Princípio de Inversão de Dependências): o cliente depende prioritariamente de abstrações (interfaces), não de implementações concretas (classes). Por quê: abstrações são mais estáveis. Nome mais intuitivo, segundo o livro: Prefira Interfaces a Classes.\n\nQuadro de memorização. S: um motivo para mudar por classe. O: estender sem modificar. L: a derivada substitui a base. I: interface específica por cliente. D: depender de abstrações. Pegadinha: ISP divide interfaces por cliente; SRP divide responsabilidades por motivo de mudança.",
+ "explicacao_encadeada": "Segundo Martin, os princípios de projeto de classes e de pacotes se concentram na gestão de dependências, e a má gestão leva a código difícil de mudar, frágil e não reutilizável. O livro Engenharia de Software Moderna, por sua vez, diz que eles buscam facilitar a manutenção futura: requisitos mudam com frequência, então os princípios tentam reduzir ou postergar a degradação da qualidade interna do sistema.\n\nO SRP dá o critério de corte: responsabilidade é motivo de mudança. No exemplo de Martin, um módulo de pagamento muda porque as regras de cálculo mudam, ainda que o formato impresso do contracheque não mude, e depois o contrário. Por isso são duas responsabilidades. O livro repete o raciocínio com a classe Disciplina, que calcula e imprime, e deve ser dividida. O ISP aplica a mesma lógica às interfaces: exige interfaces específicas por tipo de cliente, para que ninguém dependa de métodos que não usa.\n\nOCP e LSP tocam a herança por ângulos diferentes. O OCP lista a herança entre os recursos que criam pontos de extensão. O LSP trata das regras para redefinir métodos em classes filhas, dentro de uma relação é-um, na qual métodos comuns são implementados uma única vez na classe base. Os trechos recebidos tratam os dois separadamente; não afirmam que um decorre do outro.\n\nO DIP orienta a direção das dependências: a classe cliente depende prioritariamente de abstrações, porque interfaces são mais estáveis do que classes concretas, e por isso se diz que a dependência é invertida. O exemplo de Collections mostra o OCP em ação: para ordenar por tamanho, o cliente fornece um objeto Comparator e o código-fonte da classe não é modificado.",
+ "exemplo_resolvido": "Cenário autoral: um sistema de guias de pagamento tem a classe Guia com o método calculaMulta, que calcula a multa e a imprime no console. Passo 1: perguntar quais motivos levam a mudar a classe. Mudam as regras de cálculo e muda o formato da impressão, ou seja, dois motivos. Pelo SRP, a regra de negócio fica em Guia, devolvendo o valor, e a apresentação vai para uma classe de console, como na separação entre Disciplina e Console do livro.\n\nPasso 2: a função totalMultas percorre as guias com uma cadeia de testes de tipo (guia cível, guia trabalhista). Quando surgir mais uma subclasse de Guia, como a guia fiscal, a função terá de ser editada. Ela não está nem aberta nem fechada, tal como calcTotalBolsas diante de AlunoDoutorado. Correção: oferecer um ponto de extensão, em que cada subclasse implementa o seu cálculo por herança e totalMultas apenas soma.\n\nPasso 3 (ilustração autoral, não vem das fontes): se a interface de guia reunir dois conjuntos de métodos, um usado só pela cobrança e outro só pelo arquivo, ela viola o ISP e deve ser dividida em duas interfaces específicas. Quanto ao DIP, a fonte afirma apenas que o cliente deve depender prioritariamente de abstrações, que são mais estáveis que classes concretas; ela não detalha como aplicá-lo a este cenário.\n\nConsequência: a classe de negócio pode ser reaproveitada com interface gráfica, web ou celular, e novas subclasses entram sem alterar a soma. Limite: a extensão só funciona nos pontos previstos. Uma variação que ninguém antecipou ainda exigiria modificar o código.",
+ "erro_comum_e_contraexemplo": "Erro: achar que uma classe aberta a uma extensão é aberta a qualquer extensão. Contraexemplo: Collections segue o OCP para o critério de comparação (aceita um Comparator sem alterar o código), mas não para o algoritmo de ordenação, que o cliente não pode customizar; logo, ser aberta a uma extensão não significa ser aberta a todas. Condição que muda a decisão: existir, ou não, um ponto de extensão previsto pelo projetista para aquela variação.\n\nErro: tratar responsabilidade como tarefa visível, como se pagar o funcionário fosse uma só. Contraexemplo: o módulo de pagamento de Martin tem duas responsabilidades, cálculo e formato, porque cada uma muda por motivo próprio. Condição que muda a decisão: contar os motivos de mudança, não as tarefas.\n\nFIXAÇÃO. Questão 1. No contexto do Princípio da Responsabilidade Única, responsabilidade significa\nA) uma funcionalidade visível ao usuário.\nB) um único método por classe.\nC) um motivo para modificar a classe.\nD) uma interface implementada pela classe.\nE) um pacote entregável.\n\nQuestão 2. Uma função percorre uma lista de Aluno com uma cadeia de testes de tipo e precisa ser editada ao criar mais uma subclasse de Aluno, como AlunoDoutorado. O princípio violado é o\nA) da Responsabilidade Única.\nB) Aberto/Fechado.\nC) da Segregação de Interfaces.\nD) da Inversão de Dependências.\nE) de Demeter.\n\nEstudo de caso discursivo. Uma classe de processo calcula um prazo e o imprime na tela, e implementa uma interface com métodos usados por clientes diferentes. Aponte as violações e a correção. Resposta-modelo: (1) cálculo e impressão são dois motivos de mudança, o que viola o SRP; (2) separar regra de negócio e apresentação em classes distintas; (3) a interface com conjuntos de métodos usados por clientes distintos viola o ISP; (4) dividir em interfaces específicas por cliente; (5) benefício: a classe de negócio é reutilizável com outras interfaces de usuário.\n\nGabarito: 1-C e 2-B. Se você acertou a 1, dominou o critério central do SRP; se acertou a 2, reconheceu que a função não está aberta nem fechada. A alternativa E da questão 2 é a pegadinha, porque Demeter é outro princípio da lista de sete e não integra o SOLID, que reúne apenas cinco. Próximo passo de revisão: refazer à mão a separação de Disciplina em Console e Disciplina e a divisão da interface com conjuntos Mx e My.",
+ "lacunas": [
+  "Os trechos não trazem as regras detalhadas do LSP para redefinição de métodos (a formulação de Liskov está cortada).",
+  "A explicação completa e o código do DIP estão cortados; só o enunciado e a justificativa de estabilidade foram sustentados.",
+  "Coesão e acoplamento são mencionados nas fontes, mas não são definidos nos trechos recebidos.",
+  "Demeter, Prefira Composição a Herança e os padrões de projeto citados no OCP estão fora do escopo desta lousa.",
+  "As fontes não informam como a banca cobra o tema; as pegadinhas indicadas são inferidas das distinções do próprio texto.",
+  "O exemplo da interface Funcionario do livro depende de siglas de regime de trabalho que os trechos não definem por completo; por isso o exemplo não é desenvolvido aqui."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Os cinco princípios SOLID em uma folha",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"SOLID: facilitar a manutenção\"] --> S[\"SRP: um motivo para mudar\"]\nA --> O[\"OCP: aberta a extensão, fechada a modificação\"]\nA --> L[\"LSP: derivada substitui a base\"]\nA --> I[\"ISP: interface por cliente\"]\nA --> D[\"DIP: depender de abstrações\"]",
+   "como_desenhar": "Escreva SOLID no topo, com a nota facilitar a manutenção. Abaixo, trace cinco setas para as caixas SRP, OCP, LSP, ISP e DIP, cada uma com a frase curta indicada.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02",
+  "filhos": [
+   "ES02-01-01",
+   "ES02-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers",
+   "alegacao_sustentada": "cunhada por Robert Martin e Michael Feathers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela deriva da letra inicial de cada princípio, em inglês:",
+   "alegacao_sustentada": "Interface Segregation Principle (ISP) e Dependency Inversion Principle (DIP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The first five principles are principles of class design . They are:",
+   "alegacao_sustentada": "reúne cinco princípios de projeto de classes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, existe uma tendência de que essa manutenção fique gradativamente mais lenta, custosa e arriscada.",
+   "alegacao_sustentada": "a manutenção tende a ficar gradativamente mais lenta, custosa e arriscada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesta seção, iremos estudar os sete princípios de projeto listados na próxima tabela.",
+   "alegacao_sustentada": "a seção estuda sete princípios de projeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "toda classe deve ter uma única responsabilidade. Mais ainda, responsabilidade, no contexto do princípio, significa motivo para modificar uma classe.",
+   "alegacao_sustentada": "toda classe deve ter uma única responsabilidade, entendida como motivo para modificar a classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse princípio é uma aplicação direta da ideia de coesão.",
+   "alegacao_sustentada": "é aplicação direta da ideia de coesão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Um corolário desse princípio recomenda separar apresentação de regras de negócio.",
+   "alegacao_sustentada": "separar apresentação de regras de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe deve estar fechada para modificações e aberta para extensões.",
+   "alegacao_sustentada": "a classe deve estar fechada para modificações e aberta para extensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "o projetista pode se valer de recursos como herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto",
+   "alegacao_sustentada": "via herança, funções de mais alta ordem ou padrões de projeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "só nos pontos de extensão que o projetista antecipou"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, não é possível a uma classe acomodar todos os possíveis tipos de extensões que podem aparecer.",
+   "alegacao_sustentada": "nenhuma classe acomoda todas as extensões possíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Derived classes must be substitutable for their base classes.",
+   "alegacao_sustentada": "classes derivadas devem ser substituíveis por suas classes base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov explicita regras para redefinição de métodos de classes base em classes filhas.",
+   "alegacao_sustentada": "o princípio trata das regras para redefinir métodos da classe base nas classes filhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio define que interfaces têm que ser pequenas, coesas e, mais importante ainda, específicas para cada tipo de cliente.",
+   "alegacao_sustentada": "interfaces pequenas, coesas e específicas para cada tipo de cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Melhor dizendo, ele é um caso particular de Responsabilidade Única com foco em interfaces.",
+   "alegacao_sustentada": "o ISP é caso particular do SRP com foco em interfaces"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe cliente deve estabelecer dependências prioritariamente com abstrações e não com implementações concretas, pois abstrações (isto é, interfaces) são […]",
+   "alegacao_sustentada": "o cliente depende prioritariamente de abstrações (interfaces), não de implementações concretas (classes)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, um nome mais intuitivo para o princípio seria Prefira Interfaces a Classes.",
+   "alegacao_sustentada": "Prefira Interfaces a Classes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A class should have one, and only one, reason to change.",
+   "alegacao_sustentada": "S: um motivo para mudar por classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "You should be able to extend a classes behavior, without modifying it.",
+   "alegacao_sustentada": "O: estender sem modificar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Derived classes must be substitutable for their base classes.",
+   "alegacao_sustentada": "L: a derivada substitui a base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Make fine grained interfaces that are client specific.",
+   "alegacao_sustentada": "I: interface específica por cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Depend on abstractions, not on concretions.",
+   "alegacao_sustentada": "D: depender de abstrações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The principles, however, focus very tightly on dependency management.",
+   "alegacao_sustentada": "os princípios de projeto de classes e de pacotes se concentram na gestão de dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Poor dependency managment leads to code that is hard to change, fragile, and non-reusable.",
+   "alegacao_sustentada": "a má gestão leva a código difícil de mudar, frágil e não reutilizável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "os princípios de projeto que estudaremos tentam reduzir ou postergar essa contínua degradação da qualidade interna de sistemas de software.",
+   "alegacao_sustentada": "os princípios tentam reduzir ou postergar a degradação da qualidade interna do sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembre-se que a principal regra sobre requisitos de software é que eles mudam com frequência.",
+   "alegacao_sustentada": "requisitos mudam com frequência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 14700–16671. Numeração impressa não presumida.",
+   "evidencia_literal": "However, over time the payment calculation rules change, even though the printed format of the paycheck does not.",
+   "alegacao_sustentada": "um módulo de pagamento muda porque as regras de cálculo mudam, ainda que o formato impresso do contracheque não mude"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "O método calculaIndiceDesistencia da classe Disciplina possui duas responsabilidades: calcular o índice de desistência de uma disciplina e imprimi-lo no […]",
+   "alegacao_sustentada": "O livro repete o raciocínio com a classe Disciplina",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "para que ninguém dependa de métodos que não usa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "o projetista pode se valer de recursos como herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto",
+   "alegacao_sustentada": "O OCP lista a herança entre os recursos que criam pontos de extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança define uma relação é-um entre objetos de uma classe base e objetos de subclasses.",
+   "alegacao_sustentada": "dentro de uma relação é-um"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "A ideia é então trocar (ou inverter) as dependências: em vez de depender de classes concretas, clientes devem depender de interfaces.",
+   "alegacao_sustentada": "a classe cliente depende prioritariamente de abstrações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "ections se mostrou aberta a lidar com esse novo requisito, mas mantendo o seu código fechado, isto é, o código fonte da classe não teve que ser modificado.",
+   "alegacao_sustentada": "o código-fonte da classe não é modificado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma solução consiste em dividir essas responsabilidades entre duas classes: uma classe de interface com o usuário (Console) e uma classe de regra de negócio […]",
+   "alegacao_sustentada": "Pelo SRP, a regra de negócio fica em Guia",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se amanhã tivermos que criar mais uma subclasse de Aluno, por exemplo, AlunoDoutorado, o código de calcTotalBolsas terá que ser adaptado.",
+   "alegacao_sustentada": "tal como calcTotalBolsas diante de AlunoDoutorado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma violação do princípio ocorre, por exemplo, quando uma interface possui dois conjuntos de métodos Mx e My.",
+   "alegacao_sustentada": "ela viola o ISP e deve ser dividida em duas interfaces específicas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe cliente deve estabelecer dependências prioritariamente com abstrações e não com implementações concretas, pois abstrações (isto é, interfaces) são […]",
+   "alegacao_sustentada": "o cliente deve depender prioritariamente de abstrações, que são mais estáveis que classes concretas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "essa solução permite reusar a classe de negócio com outras classes de interface, como classes de interface gráfica, interface web, interface para celular, etc.",
+   "alegacao_sustentada": "a classe de negócio pode ser reaproveitada com interface gráfica, web ou celular"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas apenas aqueles para os quais são oferecidos pontos de extensão, seja via herança, funções de mais alta ordem ou padrões de projeto.",
+   "alegacao_sustentada": "a extensão só funciona nos pontos previstos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "ections se mostrou aberta a lidar com esse novo requisito, mas mantendo o seu código fechado, isto é, o código fonte da classe não teve que ser modificado.",
+   "alegacao_sustentada": "aceita um Comparator sem alterar o código"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, os clientes da classe não podem alterar e customizar esse algoritmo, tendo que se contentar com a implementação default que é oferecida.",
+   "alegacao_sustentada": "o algoritmo de ordenação, que o cliente não pode customizar"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Logo, sob o critério de customização do algoritmo de ordenação, o método sort não atende ao Princípio Aberto/Fechado.",
+   "alegacao_sustentada": "ser aberta a uma extensão não significa ser aberta a todas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 14700–16671. Numeração impressa não presumida.",
+   "evidencia_literal": "Clearly there are two different responsibilities. Calculation, and format.",
+   "alegacao_sustentada": "o módulo de pagamento de Martin tem duas responsabilidades, cálculo e formato"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "toda classe deve ter uma única responsabilidade. Mais ainda, responsabilidade, no contexto do princípio, significa motivo para modificar uma classe.",
+   "alegacao_sustentada": "No contexto do Princípio da Responsabilidade Única, responsabilidade significa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se amanhã tivermos que criar mais uma subclasse de Aluno, por exemplo, AlunoDoutorado, o código de calcTotalBolsas terá que ser adaptado.",
+   "alegacao_sustentada": "mais uma subclasse de Aluno, como AlunoDoutorado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "O método calculaIndiceDesistencia da classe Disciplina possui duas responsabilidades: calcular o índice de desistência de uma disciplina e imprimi-lo no […]",
+   "alegacao_sustentada": "cálculo e impressão são dois motivos de mudança, o que viola o SRP",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma violação do princípio ocorre, por exemplo, quando uma interface possui dois conjuntos de métodos Mx e My.",
+   "alegacao_sustentada": "a interface com conjuntos de métodos usados por clientes distintos viola o ISP"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "a função não está preparada para acomodar extensões (isto é, ela não está aberta), nem imune a alterações no seu código (isto é, ela também não está fechada).",
+   "alegacao_sustentada": "reconheceu que a função não está aberta nem fechada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Na Seção 5.6 discutimos um conjunto de princípios de projeto, incluindo: Responsabilidade Única, Segregação de Interfaces, Inversão de Dependências, Prefira […]",
+   "alegacao_sustentada": "Demeter é outro princípio da lista de sete",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers",
+   "alegacao_sustentada": "não integra o SOLID, que reúne apenas cinco"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

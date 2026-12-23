@@ -1,0 +1,346 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-04-01",
+ "titulo": "Atomicidade, consistência, isolamento e durabilidade",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Compreender as quatro propriedades transacionais ACID (acrônimo das iniciais de atomicidade, consistência, isolamento e durabilidade), quem as garante no Sistema Gerenciador de Banco de Dados (SGBD) e onde deixam de valer.",
+ "escopo_coberto": "Definição das quatro propriedades e dos mecanismos que as sustentam (controle de concorrência e log), segundo as fontes de transações e de modelagem de agregados; contraste com a consistência distribuída do teorema CAP (Consistency, Availability, and Partition Tolerance) e com bancos orientados a agregados. Não cobre a sintaxe dos comandos de controle de transações nem a escrita de consultas de transação, por falta de base nos trechos.",
+ "sintese_para_caderno": "ACID (acrônimo derivado da primeira letra de atomicidade, consistência, isolamento e durabilidade). A atomicidade faz uma transação indivisível, ou seja, tudo ocorre ou nada (A). Consistência (C): a execução isolada não viola restrições do sistema. Isolamento (I): a transação não percebe a execução concorrente de outras. Durabilidade (D): commit bem-sucedido torna os efeitos persistentes.\n\nQuando se aplica: SGBD (Sistema Gerenciador de Banco de Dados) relacional e bancos orientados a grafos, que implementam ACID ao invés de agregados. Exceção: bancos orientados a agregados não suportam transações ACID, mas suportam atualizações atômicas dentro de um único agregado. Porquê: a atomicidade só é garantida dentro de um agregado, então a manipulação atômica de múltiplos agregados deve ser gerenciada pelo código do aplicativo (quem decide é a aplicação).\n\nMecanismos: Controle de Concorrência (Gerente de Bloqueios, Locks): garante a Consistência e a Isolação, dada a atomicidade das transações. Logging e Recuperação (Gerente de Log): garantem a Atomicidade e a Durabilidade. Pegadinha (orientação de estudo, não é afirmação da fonte): a banca pode trocar os módulos; pela fonte, atomicidade e durabilidade ficam com o log, não com os bloqueios.\n\nFixação (formato da banca): qual módulo do SGBD garante a atomicidade e a durabilidade das transações? A) Gerente de Bloqueios (Locks). B) Gerente de Log. C) Otimizador do SGBD. D) Replicação ponto a ponto. E) Consistência de replicação. Gabarito: B, Gerente de Log.",
+ "explicacao_encadeada": "As quatro propriedades respondem a problemas distintos. Em um SGBD (Sistema Gerenciador de Banco de Dados) relacional, ACID é um acrônimo derivado da primeira letra de atomicidade, consistência, isolamento e durabilidade. Os SGBDs relacionais utilizam o modelo ACID para garantir consistência dos dados durante o processamento das transações, e uma transação é um conjunto de operações submetidas ao banco, como inserir, modificar e excluir linhas de tabelas. Os SGBDs evoluíram de sistemas de arquivos que não controlavam o acesso concorrente por vários usuários ou processos. Em síntese da lousa (não literal das fontes), cada letra cobre uma falha diferente: interrupção no meio da operação, violação de regras, interferência entre usuários simultâneos e perda após a confirmação.\n\nA atomicidade faz uma transação indivisível: as operações devem ser executadas “apropriadamente ou nenhuma delas”. A consistência é outra exigência: a execução isolada da transação não pode violar a consistência do sistema, o que, na prática, inclui restrições de integridade como as de chave primária e estrangeira. O isolamento faz com que cada transação não perceba a execução concorrente de outras. A durabilidade começa após um commit bem-sucedido, a partir do qual os efeitos são persistentes.\n\nQuem garante cada propriedade é o próprio SGBD, por dois módulos. Segundo o material de transações, o controle de concorrência garante a consistência e a isolação, dada a atomicidade das transações, e é tarefa do Gerente de Bloqueios (Locks). Segundo o mesmo material, Logging e Recuperação (Gerente de Log) garantem Atomicidade e Durabilidade. Ainda segundo o material de transações, o SGBD mantém um log em que cada escrita é registrada, usado para desfazer (undo) as ações de transações abortadas e, na recuperação de quedas, para abortar as transações que estavam ativas. Como orientação de estudo (síntese da lousa, não literal da fonte): associe o isolamento aos bloqueios e o desfazer ao log.",
+ "exemplo_resolvido": "Situação autoral (exemplo criado para esta lousa, não extraído das fontes): um sistema de tramitação grava, em uma única transação, a movimentação de um processo (operação 1) e a atualização de sua situação (operação 2). A falha ocorre após a operação 1. Passo 1: as operações devem ser executadas “apropriadamente ou nenhuma delas”; como a operação 2 não concluiu, o Gerente de Log desfaz a operação 1 e o banco volta ao estado anterior. Passo 2: suponha uma regra de negócio hipotética do sistema, segundo a qual um processo movimentado deve ter a situação atualizada; se a operação 1 permanecesse sem a 2, o banco ficaria num estado que essa regra não aceita. A consistência exige que a execução isolada de uma transação não viole a consistência do sistema; por isso a atomicidade (tudo ou nada) é o que preserva esse estado ao final. Passo 3: o isolamento, garantido pelo controle de concorrência (Gerente de Bloqueios), faz com que outra transação não perceba a execução concorrente da transação em andamento.\n\nConsequência e contraste: se o processo e suas movimentações fossem agregados diferentes em um banco orientado a agregados, a atomicidade entre eles não seria garantida pelo banco; pode haver inconsistências em caso de falha, e o código da aplicação teria de tratá-la. Se formassem um único agregado, a atualização seria atômica dentro dele. A modelagem, portanto, define quem assume a atomicidade.\n\nQuestão discursiva (estudo de caso): explique como o SGBD trata a falha do caso acima, indicando a propriedade e o módulo. Resposta-modelo: (1) Atomicidade: desfazer a operação 1 pelo Gerente de Log; (2) Consistência: a execução não deixa o banco em estado inválido, com restrições de integridade, como chave primária ou estrangeira, respeitadas; (3) Isolamento: o controle de concorrência, pelo Gerente de Bloqueios, faz a transação concorrente não perceber a execução da outra; (4) Durabilidade: após commit bem-sucedido, os efeitos permanecem persistentes.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar a consistência do ACID como se fosse a consistência distribuída. No ACID, a consistência garante que a execução das transações não viole nenhuma restrição de integridade do sistema; na consistência distribuída em geral, o requisito é que cada réplica tenha a mesma visão de dados. No teorema CAP (Consistency, Availability, and Partition Tolerance, isto é, Consistência, Disponibilidade e Tolerância a Partições), Consistência significa que todos os clientes veem os mesmos dados ao mesmo tempo, em qualquer nodo; Disponibilidade, que todo cliente que faz uma solicitação obtém resposta, mesmo com nodos desativados; e Tolerância a partições, que o cluster continua a funcionar apesar de falhas de comunicação entre nodos. A fonte afirma que um sistema distribuído “pode garantir apenas duas das suas três características desejadas”. A palavra é a mesma, mas o objeto muda, e essa é a confusão entre conceitos parecidos.\n\nContraexemplo: um banco orientado a agregados não atualiza atomicamente um cliente e seus pedidos quando são agregados diferentes. A fonte é direta: “não é possível uma atualização atômica em um cliente e em seus pedidos”. Logo, não se pode afirmar que todo banco garante ACID; a atomicidade entre agregados fica com a aplicação.\n\nA decisão muda se o banco for orientado a grafos, que implementa ACID, ou se a operação ficar dentro de um único agregado. Também não atribua a atomicidade ao bloqueio: o controle de concorrência garante a consistência e a isolação, dada a atomicidade das transações.",
+ "lacunas": [
+  "A expansão e a definição da categoria de bancos não relacionais não constam nos trechos: a sigla aparece nas fontes sem expansão, por isso a lousa não a define e não a usa.",
+  "A definição de durabilidade da fonte de modelagem de agregados (seção 3.4.5) está truncada no trecho, que termina em 'a durabilidade exige que transações finalizadas tenham'; a definição completa só consta na fonte de transações.",
+  "Os trechos listam os comandos de controle de transações (COMMIT, ROLLBACK, SAVEPOINT) no edital, sem defini-los nem explicar a classificação; não afirmo que ROLLBACK equivale a abort.",
+  "O protocolo de bloqueio chamado de 'estrito' e o conceito de escalonamento serializável são citados na fonte de transações, sem expansão ou definição nos trechos; não os explico.",
+  "Não há, nos trechos, sintaxe de transação em linguagem de consulta (início, commit e desfazer); por isso a consulta do objetivo não foi escrita.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD02-02-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mecanismos das propriedades ACID após commit ou abort",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Transação\"] --> B[\"Commit bem-sucedido\"]\n  A --> C[\"Abort ou queda do sistema\"]\n  B --> D[\"Durabilidade: efeitos persistentes\"]\n  C --> E[\"Atomicidade: desfazer ações via log\"]\n  E --> F[\"Gerente de Log\"]\n  D --> F\n  A --> G[\"Concorrência\"]\n  G --> H[\"Gerente de Bloqueios: consistência e isolamento\"]",
+   "como_desenhar": "Desenhe um retângulo para a transação e dois caminhos: commit bem-sucedido (leva à durabilidade) e abort ou queda (leva à atomicidade pelo log). Ligue atomicidade e durabilidade ao Gerente de Log e a concorrência ao Gerente de Bloqueios.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa das propriedades ACID",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Propriedades ACID\"))\n    n1[\"Atomicidade\"]\n      n2[\"Tudo ou nada\"]\n      n3[\"Desfazer via log\"]\n      n4[\"Gerente de Log\"]\n    n5[\"Consistência\"]\n      n6[\"Não violar restrições\"]\n      n7[\"Não é consistência de réplicas\"]\n    n8[\"Isolamento\"]\n      n9[\"Sem percepção de concorrência\"]\n      n10[\"Gerente de Bloqueios\"]\n    n11[\"Durabilidade\"]\n      n12[\"Após commit bem-sucedido\"]\n      n13[\"Efeitos persistentes\"]\n    n14[\"Agregados\"]\n      n15[\"Sem ACID entre agregados\"]\n      n16[\"Atomicidade só dentro de um agregado\"]",
+   "como_desenhar": "Escreva ACID no centro e trace cinco ramos: um para cada propriedade e um para os bancos orientados a agregados. Em cada ramo, anote a regra e o módulo ou responsável.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A atomicidade faz uma transação indivisível, ou seja, todas as operações de uma",
+   "alegacao_sustentada": "A atomicidade faz uma transação indivisível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ACID é um acrônimo derivado da primeira letra das suas qua-",
+   "alegacao_sustentada": "acrônimo derivado da primeira letra de atomicidade, consistência, isolamento e durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "como em uma transação ACID, deve ser gerenciada pelo código do aplicativo. Caso",
+   "alegacao_sustentada": "deve ser gerenciada pelo código do aplicativo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "orientados a grafos implementam ACID ao invés de agregados",
+   "alegacao_sustentada": "bancos orientados a grafos, que implementam ACID ao invés de agregados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao invés disso, eles suportam atualizações atômicas dentro de um único",
+   "alegacao_sustentada": "suportam atualizações atômicas dentro de um único agregado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "– Garante a Consistência e a Isolação, dada a",
+   "alegacao_sustentada": "garante a Consistência e a Isolação, dada a atomicidade das transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "– Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "garantem a Atomicidade e a Durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Num SGBD: São tarefas do Módulo Gerente de Log.",
+   "alegacao_sustentada": "Gabarito: B, Gerente de Log"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ACID é um acrônimo derivado da primeira letra das suas qua-",
+   "alegacao_sustentada": "ACID é um acrônimo derivado da primeira letra de atomicidade, consistência, isolamento e durabilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os SGBDs relacionais utilizam o modelo ACID para garantir consistência dos",
+   "alegacao_sustentada": "Os SGBDs relacionais utilizam o modelo ACID para garantir consistência dos dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "o acesso concorrente por vários usuários ou processos. Os SGBDs evoluíram desses sistemas",
+   "alegacao_sustentada": "não controlavam o acesso concorrente por vários usuários ou processos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A atomicidade faz uma transação indivisível, ou seja, todas as operações de uma",
+   "alegacao_sustentada": "A atomicidade faz uma transação indivisível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "restrições de chaves primária e estrangeira,",
+   "alegacao_sustentada": "como as de chave primária e estrangeira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "– Garante a Consistência e a Isolação, dada a",
+   "alegacao_sustentada": "garante a consistência e a isolação, dada a atomicidade das transações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "– Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "Logging e Recuperação (Gerente de Log) garantem Atomicidade e Durabilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–1694. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD mantém um log no qual cada escrita é registrada.",
+   "alegacao_sustentada": "SGBD mantém um log em que cada escrita é registrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–1694. Numeração impressa não presumida.",
+   "evidencia_literal": "O SGBD faz um log de todas as ações, para poder desfazer (undo)",
+   "alegacao_sustentada": "usado para desfazer (undo) as ações de transações abortadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–1694. Numeração impressa não presumida.",
+   "evidencia_literal": "transações que estavam ativas no momento da queda.",
+   "alegacao_sustentada": "para abortar as transações que estavam ativas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "devem ser executadas apropriadamente ou nenhuma delas",
+   "alegacao_sustentada": "apropriadamente ou nenhuma delas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "exige que a execução isolada de uma transação não viole a consistência",
+   "alegacao_sustentada": "A consistência exige que a execução isolada de uma transação não viole a consistência do sistema"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 2100–2758. Numeração impressa não presumida.",
+   "evidencia_literal": "O isolamento permite que cada transação não perceba a execução concorrente de",
+   "alegacao_sustentada": "não perceba a execução concorrente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "pode haver inconsistências nos dados em caso de uma falha.",
+   "alegacao_sustentada": "pode haver inconsistências em caso de falha"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "restrições de chaves primária e estrangeira,",
+   "alegacao_sustentada": "restrições de integridade, como chave primária ou estrangeira"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a execução das transações não viole nenhuma restrição de integridade do sistema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "CAP é um acrônimo derivado de suas três propriedades principais: Consistency,",
+   "alegacao_sustentada": "teorema CAP (Consistency, Availability, and Partition Tolerance"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que todos os clientes veem os mesmos dados ao mesmo tempo, não importa em qual",
+   "alegacao_sustentada": "todos os clientes veem os mesmos dados ao mesmo tempo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "solicitação de dados obterá uma resposta, mesmo que um ou mais nodos estejam",
+   "alegacao_sustentada": "todo cliente que faz uma solicitação obtém resposta, mesmo com nodos desativados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Tolerância de partição significa que o cluster deve continuar a funcionar",
+   "alegacao_sustentada": "Tolerância a partições, que o cluster continua a funcionar"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "garantir apenas duas das suas três características desejadas.",
+   "alegacao_sustentada": "pode garantir apenas duas das suas três características desejadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "garante que cada réplica tenha a mesma visão de dados",
+   "alegacao_sustentada": "cada réplica tenha a mesma visão de dados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3136. Numeração impressa não presumida.",
+   "evidencia_literal": "visto que cliente e pedido são agregados diferentes",
+   "alegacao_sustentada": "não atualiza atomicamente um cliente e seus pedidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "orientados a grafos implementam ACID ao invés de agregados",
+   "alegacao_sustentada": "orientado a grafos, que implementa ACID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "– Garante a Consistência e a Isolação, dada a",
+   "alegacao_sustentada": "garante a consistência e a isolação, dada a atomicidade das transações"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

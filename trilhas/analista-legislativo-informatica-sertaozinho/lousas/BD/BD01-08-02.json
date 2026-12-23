@@ -1,0 +1,145 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-08-02",
+ "titulo": "Minimalidade da chave candidata",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Decidir se uma superchave é chave candidata. O teste consiste em remover cada atributo, um de cada vez, e verificar se o conjunto restante ainda identifica uma única tupla em toda instância legal da relação.",
+ "escopo_coberto": "Os trechos do capítulo 2 sustentam quatro pontos: a definição de superchave (identificação única em toda relação possível r(R)), a definição de chave candidata como superchave minimal, a escolha da chave primária entre as candidatas e a distinção entre esquema e instância. O procedimento de remoção individual e a propriedade de que todo superconjunto de uma superchave também é superchave são inferências elementares de conjuntos e estão identificadas como tais. Ficam fora desta lousa: dependências funcionais, comportamento de NULL em chaves, critérios para escolher a chave primária e políticas de SGBD.",
+ "sintese_para_caderno": "Superchave é um conjunto K de atributos cujos valores identificam uma única tupla em toda relação possível r(R), e não apenas na instância observada. Chave candidata é a superchave minimal: nenhum subconjunto próprio dela continua sendo superchave. Minimal aqui significa minimal por inclusão, e não necessariamente o conjunto com menos atributos.\n\nProcedimento: primeiro, confirmar pelas regras do esquema que K é superchave. Depois, para cada atributo A de K, verificar se K − {A} ainda identifica tuplas em toda instância legal. Se alguma remoção preservar a identificação, K não é minimal; se nenhuma preservar, K é chave candidata.",
+ "explicacao_encadeada": "A decisão sobre minimalidade não se toma olhando a tabela atual. A instância é apenas um retrato dos dados num instante, enquanto a superchave precisa funcionar para cada relação possível do esquema. Por isso, testar a remoção de um atributo significa perguntar se as regras do domínio permitem duas tuplas distintas que coincidam nos atributos restantes. Se permitirem, o atributo removido era necessário. Se as regras proibirem essa coincidência, o atributo era supérfluo.\n\nPor que basta remover um atributo de cada vez? Isto é uma inferência elementar de conjuntos, não uma frase dos slides: todo superconjunto de uma superchave também é superchave. Se duas tuplas coincidem em K ∪ {B}, coincidem em particular em K; como K identifica tuplas, elas são a mesma tupla. Suponha agora que algum subconjunto próprio S de K fosse superchave. Escolha um atributo A de K que não esteja em S. Então S ⊆ K − {A}, e K − {A} seria superchave. Logo, se nenhuma remoção individual produz superchave, nenhum subconjunto próprio produz, e K é minimal. É essa propriedade que justifica o exemplo dos slides, em que {ID} e {ID,name} são ambos superchaves.\n\nMinimalidade por inclusão não equivale à menor cardinalidade. Uma relação pode ter várias chaves candidatas de tamanhos diferentes, todas minimais. Uma delas é escolhida como chave primária. Os slides deixam a pergunta “Which one?” sem critério, e esta lousa não o supre.\n\nUm limite merece registro: a restrição de chave estrangeira exige que um valor apareça em outra relação. Ela não torna a coluna referenciante única e, portanto, não a transforma em superchave da relação que referencia.",
+ "exemplo_resolvido": "Considere a relação hipotética sala(predio, numero_sala, codigo_patrimonio, capacidade). As hipóteses são estas: a relação é tratada como conjunto, os valores não são nulos e as regras do domínio são assumidas, não deduzidas de dados. A primeira regra é que cada sala tem codigo_patrimonio exclusivo. A segunda é que não existem duas salas com o mesmo par (predio, numero_sala). A terceira admite repetição da numeração entre prédios. A quarta admite várias salas no mesmo prédio e mais de uma sala no campus. Sob essas regras, {codigo_patrimonio} e {predio, numero_sala} são superchaves.\n\nTeste de {predio, numero_sala}. Removendo predio, resta {numero_sala}. A terceira regra admite uma instância legal com (A, 101) e (B, 101); essas duas tuplas distintas coincidem em numero_sala, portanto o conjunto restante não é superchave. Removendo numero_sala, resta {predio}. Um prédio tem várias salas, como (A, 101) e (A, 102), então esse conjunto também não é superchave. Nenhuma remoção preservou a identificação, logo {predio, numero_sala} é chave candidata, embora tenha dois atributos.\n\nTeste de {predio, numero_sala, capacidade}. Removendo capacidade, resta {predio, numero_sala}, que já é superchave. Portanto esse conjunto é superchave, mas não é minimal, situação análoga à de {ID,name} em instructor. Consequência: ficam justificadas duas chaves candidatas, {codigo_patrimonio} e {predio, numero_sala}, e uma delas será escolhida como chave primária.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir pela amostra que {numero_sala} basta. Isso ocorre quando a instância observada contém, por acaso, apenas números de sala distintos, e o leitor declara que {predio, numero_sala} não é minimal. Contraexemplo: a instância legal com (A, 101, P1, 40) e (B, 101, P2, 30) respeita todas as regras e repete numero_sala. A amostra anterior era só um retrato e não provava unicidade.\n\nCondição que muda a decisão: se a regra do domínio garantisse numeração única em todo o campus, {numero_sala} seria superchave. Nesse caso {predio, numero_sala} deixaria de ser minimal, e quem passaria a ser chave candidata seria {numero_sala}. Voltando às regras originais, um segundo erro é exigir o menor tamanho: {predio, numero_sala} continua sendo chave candidata mesmo existindo {codigo_patrimonio}, porque a minimalidade compara subconjuntos do próprio K, e não chaves entre si.",
+ "lacunas": [
+  "Os slides dizem apenas 'minimal'. A leitura 'minimal por inclusão' e o teste por remoção individual são inferências, não texto literal.",
+  "Os trechos fornecidos não trazem dependências funcionais nem fecho de atributos, que permitiriam derivar superchaves a partir de regras formais. Esse conteúdo fica fora do escopo desta lousa.",
+  "Os trechos não dão critério para escolher a chave primária entre as candidatas; o slide apenas pergunta 'Which one?'.",
+  "Os trechos não tratam do papel de NULL em atributos de chave; afirmam apenas que null complica a definição de muitas operações.",
+  "Restrições de SGBD que impõem unicidade estão fora do escopo.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-04-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "identificam uma única tupla em toda relação possível r(R)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Chave candidata é a superchave minimal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Se alguma remoção preservar a identificação, K não é minimal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "A instância é apenas um retrato dos dados num instante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "a superchave precisa funcionar para cada relação possível do esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} e {ID,name} são ambos superchaves"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "One of the candidate keys is selected to be the primary key.",
+   "alegacao_sustentada": "Uma delas é escolhida como chave primária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "a restrição de chave estrangeira exige que um valor apareça em outra relação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{codigo_patrimonio} e {predio, numero_sala} são superchaves"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "logo {predio, numero_sala} é chave candidata, embora tenha dois atributos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "situação análoga à de {ID,name} em instructor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "One of the candidate keys is selected to be the primary key.",
+   "alegacao_sustentada": "uma delas será escolhida como chave primária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "A amostra anterior era só um retrato e não provava unicidade."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "{predio, numero_sala} deixaria de ser minimal"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

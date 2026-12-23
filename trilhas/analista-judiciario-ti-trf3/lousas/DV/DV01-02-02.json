@@ -1,0 +1,460 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV01-02-02",
+ "titulo": "Ambientes reproduzíveis",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Explicar por que a infraestrutura como código (IaC) torna ambientes reproduzíveis, distinguir as abordagens declarativa e imperativa e identificar as condições que limitam essa reprodução.",
+ "escopo_coberto": "Conceito de infraestrutura como código (IaC) e o problema da configuração manual; consistência entre ambientes; idempotência; abordagens declarativa e imperativa; controle de versão, testes e pipeline de integração contínua e implantação contínua (CI/CD) como suporte; limites de disponibilidade de recursos e de padronização. Não cobre o conteúdo programático do edital nem normas oficiais, porque os trechos fornecidos não os trazem (ver lacunas).",
+ "sintese_para_caderno": "Conceito de trabalho (as fontes não definem “ambiente reproduzível” literalmente; ver lacunas): ambiente reproduzível é o que pode ser recriado com o mesmo resultado a partir de uma descrição versionada. Infraestrutura como código (IaC) é a capacidade de provisionar e dar suporte à infraestrutura de computação usando código em vez de configurações e processos manuais. Por quê: as definições de infraestrutura armazenadas no controle de versão permitem recriar ambientes inteiros em uma região ou nuvem diferente com rapidez e consistência, no caso de uma falha catastrófica (fonte Red Hat sobre recuperação de desastres).\n\nQuando se aplica: configurar rapidamente ambientes completos, do desenvolvimento à produção, e recriar um ambiente em outro local usando a mesma IaC. Exceção (condição): o mesmo ambiente pode ser implantado em outro local desde que os recursos de infraestrutura estejam disponíveis. Por quê: a fonte AWS condiciona a reprodução em outro local à disponibilidade dos recursos de infraestrutura.\n\nQuem decide: a fonte Red Hat não fixa um agente nem cita dispositivo normativo; recomenda que a organização defina funções, responsabilidades e fluxos de aprovação e saiba quem é responsável pelas alterações na IaC. Por quê: sem diretrizes claras, as equipes podem implementar a IaC de maneira inconsistente, com práticas fragmentadas e duplicação de código.\n\nConfusões a evitar: (1) declarativa × imperativa: a declarativa descreve o estado desejado e, se ele mudar, a ferramenta aplica as alterações; a imperativa descreve os comandos, que precisam ser executados na ordem correta, e cabe a quem usa determinar como as mudanças são aplicadas. Por quê: a declarativa também mantém uma lista do estado atual dos objetos, o que simplifica o gerenciamento das alterações. (2) CI × CD: integração contínua (CI) é a prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central; entrega ou implantação contínua (CD) é a prática em que alterações de código são criadas, testadas e preparadas automaticamente para liberação para produção. As fontes usam entrega contínua e implantação contínua para o CD, sem diferenciá-los. Por quê: os principais objetivos da integração contínua são encontrar e investigar erros mais rapidamente.",
+ "explicacao_encadeada": "O problema que a infraestrutura como código (IaC) resolve é o descompasso entre ambientes. Sem IaC, as equipes devem manter as configurações de ambiente de implantação individualmente, e com o tempo cada ambiente vira uma configuração exclusiva (um “floco de neve”) que não pode ser reproduzida automaticamente. A fonte Microsoft liga isso a um efeito concreto: “A inconsistência entre os ambientes pode causar problemas de implantação.” Além disso, a administração e a manutenção da infraestrutura envolvem processos manuais propensos a erros e difíceis de rastrear, e a IaC evita a configuração manual.\n\nNa abordagem declarativa, a IaC define o estado desejado do sistema, e muitas ferramentas provisionam automaticamente a infraestrutura desejada. Na abordagem imperativa, a IaC define os comandos para alcançar a configuração desejada, e esses comandos precisam ser executados na ordem correta. O princípio que a fonte Microsoft destaca para a reprodução é a idempotência, a capacidade de uma determinada operação produzir sempre o mesmo resultado. A fonte explica o mecanismo: “A idempotência é obtida configurando automaticamente o destino existente ou removendo o destino existente e criando novamente um ambiente novo.” E associa a idempotência a esse resultado: “Um comando de implantação sempre define o ambiente de destino na mesma configuração, independentemente do estado inicial do ambiente.”\n\nO código de infraestrutura pode passar pelo mesmo pipeline de CI/CD (integração contínua e entrega/implantação contínua) que uma aplicação, com os mesmos testes e controle de versão. Integração contínua é a prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central, e depois disso criações e testes são executados. Entrega contínua é a prática em que alterações de código são criadas, testadas e preparadas automaticamente para liberação para produção. As fontes usam entrega contínua e implantação contínua para o CD, sem diferenciá-los. Pipeline não é definido pelos trechos: as fontes usam o termo, mas a definição fica em lacuna. Tudo isso se dá no contexto do DevOps, que é o processo de melhorar a colaboração entre as equipes de desenvolvimento de software e operações. O controle de versão facilita rollbacks, isto é, a volta a estados estáveis anteriores. Integrar a IaC aos testes no pipeline de CI/CD serve para que as alterações de infraestrutura sejam validadas antes da implantação (Red Hat).\n\nComo regra de fluxo, a fonte Microsoft afirma: “Para fazer alterações, a equipe edita a origem, não o destino.” Por quê: sem IaC, cada ambiente vira uma configuração exclusiva que não pode ser reproduzida automaticamente.",
+ "exemplo_resolvido": "Situação autoral: a equipe de um sistema de protocolo precisa de um ambiente de homologação igual ao de produção, com servidores, banco de dados e balanceador de carga. A fonte recomenda usar o mesmo processo de implantação para todos os ambientes, como o de produção.\n\nPasso 1: a equipe verifica a disponibilidade dos recursos, porque a reprodução pela infraestrutura como código (IaC) depende de que os recursos de infraestrutura estejam disponíveis. Passo 2: a equipe descreve o estado desejado em arquivos de definição declarativa, sem incluir todas as etapas para chegar a esse estado.\n\nPasso 3: a mudança entra pelo mesmo pipeline de CI/CD da aplicação, com os mesmos testes e controle de versão. Passo 4: a equipe aplica o arquivo. A idempotência é obtida configurando automaticamente o destino existente ou removendo o destino existente e criando novamente um ambiente novo. Um comando de implantação sempre define o ambiente de destino na mesma configuração, independentemente do estado inicial do ambiente.\n\nConsequência: segundo a fonte Red Hat, evitar configurações exclusivas “garante a consistência de todos os ambientes, inclusive os de produção”. No exemplo, o ambiente de homologação acompanha o de produção sem ajuste manual. Se um erro aparecer depois, a equipe transfere a base de código para os últimos arquivos de configuração estáveis conhecidos, em vez de ajustar o servidor à mão.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, por existir código, o ambiente sairá sempre igual. Essa conclusão falha quando a condição não se cumpre: a IaC pode ser implantada em outro local desde que os recursos de infraestrutura estejam disponíveis. Código versionado não substitui a disponibilidade real dos recursos.\n\nContraexemplo (situação autoral, não extraída das fontes): uma equipe tem arquivos de IaC, mas um desenvolvedor corrige uma regra de firewall direto no servidor de produção. A fonte Microsoft diz que, sem IaC, cada ambiente vira um “floco de neve” e que, para fazer alterações, a equipe edita a origem, não o destino. Falta de padronização (Red Hat) é um risco distinto: as equipes podem implementar a IaC de maneira inconsistente.\n\nQuestão de fixação (autoral, no formato de cinco alternativas, sem questão real da banca nas fontes): em um ambiente com IaC, é preciso alterar a configuração de um servidor de produção. Assinale a correta. A) Editar o servidor diretamente, pois a IaC só vale para ambientes novos. B) Editar o arquivo versionado da origem e reimplantar, porque a equipe edita a origem, não o destino. C) Desligar o pipeline de integração contínua e implantação contínua (CI/CD) para evitar conflito. D) Manter a alteração apenas no servidor, sem registro. E) Registrar a alteração apenas em planilha, sem controle de versão. Gabarito: B.",
+ "lacunas": [
+  "O trecho do Edital nº 01/2026 fornecido trata da conduta na aplicação das provas (item 9) e não traz o conteúdo programático do ponto DV01-02-02; por isso não se afirma o que a banca cobra sobre ambientes reproduzíveis.",
+  "Nenhuma fonte fornecida é norma oficial sobre o tema (lei, decreto ou ato normativo); as fontes técnicas são documentação de fornecedores (Amazon, Red Hat e Microsoft). Não há base nos trechos para citar dispositivo legal sobre o tema.",
+  "Não há questão anterior da banca nos trechos; a questão de fixação é autoral e seu gabarito decorre da regra da fonte Microsoft, não de prova real.",
+  "Os trechos não definem “ambiente reproduzível” como termo de edital nem trazem critério de avaliação; a definição usada na síntese é a que se depreende das fontes.",
+  "O termo “pipeline” é usado pelas fontes (por exemplo, “pipelines de integração contínua e implantação contínua”) sem definição nos trechos; a lousa declara essa lacuna e descreve apenas o uso.",
+  "A sigla TI aparece nas fontes (“operações de TI”) sem expansão em nenhum trecho fornecido; a lousa a omite e não a usa como se fosse conhecida."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Declarativa × imperativa na IaC",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Abordagens de IaC\"))\n    n1[\"Declarativa\"]\n      n2[\"Define o estado desejado\"]\n      n3[\"Muitas ferramentas provisionam automaticamente\"]\n      n4[\"Se o estado mudar, a ferramenta aplica\"]\n      n5[\"Mantém lista do estado atual dos objetos\"]\n    n6[\"Imperativa\"]\n      n7[\"Define os comandos para chegar à configuração\"]\n      n8[\"Comandos na ordem correta\"]\n      n9[\"Quem usa determina como aplicar as mudanças\"]\n    n10[\"Idempotência\"]\n      n11[\"Operação produz sempre o mesmo resultado\"]\n      n12[\"Configura o destino existente ou recria o ambiente\"]",
+   "como_desenhar": "Escreva \"Abordagens de IaC\" no centro e trace três ramos: declarativa, imperativa e idempotência. Sob declarativa e imperativa, anote os itens de cada uma lado a lado para facilitar a comparação. No ramo da idempotência, registre as duas formas de obtê-la.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Do problema manual à reprodução com IaC",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Sem IaC: configuração manual\"] --> B[\"Cada ambiente vira exclusivo\"]\nB --> C[\"Inconsistência causa problemas de implantação\"]\nD[\"Com IaC: estado desejado em código\"] --> E[\"Código no controle de versão\"]\nE --> F[\"Pipeline de CI/CD com testes\"]\nF --> G[\"Ambientes consistentes\"]\nG --> H{\"Recursos de infraestrutura disponíveis?\"}\nH -->|\"Sim\"| I[\"Mesmo ambiente em outro local\"]\nH -->|\"Não\"| J[\"Reprodução não se cumpre\"]",
+   "como_desenhar": "Desenhe duas trilhas: a de cima, sem IaC, em três caixas ligadas por setas; a de baixo, com IaC, descendo do código versionado até o pipeline e a consistência. Termine com um losango sobre a disponibilidade de recursos, com saídas \"Sim\" e \"Não\". Escreva ao lado: a equipe edita a origem, não o destino.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV01-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Infraestrutura como código (IaC) é a capacidade de provisionar e dar suporte à infraestrutura de computação usando código em vez de configurações e processos […]",
+   "alegacao_sustentada": "Infraestrutura como código (IaC) é a capacidade de provisionar e dar suporte à infraestrutura de computação usando código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Com as definições de infraestrutura armazenadas no controle de versão, você pode recriar ambientes inteiros em uma região ou nuvem diferente com rapidez e […]",
+   "alegacao_sustentada": "permitem recriar ambientes inteiros em uma região ou nuvem diferente com rapidez e consistência",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Configurar rapidamente ambientes completos, do desenvolvimento à produção",
+   "alegacao_sustentada": "configurar rapidamente ambientes completos, do desenvolvimento à produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O mesmo ambiente pode ser implantado em um sistema diferente em outro local usando a mesma IaC, desde que os recursos de infraestrutura estejam disponíveis.",
+   "alegacao_sustentada": "desde que os recursos de infraestrutura estejam disponíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Definir com clareza funções, responsabilidades e fluxos de trabalho de aprovação. Saiba quem é responsável pelas alterações na IaC.",
+   "alegacao_sustentada": "recomenda que a organização defina funções, responsabilidades e fluxos de aprovação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Falta de padronização. Sem diretrizes claras, as equipes podem implementar a IaC de maneira inconsistente, levando a práticas fragmentadas, duplicação de […]",
+   "alegacao_sustentada": "as equipes podem implementar a IaC de maneira inconsistente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você mudar o estado desejado, uma ferramenta de IaC declarativa aplicará as alterações por você, enquanto uma ferramenta imperativa exigirá que você […]",
+   "alegacao_sustentada": "a declarativa descreve o estado desejado e, se ele mudar, a ferramenta aplica as alterações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem declarativa também mantém uma lista do estado atual dos objetos do sistema, simplificando o gerenciamento das alterações na infraestrutura.",
+   "alegacao_sustentada": "a declarativa também mantém uma lista do estado atual dos objetos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "é a prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "é a prática em que alterações de código são criadas, testadas e preparadas automaticamente para liberação para produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os principais objetivos da integração contínua são encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário […]",
+   "alegacao_sustentada": "os principais objetivos da integração contínua são encontrar e investigar erros mais rapidamente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode integrar a infraestrutura como código (IaC) em pipelines de integração contínua e implantação contínua (CI/CD).",
+   "alegacao_sustentada": "As fontes usam entrega contínua e implantação contínua para o CD, sem diferenciá-los"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sem IaC, as equipes devem manter as configurações de ambiente de implantação individualmente.",
+   "alegacao_sustentada": "Sem IaC, as equipes devem manter as configurações de ambiente de implantação individualmente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A inconsistência entre os ambientes pode causar problemas de implantação.",
+   "alegacao_sustentada": "A inconsistência entre os ambientes pode causar problemas de implantação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A administração e a manutenção da infraestrutura envolvem processos manuais propensos a erros e difíceis de rastrear.",
+   "alegacao_sustentada": "processos manuais propensos a erros e difíceis de rastrear"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC evita a configuração manual e impõe a consistência representando os estados de ambiente desejados por meio de código bem documentado em formatos como […]",
+   "alegacao_sustentada": "a IaC evita a configuração manual",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma configuração exclusiva que não pode ser reproduzida automaticamente.",
+   "alegacao_sustentada": "cada ambiente vira uma configuração exclusiva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem declarativa de IaC define o estado desejado do sistema, como os recursos necessários e as propriedades que eles devem ter.",
+   "alegacao_sustentada": "Na abordagem declarativa, a IaC define o estado desejado do sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Muitas ferramentas de IaC usam uma abordagem declarativa e provisionam automaticamente a infraestrutura desejada.",
+   "alegacao_sustentada": "muitas ferramentas provisionam automaticamente a infraestrutura desejada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem imperativa da IaC define os comandos específicos para alcançar a configuração desejada. Esses comandos precisam ser executados na ordem correta.",
+   "alegacao_sustentada": "a IaC define os comandos para alcançar a configuração desejada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Idempotência, a capacidade de uma determinada operação produzir sempre o mesmo resultado, é um importante princípio da IaC.",
+   "alegacao_sustentada": "a capacidade de uma determinada operação produzir sempre o mesmo resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "A idempotência é obtida configurando automaticamente o destino existente ou removendo o destino existente e criando novamente um ambiente novo.",
+   "alegacao_sustentada": "A idempotência é obtida configurando automaticamente o destino existente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "Um comando de implantação sempre define o ambiente de destino na mesma configuração, independentemente do estado inicial do ambiente.",
+   "alegacao_sustentada": "Um comando de implantação sempre define o ambiente de destino na mesma configuração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação durante o desenvolvimento de software, aplicando os mesmos testes e controle de […]",
+   "alegacao_sustentada": "com os mesmos testes e controle de versão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevOps é o processo de melhorar a colaboração entre as equipes de desenvolvimento de software e operações de TI.",
+   "alegacao_sustentada": "que é o processo de melhorar a colaboração entre as equipes de desenvolvimento de software e operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode integrar a infraestrutura como código (IaC) em pipelines de integração contínua e implantação contínua (CI/CD).",
+   "alegacao_sustentada": "pipeline de CI/CD (integração contínua e entrega/implantação contínua)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode integrar a infraestrutura como código (IaC) em pipelines de integração contínua e implantação contínua (CI/CD).",
+   "alegacao_sustentada": "As fontes usam entrega contínua e implantação contínua para o CD, sem diferenciá-los"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "Integração contínua é a prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "Entrega contínua é a prática em que alterações de código são criadas, testadas e preparadas automaticamente para liberação para produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso viabiliza o desenvolvimento colaborativo, rastreia alterações e facilita rollbacks para estados estáveis anteriores.",
+   "alegacao_sustentada": "O controle de versão facilita rollbacks, isto é, a volta a estados estáveis anteriores."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Integre toda a IaC com os testes que você normalmente realizaria no código da aplicação em um pipeline de CI/CD para garantir que as alterações na […]",
+   "alegacao_sustentada": "sejam validadas antes da implantação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para fazer alterações, a equipe edita a origem, não o destino.",
+   "alegacao_sustentada": "a equipe edita a origem, não o destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma configuração exclusiva que não pode ser reproduzida automaticamente.",
+   "alegacao_sustentada": "sem IaC, cada ambiente vira uma configuração exclusiva que não pode ser reproduzida automaticamente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Para maximizar a implementação da IaC, use o mesmo processo de implantação para todos os ambientes, como o de produção.",
+   "alegacao_sustentada": "usar o mesmo processo de implantação para todos os ambientes, como o de produção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O mesmo ambiente pode ser implantado em um sistema diferente em outro local usando a mesma IaC, desde que os recursos de infraestrutura estejam disponíveis.",
+   "alegacao_sustentada": "depende de que os recursos de infraestrutura estejam disponíveis"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A infraestrutura como código permite definir o estado desejado da infraestrutura sem incluir todas as etapas para chegar a esse estado.",
+   "alegacao_sustentada": "sem incluir todas as etapas para chegar a esse estado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC deve usar arquivos de definição declarativa, se possível.",
+   "alegacao_sustentada": "descreve o estado desejado em arquivos de definição declarativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação durante o desenvolvimento de software, aplicando os mesmos testes e controle de […]",
+   "alegacao_sustentada": "com os mesmos testes e controle de versão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "A idempotência é obtida configurando automaticamente o destino existente ou removendo o destino existente e criando novamente um ambiente novo.",
+   "alegacao_sustentada": "A idempotência é obtida configurando automaticamente o destino existente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "Um comando de implantação sempre define o ambiente de destino na mesma configuração, independentemente do estado inicial do ambiente.",
+   "alegacao_sustentada": "Um comando de implantação sempre define o ambiente de destino na mesma configuração, independentemente do estado inicial do ambiente."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Evitar configurações exclusivas que não podem ser reproduzidas automaticamente garante a consistência de todos os ambientes, inclusive os de produção.",
+   "alegacao_sustentada": "garante a consistência de todos os ambientes, inclusive os de produção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O mesmo ambiente pode ser implantado em um sistema diferente em outro local usando a mesma IaC, desde que os recursos de infraestrutura estejam disponíveis.",
+   "alegacao_sustentada": "desde que os recursos de infraestrutura estejam disponíveis"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma configuração exclusiva que não pode ser reproduzida automaticamente.",
+   "alegacao_sustentada": "sem IaC, cada ambiente vira um “floco de neve”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para fazer alterações, a equipe edita a origem, não o destino.",
+   "alegacao_sustentada": "a equipe edita a origem, não o destino"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Falta de padronização. Sem diretrizes claras, as equipes podem implementar a IaC de maneira inconsistente, levando a práticas fragmentadas, duplicação de […]",
+   "alegacao_sustentada": "as equipes podem implementar a IaC de maneira inconsistente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para fazer alterações, a equipe edita a origem, não o destino.",
+   "alegacao_sustentada": "a equipe edita a origem, não o destino"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

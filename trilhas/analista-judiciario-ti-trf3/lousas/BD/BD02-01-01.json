@@ -1,0 +1,388 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD02-01-01",
+ "titulo": "1FN, 2FN e 3FN",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Entender a definição geral de 2FN, o conceito de atributo primo e o contraste entre 3FN e FNBC, para identificar dependências parciais envolvendo outras chaves candidatas e justificar (ou não) a decomposição, no estilo das questões Vunesp de modelagem relacional.",
+ "escopo_coberto": "Coberto pelos trechos: definição geral de 2FN, atributo primo, exemplo LOTES (duas chaves candidatas, DF3 e DF4) e contraste entre 3FN e FNBC (compromisso, preservação de dependências, custo de junções). Não coberto pelos trechos: definição formal de 1FN, definição completa de 3FN e de FNBC, relação formal de inclusão entre as formas normais, dependência transitiva em forma definida, algoritmos de decomposição e consultas SQL.",
+ "sintese_para_caderno": "2FN (segunda forma normal): nenhum atributo não-primo pode depender parcialmente de qualquer chave da relação. Quando se aplica: a qualquer relação, com checagem sobre todas as chaves candidatas. Por quê: dependências parciais causam anomalias de atualização. Exceção e agente: os trechos não trazem exceção nem quem valida o esquema.\n\nAtributo primo: qualquer parte de uma chave candidata, não apenas da chave primária. Sem essa noção, a checagem fica restrita à chave primária e a violação do exemplo LOTES passa despercebida. Confusão típica: chave primária × chave candidata.\n\nFNBC (Forma Normal de Boyce-Codd) garante ausência de redundância detectável por dependência funcional (DF). A 3FN (expansão por extenso não consta nos trechos) pode manter alguma redundância, mas sempre admite decomposição sem perdas e com preservação de dependências. Pegadinha: 'nem sempre' vale para a decomposição FNBC sem perdas e com preservação de dependências; 'sempre' vale para a decomposição 3FN.\n\nQuadro de memorização: 2FN = sem dependência parcial de chave; 3FN: os passos iniciais proíbem dependências parciais e transitivas na chave primária, e a definição formal de 3FN não consta nos trechos (lacuna); FNBC = sem redundância detectável por DF. Custo da decomposição: junções; reexaminar a decomposição à luz dos requisitos de desempenho da aplicação.",
+ "explicacao_encadeada": "Os passos vistos antes levam às relações na 3FN e proíbem dependências parciais e transitivas na chave primária, mas essas definições não levam em conta outras chaves candidatas. Por isso o texto generaliza a 2FN com o conceito de atributo primo: um integrante de qualquer chave candidata. O motivo é que dependências parciais causam anomalias de atualização, e uma violação pode ficar escondida se só a chave primária for verificada.\n\nNo exemplo LOTES, há duas chaves candidatas, #ID_Propriedade e (Nome_Municipio, #LOTE), e a chave primária é #ID_Propriedade. A DF3 diz que o imposto é fixo para um dado município. Como Nome_Municipio integra a chave candidata (Nome_Municipio, #LOTE), IMPOSTO depende parcialmente dessa chave, e a relação viola a 2FN mesmo com a primária escolhida.\n\nProcedimento: teste cada atributo não-primo contra todas as chaves candidatas, não só contra a primária. DF4 (preço determinado pela área) aparece no mesmo exemplo, mas o texto não a aponta como causa da violação; confundi-la com DF3 é erro de justificativa.\n\nCompromisso: a FNBC garante que a relação fique livre de redundâncias detectáveis por DF; nos casos raros em que for necessário optar entre a FNBC e a preservação de dependências, fica-se com a preservação de dependências e com a 3FN, forma normal mais fraca. Consequência: decompor tem custo de junções, e a decisão deve ser reexaminada à luz do desempenho da aplicação.",
+ "exemplo_resolvido": "Situação autoral: a relação VENDA(#ID_Venda, Nome_Municipio, #Lote, Imposto) tem as chaves candidatas #ID_Venda, escolhida como primária, e (Nome_Municipio, #Lote). Há ainda a dependência em que o imposto é fixo para um dado município, isto é, Nome_Municipio determina Imposto.\n\nPasso 1: liste todas as chaves candidatas, não só a primária. Passo 2: Imposto é não-primo, pois não integra nenhuma chave candidata. Passo 3: Nome_Municipio é parte própria (subconjunto) da chave composta (Nome_Municipio, #Lote) e determina Imposto sozinho; portanto Imposto depende parcialmente dessa chave, como o trecho diz de IMPOSTO em LOTES. Passo 4: conclua que VENDA não está na 2FN, mesmo com #ID_Venda como chave primária.\n\nPergunta de estudo de caso: por que trocar a chave primária para (Nome_Municipio, #Lote) não corrige a violação? Resposta-modelo: (a) a 2FN vale para todas as chaves candidatas, não só para a primária; (b) Imposto continua dependendo parcialmente de (Nome_Municipio, #Lote), que passaria a ser a primária; (c) corrigir exige reexaminar o esquema, e decompor tem custo de junções.",
+ "erro_comum_e_contraexemplo": "Erro comum: checar apenas a chave primária. Contraexemplo: em VENDA, olhar somente #ID_Venda não revela a violação, mas a 2FN exige o teste também contra (Nome_Municipio, #Lote).\n\nCondição que muda a decisão: a generalização só faz diferença quando há outras chaves candidatas; trocar a primária não resolve, porque a 2FN é definida para toda chave da relação.\n\nQuestão de fixação: em uma relação com chaves candidatas #ID_Venda (primária) e (Nome_Municipio, #Lote), em que o imposto é fixo para um dado município, assinale a alternativa correta. (A) A relação está na 2FN, pois #ID_Venda é a chave primária. (B) A relação não está na 2FN, pois Imposto depende parcialmente de (Nome_Municipio, #Lote). (C) Estando na 3FN, a relação ficaria livre de qualquer redundância detectável por DF. (D) A relação está na 2FN, pois Imposto é atributo primo. (E) Não existe decomposição 3FN sem perdas dessa relação. Gabarito: B. A ignora a chave candidata (Nome_Municipio, #Lote); C é falsa porque, segundo o trecho, com a 3FN alguma redundância ainda é possível, e quem assegura ausência de redundâncias detectáveis por DF é a FNBC; D é falsa: Imposto é não-primo, pois não integra nenhuma chave candidata; E contraria a garantia de que sempre é possível uma decomposição 3FN sem perdas e com preservação de dependências. Observação: a hierarquia formal entre 2FN, 3FN e FNBC não consta nos trechos e, por isso, não foi usada para refutar nenhuma alternativa.",
+ "lacunas": [
+  "1FN: expansão e definição formal não constam nos trechos; o texto só diz que as definições gerais de 2FN e 3FN 'não afetam a definição de 1FN'.",
+  "3FN: expansão por extenso e definição geral completa não constam nos trechos; o texto corta antes e só traz a proibição de dependências parciais e transitivas na chave primária.",
+  "Dependência transitiva: sem definição formal nos trechos; aparece apenas como proibição nos passos da 3FN e, na definição geral, como dependência com relação a todas as chaves candidatas.",
+  "FNBC: sem enunciado formal nos trechos; é caracterizada apenas por contraste com a 3FN.",
+  "Relação formal de inclusão entre 2FN, 3FN e FNBC (ordem em cascata): não consta nos trechos.",
+  "Dependência funcional (DF), dependência parcial, chave candidata e chave primária: sem definição formal nos trechos; há apenas uso e o exemplo LOTES.",
+  "Agente competente para validar a normalização e exceções às regras: não nomeados nos trechos.",
+  "Algoritmos de decomposição e anomalias de atualização: descritos em seções não incluídas nos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Roteiro mnemônico: 2FN, 3FN e FNBC",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Relação R\"] --> B[\"Atributo não-primo depende parcialmente de chave candidata?\"]\n  B -- \"Sim\" --> C[\"Não está na 2FN\"]\n  B -- \"Não\" --> E[\"Dependência transitiva (chave primária; a definição geral estende às chaves candidatas)?\"]\n  E -- \"Sim\" --> F[\"Viola o que os passos da 3FN proíbem\"]\n  E -- \"Não\" --> H[\"Há redundância detectável por DF? (critério descritivo, não formal)\"]\n  H -- \"Sim\" --> I[\"FNBC não assegurada\"]\n  H -- \"Não\" --> J[\"Critério descritivo, não formal: sem redundância detectável por DF\"]",
+   "como_desenhar": "Desenhe a decisão de cima para baixo: primeiro a pergunta da 2FN (dependência parcial de chave candidata), depois a da dependência transitiva (proibida na chave primária nos passos da 3FN, com a definição geral estendida às chaves candidatas) e por último o critério descritivo da FNBC (redundância detectável por DF). Cada 'Sim' encerra no nível violado; cada 'Não' segue para a pergunta seguinte. Nota: a ordem em cascata é apenas mnemônica; os trechos não definem a relação formal entre as formas normais nem o enunciado formal da FNBC.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa: 2FN, atributo primo, 3FN e FNBC",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"2FN, 3FN e FNBC\"))\n    n1[\"2FN\"]\n      n2[\"Sem dependência parcial de chave\"]\n      n3[\"Vale para todas as chaves candidatas\"]\n    n4[\"Atributo primo\"]\n      n5[\"Integra qualquer chave candidata\"]\n    n6[\"3FN\"]\n      n7[\"Passos iniciais proíbem dependências parciais e transitivas na chave primária (d\"]\n      n8[\"Pode manter alguma redundância\"]\n      n9[\"Sempre admite decomposição 3FN sem perdas e com preservação de dependências\"]\n    n10[\"FNBC\"]\n      n11[\"Sem redundância detectável por DF\"]\n      n12[\"Nem sempre admite decomposição FNBC sem perdas e com preservação de dependências\"]\n    n13[\"Custo\"]\n      n14[\"Decomposição gera junções\"]",
+   "como_desenhar": "Coloque a raiz no centro e um ramo por conceito; em cada ramo, escreva o critério de violação e a consequência. Não associe 'Pode manter alguma redundância' à FNBC: essa característica é da 3FN.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema de relação R está na segunda forma normal (2FN) se todo atributo A em R não",
+   "alegacao_sustentada": "2FN (segunda forma normal)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "for parcialmente dependente de qualquer chave de R, ou em outras palavras, se todo atributo",
+   "alegacao_sustentada": "nenhum atributo não-primo pode depender parcialmente de qualquer chave da relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses tipos de dependências causam as anomalias de",
+   "alegacao_sustentada": "dependências parciais causam anomalias de atualização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "Atributo primo: qualquer parte de uma chave candidata, não apenas da chave primária."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "a Forma Normal de Boyce-Codd. Essas definições mais gerais não afetam a definição de 1FN.",
+   "alegacao_sustentada": "FNBC (Forma Normal de Boyce-Codd)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "sabemos que as dependências funcionais DF1 e DF2 da figura 9.10a se mantêm. Escolhemos",
+   "alegacao_sustentada": "dependência funcional (DF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "A FNBC nos assegura que uma relação está livre de redundâncias",
+   "alegacao_sustentada": "garante ausência de redundância detectável por dependência funcional (DF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Com a 3FN, alguma redundância ainda é possível.",
+   "alegacao_sustentada": "pode manter alguma redundância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas é sempre possível uma decomposição 3FN que seja sem perdas e",
+   "alegacao_sustentada": "sempre admite decomposição sem perdas e com preservação de dependências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Dada uma relação que não está na FNBC, nem sempre é possível",
+   "alegacao_sustentada": "'nem sempre' vale para a decomposição FNBC sem perdas e com preservação de dependências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "na 3FN que discutimos até aqui proíbem dependências parciais e transitivas na chave primária.",
+   "alegacao_sustentada": "os passos iniciais proíbem dependências parciais e transitivas na chave primária"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembrar que a decomposição tem um custo (junções).",
+   "alegacao_sustentada": "Custo da decomposição: junções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Decomposições devem ser efetuadas e reexaminadas tendo em",
+   "alegacao_sustentada": "reexaminar a decomposição à luz dos requisitos de desempenho da aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas definições, entretanto, não levam em conta outras chaves candidatas de uma relação, se",
+   "alegacao_sustentada": "mas essas definições não levam em conta outras chaves candidatas."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Entretanto nesta seção, trataremos de definições mais gerais de 2FN e 3FN para introduzirmos",
+   "alegacao_sustentada": "generaliza a 2FN com o conceito de atributo primo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses tipos de dependências causam as anomalias de",
+   "alegacao_sustentada": "dependências parciais causam anomalias de atualização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "#ID_Propriedade como chave primária. Além disso, também supomos que existam mais duas",
+   "alegacao_sustentada": "a chave primária é #ID_Propriedade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "fixo para um dado município (não varia lote por lote dentro do mesmo município).",
+   "alegacao_sustentada": "A DF3 diz que o imposto é fixo para um dado município."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "porque IMPOSTO é parcialmente dependente da chave candidata (Nome_Municipio, #Lote),",
+   "alegacao_sustentada": "IMPOSTO depende parcialmente dessa chave, e a relação viola a 2FN mesmo com a primária escolhida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências transitivas serão agora com relação a todas as chaves candidatas de uma",
+   "alegacao_sustentada": "teste cada atributo não-primo contra todas as chaves candidatas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "DF4 diz que o preço de um lote é determinado por sua área, independentemente do município",
+   "alegacao_sustentada": "o texto não a aponta como causa da violação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "A FNBC nos assegura que uma relação está livre de redundâncias",
+   "alegacao_sustentada": "a FNBC garante que a relação fique livre de redundâncias detectáveis por DF"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências e com uma forma normal mais fraca, a 3FN.",
+   "alegacao_sustentada": "fica-se com a preservação de dependências e com a 3FN, forma normal mais fraca"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembrar que a decomposição tem um custo (junções).",
+   "alegacao_sustentada": "decompor tem custo de junções"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "fixo para um dado município (não varia lote por lote dentro do mesmo município).",
+   "alegacao_sustentada": "Há ainda a dependência em que o imposto é fixo para um dado município"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "Imposto é não-primo, pois não integra nenhuma chave candidata"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "fixo para um dado município (não varia lote por lote dentro do mesmo município).",
+   "alegacao_sustentada": "Nome_Municipio é parte própria (subconjunto) da chave composta (Nome_Municipio, #Lote) e determina Imposto sozinho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "porque IMPOSTO é parcialmente dependente da chave candidata (Nome_Municipio, #Lote),",
+   "alegacao_sustentada": "portanto Imposto depende parcialmente dessa chave, como o trecho diz de IMPOSTO em LOTES"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "porque IMPOSTO é parcialmente dependente da chave candidata (Nome_Municipio, #Lote),",
+   "alegacao_sustentada": "VENDA não está na 2FN, mesmo com #ID_Venda como chave primária"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "for parcialmente dependente de qualquer chave de R, ou em outras palavras, se todo atributo",
+   "alegacao_sustentada": "a 2FN vale para todas as chaves candidatas, não só para a primária"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "porque IMPOSTO é parcialmente dependente da chave candidata (Nome_Municipio, #Lote),",
+   "alegacao_sustentada": "Imposto continua dependendo parcialmente de (Nome_Municipio, #Lote)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembrar que a decomposição tem um custo (junções).",
+   "alegacao_sustentada": "decompor tem custo de junções"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas definições, entretanto, não levam em conta outras chaves candidatas de uma relação, se",
+   "alegacao_sustentada": "olhar somente #ID_Venda não revela a violação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Suponha que existam duas chaves\ncandidatas: #ID_Propriedade e (Nome_Municipio, #LOTE); ou seja, números de lotes são",
+   "alegacao_sustentada": "a generalização só faz diferença quando há outras chaves candidatas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "for parcialmente dependente de qualquer chave de R, ou em outras palavras, se todo atributo",
+   "alegacao_sustentada": "trocar a primária não resolve, porque a 2FN é definida para toda chave da relação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Com a 3FN, alguma redundância ainda é possível.",
+   "alegacao_sustentada": "com a 3FN alguma redundância ainda é possível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "A FNBC nos assegura que uma relação está livre de redundâncias",
+   "alegacao_sustentada": "quem assegura ausência de redundâncias detectáveis por DF é a FNBC"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "D é falsa: Imposto é não-primo, pois não integra nenhuma chave candidata"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas é sempre possível uma decomposição 3FN que seja sem perdas e",
+   "alegacao_sustentada": "E contraria a garantia de que sempre é possível uma decomposição 3FN sem perdas e com preservação de dependências"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,170 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-02",
+ "titulo": "Eliminação de duplicatas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir quando uma projeção ∏ elimina tuplas repetidas e quais consequências isso traz ao projetar nomes compartilhados por identificadores distintos.",
+ "escopo_coberto": "As fontes sustentam os seguintes pontos. Do capítulo 2: a definição de projeção; a remoção de linhas duplicadas porque relações são conjuntos; superchave e chave candidata; a irrelevância da ordem das tuplas; a seleção como filtro de tuplas; e a agregação sobre multiconjunto. Do capítulo 16: a equivalência definida por conjuntos e, para SQL, por multiconjuntos; e a nota sobre a contagem de duplicatas ao reescrever subconsultas como junção ou semijunção. A lousa se limita à decisão de colapso na projeção e às suas consequências imediatas.",
+ "sintese_para_caderno": "Na álgebra relacional pura, a projeção apaga as colunas não listadas. Como relações são conjuntos, tuplas que ficam idênticas depois do apagamento passam a ser uma só. Projetar apenas name sobre instrutores distintos chamados Ana produz uma única tupla (Ana).\n\nRegra de decisão: se a lista projetada contém uma superchave válida em toda instância legal, não há colapso. Se omite todas as superchaves, o colapso fica possível, mas só acontece quando a instância repete valores nos atributos mantidos.\n\nQuando se adota o modelo de multiconjuntos, usado no tratamento geral de SQL, o número de repetições faz parte do resultado. Uma reescrita que altere essa contagem não é equivalente nesse modelo.",
+ "explicacao_encadeada": "A projeção ∏A1,…,Ak(r) devolve uma relação de k colunas, obtida pelo apagamento das demais. O apagamento, por si, não decide nada sobre unicidade; quem decide é a natureza de conjunto da relação. Duas tuplas que diferiam apenas em colunas apagadas tornam-se iguais, e o resultado guarda uma só. Por isso a cardinalidade de ∏ nunca supera a do argumento e pode ser menor. A ordem em que as tuplas aparecem não interfere nessa decisão.\n\nA condição que impede o colapso é a presença de uma superchave na lista projetada. Por inferência elementar de pertencimento: se K é superchave de R e K ⊆ L, duas tuplas distintas de uma instância legal diferem em algum atributo de K. Logo diferem em L, e suas projeções sobre L continuam distintas. Se L não contém superchave, nada garante essa diferença. A garantia vem do esquema e das restrições declaradas, não da amostra observada. Chave candidata é a superchave minimal por inclusão, e não necessariamente a de menos atributos.\n\nA consequência prática aparece ao compor operações. Em ∏name(σdept_name=“Physics”(instructor)), a seleção devolve tuplas completas, ainda distinguíveis pelo ID; é a projeção final que pode fundir homônimos. Funções de agregação, por outro lado, operam sobre o multiconjunto de valores de uma coluna. Contar name diretamente na relação e contar name depois de projetá-la são, portanto, perguntas diferentes.\n\nA mesma lógica explica um efeito de junções. Em instructor ⋈instructor.ID=teaches.ID teaches, um instrutor com várias correspondências reaparece uma vez por correspondência, e {ID} de instructor deixa de identificar as tuplas do resultado. Na álgebra de conjuntos, ∏name funde essas repetições; na versão de multiconjuntos, elas permanecem. Os slides do capítulo 16 apontam que no exemplo fornecido, reescrever a subconsulta aninhada como junção gera um número diferente de duplicatas, corrigido com semijunção.",
+ "exemplo_resolvido": "Hipóteses: a relação é tratada como conjunto, sem valores nulos, com esquema instructor(ID, name, dept_name, salary) e {ID} assumido como chave por restrição declarada. Instância hipotética: (10101, Ana, Physics, 90000), (20202, Ana, Music, 70000), (30303, Bruno, Physics, 85000).\n\nPasso 1: ∏ID,name(instructor) mantém {ID}; o resultado é {(10101, Ana), (20202, Ana), (30303, Bruno)}, com três tuplas. Passo 2: ∏name(instructor) apaga ID, dept_name e salary; as duas primeiras tuplas ficam iguais a (Ana) e se fundem, e o resultado é {(Ana), (Bruno)}, com duas tuplas. Passo 3: ∏name(σdept_name=“Physics”(instructor)) seleciona 10101 e 30303 e projeta {(Ana), (Bruno)}. Aqui não há colapso, porque os nomes mantidos diferem.\n\nConsequência: quem quiser contar pessoas não pode partir de ∏name(instructor), que entrega 2 nomes para 3 instrutores. Na notação de agregação adotada aqui, γcount(name)(instructor) opera sobre o multiconjunto {Ana, Ana, Bruno} e conta 3 valores; já γcount(name)(∏name(instructor)) conta 2. Para responder pela identidade das pessoas, projete ID junto com name.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que {name} é superchave porque, numa amostra, ∏name(instructor) teve tantas tuplas quanto instructor. Contraexemplo: na instância com apenas (10101, Ana, Physics, 90000) e (30303, Bruno, Physics, 85000), não há colapso. Acrescentar (20202, Ana, Music, 70000) mantém a instância legal, sob a hipótese de que só {ID} é chave, e o colapso surge. Uma amostra não prova chave.\n\nCondição que muda a decisão: se uma restrição declarada tornasse {name} superchave, toda instância legal teria nomes únicos e ∏name não fundiria tuplas. Sem essa restrição, omitir ID permite, mas não obriga, a redução. Outro erro é transpor o colapso para SQL: no tratamento geral de SQL como multiconjuntos, as repetições também fazem parte do resultado, e o comportamento específico dos comandos SQL de eliminação de duplicatas não consta das fontes.",
+ "lacunas": [
+  "Sintaxe e semântica de comandos SQL para eliminar ou manter duplicatas (por exemplo, palavras-chave de SELECT) não aparecem nos trechos.",
+  "Não há regra sobre como valores nulos se comparam na eliminação de duplicatas; o capítulo 2 diz apenas que null complica a definição de muitas operações.",
+  "Algoritmos e custo da eliminação de duplicatas (ordenação, hashing) não constam dos trechos fornecidos.",
+  "As tabelas de instâncias dos slides (instructor, resultados de projeção) são imagens sem texto extraído; seus valores não puderam ser usados.",
+  "A definição de junção natural não está nos trechos; a explicação se restringe à junção por condição θ."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como relações são conjuntos, tuplas que ficam idênticas depois do apagamento passam a ser uma só."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "se a lista projetada contém uma superchave válida em toda instância legal, não há colapso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "Quando se adota o modelo de multiconjuntos, usado no tratamento geral de SQL"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "devolve uma relação de k colunas, obtida pelo apagamento das demais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem em que as tuplas aparecem não interfere nessa decisão."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A condição que impede o colapso é a presença de uma superchave na lista projetada."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Chave candidata é a superchave minimal por inclusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção devolve tuplas completas, ainda distinguíveis pelo ID"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "Funções de agregação, por outro lado, operam sobre o multiconjunto de valores de uma coluna.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "no exemplo fornecido, reescrever a subconsulta aninhada como junção gera um número diferente de duplicatas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 55 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.57.",
+   "evidencia_literal": "A tuple ri appears n times in r ⋉ θ s if it appears n times in r, and there is\n                  at least one matching tuple si in s",
+   "alegacao_sustentada": "corrigido com semijunção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "com esquema instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} assumido como chave por restrição declarada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as duas primeiras tuplas ficam iguais a (Ana) e se fundem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "Na notação de agregação adotada aqui, γcount(name)(instructor) opera sobre o multiconjunto {Ana, Ana, Bruno} e conta 3 valores",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma amostra não prova chave."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no tratamento geral de SQL como multiconjuntos, as repetições também fazem parte do resultado"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

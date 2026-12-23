@@ -1,0 +1,584 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-05",
+ "titulo": "Padrões de projeto (Design Patterns)",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Reconhecer os padrões de projeto criacionais, estruturais e comportamentais, distinguir os que a prova costuma confundir e decidir quando adotá-los ou não.",
+ "escopo_coberto": "Cobre apenas o cap. 6 de Engenharia de Software Moderna: definição de padrão de projeto, as três categorias da Gang of Four, a função de cada padrão listado nos exercícios da fonte, o exemplo da Fábrica, o Builder, o Iterator, o Visitor e os custos de uso. Os trechos não trazem as seções completas de Singleton, Proxy, Adaptador, Fachada, Decorador, Strategy, Observador e Template Method, nem a solução da Fábrica. Não trazem norma, dispositivo legal ou agente competente. Os demais trechos fornecidos (Bulkhead, métricas de software, qualidade de software e portaria) não tratam desses padrões e não foram usados.",
+ "sintese_para_caderno": "Conceito: padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular. Gang of Four (GoF) = nome pelo qual ficaram conhecidos Gamma, Helm, Johnson e Vlissides e o livro de padrões de projeto de 1995. Por quê: segundo Alexander, cada padrão descreve um problema que sempre ocorre e uma solução para ele, que pode ser usada um milhão de vezes; e, segundo a fonte, os padrões viraram vocabulário largamente adotado por desenvolvedores.\n\nCategorias (23 padrões da Gang of Four): criacionais = criação de objetos (Abstract Factory, Factory Method, Singleton, Builder, Prototype); estruturais = composição de classes e objetos (Proxy, Adapter, Facade, Decorator, Bridge, Composite, Flyweight); comportamentais = interação e divisão de responsabilidades (Strategy, Observer, Template Method, Visitor, Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, State).\n\nPegadinhas: Pela lista da fonte, Prototype é criacional; logo o item do exercício, que o chama de estrutural, contradiz a lista. A fonte não traz o gabarito do exercício. Singleton garante no máximo uma instância, e o item de V ou F traz a redação 'ao menos uma'. Iterator é comportamental e Builder é criacional.\n\nEstruturais, uma frase cada: Facade = interface unificada e de alto nível que facilita o uso de um sistema; Adapter = converte a interface de uma classe para outra esperada pelos clientes; Proxy = intermediário que controla o acesso a um objeto base; Decorator = adiciona dinamicamente funcionalidades a uma classe. Confusão clássica: Adapter muda a interface, Facade simplifica o uso.\n\nComportamentais, uma frase cada: Strategy = parametrizar os algoritmos usados por uma classe; Observer = um objeto avisa outros de que seu estado mudou; Template Method = esqueleto do algoritmo na classe base, passos delegados às subclasses; Visitor = adicionar função aos elementos de uma estrutura sem alterar seu código; Iterator = interface padronizada para caminhar sobre uma estrutura de dados.\n\nCriacionais, uma frase cada: Fábrica = centraliza a criação de um tipo de objeto; Abstract Factory = interface ou classe abstrata para criar uma família de objetos relacionados; Builder = facilita instanciar objetos com muitos atributos, alguns opcionais; Singleton = no máximo uma instância com ponto único de acesso.\n\nLimite: padrões têm custo (a fábrica exige ao menos mais uma classe; Strategy exige uma classe abstrata e uma classe por algoritmo). O uso exagerado chama-se paternite. Princípio Aberto/Fechado, citado no exemplo da Fábrica: um sistema que não o atende não está fechado para modificações e aberto para extensão.\n\nQuadro de memorização (definições literais dos exercícios da fonte; a categoria vem da lista da Gang of Four):\nSingleton (criacional) = no máximo uma instância e ponto único de acesso; porquê: a definição do exercício 2 diz 'no máximo', e a redação 'ao menos uma' do exercício 1 contradiz essa definição.\nPrototype (criacional) = consta na lista de criacionais (criação de objetos) da fonte; a fonte não traz a definição dele nos trechos (lacuna). Confusão: o item 1 do exercício o chama de estrutural, o que contradiz a lista.\nAdapter (estrutural) = converte a interface para a esperada pelos clientes; porquê: a incompatibilidade de interfaces impede que as classes trabalhem juntas.\nFacade (estrutural) = interface unificada de alto nível; porquê: torna mais fácil o uso de um sistema.\nProxy (estrutural) = intermediário que controla o acesso a um objeto base.\nDecorator (estrutural) = adiciona dinamicamente funcionalidades a uma classe.\nVisitor (comportamental) = adiciona função aos elementos de uma estrutura de dados sem alterar o código deles; porquê: a estrutura fica aberta a extensões.\nContraste Proxy × Decorator × Visitor: é leitura autoral das definições acima; a fonte pede a comparação, mas os trechos não trazem a resposta.\nQuem decide: as fontes não indicam agente competente nem dispositivo; apenas dizem que a adoção de padrões de projeto exige uma análise cuidadosa.",
+ "explicacao_encadeada": "A ideia vem da arquitetura: Alexander documentou padrões para construção de cidades e prédios, cada um com um problema recorrente e uma solução reutilizável. Gamma, Helm, Johnson e Vlissides adaptaram as ideias de Alexander para o desenvolvimento de software, e o livro e seus autores ficaram conhecidos como Gang of Four. Por isso, estudar um padrão exige três elementos: problema, contexto e solução.\n\nA motivação técnica é o design for change: um projeto que ignora a mudança arrisca um profundo reprojeto. Os padrões visam projetos flexíveis e extensíveis e também funcionam como vocabulário: dizer que se usou uma fábrica já comunica a solução e ajuda a entender classes de terceiros, como as que terminam em Factory na biblioteca de Java.\n\nA Fábrica ilustra o raciocínio do problema ao padrão. No contexto da fonte, três funções f, g e h criam objetos do tipo TCPChannel com new. Se certas configurações exigirem outro tipo, o sistema não atende ao Princípio Aberto/Fechado. Inferência a partir do código com new em f, g e h: cada ponto de criação teria de ser alterado; a fonte só afirma que o sistema não está fechado para modificações e aberto para extensão, nos termos do Princípio Aberto/Fechado. A fonte, ao tratar dos custos, afirma que fábricas facilitam trocar o tipo dos objetos manipulados por um programa.\n\nA fonte mostra que o uso de padrões tem custo (fábrica, Strategy, Visitor). Com Visitor, adicionar uma classe nova exige atualizar todos os visitors, e ele pode forçar quebra de encapsulamento. Já o Builder evita vários construtores e evita métodos set na classe, que quebrariam o ocultamento de informação, pois os atributos só são definidos na instanciação.\n\nPor isso a adoção parte de uma pergunta: haverá mesmo objetos de tipos diferentes (fábrica) ou usuários que precisem de algoritmos alternativos (Strategy)? Se não, é melhor criar os objetos com o operador new, ou escrever o algoritmo direto na classe. A fonte diz que perguntas semelhantes valem para os demais padrões.",
+ "exemplo_resolvido": "Situação autoral: um sistema de protocolo eletrônico tem três rotinas que instanciam diretamente, com new, o mesmo gerador de comprovantes. Surge o requisito de usar outro tipo de gerador em alguns ambientes. Passo 1: identificar o problema, que é a criação espalhada; cada rotina teria de ser editada, como as funções f, g e h da fonte. Passo 2: aplicar a pergunta prévia, ou seja, haverá mesmo objetos de tipos diferentes? O requisito confirma que sim. Passo 3: usar Fábrica para centralizar a criação. Consequência: a mudança futura fica concentrada em um ponto, ao custo de ao menos mais uma classe.\n\nVariação que muda a decisão: se o segundo tipo nunca for necessário, a decisão passa a ser new direto, porque a fábrica seria custo sem ganho de flexibilidade.\n\nEstudo de caso discursivo: uma classe Pedido tem muitos atributos, vários opcionais. Que padrão adotar e por quê? Resposta-modelo:\n- Padrão criacional Builder, que facilita a instanciação de objetos com muitos atributos, alguns opcionais;\n- evita vários construtores e a confusão sobre a ordem dos parâmetros;\n- evita métodos set na classe, que quebrariam o ocultamento de informação;\n- com o Builder, os atributos só são definidos em tempo de instanciação;\n- ressalva: a versão apresentada na fonte é a de Joshua Bloch, que difere da descrição original da Gangue dos Quatro.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que quanto mais padrões, melhor. Ousterhout afirma que o maior risco é a super-aplicação (over-application): não force um problema a caber em um padrão quando uma abordagem tradicional funcionar melhor. O caso do decorador em Java é a ilustração dele (opinião, não regra): ele critica o uso de decoradores na abertura de arquivos, por considerar que buffers deveriam ser oferecidos por default. A condição que muda a decisão: o uso só melhora o projeto se for justificado.\n\nErro: confundir padrões parecidos. Proxy controla o acesso a um objeto base, Decorator adiciona dinamicamente funcionalidades e Visitor adiciona função aos elementos sem alterar seu código. Adapter converte a interface, enquanto Facade oferece interface unificada para facilitar o uso. A fonte pede a semelhança e a diferença entre Proxy, Decorador e Visitor, mas os trechos não trazem a resposta.\n\nQuestão de fixação (cinco alternativas): qual padrão converte a interface de uma classe para outra esperada pelos clientes, permitindo que classes com interfaces incompatíveis trabalhem juntas? (A) Facade; (B) Proxy; (C) Adapter; (D) Decorator; (E) Strategy. Gabarito: C. Retorno: se marcou C, acertou, pois Adapter (Adaptador) é o que converte interface. Se marcou A, confundiu com Facade, que oferece interface unificada de alto nível. Próximo passo: refazer do zero o quadro Adapter × Facade e Proxy × Decorator × Visitor.",
+ "lacunas": [
+  "Os trechos não trazem as seções completas de Singleton, Proxy, Adaptador, Fachada, Decorador, Strategy, Observador e Template Method; só as definições resumidas dos exercícios.",
+  "A solução da Fábrica (Seção 6.2) está cortada nos trechos; só se sustenta a definição do exercício e a frase de que fábricas facilitam trocar o tipo dos objetos. O trecho do Princípio Aberto/Fechado termina em 'aberto para', sem a palavra seguinte.",
+  "A fonte não traz o gabarito do exercício 1 (V ou F) nem a resposta da questão sobre semelhança e diferença entre Proxy, Decorador e Visitor.",
+  "Não há definição de Prototype nos trechos; só consta na lista de criacionais.",
+  "Não há norma, dispositivo, agente competente nem itens de edital nos trechos; a prova pode cobrar padrões de projeto além dos listados (Bridge, Composite, Flyweight, Command, State etc.) sem definição nas fontes.",
+  "Os demais trechos fornecidos (Bulkhead, métricas de software, qualidade de software e portaria) não tratam de padrões de projeto da Gang of Four e não foram usados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Decisão: usar ou não um padrão",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Problema recorrente de projeto\"] --> B[\"Haverá mesmo variação necessária?\"]\nB -->|\"Sim\"| C[\"Usar o padrão (ex.: Fábrica)\"]\nB -->|\"Não\"| D[\"Código direto: new ou algoritmo na classe\"]\nC --> E[\"Custo: ao menos mais uma classe\"]",
+   "como_desenhar": "Desenhe a pergunta central em losango ou caixa. Do lado 'Sim', ligue ao uso do padrão e depois ao custo de classes extras. Do lado 'Não', ligue ao código direto.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Categorias dos padrões da Gang of Four",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Padrões de projeto (23)\"))\n    n1[\"Criacionais (criação de objetos)\"]\n      n2[\"Abstract Factory\"]\n      n3[\"Factory Method\"]\n      n4[\"Singleton\"]\n      n5[\"Builder\"]\n      n6[\"Prototype\"]\n    n7[\"Estruturais (composição)\"]\n      n8[\"Proxy\"]\n      n9[\"Adapter\"]\n      n10[\"Facade\"]\n      n11[\"Decorator\"]\n      n12[\"Bridge, Composite, Flyweight\"]\n    n13[\"Comportamentais (interação)\"]\n      n14[\"Strategy\"]\n      n15[\"Observer\"]\n      n16[\"Template Method\"]\n      n17[\"Visitor\"]\n      n18[\"Iterator e outros\"]\n    n19[\"Limite\"]\n      n20[\"Custo de classes extras\"]\n      n21[\"Paternite\"]",
+   "como_desenhar": "Escreva o tema no centro e trace três ramos, um por categoria, com os padrões como filhos. Acrescente um quarto ramo para o limite de uso.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02",
+  "filhos": [
+   "ES02-05-01",
+   "ES02-05-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular.",
+   "alegacao_sustentada": "padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, para entender os padrões propostos pela Gang of Four — nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto — precisamos […]",
+   "alegacao_sustentada": "Gang of Four (GoF) = nome pelo qual ficaram conhecidos Gamma, Helm, Johnson e Vlissides e o livro de padrões de projeto de 1995",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada padrão descreve um problema que sempre ocorre em nosso contexto e uma solução para ele, de forma que possamos usá-la um milhão de vezes.",
+   "alegacao_sustentada": "segundo Alexander, cada padrão descreve um problema que sempre ocorre e uma solução para ele, que pode ser usada um milhão de vezes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "padrões de projeto transformaram-se em um vocabulário largamente adotado por desenvolvedores de software.",
+   "alegacao_sustentada": "os padrões viraram vocabulário largamente adotado por desenvolvedores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos. São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) […]",
+   "alegacao_sustentada": "criacionais = criação de objetos (Abstract Factory, Factory Method, Singleton, Builder, Prototype)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "estruturais = composição de classes e objetos (Proxy, Adapter, Facade, Decorator, Bridge, Composite, Flyweight)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos.",
+   "alegacao_sustentada": "comportamentais = interação e divisão de responsabilidades"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos. São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) […]",
+   "alegacao_sustentada": "Pela lista da fonte, Prototype é criacional",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "( ) Prototype é um tipo de padrão estrutural.",
+   "alegacao_sustentada": "o item do exercício, que o chama de estrutural, contradiz a lista"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "( ) Singleton tem por objetivo garantir que uma classe tenha ao menos uma instância e fornecer um ponto global de acesso para ela.",
+   "alegacao_sustentada": "o item de V ou F traz a redação 'ao menos uma'"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela.",
+   "alegacao_sustentada": "Singleton garante no máximo uma instância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Funciona como um intermediário que controla o acesso a um objeto base.",
+   "alegacao_sustentada": "Proxy = intermediário que controla o acesso a um objeto base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Converte a interface de uma classe para outra interface esperada pelos clientes. Permite que classes trabalhem juntas, o que não seria possível devido à […]",
+   "alegacao_sustentada": "Adapter = converte a interface de uma classe para outra esperada pelos clientes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Permite adicionar dinamicamente novas funcionalidades a uma classe.",
+   "alegacao_sustentada": "Decorator = adiciona dinamicamente funcionalidades a uma classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface unificada e de alto nível que torna mais fácil o uso de um sistema.",
+   "alegacao_sustentada": "Facade = interface unificada e de alto nível que facilita o uso de um sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Define o esqueleto de um algoritmo em uma classe base e delega a implementação de alguns passos para subclasses.",
+   "alegacao_sustentada": "Template Method = esqueleto do algoritmo na classe base, passos delegados às subclasses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Permite que um objeto avise outros objetos de que seu estado mudou.",
+   "alegacao_sustentada": "Observer = um objeto avisa outros de que seu estado mudou"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Torna uma estrutura de dados aberta a extensões, isto é, permite adicionar uma função em cada elemento de uma estrutura de dados, mas sem alterar o código de […]",
+   "alegacao_sustentada": "Visitor = adicionar função aos elementos de uma estrutura sem alterar seu código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Iterador é um padrão de projeto que padroniza uma interface para caminhar sobre uma estrutura de dados.",
+   "alegacao_sustentada": "Iterator = interface padronizada para caminhar sobre uma estrutura de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece um método para centralizar a criação de um tipo de objeto.",
+   "alegacao_sustentada": "Fábrica = centraliza a criação de um tipo de objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados.",
+   "alegacao_sustentada": "Abstract Factory = interface ou classe abstrata para criar uma família de objetos relacionados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Builder é um padrão de projeto que facilita a instanciação de objetos que têm muitos atributos, sendo alguns deles opcionais.",
+   "alegacao_sustentada": "Builder = facilita instanciar objetos com muitos atributos, alguns opcionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema.",
+   "alegacao_sustentada": "a fábrica exige ao menos mais uma classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Existe até um termo para se referir a essa situação: paternite, isto é, uma inflamação associada ao uso precipitado de padrões de projeto.",
+   "alegacao_sustentada": "O uso exagerado chama-se paternite"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se considerarmos esse requisito, o sistema não atende ao Princípio Aberto/Fechado, isto é, ele não está fechado para modificações e aberto para",
+   "alegacao_sustentada": "um sistema que não o atende não está fechado para modificações e aberto para extensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela.",
+   "alegacao_sustentada": "Singleton (criacional) = no máximo uma instância e ponto único de acesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos. São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) […]",
+   "alegacao_sustentada": "Prototype (criacional) = consta na lista de criacionais (criação de objetos) da fonte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "( ) Prototype é um tipo de padrão estrutural.",
+   "alegacao_sustentada": "o item 1 do exercício o chama de estrutural, o que contradiz a lista"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Converte a interface de uma classe para outra interface esperada pelos clientes. Permite que classes trabalhem juntas, o que não seria possível devido à […]",
+   "alegacao_sustentada": "Adapter (estrutural) = converte a interface para a esperada pelos clientes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface unificada e de alto nível que torna mais fácil o uso de um sistema.",
+   "alegacao_sustentada": "Facade (estrutural) = interface unificada de alto nível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Funciona como um intermediário que controla o acesso a um objeto base.",
+   "alegacao_sustentada": "Proxy (estrutural) = intermediário que controla o acesso a um objeto base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Permite adicionar dinamicamente novas funcionalidades a uma classe.",
+   "alegacao_sustentada": "Decorator (estrutural) = adiciona dinamicamente funcionalidades a uma classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "5. Qual a semelhança entre Proxy, Decorador e Visitor? E qual a diferença entre esses padrões?",
+   "alegacao_sustentada": "a fonte pede a comparação, mas os trechos não trazem a resposta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, a adoção de padrões de projeto exige uma análise cuidadosa.",
+   "alegacao_sustentada": "a adoção de padrões de projeto exige uma análise cuidadosa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em 1995, Erich Gamma, Richard Helm, Ralph Johnson e John Vlissides lançaram um livro adaptando as ideias de Alexander para o mundo de desenvolvimento de […]",
+   "alegacao_sustentada": "adaptaram as ideias de Alexander para o desenvolvimento de software",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada padrão descreve um problema que sempre ocorre em nosso contexto e uma solução para ele, de forma que possamos usá-la um milhão de vezes.",
+   "alegacao_sustentada": "cada um com um problema recorrente e uma solução reutilizável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "precisamos entender: (1) o problema que o padrão pretende resolver; (2) o contexto em que esse problema ocorre; (3) a solução proposta.",
+   "alegacao_sustentada": "estudar um padrão exige três elementos: problema, contexto e solução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "se design for change não for uma preocupação, os desenvolvedores correm o risco de em breve ter que planejar um profundo reprojeto de seus sistemas.",
+   "alegacao_sustentada": "um projeto que ignora a mudança arrisca um profundo reprojeto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "eles apenas mencionam o nome do padrão e subentendem que a solução adotada já está clara.",
+   "alegacao_sustentada": "dizer que se usou uma fábrica já comunica a solução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "void f() { TCPChannel c = new TCPChannel(); ... } void g() { TCPChannel c = new TCPChannel(); ... } void h() { TCPChannel c = new TCPChannel(); ... }",
+   "alegacao_sustentada": "três funções f, g e h criam objetos do tipo TCPChannel com new"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se considerarmos esse requisito, o sistema não atende ao Princípio Aberto/Fechado, isto é, ele não está fechado para modificações e aberto para",
+   "alegacao_sustentada": "o sistema não atende ao Princípio Aberto/Fechado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se considerarmos esse requisito, o sistema não atende ao Princípio Aberto/Fechado, isto é, ele não está fechado para modificações e aberto para",
+   "alegacao_sustentada": "a fonte só afirma que o sistema não está fechado para modificações e aberto para extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, como quase tudo em Computação, o uso de padrões também tem um custo.",
+   "alegacao_sustentada": "A fonte mostra que o uso de padrões tem custo (fábrica, Strategy, Visitor)."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "a adição de uma nova classe na hierarquia, por exemplo, Caminhao, requer a atualização de todos os visitors com um novo método: visit(Caminhao).",
+   "alegacao_sustentada": "adicionar uma classe nova exige atualizar todos os visitors"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "visitors possuem uma desvantagem importante: eles podem forçar uma quebra no encapsulamento das classes que serão visitadas.",
+   "alegacao_sustentada": "ele pode forçar quebra de encapsulamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, isso quebraria o princípio de ocultamento da informação, pois tornaria possível alterar, a qualquer momento, qualquer atributo da classe.",
+   "alegacao_sustentada": "evita métodos set na classe, que quebrariam o ocultamento de informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, com um Builder, os atributos somente podem ser definidos em tempo de instanciação da classe.",
+   "alegacao_sustentada": "os atributos só são definidos na instanciação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso contrário, é melhor criar os objetos usando o operador new, que é a solução nativa para criação de objetos em linguagens como Java.",
+   "alegacao_sustentada": "é melhor criar os objetos com o operador new"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Apesar de usarmos apenas dois padrões como exemplo, perguntas semelhantes podem ser feita para outros padrões.",
+   "alegacao_sustentada": "A fonte diz que perguntas semelhantes valem para os demais padrões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse sistema, três funções f, g e h criam objetos do tipo TCPChannel para comunicação remota",
+   "alegacao_sustentada": "como as funções f, g e h da fonte"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se sim, então vale a pena usar uma Fábrica para encapsular a criação de tais objetos.",
+   "alegacao_sustentada": "Passo 3: usar Fábrica para centralizar a criação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso contrário, é melhor criar os objetos usando o operador new, que é a solução nativa para criação de objetos em linguagens como Java.",
+   "alegacao_sustentada": "a decisão passa a ser new direto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Builder é um padrão de projeto que facilita a instanciação de objetos que têm muitos atributos, sendo alguns deles opcionais.",
+   "alegacao_sustentada": "Padrão criacional Builder, que facilita a instanciação de objetos com muitos atributos, alguns opcionais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Além disso, a chamada desses construtores poderia gerar confusão, pois o desenvolvedor teria que conhecer exatamente a ordem dos diversos parâmetros.",
+   "alegacao_sustentada": "evita vários construtores e a confusão sobre a ordem dos parâmetros"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, isso quebraria o princípio de ocultamento da informação, pois tornaria possível alterar, a qualquer momento, qualquer atributo da classe.",
+   "alegacao_sustentada": "evita métodos set na classe, que quebrariam o ocultamento de informação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em tempo, a versão de Builder que apresentamos não corresponde à descrição original do padrão contida no livro da Gangue dos Quatro.",
+   "alegacao_sustentada": "a versão apresentada na fonte é a de Joshua Bloch"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "O maior risco de padrões de projetos é a sua super-aplicação (over-application). Nem todo problema precisa ser resolvido por meio dos padrões de projeto; por […]",
+   "alegacao_sustentada": "Ousterhout afirma que o maior risco é a super-aplicação (over-application)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Segundo Ousterhout, decoradores adicionam complexidade desnecessária ao processo de criação de arquivos em Java.",
+   "alegacao_sustentada": "ele critica o uso de decoradores na abertura de arquivos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, buffers de entrada/saída deveriam ser oferecidos por default, em vez de por meio de uma classe decoradora específica.",
+   "alegacao_sustentada": "buffers deveriam ser oferecidos por default"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso de padrões de projeto não necessariamente melhora o projeto de um sistema de software; isso só acontece se esse uso for justificado.",
+   "alegacao_sustentada": "o uso só melhora o projeto se for justificado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Funciona como um intermediário que controla o acesso a um objeto base.",
+   "alegacao_sustentada": "Proxy controla o acesso a um objeto base"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "5. Qual a semelhança entre Proxy, Decorador e Visitor? E qual a diferença entre esses padrões?",
+   "alegacao_sustentada": "A fonte pede a semelhança e a diferença entre Proxy, Decorador e Visitor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Converte a interface de uma classe para outra interface esperada pelos clientes. Permite que classes trabalhem juntas, o que não seria possível devido à […]",
+   "alegacao_sustentada": "Adapter (Adaptador) é o que converte interface",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

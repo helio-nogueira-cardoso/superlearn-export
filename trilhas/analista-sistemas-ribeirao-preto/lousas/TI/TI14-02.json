@@ -1,0 +1,253 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-02",
+ "titulo": "Esquema e instância",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir o esquema, que é a estrutura lógica estável, da instância, que é o conjunto de tuplas num instante. Com essa distinção, decidir quais regras pertencem ao esquema (domínios, chaves, chaves estrangeiras) e o que depende apenas do estado atual dos dados (resultado de consultas).",
+ "escopo_coberto": "Definição de esquema e de instância, domínio, superchave/chave candidata/chave primária, exemplo não nulo de chave estrangeira e leitura de consultas como operações sobre a instância. A distinção entre regra e amostra é aplicada a um cenário autoral com restrições declaradas. Comandos de alteração estrutural, evolução/migração e mecanismos específicos de um SGBD não são cobertos.",
+ "sintese_para_caderno": "Esquema é a estrutura lógica do banco; instância é o retrato dos dados num instante. Em instructor (ID, name, dept_name, salary), o esquema fixa a relação e seus atributos. A instância é o conjunto de tuplas presente agora, sem ordem significativa.\n\nDomínios, chaves e chaves estrangeiras são regras do esquema: valem para toda relação possível, não apenas para os dados gravados hoje. Por isso, uma regularidade observada nos dados atuais não se converte em regra.\n\nConsultas leem a instância: o resultado pode mudar quando as tuplas mudam, mas uma alteração irrelevante ao predicado pode deixá-lo igual. Duas consultas equivalentes precisam coincidir em toda instância admissível aos esquemas e às restrições consideradas; nenhuma amostra isolada demonstra essa coincidência universal.",
+ "explicacao_encadeada": "A distinção existe porque esquema e instância respondem a perguntas diferentes. O esquema responde que forma os dados podem ter: ele descreve a estrutura lógica, como em instructor (ID, name, dept_name, salary). A instância responde que dados existem neste momento: é um retrato tirado num instante. A consequência central é que inserir, remover ou modificar tuplas produz outra instância sob o mesmo esquema. Como as tuplas podem estar armazenadas em ordem arbitrária, a sequência das linhas não carrega informação; o que importa é quais tuplas pertencem ao conjunto.\n\nO esquema não é só uma lista de colunas: os atributos têm domínios e as restrições delimitam as instâncias admissíveis. K é superchave se seus valores identificam uma tupla única em cada relação possível r(R); uma chave candidata é uma superchave mínima. Portanto, nomes distintos hoje não provam uma regra de unicidade para amanhã. O slide de atributos apresenta null como marcador especial de desconhecido e avisa que ele traz complicações, mas não especifica aqui a nulabilidade de colunas ou de chaves em um SGBD. Os exemplos abaixo excluem null para não pressupor essas regras.\n\nA restrição de chave estrangeira liga instâncias de relações distintas: o valor na relação referenciadora deve aparecer na referenciada, como dept_name de instructor referenciando department. Logo, a validade de uma instância de instructor, nesse exemplo sem null, depende também do estado de department. Quem delimita o que é admissível é o esquema do banco como um todo, e não cada tabela isolada.\n\nAs consultas fecham o encadeamento. As operações da álgebra relacional recebem relações e produzem relações; seu resultado, portanto, é função da instância. A seleção devolve as tuplas que satisfazem o predicado naquele estado. Já a equivalência entre consultas é uma afirmação sobre todos os estados: duas expressões são equivalentes quando dão o mesmo resultado em toda instância admissível aos esquemas e às restrições considerados. Também a aplicabilidade de uma operação depende do esquema: a diferença de conjuntos exige relações compatíveis, com mesma aridade e domínios compatíveis, quaisquer que sejam as tuplas presentes.",
+ "exemplo_resolvido": "Situação autoral: instructor(ID, name, dept_name, salary) tem ID como chave candidata escolhida como primária; valores são não nulos, ID é inteiro e salário é numérico. dept_name referencia department, cuja instância contém Physics e Music. Nenhuma restrição de unicidade é imposta a name. Hoje instructor contém (101, Ana, Physics, 95000), (102, Bruno, Music, 70000) e (103, Carla, Physics, 88000). Um analista quer inferir que {name} já é chave apenas porque não há nomes repetidos nesta amostra.\n\nPasso 1: separar evidência e regra. Os nomes distintos são um fato da instância; uma chave exige unicidade em toda instância admissível. Passo 2: construir um estado permitido pelas hipóteses: adicionar (104, Ana, Music, 72000) preserva ID único e usa um departamento existente. Portanto, {name} não é superchave sob as restrições assumidas. {ID} é chave porque isso foi declarado no cenário, não porque a amostra o demonstrou; {ID, name} também identifica tuplas, mas contém a superchave própria {ID} e não é mínima.\n\nPasso 3: consultar o estado. A seleção σdept_name=\"Physics\"(instructor) devolve as tuplas completas (101, Ana, Physics, 95000) e (103, Carla, Physics, 88000). Ela filtra linhas; não reduz o resultado a seus IDs. Se fossem desejados somente os IDs, seria necessário aplicar ΠID à seleção. Após inserir (105, Davi, Physics, 91000), a mesma seleção devolve três tuplas completas, sob o mesmo esquema.\n\nPasso 4: verificar a admissibilidade da nova tupla. Como dept_name em instructor referencia department, a inserção de Davi só é válida se Physics constar na instância de department. A regra está no esquema; sua conferência depende do estado das duas relações. Esse é apenas o teste da chave estrangeira: ID, domínios e demais restrições assumidas também devem ser respeitados.\n\nConsequência: a decisão sobre chave se toma pelo domínio do problema e pela definição, não pela amostra. Se alguém comparar σ dept_name=Physics ∧ salary>90000 com a seleção aninhada equivalente e obtiver o mesmo resultado nesta instância, isso confirma o caso, mas não demonstra equivalência; esta exige mesmo resultado em toda instância admissível sob as condições consideradas.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar uma regularidade da instância como regra do esquema, por exemplo concluir que {name} é chave porque, nos dados atuais, nenhum nome se repete. Contraexemplo: com a instância de três professores de nomes distintos, a inserção de (104, Ana, Music, 72000) produz um estado perfeitamente compatível com o esquema em que só {ID} identifica tuplas. A amostra era coerente com a hipótese, mas não a obrigava.\n\nA condição que muda a decisão é uma restrição explicitamente adotada, não o número de casos observados. Se o domínio do problema exigisse nome único em toda instância admissível, {name} seria superchave e a segunda Ana seria rejeitada por essa nova condição. A decisão de acrescentar tal regra é diferente de descobri-la numa amostra. De modo semelhante, um valor não observado hoje não está automaticamente proibido: é preciso consultar o domínio e as demais restrições. A apresentação introdutória de null não decide, por si, a nulabilidade de uma chave ou coluna concreta.",
+ "lacunas": [
+  "Procedimentos e comandos para alterar esquemas e migrar instâncias entre versões não foram conferidos nas fontes usadas.",
+  "Não se documentam mecanismos de um SGBD para impor restrições, nem nulabilidade de chaves/colunas e tratamento detalhado de null.",
+  "O capítulo contém um diagrama de esquema, mas sua imagem não foi usada para inferir restrições adicionais do cenário autoral.",
+  "A escolha de chave primária entre candidatas exige critério do problema; a lousa não afirma que exista uma escolha universalmente adequada.",
+  "A existência de uma chave não pode ser inferida apenas de unicidade observada numa instância."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-02-01",
+   "TI14-02-02",
+   "TI14-02-03",
+   "TI14-02-04",
+   "TI14-02-05",
+   "TI14-02-06",
+   "TI14-02-07",
+   "TI14-02-08",
+   "TI14-02-09",
+   "TI14-02-10"
+  ],
+  "pre_requisitos": [
+   "TI14-01"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 6; marcador impresso 2.7. Página conferida na extração local integral.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Esquema é a estrutura lógica do banco; instância é o retrato dos dados num instante. Em instructor (ID, name, dept_name, salary), o esquema fixa a relação e seus atributos. A instâ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Esquema é a estrutura lógica do banco; instância é o retrato dos dados num instante. Em instructor (ID, name, dept_name, salary), o esquema fixa a relação e seus atributos. A instâ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "Domínios, chaves e chaves estrangeiras são regras do esquema: valem para toda relação possível, não apenas para os dados gravados hoje. Por isso, uma regularidade observada nos dad"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Domínios, chaves e chaves estrangeiras são regras do esquema: valem para toda relação possível, não apenas para os dados gravados hoje. Por isso, uma regularidade observada nos dad"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 11; marcador impresso 2.12. Página conferida na extração local integral.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Consultas leem a instância: o resultado pode mudar quando as tuplas mudam, mas uma alteração irrelevante ao predicado pode deixá-lo igual. Duas consultas equivalentes precisam coin"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 30; marcador impresso 2.32. Página conferida na extração local integral.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "Consultas leem a instância: o resultado pode mudar quando as tuplas mudam, mas uma alteração irrelevante ao predicado pode deixá-lo igual. Duas consultas equivalentes precisam coin"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 6; marcador impresso 2.7. Página conferida na extração local integral.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "A distinção existe porque esquema e instância respondem a perguntas diferentes. O esquema responde que forma os dados podem ter: ele descreve a estrutura lógica, como em instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A distinção existe porque esquema e instância respondem a perguntas diferentes. O esquema responde que forma os dados podem ter: ele descreve a estrutura lógica, como em instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "O esquema não é só uma lista de colunas: os atributos têm domínios e as restrições delimitam as instâncias admissíveis. K é superchave se seus valores identificam uma tupla única e"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "O esquema não é só uma lista de colunas: os atributos têm domínios e as restrições delimitam as instâncias admissíveis. K é superchave se seus valores identificam uma tupla única e"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A restrição de chave estrangeira liga instâncias de relações distintas: o valor na relação referenciadora deve aparecer na referenciada, como dept_name de instructor referenciando "
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 10; marcador impresso 2.11. Página conferida na extração local integral.",
+   "evidencia_literal": "An algebraic language consisting of a set of operations that take one or\n                 two relations as input and produce a new relation as their result.",
+   "alegacao_sustentada": "As consultas fecham o encadeamento. As operações da álgebra relacional recebem relações e produzem relações; seu resultado, portanto, é função da instância. A seleção devolve as tu"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 11; marcador impresso 2.12. Página conferida na extração local integral.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "As consultas fecham o encadeamento. As operações da álgebra relacional recebem relações e produzem relações; seu resultado, portanto, é função da instância. A seleção devolve as tu"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "As consultas fecham o encadeamento. As operações da álgebra relacional recebem relações e produzem relações; seu resultado, portanto, é função da instância. A seleção devolve as tu"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição PDF 8; marcador impresso 16.8. Página conferida na extração local integral.",
+   "evidencia_literal": "two expressions generate the same set of tuples on every legal\n            database instance",
+   "alegacao_sustentada": "As consultas fecham o encadeamento. As operações da álgebra relacional recebem relações e produzem relações; seu resultado, portanto, é função da instância. A seleção devolve as tu"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 6; marcador impresso 2.7. Página conferida na extração local integral.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Situação autoral: instructor(ID, name, dept_name, salary) tem ID como chave candidata escolhida como primária; valores são não nulos, ID é inteiro e salário é numérico. dept_name r"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Situação autoral: instructor(ID, name, dept_name, salary) tem ID como chave candidata escolhida como primária; valores são não nulos, ID é inteiro e salário é numérico. dept_name r"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Passo 1: separar evidência e regra. Os nomes distintos são um fato da instância; uma chave exige unicidade em toda instância admissível. Passo 2: construir um estado permitido pela"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 11; marcador impresso 2.12. Página conferida na extração local integral.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Passo 3: consultar o estado. A seleção σdept_name=\"Physics\"(instructor) devolve as tuplas completas (101, Ana, Physics, 95000) e (103, Carla, Physics, 88000). Ela filtra linhas; nã"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 3: consultar o estado. A seleção σdept_name=\"Physics\"(instructor) devolve as tuplas completas (101, Ana, Physics, 95000) e (103, Carla, Physics, 88000). Ela filtra linhas; nã"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Passo 4: verificar a admissibilidade da nova tupla. Como dept_name em instructor referencia department, a inserção de Davi só é válida se Physics constar na instância de department"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 30; marcador impresso 2.32. Página conferida na extração local integral.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "Consequência: a decisão sobre chave se toma pelo domínio do problema e pela definição, não pela amostra. Se alguém comparar σ dept_name=Physics ∧ salary>90000 com a seleção aninhad"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição PDF 8; marcador impresso 16.8. Página conferida na extração local integral.",
+   "evidencia_literal": "two expressions generate the same set of tuples on every legal\n            database instance",
+   "alegacao_sustentada": "Consequência: a decisão sobre chave se toma pelo domínio do problema e pela definição, não pela amostra. Se alguém comparar σ dept_name=Physics ∧ salary>90000 com a seleção aninhad"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Erro comum: tratar uma regularidade da instância como regra do esquema, por exemplo concluir que {name} é chave porque, nos dados atuais, nenhum nome se repete. Contraexemplo: com "
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 4; marcador impresso 2.5. Página conferida na extração local integral.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "A condição que muda a decisão é uma restrição explicitamente adotada, não o número de casos observados. Se o domínio do problema exigisse nome único em toda instância admissível, {"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A condição que muda a decisão é uma restrição explicitamente adotada, não o número de casos observados. Se o domínio do problema exigisse nome único em toda instância admissível, {"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

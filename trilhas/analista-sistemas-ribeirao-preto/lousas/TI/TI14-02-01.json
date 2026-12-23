@@ -1,0 +1,243 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-02-01",
+ "titulo": "Esquema como definição estrutural",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir esquema de instância e escrever a definição estrutural de uma relação. Essa definição reúne nome, atributos, domínios e restrições de chave, sem recorrer a ocorrências concretas.",
+ "escopo_coberto": "Os slides do capítulo 2 de Database System Concepts (7ª ed.) sustentam os seguintes pontos: esquema como estrutura lógica e instância como retrato dos dados num instante; a notação instructor (ID, name, dept_name, salary); domínio e atomicidade dos atributos; a irrelevância da ordem das tuplas; superchave, chave candidata, chave primária e chave estrangeira, definidas sobre toda relação possível; a compatibilidade de aridade exigida pela união; e a projeção como produtora de uma nova estrutura.\n\nOs dados da biblioteca usados no exemplo são hipotéticos e não constam do PDF.",
+ "sintese_para_caderno": "Esquema é a estrutura lógica de uma relação: o nome, a lista de atributos e o domínio de valores permitidos para cada atributo, como em instructor (ID, name, dept_name, salary). Instância é o conjunto de tuplas presente num dado instante. Inserir uma tupla nova ou remover uma tupla presente muda a instância, enquanto o esquema permanece; inserir uma tupla já pertencente ao conjunto não cria outra ocorrência.\n\nRestrições de chave integram a definição estrutural porque precisam valer em toda instância possível; logo, não se deduzem de uma amostra. Superchave identifica tuplas; chave candidata é superchave minimal por inclusão. Chave estrangeira exige que o valor apareça na relação referenciada, sem torná-lo único. A ordem das tuplas não faz parte da estrutura.",
+ "explicacao_encadeada": "A decisão central deste recorte é onde colocar cada informação. Os slides chamam de esquema a estrutura lógica e de instância o retrato dos dados num instante. Daí uma regra prática: perguntas sobre quais atributos existem e quais valores aceitam são respondidas pelo esquema; perguntas sobre quais professores estão cadastrados hoje são respondidas pela instância. Escrever a estrutura, portanto, é nomear a relação e seus atributos e associar a cada atributo um domínio, sem citar nenhum valor concreto.\n\nO domínio limita o que uma instância legal pode conter. A exigência de que os valores sejam (normalmente) atômicos condiciona como os atributos são recortados: quando o modelo precisa representar cada autor individualmente, tratar uma lista como vários valores de autor sugere outro desenho. Isso depende da interpretação do atributo; a presença de um separador numa cadeia de texto, sozinha, não demonstra violação. Já a ordem das linhas não pertence à estrutura, porque tuplas podem ser armazenadas em qualquer ordem; listar ocorrências numa sequência acrescenta algo que o modelo ignora. A lista de atributos, por outro lado, importa para comparações posicionais. A união exige mesma aridade e domínios compatíveis coluna a coluna, verificação feita só com os esquemas, antes de olhar qualquer tupla.\n\nAs chaves mostram por que a estrutura não se confunde com a amostra. Um conjunto K de atributos é superchave quando seus valores bastam para identificar uma tupla única em cada relação possível sobre o esquema, não apenas na relação exibida. {ID} e {ID, name} são superchaves de instructor, mas, entre esses dois conjuntos, só {ID} é chave candidata. Por inferência de inclusão de conjuntos, {ID, name} contém {ID} e, portanto, não é minimal. Entre as candidatas escolhe-se a primária; os slides deixam o critério em aberto.\n\nA chave estrangeira liga dois esquemas: o valor de dept_name em instructor precisa aparecer em department. Isso restringe instâncias, mas não torna dept_name único em instructor, pois vários professores podem citar o mesmo departamento. Por fim, toda operação da álgebra gera uma relação com estrutura própria — a projeção, por exemplo, devolve só as k colunas listadas. Assim, o esquema do resultado também pode ser escrito antes de calcular qualquer tupla.",
+ "exemplo_resolvido": "Situação: uma biblioteca de departamento recebe uma planilha com linhas como (978-1, Redes, 2015, \"Lima; Rocha\") e pede a definição da relação de livros. Hipóteses: relações tratadas como conjuntos, sem valores nulos, e uma regra de negócio declarada de que cada ISBN identifica um único livro. Os domínios abaixo também são escolhas assumidas. Os códigos 978-1 e 978-2 são marcadores fictícios abreviados; esta lousa não especifica nem valida o formato real de ISBN.\n\nPasso 1 — nomes, não valores: livro (isbn, titulo, ano). Passo 2 — domínios: isbn texto, titulo texto, ano inteiro. Passo 3 — atomicidade: o campo \"Lima; Rocha\" reúne dois autores. Neste modelo deseja-se registrar cada autor individualmente; por isso cria-se autoria (isbn, autor), com uma tupla por autor e isbn como chave estrangeira que referencia livro. Esse isbn pode repetir-se em autoria, pois a restrição só exige que ele apareça em livro.\n\nPasso 4 — chaves: pela regra assumida, {isbn} é superchave de livro; {isbn, titulo} também, por conter {isbn}. Logo, a chave candidata é {isbn}, por ser minimal. Na segunda-feira a instância tem 2 tuplas; na sexta, 3. O esquema escrito nos passos 1 a 4 não muda entre as duas datas.\n\nConsequência: inserir (978-1, Bancos, 2019) quando já existe (978-1, Redes, 2015) produz instância ilegal, pois {isbn} deixaria de identificar uma tupla única. Inserir (978-2, Redes, 2021) é legal. Além disso, livro ∪ autoria é inválida já no esquema: aridade 3 contra 2.",
+ "erro_comum_e_contraexemplo": "Erro comum: derivar a estrutura da amostra. Isso aparece de duas formas: copiar linhas como se fossem o esquema ou declarar chave uma coluna que, na planilha recebida, não se repete. Se todos os títulos exibidos forem distintos, alguém concluirá que {titulo} é chave de livro.\n\nContraexemplo: sob o esquema livro (isbn, titulo, ano) e a regra assumida, a instância {(978-1, Redes, 2015), (978-2, Redes, 2021)} é legal — duas edições do mesmo título. Nela {titulo} não identifica tupla única, logo não é superchave, e a conclusão tirada da amostra cai.\n\nCondição que muda a decisão: se a biblioteca declarar, como regra estrutural, que o título identifica o livro, {titulo} passa a ser superchave e essa instância se torna ilegal. A decisão vem da regra declarada para todas as instâncias, nunca da contagem de linhas. Pelo mesmo motivo, reordenar as linhas da planilha não gera outra instância.",
+ "lacunas": [
+  "O slide 'Schema Diagram for University Database' (t5ddea481edeea7921856) não tem texto extraído; diagramas de esquema não são explicados aqui.",
+  "As figuras da instância de instructor e do slide de atributos/tuplas não têm conteúdo textual extraído; não há tuplas reais da fonte para comparar.",
+  "A notação de esquema dos slides lista só nomes de atributos; não mostra como registrar domínios nem apresenta linguagem de definição (DDL/SQL).",
+  "O critério de escolha da chave primária fica em aberto nos slides ('Which one?').",
+  "O valor null é citado apenas como membro de todo domínio e fonte de complicações; sua semântica e efeitos sobre chaves ficam fora do escopo.",
+  "A distinção entre esquema de uma relação e esquema do banco inteiro aparece só implicitamente (r(R)); políticas de SGBD para violação de chave estrangeira não constam das fontes."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "Esquema é a estrutura lógica de uma relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Instância é o conjunto de tuplas presente num dado instante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "precisam valer em toda instância possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem das tuplas não faz parte da estrutura"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "Escrever a estrutura, portanto, é nomear a relação e seus atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "associar a cada atributo um domínio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "quando o modelo precisa representar cada autor individualmente, tratar uma lista como vários valores de autor sugere outro desenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das linhas não pertence à estrutura"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "verificação feita só com os esquemas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "em cada relação possível sobre o esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "{ID} e {ID, name} são superchaves de instructor, mas, entre esses dois conjuntos, só {ID} é chave candidata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "One of the candidate keys is selected to be the primary key.",
+   "alegacao_sustentada": "Entre as candidatas escolhe-se a primária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "o valor de dept_name em instructor precisa aparecer em department"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "a projeção, por exemplo, devolve só as k colunas listadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "uma regra de negócio declarada de que cada ISBN identifica um único livro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "Passo 1 — nomes, não valores: livro (isbn, titulo, ano)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "Neste modelo deseja-se registrar cada autor individualmente; por isso cria-se autoria (isbn, autor)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "a restrição só exige que ele apareça em livro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "a chave candidata é {isbn}, por ser minimal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "O esquema escrito nos passos 1 a 4 não muda entre as duas datas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "produz instância ilegal, pois {isbn} deixaria de identificar uma tupla única"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "livro ∪ autoria é inválida já no esquema: aridade 3 contra 2",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "copiar linhas como se fossem o esquema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Nela {titulo} não identifica tupla única, logo não é superchave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A decisão vem da regra declarada para todas as instâncias"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "reordenar as linhas da planilha não gera outra instância"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

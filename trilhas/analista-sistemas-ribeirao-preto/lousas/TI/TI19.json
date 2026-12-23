@@ -1,0 +1,254 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI19",
+ "titulo": "Transações, controle de concorrência e recuperação de falhas",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-31",
+ "objetivo": "Explicar como um SGBD volta a um estado consistente depois de uma falha usando o log: o que fazem o redo e o undo, como a undo-list é montada a partir do checkpoint, por que as transações já abortadas não são desfeitas de novo e o que o ARIES acrescenta. Também tratar, nos limites das fontes, dois pontos ligados ao tema: os graus de durabilidade no backup remoto e a escolha de vítima em deadlock.",
+ "escopo_coberto": "As fontes úteis são slides de Database System Concepts, 7ª edição, capítulos 18 e 19. Elas cobrem: registros de log de atualização e de compensação; a operação de undo e de redo; o algoritmo de recuperação em duas fases (redo e undo) a partir de <checkpoint L>; a recuperação com undo lógico; as três passadas do ARIES (análise, redo e undo) com RedoLSN, RecLSN, PageLSN e DirtyPageTable; o backup remoto (detecção de falha, transferência de controle, one-safe, two-very-safe e two-safe); e a recuperação de deadlock (vítima, rollback total ou parcial, inanição). Isso atende só em parte aos subtemas TI19-13, TI19-16, TI19-17 e TI19-18. Os trechos do booksite Algorithms (Princeton) não tratam de transações e não foram usados.",
+ "sintese_para_caderno": "Nas fontes, a recuperação após falha se apoia no log. O redo de um registro <Ti, X, V1, V2> grava em X o valor novo V2. O undo do mesmo registro grava em X o valor antigo V1.\n\nO algoritmo básico tem duas fases. Na fase de redo, o sistema repete a história a partir do último <checkpoint L>, refazendo as atualizações de todas as transações: confirmadas, abortadas e incompletas. Na fase de undo, desfaz apenas as transações incompletas, que são as que restaram na undo-list.\n\nFora da recuperação local, há dois pontos. No backup remoto, os modos one-safe, two-very-safe e two-safe trocam durabilidade por disponibilidade. Em deadlock, escolhe-se como vítima a transação de menor custo, tomando cuidado para não provocar inanição.",
+ "explicacao_encadeada": "A fase de redo não filtra por commit. Ela refaz toda atualização encontrada depois do checkpoint, inclusive as das transações abortadas ou inacabadas. O motivo está no próprio log: quando uma transação é desfeita, cada item restaurado gera um registro especial <Ti, X, V>, e o fim do undo gera <Ti abort>. Ao repetir a história, o sistema também refaz essas compensações. Assim o banco chega exatamente ao estado do momento da falha, e o que falta corrigir fica bem delimitado.\n\nA undo-list é montada durante a própria passada de redo. Ela começa com a lista L do checkpoint. Cada <Ti start> acrescenta Ti à lista, e cada <Ti commit> ou <Ti abort> retira Ti dela. Ao final, sobram as transações que nem confirmaram nem terminaram o rollback. A transação que já tem <Ti abort> sai da lista justamente porque suas compensações foram refeitas na passada anterior; desfazê-la de novo não acrescentaria nada.\n\nA fase de undo percorre o log de trás para frente, numa única varredura compartilhada por todas as transações da undo-list. Quando encontra o <Ti start> de uma delas, grava <Ti abort>. A varredura termina quando os registros de início de todas as transações da lista tiverem sido encontrados. Por isso ela pode precisar recuar para antes do checkpoint, se alguma transação de L começou mais cedo.\n\nO ARIES mantém a lógica, mas a divide em três passadas. A passada de análise identifica quais transações desfazer, quais páginas estavam sujas no momento da falha e o RedoLSN, ponto de onde o redo deve começar. Cada página entra na DirtyPageTable com um RecLSN. O RecLSN e o PageLSN servem para não refazer ações que a página no disco já reflete, o que reduz o trabalho de redo sem abrir mão de repetir a história.\n\nO mesmo raciocínio aparece em outros contextos. Para assumir o controle, o backup remoto executa a recuperação sobre o log que recebeu: refaz as transações concluídas e desfaz as incompletas. No deadlock, desfazer uma transação é a forma de quebrar o ciclo, e o rollback pode ser total ou parcial.",
+ "exemplo_resolvido": "Situação (log autoral, após <checkpoint {T1}>): <T1, A, 100, 80>; <T2 start>; <T2, B, 50, 60>; <T2 commit>; <T3 start>; <T3, C, 10, 20>; <T3, C, 10>; <T3 abort>; <T4 start>; <T4, D, 5, 7>; falha. O registro <T3, C, 10> é a compensação gravada quando T3 foi desfeita antes da falha.\n\nPasso 1, fase de redo. A undo-list começa como {T1}. Avançando no log: A recebe 80; T2 entra na lista; B recebe 60; T2 sai da lista no commit; T3 entra; C recebe 20 e, ao refazer a compensação, volta a 10; T3 sai da lista no abort; T4 entra; D recebe 7. Ao final, a undo-list é {T1, T4}.\n\nPasso 2, fase de undo, de trás para frente. O registro de T4 faz D voltar a 5 e gera <T4, D, 5>. Ao encontrar <T4 start>, o sistema grava <T4 abort>. Os registros de T3 são ignorados, porque T3 não está na lista. O registro de T1 faz A voltar a 100 e gera <T1, A, 100>. Como T1 começou antes do checkpoint, a varredura recua até achar <T1 start>, grava <T1 abort> e para, pois todas as transações da lista já tiveram o início encontrado.\n\nResultado: A = 100, B = 60, C = 10 e D = 5. A atualização confirmada de T2 sobrevive. As transações incompletas (T1 e T4) são desfeitas. E T3 não é desfeita duas vezes, porque o redo da sua compensação já reconstruiu o rollback que ela havia feito.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a fase de redo deve refazer apenas as transações confirmadas. Contraexemplo, no caso acima: suponha que o disco tenha recebido C = 20, da atualização de T3, mas não a compensação que devolveu C a 10. Se o redo pular os registros de T3, C fica em 20. Como T3 saiu da undo-list ao encontrar <T3 abort>, ninguém corrige esse valor, e o efeito de uma transação abortada fica no banco. O que faz a decisão mudar é a forma como a undo-list trata as transações abortadas: só é seguro não desfazê-las porque as ações de undo anteriores estão no log e são refeitas na fase de redo.\n\nSegundo erro: tratar um commit em one-safe como garantia de durabilidade em qualquer cenário. Contraexemplo: o registro de commit é gravado na primária, que falha antes de o log chegar ao backup; o backup assume sem essa transação. O cenário muda conforme o modo. Em two-very-safe o commit espera a gravação nos dois locais, mas a disponibilidade cai. Em two-safe o comportamento é o de two-very-safe enquanto os dois locais estão ativos, e passa a ser o de one-safe quando só a primária está ativa.",
+ "lacunas": [
+  "Os trechos não tratam de TI19-01 a TI19-12 (transação como unidade, propriedades ACID, estados da transação, escalonamentos, conflitos, serializabilidade, escalonamentos recuperáveis e em cascata, anomalias, níveis de isolamento, bloqueios, bloqueio em duas fases).",
+  "TI19-13: há recuperação de deadlock e menção à inanição, mas não há detecção de deadlock (grafo de espera) nem prevenção.",
+  "TI19-14 e TI19-15 (ordenação temporal, validação otimista e controle multiversão) não aparecem nas fontes.",
+  "TI19-16: a classificação das falhas (de transação, de sistema, de disco) não é apresentada nos trechos.",
+  "TI19-17: a regra WAL (write-ahead logging) não é enunciada, e nem o procedimento para gravar um checkpoint nem o significado exato da lista L são descritos.",
+  "TI19-18: só há backup remoto; não há backup local, dump do banco, restauração a partir de mídia nem consistência de cópias.",
+  "O ARIES aparece só em visão geral: não há detalhe de CLR, UndoNextLSN, encadeamento PrevLSN nem regras de comparação entre PageLSN e RecLSN.",
+  "Os trechos do booksite Algorithms (Princeton) não têm relação com o tema e foram descartados."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI19-01",
+   "TI19-02",
+   "TI19-03",
+   "TI19-04",
+   "TI19-05",
+   "TI19-06",
+   "TI19-07",
+   "TI19-08",
+   "TI19-09",
+   "TI19-10",
+   "TI19-11",
+   "TI19-12",
+   "TI19-13",
+   "TI19-14",
+   "TI19-15",
+   "TI19-16",
+   "TI19-17",
+   "TI19-18"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Redo of a log record <Ti, X, V1, V2> writes the new value V2 to X",
+   "alegacao_sustentada": "O redo de um registro <Ti, X, V1, V2> grava em X o valor novo V2"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Undo of a log record <Ti, X, V1, V2> writes the old value V1 to X",
+   "alegacao_sustentada": "O undo do mesmo registro grava em X o valor antigo V1."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Redo phase: replay updates of all transactions, whether they",
+   "alegacao_sustentada": "refazendo as atualizações de todas as transações: confirmadas, abortadas e incompletas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Undo phase: undo all incomplete transactions",
+   "alegacao_sustentada": "Na fase de undo, desfaz apenas as transações incompletas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–1032. Numeração impressa não presumida.",
+   "evidencia_literal": "Reduces availability since transactions cannot commit if either site",
+   "alegacao_sustentada": "os modos one-safe, two-very-safe e two-safe trocam durabilidade por disponibilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch18",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–863. Numeração impressa não presumida.",
+   "evidencia_literal": "Select that transaction as victim that will incur minimum cost",
+   "alegacao_sustentada": "escolhe-se como vítima a transação de menor custo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Each time a data item X is restored to its old value V a special log",
+   "alegacao_sustentada": "cada item restaurado gera um registro especial <Ti, X, V>, e o fim do undo gera <Ti abort>"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–993. Numeração impressa não presumida.",
+   "evidencia_literal": "This brings database to state as of crash, with committed as well as",
+   "alegacao_sustentada": "Assim o banco chega exatamente ao estado do momento da falha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Whenever a log record <Ti commit> or <Ti abort> is found, remove",
+   "alegacao_sustentada": "Cada <Ti start> acrescenta Ti à lista, e cada <Ti commit> ou <Ti abort> retira Ti dela."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–993. Numeração impressa não presumida.",
+   "evidencia_literal": "Now undo-list contains transactions that are incomplete, that is,",
+   "alegacao_sustentada": "sobram as transações que nem confirmaram nem terminaram o rollback"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–898. Numeração impressa não presumida.",
+   "evidencia_literal": "Scan log backwards, performing undo on log records",
+   "alegacao_sustentada": "A fase de undo percorre o log de trás para frente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–898. Numeração impressa não presumida.",
+   "evidencia_literal": "Stop scan when <Ti start> records have been found for all Ti in",
+   "alegacao_sustentada": "A varredura termina quando os registros de início de todas as transações da lista tiverem sido encontrados."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–929. Numeração impressa não presumida.",
+   "evidencia_literal": "RecLSN and PageLSNs are used to avoid redoing actions already",
+   "alegacao_sustentada": "O RecLSN e o PageLSN servem para não refazer ações que a página no disco já reflete"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–986. Numeração impressa não presumida.",
+   "evidencia_literal": "If page is not in DirtyPageTable, it is added with RecLSN set to LSN of",
+   "alegacao_sustentada": "Cada página entra na DirtyPageTable com um RecLSN."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1043. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, completed transactions are redone and incomplete transactions",
+   "alegacao_sustentada": "refaz as transações concluídas e desfaz as incompletas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch18",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–863. Numeração impressa não presumida.",
+   "evidencia_literal": "Partial rollback: Roll back victim transaction only as far as",
+   "alegacao_sustentada": "o rollback pode ser total ou parcial"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Each time a data item X is restored to its old value V a special log",
+   "alegacao_sustentada": "O registro <T3, C, 10> é a compensação gravada quando T3 foi desfeita antes da falha."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Find last <checkpoint L> record, and set undo-list to L.",
+   "alegacao_sustentada": "A undo-list começa como {T1}."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Whenever a record <Ti, Xj, V1, V2> or <Ti, Xj, V2> is found, redo it",
+   "alegacao_sustentada": "ao refazer a compensação, volta a 10"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–898. Numeração impressa não presumida.",
+   "evidencia_literal": "When <Ti start> is found for a transaction Ti in undo-list, write a",
+   "alegacao_sustentada": "Ao encontrar <T4 start>, o sistema grava <T4 abort>."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–929. Numeração impressa não presumida.",
+   "evidencia_literal": "Transactions whose abort was complete earlier are not undone",
+   "alegacao_sustentada": "T3 não é desfeita duas vezes, porque o redo da sua compensação já reconstruiu o rollback"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–929. Numeração impressa não presumida.",
+   "evidencia_literal": "Key idea: no need to undo these transactions: earlier undo actions",
+   "alegacao_sustentada": "só é seguro não desfazê-las porque as ações de undo anteriores estão no log e são refeitas na fase de redo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–889. Numeração impressa não presumida.",
+   "evidencia_literal": "Redo phase: replay updates of all transactions, whether they",
+   "alegacao_sustentada": "achar que a fase de redo deve refazer apenas as transações confirmadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–1032. Numeração impressa não presumida.",
+   "evidencia_literal": "Problem: updates may not arrive at backup before it takes over.",
+   "alegacao_sustentada": "o registro de commit é gravado na primária, que falha antes de o log chegar ao backup"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch19",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–1032. Numeração impressa não presumida.",
+   "evidencia_literal": "Two-very-safe: commit when transaction’s commit log record is",
+   "alegacao_sustentada": "Em two-very-safe o commit espera a gravação nos dois locais"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,554 @@
+# Analista Judiciário, Análise de Sistemas · TRF3
+
+Engenharia de software, banco de dados, segurança, DevOps, governança, normativos do Judiciário, Português e lógica (Vunesp, edital 01/2026).
+
+513 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+
+## Banco de Dados e Engenharia de Dados
+
+- [BD01](lousas/BD/BD01.md) · Modelos de banco de dados e modelagem
+- [BD01-01](lousas/BD/BD01-01.md) · Modelos relacional, distribuído e orientado a objetos
+- [BD01-01-01](lousas/BD/BD01-01-01.md) · Modelo relacional
+- [BD01-01-02](lousas/BD/BD01-01-02.md) · Distribuído e orientado a objetos
+- [BD01-02](lousas/BD/BD01-02.md) · Modelo Entidade-Relacionamento e DER
+- [BD01-02-01](lousas/BD/BD01-02-01.md) · Entidades, atributos e relacionamentos
+- [BD01-02-02](lousas/BD/BD01-02-02.md) · Mapeamento para o modelo relacional
+- [BD01-02-03](lousas/BD/BD01-02-03.md) · Notação IDEF1X
+- [BD01-02-04](lousas/BD/BD01-02-04.md) · Participação total e parcial no DER
+- [BD02](lousas/BD/BD02.md) · Normalização e transações
+- [BD02-01](lousas/BD/BD02-01.md) · Normalização: 1FN, 2FN, 3FN e FNBC
+- [BD02-01-01](lousas/BD/BD02-01-01.md) · 1FN, 2FN e 3FN
+- [BD02-01-02](lousas/BD/BD02-01-02.md) · Forma Normal de Boyce-Codd
+- [BD02-02](lousas/BD/BD02-02.md) · Propriedades ACID e controle de concorrência
+- [BD02-02-01](lousas/BD/BD02-02-01.md) · Atomicidade, consistência, isolamento e durabilidade
+- [BD02-02-02](lousas/BD/BD02-02-02.md) · Concorrência
+- [BD03](lousas/BD/BD03.md) · SQL ANSI e consultas avançadas
+- [BD03-01](lousas/BD/BD03-01.md) · SQL: DDL, DML, DCL e TCL
+- [BD03-01-01](lousas/BD/BD03-01-01.md) · DDL e DML
+- [BD03-01-02](lousas/BD/BD03-01-02.md) · DCL e TCL
+- [BD03-02](lousas/BD/BD03-02.md) · Junções e subconsultas
+- [BD03-02-01](lousas/BD/BD03-02-01.md) · Tipos de JOIN
+- [BD03-02-02](lousas/BD/BD03-02-02.md) · Subconsultas
+- [BD03-02-03](lousas/BD/BD03-02-03.md) · Seletividade e otimização de consultas
+- [BD03-03](lousas/BD/BD03-03.md) · Funções de agregação e de janela
+- [BD03-03-01](lousas/BD/BD03-03-01.md) · Agregação
+- [BD03-03-02](lousas/BD/BD03-03-02.md) · Funções de janela
+- [BD04](lousas/BD/BD04.md) · Big Data, Data Warehouse e ETL
+- [BD04-01](lousas/BD/BD04-01.md) · Big Data
+- [BD04-01-01](lousas/BD/BD04-01-01.md) · Os Vs de Big Data
+- [BD04-01-02](lousas/BD/BD04-01-02.md) · Tecnologias e arquiteturas
+- [BD04-01-03](lousas/BD/BD04-01-03.md) · HDFS: NameNode e DataNodes
+- [BD04-01-04](lousas/BD/BD04-01-04.md) · Mineração de dados e metadados
+- [BD04-02](lousas/BD/BD04-02.md) · Data Warehouse e modelagem dimensional
+- [BD04-02-01](lousas/BD/BD04-02-01.md) · Esquema estrela e floco de neve
+- [BD04-02-02](lousas/BD/BD04-02-02.md) · Granularidade e dimensões
+- [BD04-03](lousas/BD/BD04-03.md) · Pipelines ETL e ELT
+- [BD04-03-01](lousas/BD/BD04-03-01.md) · ETL x ELT
+- [BD04-03-02](lousas/BD/BD04-03-02.md) · Qualidade e orquestração
+- [BD05](lousas/BD/BD05.md) · Estudos de caso de Banco de Dados e Engenharia de Dados
+- [BD05-01](lousas/BD/BD05-01.md) · Modelagem e normalização
+- [BD05-01-01](lousas/BD/BD05-01-01.md) · Caso: modelar um cadastro processual
+- [BD05-01-02](lousas/BD/BD05-01-02.md) · Caso: normalizar uma tabela com anomalias
+- [BD05-02](lousas/BD/BD05-02.md) · Transações, consultas e dados analíticos
+- [BD05-02-01](lousas/BD/BD05-02-01.md) · Caso: concorrência em operações simultâneas
+- [BD05-02-02](lousas/BD/BD05-02-02.md) · Caso: painel estatístico com data warehouse
+
+## Direitos Humanos e Acessibilidade
+
+- [DH01](lousas/DH/DH01.md) · Direitos humanos e direitos fundamentais
+- [DH01-01](lousas/DH/DH01-01.md) · Teoria geral dos direitos fundamentais
+- [DH01-01-01](lousas/DH/DH01-01-01.md) · Características
+- [DH01-01-02](lousas/DH/DH01-01-02.md) · Dimensões
+- [DH01-02](lousas/DH/DH01-02.md) · Direitos humanos e direitos fundamentais: distinção
+- [DH01-02-01](lousas/DH/DH01-02-01.md) · Plano internacional x plano interno
+- [DH01-02-02](lousas/DH/DH01-02-02.md) · Princípio da dignidade da pessoa humana
+- [DH01-03](lousas/DH/DH01-03.md) · Declaração Universal dos Direitos Humanos
+- [DH01-03-01](lousas/DH/DH01-03-01.md) · Origem e natureza
+- [DH01-03-02](lousas/DH/DH01-03-02.md) · Conteúdo
+- [DH01-04](lousas/DH/DH01-04.md) · Agenda 2030 da ONU
+- [DH01-04-01](lousas/DH/DH01-04-01.md) · Estrutura da Agenda 2030
+- [DH01-04-02](lousas/DH/DH01-04-02.md) · ODS 10 e 16
+- [DH02](lousas/DH/DH02.md) · Pessoas com deficiência: normas internacionais e nacionais
+- [DH02-01](lousas/DH/DH02-01.md) · Convenção sobre os Direitos das Pessoas com Deficiência (Decreto 6.949/2009)
+- [DH02-01-01](lousas/DH/DH02-01-01.md) · Conceito de pessoa com deficiência
+- [DH02-01-02](lousas/DH/DH02-01-02.md) · Princípios
+- [DH02-02](lousas/DH/DH02-02.md) · Resolução CNJ 401/2021
+- [DH02-02-01](lousas/DH/DH02-02-01.md) · Diretrizes
+- [DH02-02-02](lousas/DH/DH02-02-02.md) · Comissões e responsabilidades
+- [DH02-03](lousas/DH/DH02-03.md) · Estatuto da Pessoa com Deficiência (Lei 13.146/2015)
+- [DH02-03-01](lousas/DH/DH02-03-01.md) · Conceito e avaliação
+- [DH02-03-02](lousas/DH/DH02-03-02.md) · Discriminação e direitos
+- [DH02-04](lousas/DH/DH02-04.md) · Lei 11.126/2005 e Constituição Federal
+- [DH02-04-01](lousas/DH/DH02-04-01.md) · Cão-guia
+- [DH02-04-02](lousas/DH/DH02-04-02.md) · Garantias constitucionais
+- [DH03](lousas/DH/DH03.md) · Acessibilidade e prioridade de atendimento
+- [DH03-01](lousas/DH/DH03-01.md) · Acessibilidade: Leis 10.098/2000 e 10.048/2000 e Decreto 5.296/2004
+- [DH03-01-01](lousas/DH/DH03-01-01.md) · Normas gerais e barreiras
+- [DH03-01-02](lousas/DH/DH03-01-02.md) · Prioridade de atendimento
+- [DH03-02](lousas/DH/DH03-02.md) · Prioridade de atendimento (Leis 10.048/2000 e 14.364/2022; Decreto 5.296/2004)
+- [DH03-02-01](lousas/DH/DH03-02-01.md) · Beneficiários
+- [DH03-02-02](lousas/DH/DH03-02-02.md) · Lei 14.364/2022
+- [DH03-03](lousas/DH/DH03-03.md) · Apoio às pessoas com deficiência e sua integração social (Lei 7.853/1989; Decreto 3.298/1999)
+- [DH03-03-01](lousas/DH/DH03-03-01.md) · Lei 7.853/1989
+- [DH03-03-02](lousas/DH/DH03-03-02.md) · Decreto 3.298/1999
+
+## DevOps, DevSecOps e Testes
+
+- [DV01](lousas/DV/DV01.md) · DevOps, DevSecOps e Infraestrutura como Código
+- [DV01-01](lousas/DV/DV01-01.md) · Cultura DevOps e DevSecOps
+- [DV01-01-01](lousas/DV/DV01-01-01.md) · Cultura e práticas DevOps
+- [DV01-01-02](lousas/DV/DV01-01-02.md) · DevSecOps e desenvolvimento seguro
+- [DV01-02](lousas/DV/DV01-02.md) · Infraestrutura como Código
+- [DV01-02-01](lousas/DV/DV01-02-01.md) · Declarativo x imperativo
+- [DV01-02-02](lousas/DV/DV01-02-02.md) · Ambientes reproduzíveis
+- [DV02](lousas/DV/DV02.md) · Controle de versão, CI/CD e contêineres
+- [DV02-01](lousas/DV/DV02-01.md) · Gerência de configuração e Git
+- [DV02-01-01](lousas/DV/DV02-01-01.md) · Conceitos do Git
+- [DV02-01-02](lousas/DV/DV02-01-02.md) · Repositórios
+- [DV02-01-03](lousas/DV/DV02-01-03.md) · Configuração do Git: git config
+- [DV02-02](lousas/DV/DV02-02.md) · Integração e entrega contínuas (CI/CD)
+- [DV02-02-01](lousas/DV/DV02-02-01.md) · Integração contínua
+- [DV02-02-02](lousas/DV/DV02-02-02.md) · Entrega e implantação contínuas
+- [DV02-02-03](lousas/DV/DV02-02-03.md) · Jenkinsfile declarativo
+- [DV02-03](lousas/DV/DV02-03.md) · Docker
+- [DV02-03-01](lousas/DV/DV02-03-01.md) · Contêiner x máquina virtual
+- [DV02-03-02](lousas/DV/DV02-03-02.md) · Imagens e camadas
+- [DV02-03-03](lousas/DV/DV02-03-03.md) · Docker Compose
+- [DV02-03-04](lousas/DV/DV02-03-04.md) · Comandos de gerenciamento de contêineres
+- [DV02-04](lousas/DV/DV02-04.md) · Kubernetes
+- [DV02-04-01](lousas/DV/DV02-04-01.md) · Arquitetura do cluster
+- [DV02-04-02](lousas/DV/DV02-04-02.md) · Pods e objetos de carga de trabalho
+- [DV02-04-03](lousas/DV/DV02-04-03.md) · Pod Security Standards
+- [DV03](lousas/DV/DV03.md) · Testes de software
+- [DV03-01](lousas/DV/DV03-01.md) · Planejamento, estratégias e técnicas de teste
+- [DV03-01-01](lousas/DV/DV03-01-01.md) · Níveis e tipos de teste
+- [DV03-01-02](lousas/DV/DV03-01-02.md) · Técnicas
+- [DV03-01-03](lousas/DV/DV03-01-03.md) · Estratégias de integração: descendente e ascendente
+- [DV03-02](lousas/DV/DV03-02.md) · TDD
+- [DV03-02-01](lousas/DV/DV03-02-01.md) · Ciclo vermelho, verde e refatorar
+- [DV03-02-02](lousas/DV/DV03-02-02.md) · Benefícios e limites
+- [DV03-03](lousas/DV/DV03-03.md) · Automação de testes unitários e de integração
+- [DV03-03-01](lousas/DV/DV03-03-01.md) · Testes unitários
+- [DV03-03-02](lousas/DV/DV03-03-02.md) · Testes de integração
+- [DV04-01](lousas/DV/DV04-01.md) · Pipeline, infraestrutura como código e contêineres
+- [DV04-01-01](lousas/DV/DV04-01-01.md) · Caso: pipeline seguro de entrega
+- [DV04-01-02](lousas/DV/DV04-01-02.md) · Caso: ambientes reproduzíveis com IaC e contêineres
+- [DV04-02](lousas/DV/DV04-02.md) · Estratégia de testes
+- [DV04-02-01](lousas/DV/DV04-02-01.md) · Caso: plano de testes para uma correção crítica
+- [DV04-02-02](lousas/DV/DV04-02-02.md) · Caso: adoção de TDD numa equipe
+
+## Discursiva – Estudo de Caso
+
+- [EC01](lousas/EC/EC01.md) · Como a Vunesp aplica e corrige o estudo de caso
+- [EC01-01](lousas/EC/EC01-01.md) · Regras de aplicação e causas de nota zero
+- [EC01-01-01](lousas/EC/EC01-01-01.md) · Limite de 30 linhas e folha definitiva
+- [EC01-01-02](lousas/EC/EC01-01-02.md) · Nota zero e texto não escrito
+- [EC01-02](lousas/EC/EC01-02.md) · Critérios de correção, nota mínima e peso na classificação
+- [EC01-02-01](lousas/EC/EC01-02-01.md) · O que a banca avalia (item 9.38)
+- [EC01-02-02](lousas/EC/EC01-02-02.md) · Quem é corrigido e como a nota entra na classificação
+- [EC01-03](lousas/EC/EC01-03.md) · Estrutura da resposta em até 30 linhas
+- [EC01-03-01](lousas/EC/EC01-03-01.md) · Diagnóstico, solução e fundamentação
+- [EC01-03-02](lousas/EC/EC01-03-02.md) · Clareza, concisão e correção gramatical
+
+## Engenharia de Software e Arquitetura
+
+- [ES01](lousas/ES/ES01.md) · Requisitos e modelagem de processos
+- [ES01-01](lousas/ES/ES01-01.md) · Engenharia e levantamento de requisitos
+- [ES01-01-01](lousas/ES/ES01-01-01.md) · Elicitação
+- [ES01-01-02](lousas/ES/ES01-01-02.md) · Requisitos funcionais e não funcionais
+- [ES01-02](lousas/ES/ES01-02.md) · Modelagem de processos com BPMN 2.0
+- [ES01-02-01](lousas/ES/ES01-02-01.md) · Elementos básicos
+- [ES01-02-02](lousas/ES/ES01-02-02.md) · Pools, raias e fluxos
+- [ES02](lousas/ES/ES02.md) · Padrões arquiteturais e interoperabilidade
+- [ES02-01](lousas/ES/ES02-01.md) · Princípios SOLID
+- [ES02-01-01](lousas/ES/ES02-01-01.md) · Responsabilidade única e aberto/fechado
+- [ES02-01-02](lousas/ES/ES02-01-02.md) · Liskov, segregação de interfaces e inversão de dependência
+- [ES02-02](lousas/ES/ES02-02.md) · SOA e Microsserviços
+- [ES02-02-01](lousas/ES/ES02-02-01.md) · Características de microsserviços
+- [ES02-02-02](lousas/ES/ES02-02-02.md) · SOA
+- [ES02-02-03](lousas/ES/ES02-02-03.md) · Resiliência entre serviços: circuit breaker
+- [ES02-02-04](lousas/ES/ES02-02-04.md) · Balanceamento de carga e DNS round-robin
+- [ES02-03](lousas/ES/ES02-03.md) · Clean Architecture
+- [ES02-03-01](lousas/ES/ES02-03-01.md) · Camadas e regra de dependência
+- [ES02-03-02](lousas/ES/ES02-03-02.md) · Fronteiras e independência
+- [ES02-04](lousas/ES/ES02-04.md) · Interoperabilidade e APIs RESTful
+- [ES02-04-01](lousas/ES/ES02-04-01.md) · Restrições REST
+- [ES02-04-02](lousas/ES/ES02-04-02.md) · Recursos e verbos HTTP
+- [ES02-04-03](lousas/ES/ES02-04-03.md) · Problema N+1 em APIs
+- [ES02-04-04](lousas/ES/ES02-04-04.md) · Descrição de APIs com OpenAPI
+- [ES02-05](lousas/ES/ES02-05.md) · Padrões de projeto (Design Patterns)
+- [ES02-05-01](lousas/ES/ES02-05-01.md) · Criacionais
+- [ES02-05-02](lousas/ES/ES02-05-02.md) · Estruturais e comportamentais
+- [ES03](lousas/ES/ES03.md) · Qualidade e medição de software
+- [ES03-01](lousas/ES/ES03-01.md) · CMMI 2.0 e MPS.BR
+- [ES03-01-01](lousas/ES/ES03-01-01.md) · CMMI 2.0
+- [ES03-01-02](lousas/ES/ES03-01-02.md) · MPS.BR
+- [ES03-02](lousas/ES/ES03-02.md) · Análise de Pontos de Função
+- [ES03-02-01](lousas/ES/ES03-02-01.md) · Funções de dados e de transação
+- [ES03-02-02](lousas/ES/ES03-02-02.md) · Fator de ajuste e contagem
+- [ES04](lousas/ES/ES04.md) · Desenvolvimento moderno e nuvem
+- [ES04-01](lousas/ES/ES04-01.md) · Clean Code
+- [ES04-01-01](lousas/ES/ES04-01-01.md) · Nomes e funções
+- [ES04-01-02](lousas/ES/ES04-01-02.md) · Comentários e duplicação
+- [ES04-01-03](lousas/ES/ES04-01-03.md) · Dívida técnica e o quadrante de Fowler
+- [ES04-02](lousas/ES/ES04-02.md) · Computação em nuvem: SaaS, PaaS e IaaS
+- [ES04-02-01](lousas/ES/ES04-02-01.md) · Características essenciais
+- [ES04-02-02](lousas/ES/ES04-02-02.md) · Modelos de serviço e de implantação
+- [ES04-03](lousas/ES/ES04-03.md) · Twelve-Factor App
+- [ES04-03-01](lousas/ES/ES04-03-01.md) · Configuração e dependências
+- [ES04-03-02](lousas/ES/ES04-03-02.md) · Processos e logs
+- [ES05](lousas/ES/ES05.md) · Análise e modelagem orientada a objetos (UML)
+- [ES05-01](lousas/ES/ES05-01.md) · Diagrama de casos de uso
+- [ES05-01-01](lousas/ES/ES05-01-01.md) · Atores e casos de uso
+- [ES05-01-02](lousas/ES/ES05-01-02.md) · Include, extend e generalização
+- [ES05-02](lousas/ES/ES05-02.md) · Diagrama de classes
+- [ES05-02-01](lousas/ES/ES05-02-01.md) · Associação, agregação e composição
+- [ES05-02-02](lousas/ES/ES05-02-02.md) · Herança e interfaces
+- [ES05-03](lousas/ES/ES05-03.md) · Diagramas de sequência e de atividades
+- [ES05-03-01](lousas/ES/ES05-03-01.md) · Diagrama de sequência
+- [ES05-03-02](lousas/ES/ES05-03-02.md) · Diagrama de atividades
+- [ES06](lousas/ES/ES06.md) · Estudos de caso de Engenharia de Software
+- [ES06-01](lousas/ES/ES06-01.md) · Arquitetura e integração de sistemas
+- [ES06-01-01](lousas/ES/ES06-01-01.md) · Caso: decompor um monólito do Judiciário
+- [ES06-01-02](lousas/ES/ES06-01-02.md) · Caso: API de interoperabilidade entre sistemas
+- [ES06-02](lousas/ES/ES06-02.md) · Requisitos e modelagem
+- [ES06-02-01](lousas/ES/ES06-02-01.md) · Caso: requisitos de um novo módulo
+- [ES06-02-02](lousas/ES/ES06-02-02.md) · Caso: modelagem com casos de uso e sequência
+
+## Ética no Serviço Público e Integridade
+
+- [ET01](lousas/ET/ET01.md) · Fundamentos: ética e integridade
+- [ET01-01](lousas/ET/ET01-01.md) · Ética, moral, valores e integridade
+- [ET01-01-01](lousas/ET/ET01-01-01.md) · Ética x moral
+- [ET01-01-02](lousas/ET/ET01-01-02.md) · Integridade
+- [ET01-02](lousas/ET/ET01-02.md) · Ética, democracia, cidadania e ética no contexto público
+- [ET01-02-01](lousas/ET/ET01-02-01.md) · Cidadania e democracia
+- [ET01-02-02](lousas/ET/ET01-02-02.md) · Ética pública
+- [ET02](lousas/ET/ET02.md) · Regime disciplinar federal: Lei 8.112/1990
+- [ET02-01](lousas/ET/ET02-01.md) · Deveres e proibições do servidor
+- [ET02-01-01](lousas/ET/ET02-01-01.md) · Deveres
+- [ET02-01-02](lousas/ET/ET02-01-02.md) · Proibições
+- [ET02-02](lousas/ET/ET02-02.md) · Acumulação de cargos
+- [ET02-02-01](lousas/ET/ET02-02-01.md) · Regra e exceções
+- [ET02-02-02](lousas/ET/ET02-02-02.md) · Compatibilidade de horários
+- [ET02-03](lousas/ET/ET02-03.md) · Responsabilidades do servidor
+- [ET02-03-01](lousas/ET/ET02-03-01.md) · Esferas de responsabilidade
+- [ET02-03-02](lousas/ET/ET02-03-02.md) · Comunicabilidade das instâncias
+- [ET02-04](lousas/ET/ET02-04.md) · Penalidades disciplinares
+- [ET02-04-01](lousas/ET/ET02-04-01.md) · Espécies de penalidade
+- [ET02-04-02](lousas/ET/ET02-04-02.md) · Prescrição e aplicação
+- [ET03](lousas/ET/ET03.md) · Combate à corrupção e improbidade
+- [ET03-01](lousas/ET/ET03-01.md) · Atos de improbidade administrativa (Lei 8.429/1992)
+- [ET03-01-01](lousas/ET/ET03-01-01.md) · Enriquecimento ilícito, dano ao erário e violação de princípios
+- [ET03-01-02](lousas/ET/ET03-01-02.md) · Sanções
+- [ET03-02](lousas/ET/ET03-02.md) · Alterações da Lei 14.230/2021
+- [ET03-02-01](lousas/ET/ET03-02-01.md) · Dolo específico
+- [ET03-02-02](lousas/ET/ET03-02-02.md) · Prescrição e legitimidade
+- [ET03-03](lousas/ET/ET03-03.md) · Lei Anticorrupção (Lei 12.846/2013)
+- [ET03-03-01](lousas/ET/ET03-03-01.md) · Responsabilidade objetiva
+- [ET03-03-02](lousas/ET/ET03-03-02.md) · Sanções e acordo de leniência
+- [ET04](lousas/ET/ET04.md) · Processo administrativo: Lei 9.784/1999
+- [ET04-01](lousas/ET/ET04-01.md) · Conceitos e princípios do processo administrativo
+- [ET04-01-01](lousas/ET/ET04-01-01.md) · Princípios
+- [ET04-01-02](lousas/ET/ET04-01-02.md) · Critérios do processo
+- [ET04-02](lousas/ET/ET04-02.md) · Direitos e deveres dos administrados
+- [ET04-02-01](lousas/ET/ET04-02-01.md) · Direitos
+- [ET04-02-02](lousas/ET/ET04-02-02.md) · Deveres
+- [ET05](lousas/ET/ET05.md) · Normas deontológicas e integridade na Justiça Federal da 3ª Região
+- [ET05-01](lousas/ET/ET05-01.md) · Código de Conduta da Justiça Federal e Comitê Gestor da JF3R
+- [ET05-01-01](lousas/ET/ET05-01-01.md) · Código de Conduta
+- [ET05-01-02](lousas/ET/ET05-01-02.md) · Comitê Gestor
+- [ET05-02](lousas/ET/ET05-02.md) · Sistemas de integridade do Poder Judiciário (Res. CNJ 410/2021)
+- [ET05-02-01](lousas/ET/ET05-02-01.md) · Diretrizes e instrumentos
+- [ET05-02-02](lousas/ET/ET05-02-02.md) · Comitê de integridade
+- [ET05-03](lousas/ET/ET05-03.md) · Governança colaborativa na JF3R (Res. PRES 426/2021)
+- [ET05-03-01](lousas/ET/ET05-03-01.md) · Conceito e instâncias
+- [ET05-03-02](lousas/ET/ET05-03-02.md) · Participação
+- [ET06](lousas/ET/ET06.md) · Ambiente de trabalho: assédio e discriminação
+- [ET06-01](lousas/ET/ET06-01.md) · Política de prevenção e enfrentamento do assédio e da discriminação (Res. CNJ 351/2020)
+- [ET06-01-01](lousas/ET/ET06-01-01.md) · Conceitos
+- [ET06-01-02](lousas/ET/ET06-01-02.md) · Prevenção e comissões locais
+- [ET07](lousas/ET/ET07.md) · LGPD e Lei de Acesso à Informação
+- [ET07-01](lousas/ET/ET07-01.md) · LGPD: conceitos, princípios e bases legais
+- [ET07-01-01](lousas/ET/ET07-01-01.md) · Conceitos e agentes
+- [ET07-01-02](lousas/ET/ET07-01-02.md) · Princípios e bases legais
+- [ET07-02](lousas/ET/ET07-02.md) · LGPD: direitos do titular e tratamento pelo poder público
+- [ET07-02-01](lousas/ET/ET07-02-01.md) · Direitos do titular
+- [ET07-02-02](lousas/ET/ET07-02-02.md) · Poder público
+- [ET07-03](lousas/ET/ET07-03.md) · Lei de Acesso à Informação (Lei 12.527/2011)
+- [ET07-03-01](lousas/ET/ET07-03-01.md) · Transparência e pedido de acesso
+- [ET07-03-02](lousas/ET/ET07-03-02.md) · Classificação da informação
+
+## Governança e Gestão de TI
+
+- [GT01](lousas/GT/GT01.md) · Planejamento estratégico e instrumentos de gestão de TI
+- [GT01-01](lousas/GT/GT01-01.md) · Planejamento estratégico de TI alinhado ao negócio jurisdicional
+- [GT01-01-01](lousas/GT/GT01-01-01.md) · Alinhamento estratégico
+- [GT01-01-02](lousas/GT/GT01-01-02.md) · Estratégia do Judiciário
+- [GT01-02](lousas/GT/GT01-02.md) · PETI e PDTI
+- [GT01-02-01](lousas/GT/GT01-02-01.md) · PETI
+- [GT01-02-02](lousas/GT/GT01-02-02.md) · PDTI
+- [GT01-03](lousas/GT/GT01-03.md) · BSC, KGIs e OKRs
+- [GT01-03-01](lousas/GT/GT01-03-01.md) · Balanced Scorecard
+- [GT01-03-02](lousas/GT/GT01-03-02.md) · KGI x KPI e OKR
+- [GT02](lousas/GT/GT02.md) · COBIT 2019 e ITIL v4
+- [GT02-01](lousas/GT/GT02-01.md) · COBIT 2019: princípios, objetivos de governança e maturidade
+- [GT02-01-01](lousas/GT/GT02-01-01.md) · Princípios de governança e sistema de governança
+- [GT02-01-02](lousas/GT/GT02-01-02.md) · Objetivos de governança e gestão
+- [GT02-01-03](lousas/GT/GT02-01-03.md) · Maturidade e capacidade
+- [GT02-02](lousas/GT/GT02-02.md) · ITIL v4 e Sistema de Valor de Serviço
+- [GT02-02-01](lousas/GT/GT02-02-01.md) · Sistema de valor de serviço
+- [GT02-02-02](lousas/GT/GT02-02-02.md) · Quatro dimensões e práticas
+- [GT03](lousas/GT/GT03.md) · Gerenciamento de projetos e metodologias ágeis
+- [GT03-01](lousas/GT/GT03-01.md) · PMBOK 7ª edição: princípios e domínios de desempenho
+- [GT03-01-01](lousas/GT/GT03-01-01.md) · Princípios
+- [GT03-01-02](lousas/GT/GT03-01-02.md) · Domínios de desempenho
+- [GT03-02](lousas/GT/GT03-02.md) · Scrum
+- [GT03-02-01](lousas/GT/GT03-02-01.md) · Papéis e eventos
+- [GT03-02-02](lousas/GT/GT03-02-02.md) · Artefatos e compromissos
+- [GT03-03](lousas/GT/GT03-03.md) · Kanban, XP, Lean e agilidade em escala
+- [GT03-03-01](lousas/GT/GT03-03-01.md) · Kanban e Lean
+- [GT03-03-02](lousas/GT/GT03-03-02.md) · XP e valores ágeis
+- [GT03-04](lousas/GT/GT03-04.md) · Metodologias híbridas
+- [GT03-04-01](lousas/GT/GT03-04-01.md) · Quando combinar abordagens
+- [GT03-04-02](lousas/GT/GT03-04-02.md) · Governança do projeto híbrido
+- [GT04](lousas/GT/GT04.md) · Gestão de riscos de TI
+- [GT04-01](lousas/GT/GT04-01.md) · ISO 31000 e ISO/IEC 27005
+- [GT04-01-01](lousas/GT/GT04-01-01.md) · Princípios, estrutura e processo
+- [GT04-01-02](lousas/GT/GT04-01-02.md) · Riscos de segurança da informação
+- [GT04-02](lousas/GT/GT04-02.md) · NIST SP 800-30: avaliação de riscos
+- [GT04-02-01](lousas/GT/GT04-02-01.md) · Etapas da avaliação
+- [GT04-02-02](lousas/GT/GT04-02-02.md) · Risco = probabilidade x impacto
+- [GT05](lousas/GT/GT05.md) · Contratações públicas de TI (Lei 14.133/2021)
+- [GT05-01](lousas/GT/GT05-01.md) · Planejamento da contratação e ETP
+- [GT05-01-01](lousas/GT/GT05-01-01.md) · Estudo técnico preliminar
+- [GT05-01-02](lousas/GT/GT05-01-02.md) · Plano de contratações anual
+- [GT05-02](lousas/GT/GT05-02.md) · Termo de referência e critérios de julgamento
+- [GT05-02-01](lousas/GT/GT05-02-01.md) · Termo de referência
+- [GT05-02-02](lousas/GT/GT05-02-02.md) · Critérios de julgamento
+- [GT05-03](lousas/GT/GT05-03.md) · Gestão e fiscalização contratual
+- [GT05-03-01](lousas/GT/GT05-03-01.md) · Gestor e fiscais
+- [GT05-03-02](lousas/GT/GT05-03-02.md) · Alterações, sanções e recebimento do objeto
+- [GT06](lousas/GT/GT06.md) · Estudos de caso de Governança e Gestão de TI
+- [GT06-01](lousas/GT/GT06-01.md) · Planejamento e governança de TI no Judiciário
+- [GT06-01-01](lousas/GT/GT06-01-01.md) · Caso: PDTIC alinhado à ENTIC-JUD
+- [GT06-01-02](lousas/GT/GT06-01-02.md) · Caso: governança e serviços com COBIT 2019 e ITIL 4
+- [GT06-02](lousas/GT/GT06-02.md) · Projetos, riscos e continuidade
+- [GT06-02-01](lousas/GT/GT06-02-01.md) · Caso: projeto híbrido com riscos
+- [GT06-02-02](lousas/GT/GT06-02-02.md) · Caso: continuidade de um serviço crítico
+
+## Transformação Digital, IA e Segurança
+
+- [IS01](lousas/IS/IS01.md) · Transformação digital e inteligência artificial
+- [IS01-01](lousas/IS/IS01-01.md) · Transformação digital e inovação aberta no Judiciário
+- [IS01-01-01](lousas/IS/IS01-01-01.md) · Transformação digital
+- [IS01-01-02](lousas/IS/IS01-01-02.md) · Inovação aberta
+- [IS01-02](lousas/IS/IS01-02.md) · Inteligência Artificial e Machine Learning no desenvolvimento
+- [IS01-02-01](lousas/IS/IS01-02-01.md) · IA e aprendizado de máquina
+- [IS01-02-02](lousas/IS/IS01-02-02.md) · Riscos e governança
+- [IS01-03](lousas/IS/IS01-03.md) · LLM, IA generativa e RPA
+- [IS01-03-01](lousas/IS/IS01-03-01.md) · LLM e IA generativa
+- [IS01-03-02](lousas/IS/IS01-03-02.md) · RPA
+- [IS02](lousas/IS/IS02.md) · Segurança da informação, criptografia e desenvolvimento seguro
+- [IS02-01](lousas/IS/IS02-01.md) · Confidencialidade, integridade e disponibilidade
+- [IS02-01-02](lousas/IS/IS02-01-02.md) · Controles
+- [IS02-02](lousas/IS/IS02-02.md) · Criptografia
+- [IS02-02-01](lousas/IS/IS02-02-01.md) · Simétrica e assimétrica
+- [IS02-02-02](lousas/IS/IS02-02-02.md) · Hash e assinatura digital
+- [IS02-03](lousas/IS/IS02-03.md) · Desenvolvimento seguro e OWASP Top 10
+- [IS02-03-01](lousas/IS/IS02-03-01.md) · A01 a A05
+- [IS02-03-02](lousas/IS/IS02-03-02.md) · A06 a A10
+- [IS03](lousas/IS/IS03.md) · Autenticação, autorização e federação de identidade
+- [IS03-01](lousas/IS/IS03-01.md) · OAuth 2.0
+- [IS03-01-01](lousas/IS/IS03-01-01.md) · Papéis e tokens
+- [IS03-01-02](lousas/IS/IS03-01-02.md) · Fluxos (grants)
+- [IS03-01-03](lousas/IS/IS03-01-03.md) · Autenticação multifator (MFA)
+- [IS03-02](lousas/IS/IS03-02.md) · OpenID Connect
+- [IS03-02-01](lousas/IS/IS03-02-01.md) · ID Token e UserInfo
+- [IS03-02-02](lousas/IS/IS03-02-02.md) · Fluxos e escopos
+- [IS03-03](lousas/IS/IS03-03.md) · SAML 2.0
+- [IS03-03-01](lousas/IS/IS03-03-01.md) · Asserções e protocolos
+- [IS03-03-02](lousas/IS/IS03-03-02.md) · SSO federado
+- [IS04](lousas/IS/IS04.md) · Estudos de caso de Segurança e Inteligência Artificial
+- [IS04-01](lousas/IS/IS04-01.md) · Incidente e desenvolvimento seguro
+- [IS04-01-01](lousas/IS/IS04-01-01.md) · Caso: vulnerabilidade explorada em produção
+- [IS04-01-02](lousas/IS/IS04-01-02.md) · Caso: proteger dados sensíveis
+- [IS04-02](lousas/IS/IS04-02.md) · Identidade federada e IA aplicada
+- [IS04-02-01](lousas/IS/IS04-02-01.md) · Caso: login único entre sistemas do tribunal
+- [IS04-02-02](lousas/IS/IS04-02-02.md) · Caso: modelo de ML para triagem
+
+## Normativos e Plataformas do Judiciário
+
+- [NJ01](lousas/NJ/NJ01.md) · LGPD no setor público e PJe
+- [NJ01-01](lousas/NJ/NJ01-01.md) · LGPD no setor público
+- [NJ01-01-01](lousas/NJ/NJ01-01-01.md) · Tratamento pelo poder público
+- [NJ01-01-02](lousas/NJ/NJ01-01-02.md) · Encarregado e segurança
+- [NJ01-02](lousas/NJ/NJ01-02.md) · Resolução CNJ 335/2020: governança e gestão do PJe
+- [NJ01-02-01](lousas/NJ/NJ01-02-01.md) · Objetivos e diretrizes
+- [NJ01-02-02](lousas/NJ/NJ01-02-02.md) · Governança
+- [NJ02](lousas/NJ/NJ02.md) · Requisitos e plataformas do Judiciário
+- [NJ02-01](lousas/NJ/NJ02-01.md) · Resolução CNJ 522/2023: modelo de requisitos de sistemas
+- [NJ02-01-01](lousas/NJ/NJ02-01-01.md) · Escopo e finalidade
+- [NJ02-01-02](lousas/NJ/NJ02-01-02.md) · Requisitos de gestão documental e segurança
+- [NJ02-01-03](lousas/NJ/NJ02-01-03.md) · MoReq-Jus: captura, armazenamento e preservação
+- [NJ02-02](lousas/NJ/NJ02-02.md) · Portarias CNJ 252/2020 e 253/2020: PDPJ-Br
+- [NJ02-02-01](lousas/NJ/NJ02-02-01.md) · Governança e gestão
+- [NJ02-02-02](lousas/NJ/NJ02-02-02.md) · Diretrizes
+- [NJ02-03](lousas/NJ/NJ02-03.md) · Portaria CNJ 131/2021: grupo revisor de código-fonte
+- [NJ02-03-01](lousas/NJ/NJ02-03-01.md) · Finalidade e atribuições
+- [NJ02-03-02](lousas/NJ/NJ02-03-02.md) · Composição e funcionamento
+- [NJ03](lousas/NJ/NJ03.md) · Segurança cibernética no Judiciário
+- [NJ03-01](lousas/NJ/NJ03-01.md) · Resolução CNJ 396/2021: Estratégia Nacional de Segurança Cibernética
+- [NJ03-01-01](lousas/NJ/NJ03-01-01.md) · Objetivos e princípios
+- [NJ03-01-02](lousas/NJ/NJ03-01-02.md) · Governança e eixos de ação
+- [NJ03-02](lousas/NJ/NJ03-02.md) · Portaria CNJ 162/2021
+- [NJ03-02-01](lousas/NJ/NJ03-02-01.md) · Protocolos e manuais
+- [NJ03-02-02](lousas/NJ/NJ03-02-02.md) · Aplicação nos tribunais
+- [NJ03-02-03](lousas/NJ/NJ03-02-03.md) · Gestão de identidades e tipos de conta (Anexo VI)
+- [NJ04](lousas/NJ/NJ04.md) · Estudos de caso de Normativos e Plataformas do Judiciário
+- [NJ04-01](lousas/NJ/NJ04-01.md) · LGPD no Judiciário
+- [NJ04-01-01](lousas/NJ/NJ04-01-01.md) · Caso: vazamento de dados pessoais
+- [NJ04-01-02](lousas/NJ/NJ04-01-02.md) · Caso: novo tratamento de dados pelo tribunal
+- [NJ04-02](lousas/NJ/NJ04-02.md) · PJe, PDPJ-Br e segurança cibernética
+- [NJ04-02-01](lousas/NJ/NJ04-02-01.md) · Caso: novo serviço na PDPJ-Br
+- [NJ04-02-02](lousas/NJ/NJ04-02-02.md) · Caso: resposta a incidente cibernético
+
+## Língua Portuguesa e Raciocínio Analítico
+
+- [PT01](lousas/PT/PT01.md) · Redação Oficial
+- [PT01-01](lousas/PT/PT01-01.md) · Características da redação oficial
+- [PT01-01-01](lousas/PT/PT01-01-01.md) · Impessoalidade e formalidade
+- [PT01-01-02](lousas/PT/PT01-01-02.md) · Clareza e concisão
+- [PT01-01-03](lousas/PT/PT01-01-03.md) · Padronização
+- [PT01-02](lousas/PT/PT01-02.md) · Gêneros oficiais: ofício, memorando e parecer
+- [PT01-02-01](lousas/PT/PT01-02-01.md) · Ofício x memorando
+- [PT01-02-02](lousas/PT/PT01-02-02.md) · Estrutura do texto
+- [PT02](lousas/PT/PT02.md) · Ortografia, acentuação e crase
+- [PT02-01](lousas/PT/PT02-01.md) · Ortografia oficial e emprego de letras
+- [PT02-01-01](lousas/PT/PT02-01-01.md) · Acordo ortográfico
+- [PT02-01-02](lousas/PT/PT02-01-02.md) · Grafias confundíveis
+- [PT02-02](lousas/PT/PT02-02.md) · Acentuação gráfica
+- [PT02-02-01](lousas/PT/PT02-02-01.md) · Regras gerais
+- [PT02-02-02](lousas/PT/PT02-02-02.md) · Hiatos e ditongos
+- [PT02-03](lousas/PT/PT02-03.md) · Emprego do sinal indicativo de crase
+- [PT02-03-01](lousas/PT/PT02-03-01.md) · Regra geral
+- [PT02-03-02](lousas/PT/PT02-03-02.md) · Casos facultativos e proibidos
+- [PT03](lousas/PT/PT03.md) · Compreensão e interpretação de textos
+- [PT03-01](lousas/PT/PT03-01.md) · Leitura e inferência em textos de gêneros variados
+- [PT03-01-01](lousas/PT/PT03-01-01.md) · Informação explícita x inferência
+- [PT03-01-02](lousas/PT/PT03-01-02.md) · Tese e argumentos
+- [PT03-02](lousas/PT/PT03-02.md) · Relação do texto com o contexto histórico
+- [PT03-02-01](lousas/PT/PT03-02-01.md) · Contexto de produção
+- [PT03-02-02](lousas/PT/PT03-02-02.md) · Dialogia com a realidade
+- [PT03-03](lousas/PT/PT03-03.md) · Denotação, conotação e figuras de linguagem
+- [PT03-03-01](lousas/PT/PT03-03-01.md) · Sentido próprio e figurado
+- [PT03-03-02](lousas/PT/PT03-03-02.md) · Figuras
+- [PT03-03-03](lousas/PT/PT03-03-03.md) · Sentido próprio e sentido figurado
+- [PT03-04](lousas/PT/PT03-04.md) · Discurso direto, indireto e indireto livre
+- [PT03-04-01](lousas/PT/PT03-04-01.md) · Transposição
+- [PT03-04-02](lousas/PT/PT03-04-02.md) · Discurso indireto livre
+- [PT03-05](lousas/PT/PT03-05.md) · Intertextualidade
+- [PT03-05-01](lousas/PT/PT03-05-01.md) · Paráfrase x paródia
+- [PT03-05-02](lousas/PT/PT03-05-02.md) · Alusão e citação
+- [PT04](lousas/PT/PT04.md) · Morfossintaxe e formação de palavras
+- [PT04-01](lousas/PT/PT04-01.md) · Morfossintaxe, pronomes e flexão
+- [PT04-01-01](lousas/PT/PT04-01-01.md) · Classes e funções
+- [PT04-01-02](lousas/PT/PT04-01-02.md) · Pronomes
+- [PT04-01-03](lousas/PT/PT04-01-03.md) · Flexão
+- [PT04-02](lousas/PT/PT04-02.md) · Vozes do verbo e correlação de tempos e modos
+- [PT04-02-01](lousas/PT/PT04-02-01.md) · Vozes verbais
+- [PT04-02-02](lousas/PT/PT04-02-02.md) · Correlação
+- [PT04-03](lousas/PT/PT04-03.md) · Elementos estruturais e processos de formação de palavras
+- [PT04-03-01](lousas/PT/PT04-03-01.md) · Estrutura da palavra
+- [PT04-03-02](lousas/PT/PT04-03-02.md) · Formação
+- [PT04-04](lousas/PT/PT04-04.md) · Sinonímia e antonímia
+- [PT04-04-01](lousas/PT/PT04-04-01.md) · Sinônimos em contexto
+- [PT04-04-02](lousas/PT/PT04-04-02.md) · Antônimos
+- [PT04-04-03](lousas/PT/PT04-04-03.md) · Sinônimos e antônimos no contexto
+- [PT05](lousas/PT/PT05.md) · Pontuação, concordância e regência
+- [PT05-01](lousas/PT/PT05-01.md) · Pontuação
+- [PT05-01-01](lousas/PT/PT05-01-01.md) · Vírgula
+- [PT05-01-02](lousas/PT/PT05-01-02.md) · Demais sinais
+- [PT05-02](lousas/PT/PT05-02.md) · Concordância nominal e verbal
+- [PT05-02-01](lousas/PT/PT05-02-01.md) · Concordância verbal
+- [PT05-02-02](lousas/PT/PT05-02-02.md) · Concordância nominal
+- [PT05-03](lousas/PT/PT05-03.md) · Regência nominal e verbal
+- [PT05-03-01](lousas/PT/PT05-03-01.md) · Regência verbal
+- [PT05-03-02](lousas/PT/PT05-03-02.md) · Regência nominal
+- [PT05-04](lousas/PT/PT05-04.md) · Coordenação, subordinação e conectivos
+- [PT05-04-01](lousas/PT/PT05-04-01.md) · Orações coordenadas e subordinadas
+- [PT05-04-02](lousas/PT/PT05-04-02.md) · Conectivos
+- [PT06](lousas/PT/PT06.md) · Coesão, coerência e redação de períodos
+- [PT06-01](lousas/PT/PT06-01.md) · Coesão e coerência
+- [PT06-01-01](lousas/PT/PT06-01-01.md) · Coesão referencial e sequencial
+- [PT06-01-02](lousas/PT/PT06-01-02.md) · Coerência
+- [PT06-02](lousas/PT/PT06-02.md) · Reescrita: equivalência, transformação e reorganização
+- [PT06-02-01](lousas/PT/PT06-02-01.md) · Equivalência de estruturas
+- [PT06-02-02](lousas/PT/PT06-02-02.md) · Correção
+- [PT07](lousas/PT/PT07.md) · Raciocínio analítico e argumentação
+- [PT07-01](lousas/PT/PT07-01.md) · Argumentação e senso crítico
+- [PT07-01-01](lousas/PT/PT07-01-01.md) · Estrutura do argumento
+- [PT07-01-02](lousas/PT/PT07-01-02.md) · Comunicação eficiente
+- [PT07-02](lousas/PT/PT07-02.md) · Argumentos falaciosos e apelativos
+- [PT07-02-01](lousas/PT/PT07-02-01.md) · Falácias lógicas
+- [PT07-02-02](lousas/PT/PT07-02-02.md) · Apelos
+
+## Raciocínio Lógico-Matemático
+
+- [RL01](lousas/RL/RL01.md) · Estrutura lógica de relações arbitrárias
+- [RL01-01](lousas/RL/RL01-01.md) · Relações entre pessoas, lugares, objetos e eventos
+- [RL01-01-01](lousas/RL/RL01-01-01.md) · Tabelas de associação
+- [RL01-01-02](lousas/RL/RL01-01-02.md) · Ordenação e posições
+- [RL01-02](lousas/RL/RL01-02.md) · Verificação de condições da estrutura
+- [RL01-02-01](lousas/RL/RL01-02-01.md) · Condições necessárias e suficientes
+- [RL01-02-02](lousas/RL/RL01-02-02.md) · Consistência
+- [RL02](lousas/RL/RL02.md) · Raciocínio verbal, matemático e sequencial
+- [RL02-01](lousas/RL/RL02-01.md) · Raciocínio verbal e formação de conceitos
+- [RL02-01-01](lousas/RL/RL02-01-01.md) · Analogias e classificações
+- [RL02-01-02](lousas/RL/RL02-01-02.md) · Discriminação de elementos
+- [RL02-02](lousas/RL/RL02-02.md) · Raciocínio matemático e sequencial
+- [RL02-02-01](lousas/RL/RL02-02-01.md) · Sequências numéricas
+- [RL02-02-02](lousas/RL/RL02-02-02.md) · Sequências lógicas
+- [RL02-02-03](lousas/RL/RL02-02-03.md) · Múltiplos, MDC e MMC
+- [RL02-02-04](lousas/RL/RL02-02-04.md) · Frações e partes de um total
+- [RL02-02-05](lousas/RL/RL02-02-05.md) · Equações e sistemas do 1º grau
+- [RL02-02-06](lousas/RL/RL02-02-06.md) · Conjuntos e diagramas de Venn
+- [RL02-02-07](lousas/RL/RL02-02-07.md) · Áreas e unidades de medida
+- [RL02-03](lousas/RL/RL02-03.md) · Orientação espacial e temporal
+- [RL02-03-02](lousas/RL/RL02-03-02.md) · Orientação temporal
+- [RL03](lousas/RL/RL03.md) · Lógica proposicional e validade de argumentos
+- [RL03-01](lousas/RL/RL03-01.md) · Proposições, conectivos e tabelas-verdade
+- [RL03-01-01](lousas/RL/RL03-01-01.md) · Conectivos
+- [RL03-01-02](lousas/RL/RL03-01-02.md) · Equivalências e negações
+- [RL03-02](lousas/RL/RL03-02.md) · Argumentos válidos e conclusões
+- [RL03-02-01](lousas/RL/RL03-02-01.md) · Validade
+- [RL03-02-02](lousas/RL/RL03-02-02.md) · Silogismos e quantificadores
+- [RL04](lousas/RL/RL04.md) · Proporcionalidade e porcentagem
+- [RL04-01](lousas/RL/RL04-01.md) · Regra de três simples
+- [RL04-01-01](lousas/RL/RL04-01-01.md) · Grandezas diretamente proporcionais
+- [RL04-01-02](lousas/RL/RL04-01-02.md) · Grandezas inversamente proporcionais
+- [RL04-02](lousas/RL/RL04-02.md) · Porcentagem, acréscimos e descontos
+- [RL04-02-01](lousas/RL/RL04-02-01.md) · Cálculo de porcentagem
+- [RL04-02-02](lousas/RL/RL04-02-02.md) · Acréscimos e descontos
+
+## Sustentabilidade e Meio Ambiente
+
+- [SU01](lousas/SU/SU01.md) · Sustentabilidade e meio ambiente
+- [SU01-01](lousas/SU/SU01-01.md) · Desenvolvimento sustentável na Constituição Federal
+- [SU01-01-01](lousas/SU/SU01-01-01.md) · Meio ambiente equilibrado
+- [SU01-01-02](lousas/SU/SU01-01-02.md) · Ordem econômica e defesa do meio ambiente
+- [SU01-02](lousas/SU/SU01-02.md) · Objetivos de Desenvolvimento Sustentável (ONU)
+- [SU01-02-01](lousas/SU/SU01-02-01.md) · Os 17 ODS
+- [SU01-02-02](lousas/SU/SU01-02-02.md) · Localização dos ODS
+- [SU01-03](lousas/SU/SU01-03.md) · Contratações sustentáveis (Lei 14.133/2021)
+- [SU01-03-01](lousas/SU/SU01-03-01.md) · Princípio e objetivo
+- [SU01-03-02](lousas/SU/SU01-03-02.md) · Critérios de sustentabilidade
+- [SU01-04](lousas/SU/SU01-04.md) · Política Nacional sobre Mudança do Clima (Lei 12.187/2009)
+- [SU01-04-01](lousas/SU/SU01-04-01.md) · Objetivos e princípios
+- [SU01-04-02](lousas/SU/SU01-04-02.md) · Instrumentos
+- [SU01-05](lousas/SU/SU01-05.md) · Política do Poder Judiciário para o Clima e Meio Ambiente (Res. CNJ 433/2021)
+- [SU01-05-01](lousas/SU/SU01-05-01.md) · Diretrizes e objetivos
+- [SU01-05-02](lousas/SU/SU01-05-02.md) · Governança
+- [SU01-06](lousas/SU/SU01-06.md) · Política de Sustentabilidade da Justiça Federal (Res. CJF 709/2021)
+- [SU01-06-01](lousas/SU/SU01-06-01.md) · Diretrizes
+- [SU01-06-02](lousas/SU/SU01-06-02.md) · Instrumentos

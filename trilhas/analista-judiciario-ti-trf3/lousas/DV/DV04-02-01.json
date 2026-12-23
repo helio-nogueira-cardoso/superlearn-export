@@ -1,0 +1,432 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV04-02-01",
+ "titulo": "Caso: plano de testes para uma correção crítica",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Montar o raciocínio de um plano de testes para uma correção crítica em produção (hot fix) e organizá-lo como resposta discursiva avaliada pelos critérios do item 9.38 do edital.",
+ "escopo_coberto": "As fontes sustentam: finalidade do plano de teste; teste de manutenção e hot fix; análise de impacto; teste de confirmação e de regressão; critérios de entrada e saída; monitoramento e controle; limite da cobertura de instrução; definições de integração contínua (CI), entrega contínua, implantação contínua (CD) e pipeline; o que o trecho da Red Hat diz sobre DevOps (a sigla não é expandida); release canário com feature flag; critérios de correção do item 9.38 do edital. Não sustentam um modelo completo de plano nem o espelho de correção de uma questão específica.",
+ "sintese_para_caderno": "Plano de teste: descreve objetivos, recursos e processos de um projeto de teste e documenta meios e cronograma. Serve de comunicação com a equipe e ajuda a garantir que as atividades atendam aos critérios estabelecidos (syllabus Certified Tester Foundation Level, seção 5.1.1).\n\nCorreção crítica em produção (hot fix): testar o sucesso da alteração e as regressões em partes inalteradas. O escopo depende do grau de risco da mudança, do tamanho do sistema existente e do tamanho da mudança. Confusão de banca: confirmar a correção não dispensa a regressão.\n\nCritério de entrada: condição prévia para iniciar a atividade. Critério de saída: o que deve ser alcançado para declará-la concluída. Exceção: o esgotamento de tempo ou orçamento pode ser critério de saída válido se os stakeholders aceitarem o risco de operar sem mais testes. Quem decide: os stakeholders.\n\nProva discursiva (edital, item 9.38): avaliam-se conhecimento e capacidade teórico-prática, clareza, coerência, objetividade, organização do texto, análise e síntese, correção gramatical, raciocínio e fundamentação. Por isso a resposta deve justificar cada decisão de teste, não só listá-la.",
+ "explicacao_encadeada": "Uma correção crítica costuma chegar como alteração fora do calendário: a manutenção pode envolver versões planejadas e não planejadas (hot fixes). A urgência não elimina o papel do plano de teste, que é documentar meios e cronograma e servir de comunicação com a equipe. Inferência autoral, não afirmada no syllabus: sem o plano, a comunicação com a equipe fica sem referência comum.\n\nO escopo vem da análise de impacto. Ela mostra quais partes do software podem ser afetadas e permite otimizar a extensão da regressão. Isso importa porque, em produção, as partes que permanecem inalteradas são geralmente a maior parte do sistema. A regressão pode atingir o mesmo componente, outros componentes ou sistemas conectados, e inclui a correção já confirmada.\n\nDefinido o escopo, os critérios de entrada e de saída organizam a execução. Se os critérios de entrada não forem atendidos, a atividade tende a ser mais difícil, demorada, cara e arriscada. A saída combina medidas, como defeitos não resolvidos e casos com falha, e critérios de conclusão, como testes planejados executados. Durante a execução, o monitoramento coleta informações. O controle age sobre elas, por exemplo repriorizando os testes quando um risco se torna problema.\n\nSe a correção sai por pipeline automatizado, a confiança depende da automação. DevOps: as fontes não expandem a sigla; o trecho da Red Hat diz apenas que é uma metodologia cujo objetivo é promover a colaboração entre as equipes de desenvolvimento e operações, e que o pipeline de CI/CD é parte essencial dela. No pipeline de CI/CD, os estágios, da consolidação das mudanças no código à disponibilização de versões prontas para a produção, envolvem a automação de testes e da liberação do código. A integração contínua (CI) é a prática em que os desenvolvedores juntam com frequência suas alterações em um repositório central, seguida de criação e testes. A sigla CD aparece nas fontes para entrega contínua e para implantação contínua, conceitos relacionados e usados alternadamente às vezes. Contraste cobrado pela banca: a entrega contínua é a automação da liberação do código validado para um repositório, seguida da automação da compilação e dos testes de unidade e integração executada na CI, e a equipe de operações pode implantar em produção. Já a implantação contínua (CD, Continuous Deployment) é a liberação automática do repositório à produção, sem interferência manual antes da produção, e por isso depende de testes automatizados bem desenvolvidos.\n\nPara reduzir o dano de um defeito que os testes não detectaram, a liberação pode ser gradual. Um feature flag é um indicador no código, com estado ligado ou desligado, que habilita ou desabilita uma funcionalidade. No release canário, a funcionalidade guardada por feature flag vai primeiro a um grupo pequeno de usuários, e a base cresce gradativamente se a implantação der certo. Aplicar isso a um hot fix é extensão autoral do cenário, não afirmação do trecho, que trata de funcionalidade nova.",
+ "exemplo_resolvido": "Cenário autoral: um sistema de protocolo grava um prazo processual com um dia a menos por causa de uma regra de cálculo defeituosa. O gestor autoriza um hot fix em produção, fora da versão planejada.\n\nPasso 1, análise de impacto: antes de alterar, a equipe lista o que consome o prazo (alertas, relatórios, integrações). Esse levantamento mostra quais partes podem ser afetadas e define a extensão da regressão. O escopo do teste de manutenção depende do grau de risco da mudança, do tamanho do sistema e do tamanho da mudança; neste caso o risco é alto, e isso é argumento para ampliar o escopo (inferência autoral, não afirmação do syllabus).\n\nPasso 2, critérios: a entrada exige ambiente e dados de teste disponíveis, porque os critérios de entrada definem as condições prévias da atividade. A saída exige testes planejados executados e número de defeitos não resolvidos dentro do limite que o cenário fixar (escolha autoral).\n\nPasso 3, execução: roda-se o teste de confirmação do cálculo corrigido e, em seguida, a regressão, cujos casos são fortes candidatos à automação. Se a regressão falhar, o controle repriorizará os testes. Consequência: se o prazo acabar com pendências, só se encerra se os stakeholders tiverem analisado e aceitado o risco de entrar em operação sem mais testes.\n\nResposta-modelo em tópicos, para depois escrever em prosa: (a) caracterizar o hot fix e o risco; (b) análise de impacto; (c) critérios de entrada e saída; (d) confirmação mais regressão automatizada; (e) liberação gradual por release canário (aplicação autoral ao hot fix); (f) aceitação do risco pelos stakeholders. Cada tópico deve trazer a justificativa, porque o edital avalia raciocínio e fundamentação.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que, confirmada a correção, o teste acabou. Contraexemplo: os testes de regressão confirmam que nenhuma consequência adversa foi causada por uma alteração, inclusive uma correção já confirmada. Se o cálculo de prazo estiver certo mas um alerta dependente dele quebrar, só a regressão revela o problema.\n\nErro correlato: tratar cobertura alta como prova de ausência de defeito. Com 100% das instruções cobertas, cada instrução executável rodou ao menos uma vez. Ainda assim, o teste pode não detectar defeitos que dependem de dados, como uma divisão por zero que só falha com denominador zero. A condição que muda a decisão é o tipo de defeito: se ele depende de dados ou de decisão, é preciso mais do que cobrir instruções.\n\nErro de prazo: tratar o fim do tempo como saída automática. O esgotamento do tempo ou do orçamento pode ser critério de saída válido, mas o syllabus condiciona a aceitabilidade desse encerramento à análise e aceitação do risco pelos stakeholders.",
+ "lacunas": [
+  "As fontes não trazem o espelho de correção nem os pontos técnicos esperados de uma questão específica; a resposta-modelo é autoral, montada a partir dos conceitos do syllabus.",
+  "O trecho do plano de teste (seção 5.1.1) está truncado: o conteúdo detalhado do documento não está sustentado.",
+  "A norma ISO/IEC 14764 é apenas citada no syllabus, sem expansão ou definição nos trechos; não é usada nesta lousa.",
+  "Estimativa de esforço, priorização de casos e gerenciamento de defeitos (objetivos 5.1.4, 5.1.5 e 5.5.1) aparecem só na lista de objetivos, sem desenvolvimento nos trechos.",
+  "Não há nos trechos regra de número de linhas da resposta discursiva; só os critérios do item 9.38.",
+  "Os trechos não expandem a sigla DevOps nem trazem o nome em inglês de CI e de entrega contínua; a lousa só usa o que as fontes dizem (DevOps como metodologia que promove a colaboração entre desenvolvimento e operações).",
+  "Questões de fixação no formato da banca não foram elaboradas nesta lousa, que se limita ao caso discursivo."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de testes de uma correção crítica",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Hot fix em produção\"] --> B[\"Análise de impacto\"]\nB --> C[\"Critérios de entrada\"]\nC --> D[\"Teste de confirmação\"]\nD --> E[\"Teste de regressão\"]\nE --> F{\"Critérios de saída atendidos?\"}\nF -->|\"Sim\"| G[\"Liberação\"]\nF -->|\"Não\"| H[\"Controle: repriorizar e reexecutar\"]\nH --> E\nF -->|\"Não, tempo ou orçamento esgotado\"| I[\"Stakeholders analisam e aceitam o risco\"]\nI --> J[\"Encerramento dos testes\"]",
+   "como_desenhar": "Desenhe caixas em coluna, de cima para baixo: hot fix, análise de impacto, critérios de entrada, confirmação e regressão. Depois faça um losango para os critérios de saída. O ramo \"Sim\" leva à liberação. O ramo \"Não\" tem duas saídas: o controle (repriorizar e reexecutar), que volta à regressão; e, se o tempo ou o orçamento se esgotou, a análise e aceitação do risco pelos stakeholders, que leva ao encerramento dos testes, sem voltar à regressão.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV04-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um plano de teste descreve os objetivos, os recursos e os processos de um projeto de teste.",
+   "alegacao_sustentada": "descreve objetivos, recursos e processos de um projeto de teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Documenta os meios e o cronograma para atingir os objetivos do teste;",
+   "alegacao_sustentada": "documenta meios e cronograma"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O teste das alterações em um sistema em\nprodução inclui a avaliação do sucesso da implementação da alteração e a verificação de possíveis regressões",
+   "alegacao_sustentada": "testar o sucesso da alteração e as regressões em partes inalteradas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O escopo dos testes de manutenção geralmente depende de:",
+   "alegacao_sustentada": "O escopo depende do grau de risco da mudança, do tamanho do sistema existente e do tamanho da mudança."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "Os critérios de saída definem o que deve ser alcançado para que uma atividade seja declarada concluída.",
+   "alegacao_sustentada": "Critério de saída: o que deve ser alcançado para declará-la concluída."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "stakeholders tiverem analisado e aceitado o risco de entrar em operação sem mais testes",
+   "alegacao_sustentada": "o esgotamento de tempo ou orçamento pode ser critério de saída válido se os stakeholders aceitarem o risco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "Prova discursiva (edital, item 9.38)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "organização do texto, a análise e a síntese dos fatos examinados, a correção gramatical, o raciocínio, a fundamentação, bem como",
+   "alegacao_sustentada": "organização do texto, análise e síntese, correção gramatical, raciocínio e fundamentação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "manutenção pode envolver versões/implantações planejadas e versões/implantações não planejadas (hot fixes)",
+   "alegacao_sustentada": "a manutenção pode envolver versões planejadas e não planejadas (hot fixes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Serve como um meio de comunicação com os membros da equipe",
+   "alegacao_sustentada": "servir de comunicação com a equipe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Documenta os meios e o cronograma para atingir os objetivos do teste;",
+   "alegacao_sustentada": "documentar meios e cronograma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A análise de impacto mostra quais partes do software podem ser afetadas.",
+   "alegacao_sustentada": "Ela mostra quais partes do software podem ser afetadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "em partes do sistema que permanecem inalteradas (que geralmente é a sua maior parte).",
+   "alegacao_sustentada": "as partes que permanecem inalteradas são geralmente a maior parte do sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "Se os\ncritérios de entrada não forem atendidos, é provável que a atividade seja mais difícil, demorada, cara e arriscada.",
+   "alegacao_sustentada": "Se os critérios de entrada não forem atendidos, a atividade tende a ser mais difícil, demorada, cara e arriscada."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 48 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Repriorizar os testes quando um risco identificado se torna um problema;",
+   "alegacao_sustentada": "repriorizando os testes quando um risco se torna problema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O pipeline de CI/CD é uma parte essencial da metodologia de DevOps, cujo objetivo é promover a colaboração entre as equipes de desenvolvimento e operações.",
+   "alegacao_sustentada": "uma metodologia cujo objetivo é promover a colaboração entre as equipes de desenvolvimento e operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Na entrega contínua, todos os estágios (da consolidação das mudanças no código à disponibilização de versões prontas para a produção) envolvem a automação de […]",
+   "alegacao_sustentada": "os estágios, da consolidação das mudanças no código à disponibilização de versões prontas para a produção, envolvem a automação de testes e da liberação do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Para explicar o conceito de Integração Contínua (CI), iniciamos com uma subseção de motivação.",
+   "alegacao_sustentada": "A integração contínua (CI)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "é a prática em que os desenvolvedores juntam com frequência suas alterações em um repositório central",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "A sigla CD aparece nas fontes para entrega contínua e para implantação contínua"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Entrega contínua se refere à automação da liberação do código validado para um repositório, seguida da automação da compilação e dos testes de unidade e […]",
+   "alegacao_sustentada": "a entrega contínua é a automação da liberação do código validado para um repositório, seguida da automação da compilação e dos testes de unidade e integração executada na CI",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar em produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "chamado de Deployment Contínuo (Continuous Deployment ou CD).",
+   "alegacao_sustentada": "a implantação contínua (CD, Continuous Deployment)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "é a liberação automática do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "sem interferência manual antes da produção, e por isso depende de testes automatizados bem desenvolvidos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Para facilitar a execução de releases canários e testes A/B, pode-se usar uma estrutura de dados para armazenar os flags e seu estado (ligado ou desligado).",
+   "alegacao_sustentada": "Um feature flag é um indicador no código, com estado ligado ou desligado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "você pode habilitar a nova página, fazendo o flag nova_pag receber true.",
+   "alegacao_sustentada": "habilita ou desabilita uma funcionalidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa modalidade de release, uma nova funcionalidade — guardada por um feature flag — é disponibilizada inicialmente para um grupo pequeno de usuários.",
+   "alegacao_sustentada": "No release canário, a funcionalidade guardada por feature flag vai primeiro a um grupo pequeno de usuários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, os prejuízos causados por eventuais bugs não detectados nos testes da nova funcionalidade serão minimizados.",
+   "alegacao_sustentada": "Para reduzir o dano de um defeito que os testes não detectaram"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "manutenção pode envolver versões/implantações planejadas e versões/implantações não planejadas (hot fixes)",
+   "alegacao_sustentada": "O gestor autoriza um hot fix em produção, fora da versão planejada."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A análise de impacto mostra quais partes do software podem ser afetadas.",
+   "alegacao_sustentada": "Esse levantamento mostra quais partes podem ser afetadas e define a extensão da regressão."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O escopo dos testes de manutenção geralmente depende de:",
+   "alegacao_sustentada": "O escopo do teste de manutenção depende do grau de risco da mudança, do tamanho do sistema e do tamanho da mudança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "Os critérios de entrada típicos incluem: disponibilidade de recursos (p. ex., pessoas, ferramentas, ambientes,",
+   "alegacao_sustentada": "a entrada exige ambiente e dados de teste disponíveis"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "Os critérios de entrada definem as condições prévias para a realização de uma determinada atividade.",
+   "alegacao_sustentada": "os critérios de entrada definem as condições prévias da atividade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "ex., testes planejados foram executados, testes estáticos foram realizados, todos os defeitos encontrados foram",
+   "alegacao_sustentada": "A saída exige testes planejados executados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "defeitos não resolvidos, densidade de defeitos, número de casos de teste com falha) e critérios de conclusão (p.",
+   "alegacao_sustentada": "número de defeitos não resolvidos dentro do limite que o cenário fixar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "regressão aumentará a cada iteração ou versão, portanto, os testes de regressão são fortes candidatos à",
+   "alegacao_sustentada": "a regressão, cujos casos são fortes candidatos à automação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 48 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Repriorizar os testes quando um risco identificado se torna um problema;",
+   "alegacao_sustentada": "o controle repriorizará os testes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "stakeholders tiverem analisado e aceitado o risco de entrar em operação sem mais testes",
+   "alegacao_sustentada": "só se encerra se os stakeholders tiverem analisado e aceitado o risco de entrar em operação sem mais testes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "organização do texto, a análise e a síntese dos fatos examinados, a correção gramatical, o raciocínio, a fundamentação, bem como",
+   "alegacao_sustentada": "o edital avalia raciocínio e fundamentação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa modalidade de release, uma nova funcionalidade — guardada por um feature flag — é disponibilizada inicialmente para um grupo pequeno de usuários.",
+   "alegacao_sustentada": "liberação gradual por release canário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "confirmam que nenhuma consequência adversa foi causada por uma alteração, inclusive",
+   "alegacao_sustentada": "os testes de regressão confirmam que nenhuma consequência adversa foi causada por uma alteração, inclusive uma correção já confirmada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando a cobertura de 100% das instruções é alcançada, está garantido que todas as instruções executáveis no",
+   "alegacao_sustentada": "cada instrução executável rodou ao menos uma vez"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "não detectar defeitos que dependem de dados (p. ex., uma divisão por zero que só falha quando um denominador",
+   "alegacao_sustentada": "o teste pode não detectar defeitos que dependem de dados, como uma divisão por zero que só falha com denominador zero"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "O esgotamento do tempo ou do orçamento também pode ser visto como um critério de saída válido.",
+   "alegacao_sustentada": "O esgotamento do tempo ou do orçamento pode ser critério de saída válido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 2100–4455. Numeração impressa não presumida.",
+   "evidencia_literal": "stakeholders tiverem analisado e aceitado o risco de entrar em operação sem mais testes",
+   "alegacao_sustentada": "o syllabus condiciona a aceitabilidade desse encerramento à análise e aceitação do risco pelos stakeholders"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

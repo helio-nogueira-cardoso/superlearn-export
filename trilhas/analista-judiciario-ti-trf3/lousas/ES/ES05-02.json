@@ -1,0 +1,338 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES05-02",
+ "titulo": "Diagrama de classes",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir composição, herança de classes e herança de interfaces no diagrama de classes, decidir entre herança e composição e saber o que as fontes sustentam sobre a UML (Unified Modeling Language).",
+ "escopo_coberto": "As fontes sustentam: a finalidade dos diagramas de classes e objetos no SWEBOK; a definição de composição (classe A possui atributo do tipo B); as duas formas de herança; o princípio \"Prefira Composição a Herança\"; a preferência por interfaces; e, na UML, os atributos aggregation e isComposite de uma Property. Não sustentam: a notação gráfica (losangos, setas, multiplicidade, visibilidade), a definição de associação simples e de agregação, a afirmação expressa de que o diagrama de classes pertence à UML, nem a modelagem gráfica de atributos e métodos.",
+ "sintese_para_caderno": "Diagrama de classes: o SWEBOK (Guide to the Software Engineering Body of Knowledge, conforme o título da fonte) lista class and object diagrams entre as notações de projeto; eles servem para representar um conjunto de classes (e objetos) e seus inter-relacionamentos. A especificação da UML define a Unified Modeling Language (UML), revisão 2 (fonte consultada na versão 2.5.1). Os trechos não afirmam expressamente que o diagrama de classes pertence à UML, e não descrevem a notação gráfica.\n\nComposição (livro-texto). Definição: existe composição entre A e B quando a classe A possui um atributo do tipo B. Por que se prefere: composição é reúso caixa-preta e herança é caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base. Confusão: herança (extends) é outro mecanismo, de reúso caixa-branca.\n\nHerança tem duas formas: herança de classes (class A extends B), que envolve reúso de código, e herança de interfaces (interface I extends J), que não envolve reúso de código e não suscita preocupações. Por quê: a crítica do livro recai sobre a herança de classes.\n\nRegra de projeto: havendo duas soluções, uma por herança e outra por composição, a composição normalmente é a melhor; o princípio não proíbe herança. Por quê: herança cria forte acoplamento entre subclasse e superclasse, e mudança na classe pai pode forçar modificações nas subclasses. Atenção ao advérbio \"normalmente\".\n\nClientes devem depender de interfaces, não de classes concretas. Por quê: abstrações (interfaces) são mais estáveis do que implementações concretas. Confusão: herança de interfaces (extends entre interfaces) × classe que implementa uma interface (implements).\n\nNa UML, uma Property que é atributo pode ser ponta de associação. O atributo aggregation (AggregationKind, padrão none) especifica o tipo de agregação aplicável à Property; os valores possíveis não constam nos trechos. Já isComposite verdadeiro indica que o objeto que contém o atributo é um contêiner do valor. Confusão: a \"composição\" do livro (atributo do tipo B) não é apresentada nas fontes como equivalente a isComposite da UML.",
+ "explicacao_encadeada": "O SWEBOK diz que diagramas de classes e objetos servem para representar um conjunto de classes (e objetos) e seus inter-relacionamentos. Na UML, uma Property ligada a um Classifier (que não seja associação) representa um atributo e também pode representar uma ponta de associação. As fontes não ligam explicitamente a composição do livro a esse mecanismo.\n\nO livro usa o exemplo de Stack para decidir entre herança e composição. Fazer Stack estender ArrayList é desaconselhado porque, conceitualmente, uma pilha não é um ArrayList, e a subclasse herdaria get e set, que não fazem parte da especificação de pilhas. Herança define uma relação é-um entre classe base e subclasses; só faz sentido modelá-la quando essa relação é verdadeira.\n\nHá ainda duas razões de acoplamento. Herança expõe às subclasses detalhes de implementação da classe pai, o que leva a dizer que viola o encapsulamento. Além disso, a relação por herança é estática: Stack ficaria acoplada a ArrayList sem poder mudar a decisão em tempo de execução. Na composição, a estrutura entra por parâmetro do construtor e a pilha pode usar ArrayList ou Vector.\n\nEsse ganho depende de declarar o atributo com o tipo da interface (List) e não da classe concreta: no livro, o tipo do atributo elementos de Stack passou a ser um List, o que é uso do Princípio de Inversão de Dependências (ou Prefira Interfaces a Classes). Herança de interfaces também aparece no projeto: FuncionarioCLT e FuncionarioPublico estendem a interface genérica Funcionario, e o Princípio de Segregação de Interfaces busca evitar que clientes dependam de interfaces com métodos que eles não vão usar.\n\nLimite do que se pode afirmar: as fontes não definem associação simples nem agregação e não trazem a notação gráfica. Do lado da UML, só sustentam que isComposite verdadeiro significa que o objeto que contém o atributo é contêiner do valor contido. Qualquer distinção gráfica entre agregação e composição fica como lacuna.",
+ "exemplo_resolvido": "Situação autoral: um sistema de protocolo precisa de uma classe FilaDeProtocolo que guarde processos por ordem de chegada. A primeira ideia é declarar que FilaDeProtocolo estende ArrayList, para reaproveitar o armazenamento. O raciocínio é o mesmo que o livro aplica a Stack: conceitualmente, um Stack não é um ArrayList; por analogia autoral, uma fila também não seria uma lista, e sim uma estrutura que pode usar uma lista internamente.\n\nPasso 2: a herança faria a fila herdar métodos de acesso por posição. O livro aponta, para a pilha, que a subclasse herdaria get e set, que não fazem parte da especificação de pilhas; por analogia ao caso de Stack (analogia autoral, sem trecho próprio), métodos de acesso por posição também não fazem parte da especificação de uma fila.\n\nPasso 3: adota-se composição. A classe recebe o armazenamento por um atributo do tipo List, inicializado pelo construtor, no mesmo molde do livro: class Stack { private List elementos; Stack(List elementos) { this.elementos = elementos; } ... }. FilaDeProtocolo segue o molde e expõe apenas os métodos de fila, como enfileira e desenfileira (nomes autorais), que são implementados delegando a elementos; os métodos de acesso por posição não aparecem na sua interface pública. Assim a fila pode ser criada com ArrayList em uma situação e com LinkedList em outra, sem alterar a classe.\n\nPasso 4, consequência no diagrama: o esboço mostra FilaDeProtocolo ligada ao tipo List pelo atributo elementos; ArrayList e LinkedList aparecem como implementações da interface List. Ao depender de List, a fila fica imune a mudanças na implementação dessa interface (o livro diz que trocar C1 por C2 não tem impacto no cliente). As linhas do esboço são apenas ligações rotuladas, não associação UML; a notação exata não consta nas fontes e deve ser conferida no material de UML.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que \"herança é proibida\" ou que toda herança é problemática. O livro afirma que o princípio não proíbe herança e usa \"normalmente\", e que a herança de interfaces é mais simples e não suscita preocupações. Contraexemplo: o mesmo livro diz que alguns casos de uso de herança ainda são justificados, pois o emprego de herança hoje é mais restrito e raro, mas não eliminado.\n\nCondição que muda a decisão: se a relação é-um é verdadeira e há comportamentos comuns a implementar uma única vez na classe base, a herança de classes pode ser adequada. Se a subclasse herdaria métodos que não fazem parte da especificação (caso de Stack com get e set) ou se for preciso trocar a estrutura em tempo de execução, prefere-se composição.\n\nOutro erro: tratar a \"composição\" do livro (A possui atributo do tipo B) como se fosse automaticamente a composição da UML. Na UML, isComposite é um valor derivado, com padrão false; se for true, o objeto que contém o atributo é contêiner do valor. As fontes não dizem que isso equivale à composição do livro. Para a composição do livro, basta existir atributo do tipo B.",
+ "lacunas": [
+  "As fontes não definem associação simples nem agregação; só mostram o atributo aggregation (AggregationKind, padrão none) da Property da UML, sem explicar seus valores.",
+  "Não há trecho com a notação gráfica do diagrama de classes (losango, setas, multiplicidade, visibilidade, representação de atributos e métodos).",
+  "Não há trecho sobre a diferença semântica entre agregação e composição na UML além do atributo isComposite.",
+  "Os trechos não afirmam expressamente que o diagrama de classes pertence à UML: o SWEBOK cita class and object diagrams sem mencionar a UML, e o trecho da especificação traz apenas que ela define a Unified Modeling Language (UML), revisão 2.",
+  "A sigla OMG, que mantém a especificação da UML, não é expandida em nenhum trecho fornecido; por isso não é usada na lousa.",
+  "Dependência, realização (implements) e generalização como relações UML nomeadas não são definidas nos trechos; o uso de extends e implements vem apenas dos exemplos de código."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fila com composição e interface List (esboço autoral)",
+   "tipo": "mermaid",
+   "mermaid": "classDiagram\nclass List\nclass FilaDeProtocolo\nFilaDeProtocolo -- List : ligacao rotulada - atributo elementos\nArrayList -- List : ligacao rotulada - implementa\nLinkedList -- List : ligacao rotulada - implementa",
+   "como_desenhar": "Esboço autoral: as linhas são apenas ligações rotuladas, não associação UML nem outra relação UML definida nas fontes. Desenhe quatro caixas: FilaDeProtocolo, List (a interface), ArrayList e LinkedList. Ligue FilaDeProtocolo a List com uma linha rotulada 'atributo elementos'. Ligue ArrayList e LinkedList a List com linhas rotuladas 'implementa'. A notação de setas e o estereótipo de interface não constam nas fontes; confirmar no material de UML.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES05",
+  "filhos": [
+   "ES05-02-01",
+   "ES05-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Class and object diagrams: used to represent a set of classes (and objects) and their",
+   "alegacao_sustentada": "servem para representar um conjunto de classes (e objetos) e seus inter-relacionamentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 43 na extração do PDF; caracteres 10–91. Passagem que expande a sigla UML.",
+   "evidencia_literal": "This specification defines the Unified Modeling Language (UML), revision 2.",
+   "alegacao_sustentada": "A especificação da UML define a Unified Modeling Language (UML), revisão 2"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base. Por outro […]",
+   "alegacao_sustentada": "composição é reúso caixa-preta e herança é caixa-branca",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B.",
+   "alegacao_sustentada": "quando a classe A possui um atributo do tipo B"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código. Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "herança de interfaces (interface I extends J), que não envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de classes (exemplo: class A extends B), que é aquela que envolve reúso de código.",
+   "alegacao_sustentada": "herança de classes (class A extends B), que envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança. Mas ele recomenda: se existirem duas soluções de projeto, uma baseada em herança e outra em composição, a […]",
+   "alegacao_sustentada": "o princípio não proíbe herança",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "A implementação das subclasses se torna tão acoplada à implementação da classe pai que qualquer mudança nessas últimas pode forçar modificações nas subclasses.",
+   "alegacao_sustentada": "mudança na classe pai pode forçar modificações nas subclasses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ideia é então trocar (ou inverter) as dependências: em vez de depender de classes concretas, clientes devem depender de interfaces.",
+   "alegacao_sustentada": "Clientes devem depender de interfaces, não de classes concretas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "pois abstrações (isto é, interfaces) são mais estáveis do que implementações concretas (isto é, classes).",
+   "alegacao_sustentada": "abstrações (interfaces) são mais estáveis do que implementações concretas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "represents an attribute and might also represent an association end.",
+   "alegacao_sustentada": "uma Property que é atributo pode ser ponta de associação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Specifies the kind of aggregation that applies to the Property.",
+   "alegacao_sustentada": "especifica o tipo de agregação aplicável à Property"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If isComposite is true, the object containing the attribute is a container for the object or value contained in the\n         attribute.",
+   "alegacao_sustentada": "isComposite verdadeiro indica que o objeto que contém o atributo é um contêiner"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Class and object diagrams: used to represent a set of classes (and objects) and their",
+   "alegacao_sustentada": "servem para representar um conjunto de classes (e objetos) e seus inter-relacionamentos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "represents an attribute and might also represent an association end.",
+   "alegacao_sustentada": "uma Property ligada a um Classifier (que não seja associação) representa um atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "(2) quando se força uma solução via herança, a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "a subclasse herdaria get e set, que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança define uma relação é-um entre objetos de uma classe base e objetos de subclasses.",
+   "alegacao_sustentada": "Herança define uma relação é-um entre classe base e subclasses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança expõe para subclasses detalhes de implementação das classes pai. Logo, frequentemente diz-se que herança viola o encapsulamento das classes pai.",
+   "alegacao_sustentada": "Herança expõe às subclasses detalhes de implementação da classe pai"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma segunda vantagem de composição é que a relação entre as classes não é estática, como no caso de herança.",
+   "alegacao_sustentada": "a relação por herança é estática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "o tipo do atributo elementos de Stack passou a ser um List; ou seja, fizemos uso também do Princípio de Inversão de Dependências (ou Prefira Interfaces a […]",
+   "alegacao_sustentada": "o tipo do atributo elementos de Stack passou a ser um List",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma alternativa — que atende ao Princípio de Segregação de Interfaces — consiste em criar interfaces específicas (FuncionarioCLT e FuncionarioPublico) que […]",
+   "alegacao_sustentada": "FuncionarioCLT e FuncionarioPublico estendem a interface genérica Funcionario",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "evitar que clientes dependam de interfaces com métodos que eles não vão usar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If isComposite is true, the object containing the attribute is a container for the object or value contained in the\n         attribute.",
+   "alegacao_sustentada": "isComposite verdadeiro significa que o objeto que contém o atributo é contêiner do valor contido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "(1) um Stack, em termos conceituais, não é um ArrayList, mas sim uma estrutura que pode usar um ArrayList na sua implementação interna;",
+   "alegacao_sustentada": "conceitualmente, um Stack não é um ArrayList"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "a subclasse herdaria get e set, que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "class Stack { private List elementos; Stack(List elementos) { this.elementos = elementos; } ... }",
+   "alegacao_sustentada": "class Stack { private List elementos; Stack(List elementos) { this.elementos = elementos; } ... }"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "a interface List e algumas implementações concretas (classes) para ela, como ArrayList, LinkedList e Vector.",
+   "alegacao_sustentada": "ArrayList e LinkedList aparecem como implementações da interface List"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "O motivo é que quando um cliente se acopla a uma interface I ele fica imune a mudanças na implementação dessa interface.",
+   "alegacao_sustentada": "a fila fica imune a mudanças na implementação dessa interface"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança. Mas ele recomenda: se existirem duas soluções de projeto, uma baseada em herança e outra em composição, a […]",
+   "alegacao_sustentada": "o princípio não proíbe herança e usa \"normalmente\"",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Hoje, o emprego de herança é mais restrito e raro. No entanto, alguns casos de uso ainda são justificados.",
+   "alegacao_sustentada": "alguns casos de uso de herança ainda são justificados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "A vantagem é que comportamentos (isto é, métodos) comuns a essas classes podem ser implementados uma única vez, na classe base.",
+   "alegacao_sustentada": "há comportamentos comuns a implementar uma única vez na classe base"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "ou se for preciso trocar a estrutura em tempo de execução, prefere-se composição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "This is a derived value, indicating whether the aggregation of the Property is composite or not.",
+   "alegacao_sustentada": "Na UML, isComposite é um valor derivado, com padrão false"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 191 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If isComposite is true, the object containing the attribute is a container for the object or value contained in the\n         attribute.",
+   "alegacao_sustentada": "se for true, o objeto que contém o atributo é contêiner do valor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Só para deixar claro, existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B.",
+   "alegacao_sustentada": "Para a composição do livro, basta existir atributo do tipo B"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

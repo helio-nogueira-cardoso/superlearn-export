@@ -1,0 +1,423 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-03",
+ "titulo": "Funções de agregação e de janela",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Usar GROUP BY, HAVING e funções de janela (OVER, PARTITION BY, ORDER BY), escolhendo a cláusula certa pela ordem lógica em que cada uma é avaliada.",
+ "escopo_coberto": "Coberto: GROUP BY, HAVING, agregados, GROUPING SETS, ROLLUP e CUBE, FILTER e funções de janela (OVER, PARTITION BY, ORDER BY, frame padrão, WINDOW, ordem de avaliação), em Linguagem de Consulta Estruturada (SQL), a linguagem de consulta que o edital 01/2026 cobra como \"Linguagem de Consulta Estruturada (SQL ANSI)\". As fontes são a documentação do PostgreSQL (itens 7.2.3 a 7.2.5 e tutorial 3.5), a apostila de Takai, Italiano e Ferreira sobre funções agregadas e o item do edital 01/2026. Não coberto: comportamento do outro sistema gerenciador de banco de dados que o edital cita, funções de janela além de avg, sum e row_number, frames explícitos e questões de fixação.",
+ "sintese_para_caderno": "Agregação: a função de agregação (sum, avg, count, min, max) calcula um único valor sobre o grupo inteiro. Por isso, em consulta agrupada, coluna fora do GROUP BY só aparece dentro de expressão agregada; em SELECT * ... GROUP BY x não há valor único de y por grupo.\n\nWHERE × HAVING: WHERE filtra linhas antes de formar grupos; HAVING filtra grupos depois de calculadas as agregações. Razão: um agregado não pode decidir quais linhas entram nele mesmo, então WHERE não aceita agregado. Condição sem agregado rende mais no WHERE, que evita agrupar linhas descartadas.\n\nExceção: sem GROUP BY, havendo agregado (ou HAVING), o agrupamento ainda ocorre e sai uma única linha de grupo, que o HAVING pode eliminar, deixando zero linhas.\n\nGROUPING SETS, ROLLUP e CUBE: GROUPING SETS agrega separadamente cada conjunto listado, e o conjunto vazio () dá o total geral. ROLLUP (e1, e2, e3) gera a lista e todos os prefixos, útil em hierarquias como departamento, divisão e total da empresa. CUBE gera todos os subconjuntos (conjunto das partes). Confusão clássica: prefixos (ROLLUP) × todas as combinações (CUBE).\n\nArmadilha do NULL: no grupo em que a coluna não participa, ela é substituída por NULL; se a coluna já tiver NULL nos dados, os dois ficam indistinguíveis.\n\nFunção de janela: calcula sobre linhas relacionadas à linha atual sem colapsá-las em uma só, e as linhas mantêm identidade própria. A cláusula OVER logo após o nome e os argumentos a distingue de função comum ou de agregado sem janela.\n\nOrdem lógica: a janela é avaliada depois de WHERE, GROUP BY e HAVING e só pode aparecer no SELECT e no ORDER BY; é proibida em WHERE, GROUP BY e HAVING. Para filtrar pelo resultado da janela, usa-se subselect.\n\nPartição e frame: PARTITION BY divide as linhas em partições que compartilham os mesmos valores da expressão; para cada linha, o window frame é o conjunto de linhas da sua partição sobre o qual algumas funções de janela atuam. Além disso, sem PARTITION BY há uma só partição com todas as linhas. Sem ORDER BY, o frame é toda a partição; com ORDER BY, vai do início da partição até a linha atual mais os empates. Por isso sum(salary) OVER () repete o total e sum(salary) OVER (ORDER BY salary) acumula.",
+ "explicacao_encadeada": "O edital 01/2026 lista, em Banco de Dados e Engenharia de Dados, consultas avançadas com junções (JOINs), subconsultas, funções de agregação e de janela, e o conteúdo programático especifica GROUP BY e HAVING e funções de janela. O PostgreSQL organiza o assunto como um pipeline: WHERE, GROUP BY e HAVING são transformações sucessivas sobre a tabela derivada da cláusula FROM, e a tabela virtual resultante alimenta a lista do SELECT. Entender essa ordem é a chave para decidir onde cada condição cabe.\n\nNo agrupamento, linhas com os mesmos valores nas colunas listadas viram uma linha de grupo, e a ordem das colunas não importa. Sem expressão agregada, o GROUP BY apenas devolve os valores distintos da coluna, efeito que o DISTINCT também produz. Se product_id é chave primária, basta agrupar por ele, pois nome e preço dependem funcionalmente dele e não há ambiguidade. No SQL estrito só se agrupa por colunas da tabela de origem; o PostgreSQL estende isso às colunas da lista do SELECT e a expressões, que não podem conter agregados nem funções de janela.\n\nO HAVING age como um WHERE sobre grupos: suas expressões citam colunas agrupadas ou expressões não agrupadas, que necessariamente envolvem agregado. Já o FILTER é opção por agregado: remove linhas só da entrada da função a que está ligado. No tutorial, count(*) FILTER (WHERE temp_lo < 45) conta uma linha em San Francisco, mas o max continua vendo todas e encontra 46.\n\nAs funções de janela entram depois. Se a consulta usa agregados, GROUP BY ou HAVING, as linhas vistas pela janela são as linhas de grupo, não as da tabela original; por isso é válido pôr um agregado nos argumentos de uma função de janela, mas não o contrário. Com OVER (PARTITION BY ...), o avg do tutorial compara cada salário com a média do departamento sem reduzir o número de linhas de saída.\n\nDuas ressalvas. Primeira: funções com PARTITION BY e ORDER BY equivalentes veem a mesma ordenação, mas não há garantia de avaliação entre especificações diferentes. Segunda: no row_number, linhas empatadas são numeradas em ordem não especificada, e o tutorial inclui empno no ORDER BY de um exemplo. Para não repetir OVER, nomeia-se a janela em WINDOW e referencia-se em OVER.",
+ "exemplo_resolvido": "Situação: tabela pedidos(cliente, valor, data_pedido, id_pedido). Pergunta 1: quais clientes somaram mais de 5000 nos últimos 30 dias? Passo 1: o corte de data não precisa de agregado, então vai no WHERE e descarta linhas antes de agrupar. Passo 2: GROUP BY cliente forma uma linha por cliente. Passo 3: o limite sobre sum(valor) só existe depois de agrupar, então vai no HAVING. Consequência: o WHERE reduz o trabalho de agrupamento e o HAVING devolve só os grupos acima do limite.\n\nPergunta 2: quais os dois maiores pedidos de cada cliente, mantendo uma linha por pedido? Passo 1: no subselect, row_number() OVER (PARTITION BY cliente ORDER BY valor DESC, id_pedido) AS pos numera os pedidos dentro de cada cliente. Passo 2: a consulta externa aplica WHERE pos < 3. Isso é necessário porque a janela só é calculada depois do WHERE, então o filtro precisa vir em outra camada. Incluir id_pedido no ORDER BY evita depender da ordem não especificada entre empates.\n\nConsequência: a primeira consulta devolve uma linha por cliente; a segunda mantém os pedidos individuais, com até duas linhas por cliente. Escrever a função de janela direto no WHERE não é permitido, pois ela roda depois dessa cláusula.",
+ "erro_comum_e_contraexemplo": "Erro: usar função de janela em WHERE, GROUP BY ou HAVING, ou usar agregado no WHERE. Contraexemplo: filtrar pelo resultado da janela exige uma consulta externa sobre o subselect, e filtrar por sum(valor) no mesmo nível da consulta exige o HAVING, porque o WHERE não aceita agregado. A condição que muda a decisão é o momento lógico em que o valor existe: antes ou depois do agrupamento e da janela.\n\nErro: achar que HAVING só serve com agregado ou que é sempre o lugar do filtro. Contraexemplo: HAVING sem agregado é permitido, mas raramente útil, pois a mesma condição pode ser aplicada de forma mais eficiente no WHERE. Se o filtro não depende de agregado, a decisão é WHERE.\n\nErro: supor que sum(salary) OVER (ORDER BY salary) devolve o total da partição. Contraexemplo: com sum(salary) OVER () sem ORDER BY, todas as linhas mostram 47100; com ORDER BY salary, o resultado é cumulativo e inclui os empates (o salário 4800 aparece duas vezes, com 25700). A condição que muda o resultado é a presença do ORDER BY no OVER.",
+ "lacunas": [
+  "As fontes não expandem a sigla SGBD, por isso ela não é usada nesta lousa como termo definido.",
+  "As fontes não expandem ANSI, TRF3 nem USP; por isso a lousa não usa TRF3 nem USP e cita ANSI apenas dentro do título literal do edital, sem defini-lo.",
+  "Não há trecho sobre o outro sistema gerenciador de banco de dados citado no edital; o comportamento dele em GROUP BY e janelas não é sustentado aqui.",
+  "O tutorial informa que há outras formas de definir o frame, mas não as cobre; frames explícitos, rank, lag e lead não são sustentados pelos trechos.",
+  "A função de identificação de agrupamento citada pelo PostgreSQL (Table 9.67) não aparece nos trechos.",
+  "Os trechos sobre esquema em estrela e sobre bancos não relacionais não tratam de GROUP BY nem de janelas e não foram usados.",
+  "O quadro de questões de fixação com cinco alternativas e a questão discursiva com resposta-modelo não cabem neste formato de saída; precisam ser produzidos à parte.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD03-03), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ordem lógica: agregação e janela",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"FROM\"] --> B[\"WHERE: filtra linhas\"]\n B --> C[\"GROUP BY: forma grupos\"]\n C --> D[\"HAVING: filtra grupos\"]\n D --> E[\"Janela: OVER\"]\n E --> F[\"SELECT e ORDER BY\"]\n E --> G[\"Subselect: filtra pelo resultado da janela\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas na ordem FROM, WHERE, GROUP BY, HAVING, janela (OVER) e SELECT/ORDER BY. Da caixa da janela, parta uma seta lateral para a caixa 'Subselect', que indica a camada externa onde se filtra pelo resultado da janela.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02",
+  "filhos": [
+   "BD02-03-01",
+   "BD02-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Here sum is an aggregate function that computes a single value over the entire group.",
+   "alegacao_sustentada": "calcula um único valor sobre o grupo inteiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, if a table is grouped, columns that are not listed in GROUP BY cannot be referenced except in aggregate expressions.",
+   "alegacao_sustentada": "coluna fora do GROUP BY só aparece dentro de expressão agregada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "WHERE selects input rows before groups and aggregates are computed (thus, it controls which rows go into the aggregate computation), whereas HAVING selects group rows after groups and aggregates are computed.",
+   "alegacao_sustentada": "WHERE filtra linhas antes de formar grupos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, the WHERE clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates.",
+   "alegacao_sustentada": "então WHERE não aceita agregado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "If a query contains aggregate function calls, but no GROUP BY clause, grouping still occurs: the result is a single group row (or perhaps no rows at all, if the single row is then eliminated by HAVING).",
+   "alegacao_sustentada": "sai uma única linha de grupo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list of expressions and all prefixes of the list including the empty list; thus it is equivalent to",
+   "alegacao_sustentada": "ROLLUP (e1, e2, e3) gera a lista e todos os prefixos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "This is commonly used for analysis over hierarchical data; e.g., total salary by department, division, and company-wide total.",
+   "alegacao_sustentada": "útil em hierarquias como departamento, divisão e total da empresa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "represents the given list and all of its possible subsets (i.e., the power set).",
+   "alegacao_sustentada": "CUBE gera todos os subconjuntos (conjunto das partes)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "References to the grouping columns or expressions are replaced by null values in result rows for grouping sets in which those columns do not appear.",
+   "alegacao_sustentada": "ela é substituída por NULL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "If any of the ungrouped columns contains NULL, it will be indistinguishable from the NULL used when that same column is grouped.",
+   "alegacao_sustentada": "os dois ficam indistinguíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "However, window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would. Instead, the rows retain their separate identities.",
+   "alegacao_sustentada": "sem colapsá-las em uma só"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A window function call always contains an OVER clause directly following the window function's name and argument(s).",
+   "alegacao_sustentada": "A cláusula OVER logo após o nome e os argumentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Window functions are permitted only in the SELECT list and the ORDER BY clause of the query. They are forbidden elsewhere, such as in GROUP BY , HAVING and WHERE clauses.",
+   "alegacao_sustentada": "só pode aparecer no SELECT e no ORDER BY"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "these functions are evaluated after any grouping, aggregation, and HAVING filtering is performed.",
+   "alegacao_sustentada": "a janela é avaliada depois de WHERE, GROUP BY e HAVING"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The PARTITION BY clause within OVER divides the rows into groups, or partitions, that share the same values of the PARTITION BY expression(s).",
+   "alegacao_sustentada": "PARTITION BY divide as linhas em partições que compartilham os mesmos valores da expressão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "for each row, there is a set of rows within its partition called its window frame . Some window functions act only on the rows of the window frame, rather than of the whole partition.",
+   "alegacao_sustentada": "o window frame é o conjunto de linhas da sua partição sobre o qual algumas funções de janela atuam"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "It is also possible to omit PARTITION BY , in which case there is a single partition containing all rows.",
+   "alegacao_sustentada": "sem PARTITION BY há uma só partição com todas as linhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Consultas avançadas: junções (JOINs), subconsultas, funções de agregação e de janela.",
+   "alegacao_sustentada": "funções de agregação e de janela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "agregação GROUP BY e HAVING e funções de janela.",
+   "alegacao_sustentada": "o conteúdo programático especifica GROUP BY e HAVING e funções de janela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The optional WHERE, GROUP BY, and HAVING clauses in the table expression specify a pipeline of successive transformations performed on the table derived in the FROM clause.",
+   "alegacao_sustentada": "WHERE, GROUP BY e HAVING são transformações sucessivas sobre a tabela derivada da cláusula FROM"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Grouping without aggregate expressions effectively calculates the set of distinct values in a column.",
+   "alegacao_sustentada": "Sem expressão agregada, o GROUP BY apenas devolve os valores distintos da coluna"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "In strict SQL, GROUP BY can only group by columns of the source table, but PostgreSQL extends this to also allow GROUP BY to group by columns in the select list.",
+   "alegacao_sustentada": "No SQL estrito só se agrupa por colunas da tabela de origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Grouping by value expressions instead of simple column names is also allowed (but GROUP BY expressions cannot contain aggregate functions or window functions).",
+   "alegacao_sustentada": "que não podem conter agregados nem funções de janela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "then it would be enough to group by product_id in the above example, since name and price would be functionally dependent on the product ID",
+   "alegacao_sustentada": "Se product_id é chave primária, basta agrupar por ele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Expressions in the HAVING clause can refer both to grouped expressions and to ungrouped expressions (which necessarily involve an aggregate function).",
+   "alegacao_sustentada": "que necessariamente envolvem agregado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "FILTER is much like WHERE , except that it removes rows only from the input of the particular aggregate function that it is attached to.",
+   "alegacao_sustentada": "remove linhas só da entrada da função a que está ligado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "Here, the count aggregate counts only rows with temp_lo below 45; but the max aggregate is still applied to all rows, so it still finds the reading of 46.",
+   "alegacao_sustentada": "o max continua vendo todas e encontra 46"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "That is, if the query uses any aggregates, GROUP BY, or HAVING, then the rows seen by the window functions are the group rows instead of the original table rows from FROM/WHERE.",
+   "alegacao_sustentada": "as linhas vistas pela janela são as linhas de grupo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "This means it is valid to include an aggregate function call in the arguments of a window function, but not vice versa.",
+   "alegacao_sustentada": "é válido pôr um agregado nos argumentos de uma função de janela, mas não o contrário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The first three output columns come directly from the table empsalary , and there is one output row for each row in the table.",
+   "alegacao_sustentada": "sem reduzir o número de linhas de saída"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "However, no guarantees are made about the evaluation of functions having different PARTITION BY or ORDER BY specifications.",
+   "alegacao_sustentada": "não há garantia de avaliação entre especificações diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "the row_number window function assigns sequential numbers to the rows within each partition, in the order defined by the ORDER BY clause (with tied rows numbered in an unspecified order).",
+   "alegacao_sustentada": "linhas empatadas são numeradas em ordem não especificada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "each windowing behavior can be named in a WINDOW clause and then referenced in OVER",
+   "alegacao_sustentada": "nomeia-se a janela em WINDOW e referencia-se em OVER"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "In the example above, the WHERE clause is selecting rows by a column that is not grouped (the expression is only true for sales during the last four weeks), while the HAVING clause restricts the output to groups with total gross sales over 5000.",
+   "alegacao_sustentada": "o limite sobre sum(valor) só existe depois de agrupar, então vai no HAVING"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "This is more efficient than adding the restriction to HAVING , because we avoid doing the grouping and aggregate calculations for all rows that fail the WHERE check.",
+   "alegacao_sustentada": "descarta linhas antes de agrupar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "The above query only shows the rows from the inner query having row_number less than 3 (that is, the first two rows for each department).",
+   "alegacao_sustentada": "o filtro precisa vir em outra camada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "the row_number window function assigns sequential numbers to the rows within each partition, in the order defined by the ORDER BY clause (with tied rows numbered in an unspecified order).",
+   "alegacao_sustentada": "evita depender da ordem não especificada entre empates"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "However, window functions do not cause rows to become grouped into a single output row like non-window aggregate calls would. Instead, the rows retain their separate identities.",
+   "alegacao_sustentada": "a segunda mantém os pedidos individuais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Window functions are permitted only in the SELECT list and the ORDER BY clause of the query. They are forbidden elsewhere, such as in GROUP BY , HAVING and WHERE clauses.",
+   "alegacao_sustentada": "Escrever a função de janela direto no WHERE não é permitido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "They are forbidden elsewhere, such as in GROUP BY , HAVING and WHERE clauses. This is because they logically execute after the processing of those clauses.",
+   "alegacao_sustentada": "A condição que muda a decisão é o momento lógico em que o valor existe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, the WHERE clause must not contain aggregate functions; it makes no sense to try to use an aggregate to determine which rows will be inputs to the aggregates.",
+   "alegacao_sustentada": "filtrar por sum(valor) no mesmo nível da consulta exige o HAVING, porque o WHERE não aceita agregado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 6300–8098. Numeração impressa não presumida.",
+   "evidencia_literal": "If there is a need to filter or group rows after the window calculations are performed, you can use a sub-select.",
+   "alegacao_sustentada": "filtrar pelo resultado da janela exige uma consulta externa sobre o subselect"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_agg",
+   "localizador": "Extração textual; caracteres 2100–4698. Numeração impressa não presumida.",
+   "evidencia_literal": "(Strictly speaking, you are allowed to write a HAVING clause that doesn't use aggregates, but it's seldom useful. The same condition could be used more efficiently at the WHERE stage.)",
+   "alegacao_sustentada": "HAVING sem agregado é permitido, mas raramente útil"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Above, since there is no ORDER BY in the OVER clause, the window frame is the same as the partition, which for lack of PARTITION BY is the whole table;",
+   "alegacao_sustentada": "com sum(salary) OVER () sem ORDER BY, todas as linhas mostram 47100"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G06:pg_window",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Here the sum is taken from the first (lowest) salary up through the current one, including any duplicates of the current one (notice the results for the duplicated salaries).",
+   "alegacao_sustentada": "A condição que muda o resultado é a presença do ORDER BY no OVER"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

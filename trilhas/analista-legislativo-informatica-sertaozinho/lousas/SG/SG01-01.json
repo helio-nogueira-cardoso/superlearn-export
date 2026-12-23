@@ -1,0 +1,303 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SG01-01",
+ "titulo": "Controle de acesso: autenticação, autorização, auditoria e RBAC",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir identificação, autenticação e autorização e reconhecer cada uma na prática, inclusive nas respostas HTTP 401 e 403. Aplicar o uso mínimo de privilégios de administrador, explicar como o RBAC organiza permissões por papéis e quais restrições de separação de funções ele prevê, e relacionar o registro de eventos (logs) com a detecção de acesso indevido.",
+ "escopo_coberto": "As fontes sustentam os seguintes pontos: definições de autenticação, autorização e não repúdio (Cartilha CERT.br); a conta de usuário como identificação e os três grupos de mecanismos de autenticação (Cartilha); os tipos de conta (administrador, padrão e convidado) e a herança de permissões pelos programas (Cartilha); o fluxo de autenticação HTTP, com 401/WWW-Authenticate, Authorization, 403 (descrito pela MDN no caso de proxy) e os limites do esquema Basic (MDN); proxies que fazem autenticação, autorização e registro (MDN); a taxonomia RBAC, com core, hierarquia e separação de funções estática e dinâmica (NISTIR 7316); e a geração de logs e a restrição da interface de administração (CERT.br). Os subtemas TI26-04, TI26-09, TI26-10 e TI26-12 ficam sem base ou só com base indireta.",
+ "sintese_para_caderno": "Identificação, autenticação e autorização são etapas distintas: a conta identifica quem alega ser alguém, a autenticação verifica se a alegação é verdadeira e a autorização determina quais ações a entidade pode executar.\n\nNo HTTP, a resposta 401 vem com o cabeçalho WWW-Authenticate e pede credenciais. A MDN descreve o 403 (Forbidden) no caso de um proxy que recebe credenciais válidas, mas inadequadas para o recurso; a lousa aplica a mesma leitura a servidores em geral, o que a fonte não diz de forma explícita. No caso de credenciais inadequadas, repetir o login não resolve.\n\nUse a conta padrão nas tarefas rotineiras e a de administrador apenas quando a padrão não bastar, pelo menor tempo possível, porque o programa executado herda as permissões de quem o executou.\n\nNo RBAC, as permissões sobre objetos são atribuídas a papéis, e os usuários recebem autorização para assumir esses papéis. A taxonomia tem quatro modelos: core, hierárquico, com restrição estática e com restrição dinâmica.\n\nAs aplicações devem gerar logs que permitam monitorar, detectar erros e identificar tentativas de ataque e de acesso indevido.",
+ "explicacao_encadeada": "O ponto de partida é a identificação. Segundo a Cartilha, a conta de usuário é de conhecimento geral. Por isso, apresentar um nome de usuário não prova nada; ele apenas diz quem o sujeito afirma ser. Essa fraqueza é a razão de existirem mecanismos de autenticação, agrupados naquilo que você é (biometria), naquilo que apenas você possui (token, cartão) e naquilo que apenas você sabe (senha). Sem essa verificação, qualquer decisão de acesso posterior se apoiaria numa alegação não comprovada.\n\nAutenticar não encerra o controle. A autorização é uma segunda decisão, que depende da primeira, mas não se confunde com ela: dado um sujeito já verificado, quais ações ele pode executar sobre qual recurso? Um detalhe da Cartilha mostra por que essa decisão importa: o programa executado herda as permissões da conta de quem o iniciou. Se essa conta for de administrador, o programa pode realizar qualquer operação. Portanto, conceder mais permissões do que a tarefa exige amplia o estrago de um erro ou de um código malicioso. É essa ideia que o subtema chama de menor privilégio.\n\nO HTTP torna essas duas decisões visíveis. O servidor responde 401 com WWW-Authenticate, e o cliente reenvia a solicitação com o cabeçalho Authorization. No esquema Basic, a credencial vai em base64, que é reversível; por isso ele só deve ser usado sobre TLS. Quando as credenciais são válidas, mas não dão direito ao recurso, a resposta é 403; a MDN descreve esse caso para um servidor proxy. Na configuração Apache mostrada pela MDN, as credenciais são conferidas contra um arquivo .htpasswd e a diretiva exibida exige apenas \"valid-user\". Isso trata da autenticação, mas ainda não diferencia quem pode fazer o quê.\n\nO RBAC resolve essa diferenciação em escala. Em vez de listar os acessos de cada usuário, ele associa permissões a papéis e autoriza os usuários a assumi-los. O modelo hierárquico acrescenta herança entre papéis, organizada como uma ordem parcial. A separação de funções (SOD) estática restringe a atribuição de papéis e vale o tempo todo. A dinâmica restringe a ativação de conjuntos de papéis numa mesma sessão.\n\nPor fim, decisões de acesso precisam deixar rastro. A orientação do CERT.br pede logs que facilitem a identificação de acesso indevido, e a Cartilha define não repúdio como evitar que uma entidade negue ter executado uma ação. Relacionar esse requisito aos registros é uma inferência desta lousa, não uma afirmação da fonte.",
+ "exemplo_resolvido": "Situação autoral (cenário criado pela lousa, não pela fonte): um sistema web interno de reembolso tem dois papéis, \"solicitante\" (cria pedidos) e \"aprovador\" (aprova pedidos). Seguindo o princípio do RBAC, as permissões (criar, aprovar) são associadas a papéis, e os usuários recebem autorização para assumi-los. A política decide que ninguém pode aprovar o próprio pedido. Ana tem o papel de solicitante.\n\nPasso 1: Ana acessa a página de aprovação sem estar logada. O servidor responde 401 com WWW-Authenticate, e o navegador pede a senha e reenvia a solicitação com Authorization. Se o esquema for Basic, a troca precisa ocorrer sobre TLS, porque o base64 pode ser revertido.\n\nPasso 2: Ana se autentica corretamente e tenta aprovar um pedido. A autenticação teve sucesso, mas o papel de solicitante não tem a permissão de aprovar. O sistema responde 403, por analogia ao caso de proxy descrito pela MDN. Pedir a senha de novo seria inútil, porque o problema não está na credencial.\n\nPasso 3: o gestor quer que Ana também aprove pedidos da equipe. Com SOD estática, a regra proíbe atribuir os dois papéis à mesma pessoa, e o pedido de atribuição é recusado. Com SOD dinâmica, Ana pode receber ambos os papéis, mas não pode ativá-los juntos na mesma sessão. Ainda seria preciso uma regra adicional, como impedir a aprovação de pedido próprio, que as fontes não detalham.\n\nConsequência: a tentativa negada no passo 2 deve ficar registrada no log. Assim, a equipe consegue distinguir um engano de navegação de uma tentativa repetida de acesso indevido.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que um usuário autenticado já está autorizado, ou ler o \"401 (Não autorizado)\" como uma recusa de permissão. Contraexemplo: no Apache, o .htpasswd lista vários usuários e a regra exibida exige só \"valid-user\". Se uma pasta devesse ser só do financeiro, qualquer outro usuário válido também entraria. A credencial correta não garante a permissão adequada.\n\nA condição que muda a decisão é esta: sem credenciais aceitas, o servidor responde 401 com WWW-Authenticate e pede autenticação. Credenciais válidas, mas inadequadas ao recurso, levam a 403 (a MDN descreve isso para proxies). Nesse caso, redigitar ou trocar a senha não resolve, porque o problema não está na credencial. O acesso só muda se a política decidir conceder a permissão ou o papel. Se a negação estiver correta, como no caso de Ana, ela deve ser mantida.\n\nSegundo erro: usar a conta de administrador no dia a dia por comodidade. Contraexemplo: ao abrir um anexo malicioso com essa conta, o código herda privilégios totais e passa a ter acesso irrestrito. A decisão muda apenas quando a conta padrão comprovadamente não tem privilégio suficiente para a operação, e mesmo assim pelo menor tempo possível.",
+ "lacunas": [
+  "TI26-03: as fontes não formalizam o modelo sujeito, objeto, ação e decisão; a lousa só o descreve de forma indireta.",
+  "TI26-04: não há trecho sobre negação por padrão (default deny) nem sobre o ponto de verificação de acesso.",
+  "TI26-07: falta detalhe sobre sessões e ativação de papéis no RBAC além da menção à SOD dinâmica.",
+  "TI26-09: nenhuma fonte trata do controle por atributos (ABAC) nem da sua combinação com o RBAC.",
+  "TI26-10: faltam fontes sobre o ciclo de vida do acesso (concessão, revisão, revogação, desligamento).",
+  "TI26-11/12: faltam conteúdos sobre o que registrar numa trilha de auditoria, a proteção da integridade dos logs e a interpretação de registros; a relação entre não repúdio e registros é inferência da lousa.",
+  "O trecho da MDN sobre o 403 descreve o caso de um servidor proxy; a generalização para servidores de recurso não está explícita na fonte.",
+  "O trecho da MDN afirma que o cliente envia credenciais em WWW-Authenticate, mas em seguida menciona o cabeçalho Authorization; a lousa segue o cabeçalho Authorization, conforme a seção de sintaxe.",
+  "O cenário do exemplo resolvido (papéis 'solicitante' e 'aprovador', reembolso, Ana) é autoral; as fontes sustentam apenas os princípios gerais aplicados.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI26), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "SG01",
+  "filhos": [
+   "SG01-01-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Autorização: determinar as ações que a entidade pode executar.",
+   "alegacao_sustentada": "a autorização determina quais ações a entidade pode executar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 75 na extração do PDF; caracteres 0–1740. Numeração impressa não presumida.",
+   "evidencia_literal": "corresponde à identificação única de um usuário em um computador ou serviço",
+   "alegacao_sustentada": "a conta identifica quem alega ser alguém"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor responde ao cliente com uma mensagem do tipo 401 (Não autorizado) e fornece informações de como autorizar com um cabeçalho de resposta WWW-Authenticate contendo ao menos uma solicitação.",
+   "alegacao_sustentada": "a resposta 401 vem com o cabeçalho WWW-Authenticate e pede credenciais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um servidor proxy recebe credenciais válidas, mas que não são adequadas para ter acesso a um determinado recurso, o servidor responderá com o código de status Forbidden 403.",
+   "alegacao_sustentada": "A MDN descreve o 403 (Forbidden) no caso de um proxy que recebe credenciais válidas, mas inadequadas para o recurso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 114 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A conta de administrador, portanto, deve ser usada apenas em situações nas quais uma conta\npadrão não tenha privilégios suficientes para realizar uma operação1 . E, sobretudo, pelo menor tempo\npossı́vel.",
+   "alegacao_sustentada": "a de administrador apenas quando a padrão não bastar, pelo menor tempo possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 114 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um programa é executado, ele herda as permissões da conta do usuário que o execu-\ntou e pode realizar operações e acessar arquivos de acordo com estas permissões.",
+   "alegacao_sustentada": "o programa executado herda as permissões de quem o executou"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "access authorizations on objects are specified for roles. Users are given authorization to adopt",
+   "alegacao_sustentada": "as permissões sobre objetos são atribuídas a papéis, e os usuários recebem autorização para assumir esses papéis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "The RBAC model taxonomy consists of four models – core RBAC, hierarchical RBAC, static\nconstrained RBAC, and dynamic constrained RBAC.",
+   "alegacao_sustentada": "A taxonomia tem quatro modelos: core, hierárquico, com restrição estática e com restrição dinâmica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "R56:certbr-ddos",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "assegurar que as aplicações gerem logs que facilitem o monitoramento, a detecção de erros e a identificação de tentativas de ataque e de acesso indevido",
+   "alegacao_sustentada": "As aplicações devem gerar logs que permitam monitorar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 75 na extração do PDF; caracteres 0–1740. Numeração impressa não presumida.",
+   "evidencia_literal": "A sua conta de usuário é de conhecimento geral e é o que permite a sua identificação.",
+   "alegacao_sustentada": "a conta de usuário é de conhecimento geral"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 75 na extração do PDF; caracteres 0–1740. Numeração impressa não presumida.",
+   "evidencia_literal": "aquilo que apenas você possui (como seu cartão de senhas bancárias e um token gerador de senhas)",
+   "alegacao_sustentada": "naquilo que apenas você possui (token, cartão)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 114 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um programa é executado, ele herda as permissões da conta do usuário que o execu-\ntou e pode realizar operações e acessar arquivos de acordo com estas permissões.",
+   "alegacao_sustentada": "o programa executado herda as permissões da conta de quem o iniciou"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Usualmente um cliente apresentará uma solicitação de senha ao usuário e, em seguida, emitirá uma solicitação incluindo o cabeçalho Authorization correto.",
+   "alegacao_sustentada": "O servidor responde 401 com WWW-Authenticate, e o cliente reenvia a solicitação com o cabeçalho Authorization"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Como o ID e senha do usuário são transmitidos através da rede como texto claro (é codificado em base64, mas base64 é uma codificação reversível), o esquema básico de autenticação não é seguro.",
+   "alegacao_sustentada": "No esquema Basic, a credencial vai em base64, que é reversível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um servidor proxy recebe credenciais válidas, mas que não são adequadas para ter acesso a um determinado recurso, o servidor responderá com o código de status Forbidden 403.",
+   "alegacao_sustentada": "a MDN descreve esse caso para um servidor proxy"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "concept of a role hierarchy, defined as a partial ordering on roles, using an inheritance relation.",
+   "alegacao_sustentada": "O modelo hierárquico acrescenta herança entre papéis, organizada como uma ordem parcial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "are, respectively, separation of duty rules that apply at all times, or on a session-by-session basis.",
+   "alegacao_sustentada": "A dinâmica restringe a ativação de conjuntos de papéis numa mesma sessão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R56:certbr-ddos",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "assegurar que as aplicações gerem logs que facilitem o monitoramento, a detecção de erros e a identificação de tentativas de ataque e de acesso indevido",
+   "alegacao_sustentada": "A orientação do CERT.br pede logs que facilitem a identificação de acesso indevido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Não repúdio: evitar que uma entidade possa negar que foi ela quem executou uma ação.",
+   "alegacao_sustentada": "define não repúdio como evitar que uma entidade negue ter executado uma ação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "access authorizations on objects are specified for roles. Users are given authorization to adopt",
+   "alegacao_sustentada": "as permissões (criar, aprovar) são associadas a papéis, e os usuários recebem autorização para assumi-los"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor responde ao cliente com uma mensagem do tipo 401 (Não autorizado) e fornece informações de como autorizar com um cabeçalho de resposta WWW-Authenticate contendo ao menos uma solicitação.",
+   "alegacao_sustentada": "O servidor responde 401 com WWW-Authenticate"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Como o ID e senha do usuário são transmitidos através da rede como texto claro (é codificado em base64, mas base64 é uma codificação reversível), o esquema básico de autenticação não é seguro.",
+   "alegacao_sustentada": "a troca precisa ocorrer sobre TLS, porque o base64 pode ser revertido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um servidor proxy recebe credenciais válidas, mas que não são adequadas para ter acesso a um determinado recurso, o servidor responderá com o código de status Forbidden 403.",
+   "alegacao_sustentada": "O sistema responde 403, por analogia ao caso de proxy descrito pela MDN"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "Statically constrained RBAC adds constraint relations imposed on role assignment relations.",
+   "alegacao_sustentada": "Com SOD estática, a regra proíbe atribuir os dois papéis à mesma pessoa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R53:nistir-7316",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–3292. Numeração impressa não presumida.",
+   "evidencia_literal": "Dynamic constrained RBAC imposes constraints on the activation of sets of roles that may be",
+   "alegacao_sustentada": "mas não pode ativá-los juntos na mesma sessão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R56:certbr-ddos",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "assegurar que as aplicações gerem logs que facilitem o monitoramento, a detecção de erros e a identificação de tentativas de ataque e de acesso indevido",
+   "alegacao_sustentada": "a tentativa negada no passo 2 deve ficar registrada no log"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "AuthUserFile /path/to/.htpasswd\nRequire valid-user",
+   "alegacao_sustentada": "no Apache, o .htpasswd lista vários usuários e a regra exibida exige só \"valid-user\""
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O arquivo .htaccess referencia um arquivo .htpasswd em que cada linha contém um nome de usuário e senha separados por dois pontos",
+   "alegacao_sustentada": "o .htpasswd lista vários usuários"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor responde ao cliente com uma mensagem do tipo 401 (Não autorizado) e fornece informações de como autorizar com um cabeçalho de resposta WWW-Authenticate contendo ao menos uma solicitação.",
+   "alegacao_sustentada": "sem credenciais aceitas, o servidor responde 401 com WWW-Authenticate e pede autenticação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um servidor proxy recebe credenciais válidas, mas que não são adequadas para ter acesso a um determinado recurso, o servidor responderá com o código de status Forbidden 403.",
+   "alegacao_sustentada": "Credenciais válidas, mas inadequadas ao recurso, levam a 403"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R51:mdn-http-authentication",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao contrário de 401 Unauthorized ou 407 Proxy Authentication Required, a autenticação é impossível para este usuário.",
+   "alegacao_sustentada": "redigitar ou trocar a senha não resolve, porque o problema não está na credencial"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 114 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Muitas pessoas, entretanto, por questões de comodidade ou falta de conhecimento, utilizam",
+   "alegacao_sustentada": "usar a conta de administrador no dia a dia por comodidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 114 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A conta de administrador, portanto, deve ser usada apenas em situações nas quais uma conta\npadrão não tenha privilégios suficientes para realizar uma operação1 . E, sobretudo, pelo menor tempo\npossı́vel.",
+   "alegacao_sustentada": "quando a conta padrão comprovadamente não tem privilégio suficiente para a operação"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

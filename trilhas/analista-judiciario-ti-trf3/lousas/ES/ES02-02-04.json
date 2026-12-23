@@ -1,0 +1,293 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-02-04",
+ "titulo": "Balanceamento de carga e DNS round-robin",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir o DNS round-robin do balanceamento de carga tradicional e julgar alternativas sobre vantagens, limites (cache e servidor inoperante) e quem executa o rodízio, no estilo Vunesp.",
+ "escopo_coberto": "Cobre apenas o que o artigo da Cloudflare sustenta: definição do DNS round-robin, funcionamento por vários registros A no nameserver autoritativo, cenário de uso, inconvenientes (cache, servidor inoperante, fatores ignorados) e a mitigação parcial dos serviços avançados. As expansões de DNS e IP vêm de um glossário do NIST (sigla não expandida nas fontes, citada só como origem) e de uma apostila de segurança no desenvolvimento de aplicações. Não cobre algoritmos de balanceadores tradicionais, camadas de rede nem o edital.",
+ "sintese_para_caderno": "DNS (Domain Name System) é o sistema pelo qual nomes de domínio e endereços da internet são rastreados e regulados. IP é a sigla de Internet Protocol; as fontes trazem só a expansão, não uma definição completa.\n\nRegra: DNS round-robin é uma técnica de balanceamento de carga que usa vários endereços de IP para um único nome de domínio. Quem decide: o nameserver autoritativo, e não um hardware dedicado de balanceamento de carga. Razão: ele fornece um endereço diferente a cada consulta, em rodízio.\n\nLimites: o cache distorce a distribuição; o servidor inoperante continua no rodízio; carga, tempo de transação e distância geográfica não entram na decisão. Confusão da banca: round-robin simples × balanceamento tradicional, que pode ser configurado com esses fatores.\n\nQuadro de memorização: vantagem = facilidade de implementação e utilidade com servidores redundantes geograficamente separados; defeitos = sem verificação de saúde (salvo serviços avançados) e sem contorno para o cache.",
+ "explicacao_encadeada": "O ponto de partida é o registro: o servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente. A cada consulta, o IP respondido mais recentemente vai para o fim da fila, e por isso o nameserver autoritativo, e não um equipamento dedicado, faz o rodízio.\n\nA fonte indica o cenário de uso: o round-robin é útil quando os servidores web redundantes estão geograficamente separados, o que dificulta o tradicional balanceamento de carga. Também afirma que o método é conhecido pela facilidade de implementação, mas que tem sérios inconvenientes. A banca costuma explorar essa dupla: vantagem real, mas limitada.\n\nO primeiro inconveniente é o cache: o método round-robin nem sempre fornece balanceamento de carga distribuído uniformemente devido ao armazenamento do DNS em cache e ao armazenamento em cache do lado do cliente. Se um resolvedor recursivo de tráfego particularmente alto guarda o IP, ele provavelmente envia muito tráfego a esse IP, o que quebra a ideia de rodízio uniforme.\n\nO segundo é a ausência de verificação de saúde: o servidor DNS ainda manterá o IP desse servidor no rodízio do round-robin, mesmo inoperante. Com seis servidores e um fora do ar, um em cada seis usuários terá o serviço negado. Serviços avançados detectam servidores não responsivos e os retiram do rodízio, mas a fonte afirma que não há como contornar o problema de armazenamento em cache.",
+ "exemplo_resolvido": "Situação autoral: um órgão publica um nome de domínio fictício com quatro servidores web redundantes em duas cidades, cada um com um registro A de IP diferente. Objetivo: dividir o acesso sem comprar balanceador dedicado.\n\nRaciocínio: (1) o nameserver autoritativo entrega um IP diferente a cada consulta, em rodízio. (2) O servidor C sai do ar e o DNS mantém seu IP no rodízio. Se a distribuição for uniforme, por analogia ao caso de seis servidores da fonte, cerca de um em cada quatro usuários seria afetado (a proporção real pode variar por causa do cache). (3) Um serviço avançado pode retirar C do rodízio. Isso não resolve o cache, que a fonte diz não ter contorno. Consequência: o rodízio simples resolve a distribuição inicial, não a disponibilidade.\n\nFixação. Sobre o DNS round-robin, está correto: (A) o balanceamento é feito por hardware dedicado; (B) todo serviço retira servidor inoperante sozinho; (C) o servidor usa vários registros A com o mesmo nome e IPs diferentes; (D) a decisão considera carga e distância geográfica; (E) o cache deixa de interferir. Gabarito: C. Justificativas: A está errada, pois o balanceamento é feito pelo nameserver autoritativo, e não por hardware dedicado; B está errada, pois apenas alguns serviços avançados detectam servidores não responsivos e os retiram do rodízio; C está correta, pois o servidor com round-robin habilitado terá vários registros A com o mesmo nome de domínio e IP diferente; D está errada, pois o método não leva em conta a carga do servidor nem a distância geográfica; E está errada, pois o cache interfere e não tem contorno.\n\nRetorno: você acertou ao identificar C como a única alternativa que descreve o funcionamento do DNS round-robin (vários registros A com o mesmo nome e IPs diferentes). O erro típico está em B, que generaliza para todo serviço o que só alguns serviços avançados fazem, e em E, pois o cache segue sem contorno. Próximo passo de revisão: refaça A, B, D e E apontando a frase da fonte que contradiz cada uma.\n\nCaso discursivo curto: um dos servidores de um domínio com DNS round-robin ficou inoperante. Explique por que o rodízio pode falhar. Resposta-modelo:\n1) o IP do servidor inoperante permanece no rodízio;\n2) a fração de usuários afetados é proporcional ao número de servidores (um em cada seis no exemplo da fonte);\n3) serviços avançados mitigam ao detectar servidores não responsivos e retirá-los do rodízio;\n4) o cache não tem contorno.",
+ "erro_comum_e_contraexemplo": "Erro: tratar o DNS round-robin como balanceador que verifica a saúde dos servidores e reparte conforme a carga. Contraexemplo da fonte: com seis servidores e um off-line, um em cada seis usuários terá o serviço negado. A condição que muda a decisão é o tipo de serviço. No round-robin simples, o IP do servidor inoperante permanece no rodízio. Apenas alguns serviços avançados detectam servidores não responsivos e os retiram.\n\nSegundo erro: achar que a detecção avançada elimina todos os defeitos. A fonte não atribui a esses serviços a consideração de carga, tempo de transação ou distância geográfica, e afirma que não há como contornar o problema de armazenamento em cache.",
+ "lacunas": [
+  "As fontes não definem formalmente balanceamento de carga tradicional, algoritmos de balanceadores, health check nem camadas de rede.",
+  "Não há definição de TTL, registro A, nameserver autoritativo ou resolvedor recursivo além do uso no artigo.",
+  "IP tem apenas a expansão (Internet Protocol); não há definição completa nas fontes.",
+  "A sigla NIST não é expandida nas fontes fornecidas; é citada apenas como origem do glossário.",
+  "O Cloudflare só cita DNS Anycast como item de menu; não há conteúdo sobre ele.",
+  "Os trechos sobre bulkhead e outros temas não tratam de balanceamento de carga e não foram usados.",
+  "Nenhum trecho traz o texto do edital nem questões anteriores da Vunesp."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Caminho de uma consulta no DNS round-robin e seus limites",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Cliente consulta o nome\"] --> B{\"Resolvedor tem IP em cache?\"}\nB -- \"Sim\" --> C[\"Reusa o mesmo IP\"]\nB -- \"Não\" --> D[\"Nameserver autoritativo\"]\nD --> E[\"Entrega o próximo IP do rodízio\"]\nC --> F[\"Distribuição pode ficar desigual\"]\nE --> G[\"Servidor inoperante segue no rodízio\"]",
+   "como_desenhar": "Desenhe uma caixa para a consulta do cliente e um losango para o cache do resolvedor. Do lado Sim, vá para reuso do IP e para distribuição desigual. Do lado Não, vá ao nameserver autoritativo, ao próximo IP do rodízio e à nota de que o servidor inoperante segue no rodízio.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 9207–9421. Passagem que expande a sigla DNS.",
+   "evidencia_literal": "DNS — Domain Name System. Definição: The system by which Internet domain names and addresses are tracked and regulated as defined by IETF RFC 1034 and other related RFCs.",
+   "alegacao_sustentada": "DNS (Domain Name System) é o sistema pelo qual nomes de domínio e endereços da internet são rastreados e regulados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 7 na extração do PDF; caracteres 2592–2851. Passagem que expande a sigla IP.",
+   "evidencia_literal": "IP (Internet Protocol) em um dispositivo de redes de computadores.",
+   "alegacao_sustentada": "IP é a sigla de Internet Protocol"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O DNS round-robin é uma técnica de balanceamento de carga que envolve o uso de vários endereços de IP diferentes para um único nome de domínio.",
+   "alegacao_sustentada": "DNS round-robin é uma técnica de balanceamento de carga que usa vários endereços de IP para um único nome de domínio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o balanceamento é feito por um tipo de servidor de DNS chamado nameserver autoritativo, em vez de usar um hardware dedicado de balanceamento de carga.",
+   "alegacao_sustentada": "Quem decide: o nameserver autoritativo, e não um hardware dedicado de balanceamento de carga"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores para os quais o balanceamento de carga […]",
+   "alegacao_sustentada": "carga, tempo de transação e distância geográfica não entram na decisão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é particularmente útil quando os servidores web redundantes estão geograficamente separados, o que dificulta o tradicional balanceamento de carga. O […]",
+   "alegacao_sustentada": "vantagem = facilidade de implementação e utilidade com servidores redundantes geograficamente separados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas não há como contornar o problema de armazenamento em cache.",
+   "alegacao_sustentada": "sem contorno para o cache"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente. […]",
+   "alegacao_sustentada": "servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é particularmente útil quando os servidores web redundantes estão geograficamente separados, o que dificulta o tradicional balanceamento de carga. O […]",
+   "alegacao_sustentada": "útil quando os servidores web redundantes estão geograficamente separados, o que dificulta o tradicional balanceamento de carga",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O método round-robin nem sempre fornece balanceamento de carga distribuído uniformemente devido ao armazenamento do DNS em cache e ao armazenamento em cache do […]",
+   "alegacao_sustentada": "método round-robin nem sempre fornece balanceamento de carga distribuído uniformemente devido ao armazenamento do DNS em cache e ao armazenamento em cache do lado do cliente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "se um dos servidores ficar inoperante, o servidor DNS ainda manterá o IP desse servidor no rodízio do round-robin. Portanto, se houver seis servidores e um […]",
+   "alegacao_sustentada": "o servidor DNS ainda manterá o IP desse servidor no rodízio do round-robin",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "não há como contornar o problema de armazenamento em cache",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente.",
+   "alegacao_sustentada": "cada um com um registro A de IP diferente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se houver seis servidores e um ficar off-line, um em cada seis usuários terá o serviço negado.",
+   "alegacao_sustentada": "por analogia ao caso de seis servidores da fonte, cerca de um em cada quatro usuários seria afetado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas não há como contornar o problema de armazenamento em cache.",
+   "alegacao_sustentada": "Isso não resolve o cache, que a fonte diz não ter contorno."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o balanceamento é feito por um tipo de servidor de DNS chamado nameserver autoritativo, em vez de usar um hardware dedicado de balanceamento de carga.",
+   "alegacao_sustentada": "A está errada, pois o balanceamento é feito pelo nameserver autoritativo, e não por hardware dedicado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente.",
+   "alegacao_sustentada": "C está correta, pois o servidor com round-robin habilitado terá vários registros A com o mesmo nome de domínio e IP diferente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "apenas alguns serviços avançados detectam servidores não responsivos e os retiram do rodízio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores para os quais o balanceamento de carga […]",
+   "alegacao_sustentada": "o método não leva em conta a carga do servidor nem a distância geográfica",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um servidor de DNS com round-robin habilitado terá vários registros A diferentes, cada um com o mesmo nome de domínio, mas com um endereço de IP diferente.",
+   "alegacao_sustentada": "vários registros A com o mesmo nome e IPs diferentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "o que só alguns serviços avançados fazem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "se um dos servidores ficar inoperante, o servidor DNS ainda manterá o IP desse servidor no rodízio do round-robin.",
+   "alegacao_sustentada": "o IP do servidor inoperante permanece no rodízio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se houver seis servidores e um ficar off-line, um em cada seis usuários terá o serviço negado.",
+   "alegacao_sustentada": "a fração de usuários afetados é proporcional ao número de servidores (um em cada seis no exemplo da fonte)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "serviços avançados mitigam ao detectar servidores não responsivos e retirá-los do rodízio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, se houver seis servidores e um ficar off-line, um em cada seis usuários terá o serviço negado.",
+   "alegacao_sustentada": "com seis servidores e um off-line, um em cada seis usuários terá o serviço negado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "Apenas alguns serviços avançados detectam servidores não responsivos e os retiram.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns serviços de round-robin avançados têm métodos para superar alguns dos inconvenientes, tais como a capacidade de detectar servidores não responsivos e […]",
+   "alegacao_sustentada": "afirma que não há como contornar o problema de armazenamento em cache",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E04:cf_rrdns",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "o DNS round-robin não leva em conta a carga do servidor, o tempo de transação, a distância geográfica e outros fatores para os quais o balanceamento de carga […]",
+   "alegacao_sustentada": "carga, tempo de transação ou distância geográfica",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,180 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-14-01",
+ "titulo": "Equivalência para todas as instâncias válidas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Mostrar por que coincidir numa instância não prova que duas expressões da álgebra relacional sejam equivalentes. A equivalência exige o mesmo resultado em toda instância legal. Basta uma instância legal divergente para refutá-la, e só um argumento independente dos dados, como uma regra de equivalência, a estabelece.",
+ "escopo_coberto": "Os trechos sustentam os seguintes pontos: a definição de equivalência sobre toda instância legal de banco, com a ordem das tuplas irrelevante; a exclusão de bancos que violam restrições de integridade; a versão por multiconjuntos usada para SQL; a distinção entre esquema e instância; a definição de seleção; a regra 1 (seleção conjuntiva); a não comutatividade da diferença; o par de consultas equivalentes do capítulo 2; e a observação sobre duplicatas na reescrita de subconsultas. Ficam fora desta lousa as equivalências com outer joins, o tratamento de nulos e o comportamento de SGBDs específicos.",
+ "sintese_para_caderno": "Duas expressões são equivalentes somente se geram o mesmo conjunto de tuplas em toda instância legal do banco. A ordem das tuplas não conta. Coincidir numa instância é um fato sobre aquela instância, não sobre as expressões.\n\nRegra prática: uma única instância legal em que os resultados diferem refuta a equivalência. Para afirmá-la, é preciso um argumento válido para todas as instâncias, como as regras de equivalência do capítulo 16. Instâncias que violam restrições de integridade não servem de contraexemplo. Em SQL, a comparação é feita entre multiconjuntos.",
+ "explicacao_encadeada": "O ponto de partida é distinguir esquema de instância. O esquema fixa a estrutura lógica; a instância é um retrato dos dados num dado momento. Afirmar que duas expressões da álgebra relacional são equivalentes não é falar de um retrato: o capítulo 16 exige que ambas gerem o mesmo conjunto de tuplas em toda instância legal. Se E1 e E2 produziram as mesmas tuplas numa tabela de teste, sabe-se apenas que coincidiram naquele retrato. Na comparação, o resultado é tratado como conjunto e a ordem das tuplas é irrelevante. Listagens em ordens diferentes não indicam divergência.\n\nDaí decorre uma assimetria lógica. Equivalência é uma afirmação universal, que vale para toda instância legal. Basta uma instância legal com resultados diferentes para refutá-la, mas acumular coincidências em testes, sem justificar que cobrem todo o universo permitido, não a estabelece. Se esse universo fosse finito e fosse exaustivamente enumerado com justificativa, a conferência completa seria um argumento distinto de testar uma amostra. Para afirmá-la, é preciso um argumento que não dependa dos dados. É esse o papel das regras: uma regra diz que expressões das duas formas são equivalentes e autoriza substituir uma pela outra. A regra 1, por exemplo, decompõe uma seleção conjuntiva numa sequência de seleções. Uma inferência elementar, que não é citação, confirma isso por pertencimento. Uma tupla t está em σθ1∧θ2(E) se e só se t ∈ E, θ1(t) e θ2(t). Ela está em σθ1(σθ2(E)) se e só se t ∈ E, θ2(t) e θ1(t). As condições são as mesmas para qualquer E, por isso o argumento vale em todas as instâncias.\n\nO adjetivo legal delimita o universo da quantificação. O capítulo 16 ressalva que não importa se as expressões divergem em bancos que violam restrições de integridade. Portanto, um contraexemplo só vale se respeitar as restrições do esquema. A mesma lógica aparece no capítulo 2 para chaves: uma superchave precisa identificar uma tupla única em cada relação possível, e não apenas na amostra disponível. Nos dois casos, a amostra pode refutar, se for legal, mas não pode provar.\n\nHá ainda um limite de modelo. A definição acima usa conjuntos, mas em SQL, entradas e saídas são multiconjuntos, e a equivalência passa a exigir o mesmo multiconjunto em toda instância legal. Duas consultas podem coincidir como conjuntos e diferir na contagem de duplicatas. O capítulo 16 registra isso ao reescrever uma subconsulta aninhada como junção e corrige a contagem com semijunção.",
+ "exemplo_resolvido": "Hipóteses: relações tratadas como conjuntos e sem valores nulos. O esquema é instructor(ID, name, dept_name, salary), com ID assumido como chave e os departamentos usados assumidos existentes em department. Compare E1 = σdept_name=\"Physics\"(instructor) e E2 = σsalary>90000(instructor). Tome a instância I1 = {(1, Ana, Physics, 95000), (2, Bruno, Music, 70000)}. Lembre que a seleção devolve tuplas completas que satisfazem o predicado. Assim, E1 = {(1, Ana, Physics, 95000)} e E2 = {(1, Ana, Physics, 95000)}. Os resultados coincidem.\n\nO passo seguinte é procurar uma instância legal que separe as expressões. A instância I2 acrescenta (3, Caio, Physics, 80000) a I1. O ID 3 é novo e Physics já é usado, então as restrições assumidas continuam satisfeitas. Agora E1 = {(1, Ana, Physics, 95000), (3, Caio, Physics, 80000)} e E2 = {(1, Ana, Physics, 95000)}. Como E1 ≠ E2 numa instância legal, as expressões não são equivalentes. A coincidência em I1 era acidental: dependia de aquele retrato não conter instrutor de Physics com salário de até 90000 nem instrutor de outro departamento com salário acima de 90000.\n\nConsequência: sob as restrições assumidas, um otimizador não pode trocar E1 por E2. Compare com E3 = σdept_name=\"Physics\" ∧ salary>90000(instructor) e E4 = σdept_name=\"Physics\"(σsalary>90000(instructor)). Em I2, E3 = {(1, Ana, Physics, 95000)}. Em E4, a seleção interna dá {(1, Ana, Physics, 95000)} e a externa mantém essa tupla. Aqui a coincidência não é acidental, porque a regra 1 garante a igualdade em qualquer instância. Além disso, o capítulo 2 apresenta exatamente esse par como consultas não idênticas, porém equivalentes.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que duas expressões são equivalentes porque o teste numa única instância deu o mesmo resultado. Um contraexemplo usa a diferença entre relações compatíveis de um atributo. Se r = s = {(10)}, então r − s = ∅ e s − r = ∅, e as duas expressões coincidem. Com r = {(10), (20)} e s = {(10)}, porém, r − s = {(20)} e s − r = ∅. A coincidência inicial vinha da condição particular r = s; em geral, a diferença não é comutativa.\n\nO que muda a decisão é a legalidade da instância usada para refutar. Suponha que o esquema declarasse uma restrição de integridade proibindo instrutores de Physics com salário de até 90000. Nesse caso, a instância I2 do exemplo não serviria de contraexemplo, e a comparação teria de considerar só as instâncias que respeitam essa restrição. Isso ainda não provaria equivalência: (4, Davi, Music, 98000) respeitaria essa restrição e separaria E2 de E1, pois E2 a selecionaria e E1 não. Essa restrição é hipotética e as fontes não a declaram. Ela serve apenas para mostrar que o universo de instâncias legais define o que conta como prova ou refutação.\n\nHá um erro vizinho: provar a equivalência com conjuntos e aplicá-la em SQL. Uma equivalência válida para conjuntos pode falhar no modelo de multiconjuntos se as expressões gerarem números diferentes de duplicatas. Nesse caso, a verificação tem de ser refeita com a definição de multiconjunto.",
+ "lacunas": [
+  "As fontes não apresentam um método formal geral de prova de equivalência além das regras listadas; a demonstração por pertencimento da regra 1 é inferência elementar desta lousa.",
+  "O tratamento de nulos fica fora do escopo: o capítulo 2 apenas afirma que null complica a definição de muitas operações, sem detalhar o efeito sobre equivalências.",
+  "Equivalências envolvendo outer joins (regras 14–16 e o slide 16.17) ficam pendentes: os slides contêm inconsistências aparentes, e o termo 'null rejecting' não é definido nos trechos.",
+  "Os trechos não especificam quais restrições de integridade, além dos exemplos de chave e chave estrangeira, definem a legalidade das instâncias do esquema universitário.",
+  "A junção natural é citada nas regras 5 e 6, mas não é definida nos trechos fornecidos; a lousa não a utiliza."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-14",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "geram o mesmo conjunto de tuplas em toda instância legal do banco",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "Instâncias que violam restrições de integridade não servem de contraexemplo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "a instância é um retrato dos dados num dado momento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Note: order of tuples is irrelevant",
+   "alegacao_sustentada": "a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Can replace expression of first form by second, or vice versa",
+   "alegacao_sustentada": "uma regra diz que expressões das duas formas são equivalentes e autoriza substituir uma pela outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "A regra 1, por exemplo, decompõe uma seleção conjuntiva numa sequência de seleções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "um contraexemplo só vale se respeitar as restrições do esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "uma superchave precisa identificar uma tupla única em cada relação possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "em SQL, entradas e saídas são multiconjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "Duas consultas podem coincidir como conjuntos e diferir na contagem de duplicatas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção devolve tuplas completas que satisfazem o predicado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Como E1 ≠ E2 numa instância legal, as expressões não são equivalentes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "a regra 1 garante a igualdade em qualquer instância"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "o capítulo 2 apresenta exatamente esse par como consultas não idênticas, porém equivalentes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "em geral, a diferença não é comutativa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "r − s = {(20)} e s − r = ∅"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "o universo de instâncias legais define o que conta como prova ou refutação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two expressions in the multiset version of the relational algebra\n                  are said to be equivalent if the two expressions generate the same\n         […]",
+   "alegacao_sustentada": "a verificação tem de ser refeita com a definição de multiconjunto",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

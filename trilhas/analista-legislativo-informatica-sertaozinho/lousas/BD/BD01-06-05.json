@@ -1,0 +1,223 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-06-05",
+ "titulo": "Relação vazia com esquema",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Descrever o esquema de uma relação que, no momento, não tem nenhuma tupla: separar o que a instância vazia informa (há zero tuplas no momento, sem amostras de valores) do que o esquema continua fixando (atributos, domínios, chaves declaradas) e prever o efeito dessa vazia em seleção, projeção, produto, junção e união.",
+ "escopo_coberto": "As fontes sustentam: a distinção entre esquema e instância; domínio e atomicidade de atributos; definição de superchave, chave candidata e chave estrangeira; e as definições de seleção, projeção, produto cartesiano, junção por condição e união. Os efeitos sobre relação vazia são inferências elementares de conjuntos, e não citações. Não há trecho sobre relação vazia como caso especial.",
+ "sintese_para_caderno": "Esquema é a estrutura lógica da base; instância é o retrato dos dados em um instante. Relação vazia é uma instância sem tuplas, e o esquema (atributos e domínios) continua definido.\n\nChave é propriedade do esquema, exigida para toda relação possível. Uma instância vazia não confirma nem refuta chave alguma.\n\nSobre relação vazia, seleção e projeção devolvem zero tuplas, mas com o esquema esperado. Produto e junção por condição também dão zero tuplas (inferência a partir das definições, não citação).",
+ "explicacao_encadeada": "O slide de esquema separa dois níveis: o esquema é a estrutura lógica da base e a instância é um retrato dos dados em dado instante. Dizer que uma relação está vazia descreve só a instância atual: zero tuplas. O esquema, como instructor (ID, name, dept_name, salary), continua existindo e determina quais atributos qualquer tupla futura terá. Descrever o esquema de uma relação vazia é, portanto, listar atributos, domínios e restrições declaradas, e não olhar linhas que não existem.\n\nCada atributo tem um domínio, o conjunto de valores permitidos, e o slide registra que os valores são normalmente atômicos, isto é, indivisíveis. Sem tuplas, a instância não revela o domínio nem a atomicidade. Ambos vêm da declaração do atributo e da interpretação do domínio, não da presença de separadores numa string. O valor null, segundo o slide, pertence a todo domínio, mas seu efeito nas operações fica fora desta lousa.\n\nAs chaves seguem a mesma lógica. Uma superchave K identifica uma tupla única em cada relação possível r(R), isto é, vale para o esquema e não para uma amostra. Na instância vazia qualquer conjunto de atributos parece sem repetição (inferência trivial: não há pares de tuplas), então a ausência de linhas não distingue chave de não chave. Candidata é a superchave minimal por inclusão. A chave estrangeira é outra restrição, de presença do valor em outra relação.\n\nAs operações herdam o esquema mesmo sem tuplas. A seleção devolve tuplas que satisfazem um predicado; sem tuplas de entrada nenhuma satisfaz, e o resultado é vazio (inferência por pertencimento: nada pertence à entrada). A projeção resulta em k colunas, então a projeção da vazia tem k colunas e zero linhas. O produto cartesiano forma pares, um de cada relação; se uma é vazia, não há par. A união exige mesma aridade e domínios compatíveis, condições que dependem do esquema e não do conteúdo.",
+ "exemplo_resolvido": "Hipóteses: relações são conjuntos; valores não nulos; instructor(ID, name, dept_name, salary) está vazia agora; teaches(ID, course_id) é um esquema hipotético com as tuplas (10, C1) e (10, C2); e assumimos, só como restrição declarada, que ID é chave de instructor. A amostra não prova essa chave: ela é premissa. Para que a instância inicial seja legal, não declaramos neste exemplo chave estrangeira de teaches.ID para instructor.ID; se a declarássemos, as duas tuplas de teaches não poderiam existir com instructor vazia.\n\nPasso 1: σ dept_name='Physics'(instructor). Sem tuplas, nenhuma satisfaz o predicado; o resultado é vazio, com os quatro atributos de instructor. Passo 2: Π name(instructor) tem uma coluna e zero linhas, e a remoção de duplicatas não tem o que remover. Consequência: as duas consultas são bem formadas e respondem 'nenhuma tupla', o que não indica erro de esquema.\n\nPasso 3: instructor × teaches forma pares; com instructor vazia o resultado é vazio, mas o esquema tem seis atributos: instructor.ID, name, dept_name, salary, teaches.ID e course_id, pois ID aparece nas duas relações. Passo 4: a junção com instructor.ID = teaches.ID é a seleção sobre esse produto, logo também vazia. Se depois entrar a tupla (10, Ana, Physics, 95000), a junção terá duas tuplas, ambas com instructor.ID = 10: ID é chave de instructor (por premissa), mas não do resultado da junção.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir, ao ver a relação vazia, que qualquer atributo serve de chave porque não há repetição, ou que a relação 'não tem estrutura'. A definição de superchave fala em cada relação possível, e não na instância atual.\n\nContraexemplo: com instructor vazia, {dept_name} parece único. Se depois forem legais as tuplas (1, Ana, Physics, 90000) e (2, Bia, Physics, 80000), dept_name repete e a hipótese cai: uma amostra legal pode refutar chave não garantida. A condição que muda a decisão é a declaração: se {dept_name} fosse chave declarada, a segunda tupla seria inadmissível e a restrição permaneceria. Já com {ID} declarada, as duas tuplas são admissíveis, desde que todas as demais restrições também valham.",
+ "lacunas": [
+  "Junção natural não está definida nos trechos usados; a lousa se limita à junção por condição.",
+  "O comportamento de null em comparações, junções e agregações não consta das fontes.",
+  "Agregações (count, avg etc.) sobre relação vazia não são tratadas nos trechos.",
+  "Outer joins sobre relação vazia ficam pendentes.",
+  "Sintaxe de declaração de tabelas e restrições em SQL, tipos concretos de domínio e políticas de SGBD estão fora do escopo.",
+  "As tabelas de exemplo dos slides são imagens não extraídas; só o texto dos slides foi usado.",
+  "Restrições além de chaves e chave estrangeira não são detalhadas nos trechos.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-01-08), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "Esquema é a estrutura lógica da base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "o esquema (atributos e domínios) continua definido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Chave é propriedade do esquema, exigida para toda relação possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "seleção e projeção devolvem zero tuplas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "o esquema é a estrutura lógica da base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "a instância é um retrato dos dados em dado instante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "Cada atributo tem um domínio, o conjunto de valores permitidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "os valores são normalmente atômicos, isto é, indivisíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma superchave K identifica uma tupla única em cada relação possível r(R)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Candidata é a superchave minimal por inclusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A chave estrangeira é outra restrição, de presença do valor em outra relação."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção devolve tuplas que satisfazem um predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "A projeção resulta em k colunas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto cartesiano forma pares, um de cada relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "A união exige mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "instructor(ID, name, dept_name, salary) está vazia agora"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Sem tuplas, nenhuma satisfaz o predicado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Π name(instructor) tem uma coluna e zero linhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "instructor × teaches forma pares",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "pois ID aparece nas duas relações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "Passo 4: a junção com instructor.ID = teaches.ID é a seleção sobre esse produto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A definição de superchave fala em cada relação possível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "uma amostra legal pode refutar chave não garantida"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

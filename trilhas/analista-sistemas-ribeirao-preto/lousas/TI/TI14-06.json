@@ -1,0 +1,215 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06",
+ "titulo": "Seleção de tuplas",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Ao final, o aluno deve conseguir aplicar um predicado a cada tupla de uma relação, montar o predicado com comparações e conectivos, prever o resultado (inclusive vazio ou completo) e distinguir seleção de projeção quanto a atributos e duplicatas. Também deve reconhecer o que as fontes sustentam sobre equivalência de seleções encadeadas e o que ficou sem demonstração.",
+ "escopo_coberto": "As fontes sustentam: definição da seleção σp(r) como operação que seleciona tuplas que satisfazem um predicado; comparações =, ≠, >, ≥, <, ≤; conectivos ∧, ∨, ¬; comparação entre dois atributos; composição de operações porque o resultado é uma relação; contraste com a projeção; ordem irrelevante das tuplas; e um exemplo de duas consultas equivalentes (seleção conjuntiva versus seleções aninhadas).\n\nAs fontes não detalham, para a seleção: o resultado quando nenhuma tupla satisfaz o predicado, o caso em que todas satisfazem e o tratamento de null em predicados. Casos extremos e comutação são justificados abaixo como derivações por pertencimento da definição; null permanece fora do escopo. Os exemplos usam dados hipotéticos autorais, sem alegar que estejam no PDF.",
+ "sintese_para_caderno": "Seleção σp(r) mantém as tuplas de r que satisfazem o predicado p e preserva todos os atributos.\n\nO predicado compara atributo com constante ou com outro atributo e se combina com ∧, ∨ e ¬.\n\nProjeção retira atributos e elimina repetições; seleção não faz nenhuma das duas coisas.\n\nDuas formas de escrever a consulta são equivalentes quando dão o mesmo resultado em qualquer banco; a fonte exemplifica com seleção conjuntiva versus seleções aninhadas; abaixo a comutação é deduzida, sob as condições declaradas.",
+ "explicacao_encadeada": "O ponto de partida é a definição: a seleção examina cada tupla da relação de entrada e mantém aquelas para as quais o predicado é verdadeiro. A decisão é tomada tupla a tupla, sem depender das demais; por isso a posição das tuplas não influi no resultado, já que a ordem é irrelevante na relação.\n\nO predicado tem estrutura. Na forma mais simples compara um atributo com uma constante, como dept_name igual a 'Physics'; também pode comparar dois atributos da mesma tupla, relacionando valores da própria linha. Os operadores de comparação são =, ≠, >, ≥, < e ≤. Conectivos ∧, ∨ e ¬ montam predicados maiores: na leitura lógica usual, a conjunção exige todas as condições, a disjunção exige ao menos uma e a negação inverte o veredito sobre cada tupla.\n\nConsequência para o esquema: a seleção devolve tuplas completas. Quem retira atributos é a projeção, que, sendo as relações conjuntos, também remove linhas repetidas. A seleção apenas reduz o conjunto de tuplas, sem escolher colunas. Por definição, o resultado pode ir de nenhuma tupla até todas, conforme o predicado e a instância, mas o número de atributos permanece o da entrada.\n\nComo o resultado é uma relação, ele pode ser argumento de outra operação, o que permite compor, por exemplo, uma projeção de nomes sobre uma seleção. A fonte também mostra que seleção com conjunção e seleções aninhadas, no caso de dept_name e salary, são formas não idênticas, porém equivalentes. O limite: o slide dá esse caso concreto e não demonstra uma regra geral de comutação; para reordenar, ambos os predicados devem referir-se a atributos da relação de entrada.\n\nA comutação pode ser justificada por pertencimento, sem apresentar uma prova ausente como citação dos slides: com valores não nulos e predicados de comparação puros p e q sobre atributos da mesma relação, uma tupla sobrevive a σp(σq(r)) exatamente quando satisfaz q e p. Essa é a mesma condição de p e q, logo σp(σq(r)) = σq(σp(r)) = σp∧q(r). O raciocínio vale tupla a tupla, independentemente da instância; o exemplo apenas o ilustra. Não se afirma aqui uma regra irrestrita para expressões SQL que possam ter efeitos, erros ou tratamento de nulos.",
+ "exemplo_resolvido": "Hipóteses autorais: esquema instructor(ID, name, dept_name, salary); relação como conjunto; nenhum valor nulo; salary tem valores numéricos ordenados; ID assumido único nesta amostra apenas por simplicidade (a amostra não prova chave). Instância: (1, Ana, Physics, 95000), (2, Bruno, Physics, 80000), (3, Carla, Music, 85000), (4, Davi, Physics, 92000).\n\nConsulta: σ dept_name='Physics' ∧ salary>90000 (instructor). Tupla 1: Physics e 95000>90000, entra. Tupla 2: Physics, mas 80000 não passa, sai. Tupla 3: Music, sai. Tupla 4: Physics e 92000>90000, entra. Resultado: {(1, Ana, Physics, 95000), (4, Davi, Physics, 92000)}, com os mesmos quatro atributos.\n\nConferência pela forma aninhada σ dept_name='Physics'(σ salary>90000(instructor)): a seleção interna deixa as tuplas 1 e 4 (as demais têm salário ≤ 90000); a externa mantém ambas, pois são Physics. O resultado coincide, como na amostra; isso ilustra a equivalência discutida na fonte, mas um exemplo isolado não prova a identidade geral. Outros predicados nesta instância: a negação ¬(dept_name='Physics') devolve só a tupla 3; dept_name='Chemistry' devolve relação vazia com os quatro atributos.\n\nConsequência para a projeção: π name sobre o primeiro resultado dá {Ana, Davi}. Já π dept_name(instructor) dá {Physics, Music}: quatro tuplas colapsam em duas, porque a projeção remove duplicatas. A seleção sozinha nunca produziu esse colapso, pois manteve ID e as demais colunas.",
+ "erro_comum_e_contraexemplo": "Erro comum: escrever a negação de salary>90000 como salary<90000. As duas formas parecem equivalentes, mas ¬(salary>90000) significa 'não é maior que 90000', o que inclui o valor igual a 90000.\n\nContraexemplo: acrescente à instância hipotética a tupla (5, Eva, Physics, 90000). Então σ ¬(salary>90000) devolve {(2, Bruno, Physics, 80000), (3, Carla, Music, 85000), (5, Eva, Physics, 90000)}. Já σ salary<90000 devolve apenas as duas primeiras tuplas completas, de Bruno e Carla. As seleções diferem justamente na tupla de Eva. Uma negação correta equivale a salary ≤ 90000, operador que consta na lista de comparações da fonte.\n\nCondição que muda a decisão: a diferença só aparece se a instância tiver ao menos uma tupla com salário exatamente 90000. Em instâncias sem essa tupla as duas consultas coincidem, mas uma instância favorável não torna as expressões equivalentes em geral. Sem valores nulos, como assumido; o comportamento de null em predicados não é tratado nas fontes e fica fora do escopo.",
+ "lacunas": [
+  "As fontes não definem explicitamente o resultado de uma seleção sem tuplas satisfatórias nem o de uma seleção que mantém todas; ambos são tratados aqui como consequência da definição.",
+  "As fontes não detalham a semântica de null em predicados de seleção; só afirmam que null causa complicações em muitas operações.",
+  "A leitura lógica de ∧, ∨ e ¬ (todas, ao menos uma, inversão) não é detalhada nos slides.",
+  "O esquema da relação department e a instância usada no exemplo de dept_name=building não aparecem nos trechos; por isso não foi calculado.",
+  "Não há tratamento de seleção sobre outer join, multiconjuntos SQL ou junção natural nos trechos usados.",
+  "Comutação e conjunção de seleções foram demonstradas aqui por pertencimento, para comparações puras e valores não nulos; essa demonstração não é atribuída literalmente aos slides."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-06-01",
+   "TI14-06-02",
+   "TI14-06-03",
+   "TI14-06-04",
+   "TI14-06-05",
+   "TI14-06-06",
+   "TI14-06-07",
+   "TI14-06-08",
+   "TI14-06-09",
+   "TI14-06-10"
+  ],
+  "pre_requisitos": [
+   "TI14-01"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "mantém as tuplas de r que satisfazem o predicado p"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "O predicado compara atributo com constante ou com outro atributo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Projeção retira atributos e elimina repetições"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "Duas formas de escrever a consulta são equivalentes quando dão o mesmo resultado em qualquer banco"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "mantém aquelas para as quais o predicado é verdadeiro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem é irrelevante na relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Conectivos ∧, ∨ e ¬ montam predicados maiores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "também pode comparar dois atributos da mesma tupla"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "A unary operation that returns its argument relation, with certain attributes\n                 left out.",
+   "alegacao_sustentada": "Quem retira atributos é a projeção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "também remove linhas repetidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado é uma relação, ele pode ser argumento de outra operação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "são formas não idênticas, porém equivalentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "esquema instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Consulta: σ dept_name='Physics' ∧ salary>90000 (instructor)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "isso ilustra a equivalência discutida na fonte"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque a projeção remove duplicatas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Erro comum: escrever a negação de salary>90000 como salary<90000."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Uma negação correta equivale a salary ≤ 90000"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o comportamento de null em predicados não é tratado nas fontes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "uma tupla sobrevive a σp(σq(r)) exatamente quando satisfaz q e p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Essa é a mesma condição de p e q"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

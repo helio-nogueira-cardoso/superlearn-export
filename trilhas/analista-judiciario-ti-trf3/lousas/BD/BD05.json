@@ -1,0 +1,615 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05",
+ "titulo": "Estudos de caso de Banco de Dados e Engenharia de Dados",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Integrar normalização, transações e dados analíticos num único raciocínio de projeto: decidir quando proteger a integridade (normalizar, transacionar) e quando aceitar custos para ganhar desempenho de leitura (desnormalizar, relaxar durabilidade, modelar dimensionalmente).",
+ "escopo_coberto": "As fontes sustentam: finalidade da normalização e sua tensão com o desempenho; atomicidade, consistência, isolamento e durabilidade em transações; COMMIT, ROLLBACK e SAVEPOINT; recuperação por log; limite do NoSQL orientado a agregados quanto a ACID; data warehouse, modelo dimensional, fatos, dimensões, granularidade, Star e Snowflake; expansões de siglas citadas. Não sustentam, e ficam fora: definição formal de 1FN, 2FN, 3FN e FNBC, tipos de JOIN, subconsultas, GROUP BY, HAVING, funções de janela, ETL/ELT, Big Data, modelo orientado a objetos, SQL Server, o que a norma ANSI define para a SQL, o que fazem as classes DML, DCL e TCL além do nome, a diferença detalhada entre OLTP e OLAP e protocolos de controle de concorrência.",
+ "sintese_para_caderno": "Normalização: armazenar os dados de uma forma que reduz dados repetidos. Por quê: a tabela de vendas guarda só a chave do produto, e os detalhes ficam na tabela de produtos. Confusão cobrada: normalizado × desnormalizado.\n\nExceção de projeto: as diretrizes podem ser violadas para ganhar desempenho de consultas, desde que as anomalias sejam conhecidas. Por quê: a apostila admite violar as diretrizes para aumentar o desempenho de certas consultas, mas aconselha manter relações base livres de anomalias e usar visões com JOINs para unir atributos muito consultados, o que simplifica as consultas e pode elevar o desempenho.\n\nTransação: reúne vários passos em uma operação tudo-ou-nada. Por quê: evita que o destino receba valor não debitado na origem. Estados intermediários não são visíveis a transações concorrentes.\n\nErro dentro do bloco: a transação vira estado abortado e só COMMIT e ROLLBACK são aceitos. SAVEPOINT permite descartar parte e confirmar o resto.\n\nAnalítico: o data warehouse é construído para responder questões que não estão limitadas às transações individuais, porém, tratam do processo como um todo. Usa modelagem dimensional, com fatos (medidas numéricas) e dimensões (colunas que dão suporte à filtragem e ao agrupamento dos dados). Confusão: OLTP (processamento de transações online) × OLAP (processamento analítico online); as fontes só expandem as duas siglas e não detalham a diferença entre elas.\n\nNoSQL (a fonte não expande a sigla) orientado a agregados: atomicidade só dentro de um único agregado. Por quê: o SGBD (Sistema Gerenciador de Banco de Dados) não conhece os relacionamentos, e o código do aplicativo responde pelo resto.",
+ "explicacao_encadeada": "O edital lista, em sequência, o Modelo Entidade-Relacionamento (MER), o Diagrama Entidade-Relacionamento (DER) e o Modelo Relacional. As fontes fornecidas não detalham o mapeamento entre eles (ver lacunas). No esquema relacional, as restrições de integridade deveriam ser especificadas no esquema, por meio da linguagem de definição de dados (DDL), para que o SGBD possa verificá-las automaticamente. Em seguida entra a normalização, cuja abordagem básica consiste na separação dos dados de elementos distintos em tabelas distintas associadas por chaves.\n\nA normalização tem custo na leitura, e a apostila admite isso: as diretrizes de esquema sem anomalias podem ser violadas para acelerar consultas, mas o caminho aconselhado é manter relações base livres de anomalias e criar visões com JOINs para os atributos muito consultados. No modelo dimensional o dilema reaparece. A apostila considera o Snowflake um Star normalizado, que mantém a integridade e reduz a redundância. A apostila afirma que manter as tabelas desnormalizadas num esquema Star é um aspecto bastante discutível, pois dividi-las como no Snowflake, em nome da normalização, pode levar as consultas a um desempenho mais baixo.\n\nACID (atomicidade, consistência, isolamento e durabilidade) é o conjunto de propriedades com que os SGBDs relacionais garantem a consistência dos dados durante as transações. Atomicidade: todas as operações de uma transação são executadas ou nenhuma. Consistência: exige que a execução isolada de uma transação não viole a consistência do sistema. Isolamento: as atualizações de uma transação aberta ficam invisíveis às outras até que ela termine, quando se tornam visíveis ao mesmo tempo. Durabilidade: as atualizações são registradas em armazenamento permanente antes de a transação ser reportada como completa.\n\nA recuperação se apoia no log, e convém separar três ideias. (a) Segundo os slides de transações, o SGBD usa o log para desfazer as transações afetadas por falha do cliente, da transação ou da comunicação, e para refazer as que já deram commit mas ainda têm escritas pendentes; a técnica de write-ahead logging (WAL) é usada para trazer o sistema a um estado consistente depois de uma queda. (b) Em falha do meio de armazenamento, quem administra o banco (a fonte usa a sigla DBA sem expandi-la) precisa refazer o banco de dados a partir da última cópia de segurança e reaplicar o log. (c) Segundo a fonte sobre NoSQL, o mecanismo de recuperação acessa o disco e pode reduzir o desempenho do sistema; por isso, em alguns casos, relaxar a durabilidade (desativar o mecanismo de recuperação) pode ser aceitável, ao preço de perder atualizações em caso de falha de sistema. Condição de aplicação: a fonte só considera isso aceitável quando perder alguns dados for tolerável, como informações de sessão de um site de grande tráfego, mantidas em memória e descarregadas periodicamente para um banco de dados. Não é uma licença geral: no exemplo bancário do PostgreSQL, o débito do exemplo bancário do PostgreSQL, que não pode desaparecer em uma queda, mostra o tipo de caso em que a durabilidade é desejada.\n\nPara análise, o data warehouse é separado dos sistemas transacionais e populado a partir deles. É não volátil: depois de carregado, o dado não deve mais sofrer alterações. Os dados capturados passam por transformação e enriquecimento antes de servirem à análise. O modelo dimensional representa indicadores (fatos ou métricas) e parâmetros (dimensões). A tabela de fatos tem chaves de dimensão e medidas numéricas: as chaves determinam a dimensionalidade, e seus valores determinam a granularidade.\n\nGlossário ancorado: SGBD é Sistema Gerenciador de Banco de Dados, e DBMS é Database Management System. SQL (Structured Query Language) é a linguagem padrão do modelo relacional e é declarativa, ou seja, descreve o que fazer e não como. ANSI é American National Standards Institute; as fontes só expandem a sigla e não explicam o que a norma ANSI define para a SQL, lacuna declarada em vez de suposição. O edital apenas agrupa os comandos SQL em categorias: DML (manipulação de dados) abrange SELECT, INSERT, UPDATE e DELETE; DDL (definição de dados) abrange CREATE, ALTER e DROP; DCL (controle de dados) abrange GRANT e REVOKE; TCL (controle de transações) abrange COMMIT, ROLLBACK e SAVEPOINT. As fontes não definem DML, DCL e TCL além do nome e dos comandos listados no edital. Só para a DDL há definição na apostila, que a trata como linguagem de definição de dados (DDL) com recursos para especificar restrições de integridade. No esquema Snowflake, as dimensões são normalizadas em subdimensões; as fontes não definem o esquema Star isoladamente, só o descrevem em contraste com o Snowflake.",
+ "exemplo_resolvido": "Cenário autoral: um sistema interno de controle de dotações debita R$ 100,00 da conta A e deve creditar R$ 100,00 na conta B. São duas atualizações separadas, e se o sistema falhar entre elas, B receberia valor não debitado de A. Por isso as duas são agrupadas em uma transação.\n\nPasso a passo: (1) BEGIN abre o bloco; (2) UPDATE debita A; (3) SAVEPOINT marca o ponto; (4) UPDATE credita a conta C por engano, em vez de B; (5) ROLLBACK TO descarta só o crédito errado e mantém o débito anterior ao savepoint; (6) UPDATE credita B; (7) COMMIT torna o conjunto visível de uma só vez às outras sessões.\n\nConsequência: nenhuma outra sessão vê o estado intermediário, e o débito correto em A não se perde. Se A e B estivessem em agregados distintos de um NoSQL orientado a agregados, a atomicidade entre eles caberia ao código do aplicativo. Em SGBD relacional, vários registros podem ser modificados em uma transação com as garantias ACID.",
+ "erro_comum_e_contraexemplo": "Erro: supor que, depois de um erro dentro do bloco, a transação segue aceitando comandos, ou que COMMIT confirmaria o que deu certo. Contraexemplo: num bloco abortado, COMMIT e ROLLBACK desfazem toda a transação e encerram o bloco, pois ambos se comportam de forma idêntica; nada do que deu certo antes do erro é confirmado. Só ROLLBACK TO um savepoint definido antes do erro permite continuar o bloco.\n\nCondição que muda a decisão: isso vale só para a transação em estado abortado; numa transação sem erro, o COMMIT confirma e as ações ficam visíveis como uma unidade às outras sessões. Se houve um SAVEPOINT definido antes do erro, ROLLBACK TO é a única forma de recuperar o controle do bloco abortado sem descartá-lo por completo; sem savepoint, resta ROLLBACK e recomeçar. No estado abortado, o COMMIT é tratado como ROLLBACK (a fonte diz que ambos se comportam de forma idêntica), ou seja, não confirma nada. Depois do ROLLBACK TO o savepoint continua definido.\n\nOutro erro: tratar toda desnormalização como falha de projeto. Contraexemplo: a apostila admite violar as diretrizes para acelerar consultas. A condição é que as anomalias sejam bem conhecidas, para que as modificações não tornem a relação inconsistente.",
+ "lacunas": [
+  "As fontes não definem 1FN, 2FN, 3FN nem FNBC (Forma Normal de Boyce-Codd); o edital só as nomeia.",
+  "As fontes não definem ETL nem ELT (pipelines citados no edital).",
+  "Os tipos de JOIN (INNER, LEFT, RIGHT, FULL), subconsultas, GROUP BY, HAVING e funções de janela não têm conteúdo nos trechos fornecidos.",
+  "A expansão da sigla NoSQL não consta nos trechos.",
+  "O controle de concorrência (bloqueios, escalonamento serializável) aparece só em enunciados de exercício e em resumo de slide, sem explicação suficiente.",
+  "Não há trecho sobre modelo orientado a objetos, Big Data, Microsoft SQL Server, deduplicação ou compressão.",
+  "O mapeamento MER/DER para o modelo relacional não está desenvolvido nos trechos.",
+  "As fontes expandem a sigla ANSI, mas não explicam o que a norma ANSI define para a SQL; o termo 'SQL ANSI' do edital fica sem definição ancorada.",
+  "A sigla DBA aparece nos slides sem expansão; as fontes não a definem.",
+  "As fontes não definem o esquema Star isoladamente, só em contraste com o Snowflake.",
+  "As fontes não definem DML, DCL e TCL além do nome e dos comandos que o edital agrupa nessas categorias; só a DDL tem definição (linguagem de definição de dados).",
+  "As fontes só expandem as siglas OLTP e OLAP; não detalham a diferença entre os dois tipos de processamento."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: Banco de Dados e Engenharia de Dados",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Banco de Dados e Engenharia de Dados\"))\n    n1[\"Modelagem e normalização\"]\n      n2[\"MER, DER e Modelo Relacional\"]\n      n3[\"Normalizar reduz dados repetidos\"]\n      n4[\"Desnormalizar por desempenho\"]\n      n5[\"Anomalias conhecidas\"]\n    n6[\"Transações (ACID)\"]\n      n7[\"Atomicidade: tudo ou nada\"]\n      n8[\"Consistência\"]\n      n9[\"Isolamento\"]\n      n10[\"Durabilidade\"]\n      n11[\"COMMIT, ROLLBACK, SAVEPOINT\"]\n    n12[\"Recuperação\"]\n      n13[\"Log desfaz e refaz\"]\n      n14[\"WAL\"]\n      n15[\"Relaxar durabilidade custa dados\"]\n    n16[\"Dados analíticos\"]\n      n17[\"Data warehouse não volátil\"]\n      n18[\"Fatos e dimensões\"]\n      n19[\"Granularidade\"]\n      n20[\"Star × Snowflake\"]\n    n21[\"NoSQL de agregados\"]\n      n22[\"Atomicidade em um agregado\"]\n      n23[\"Aplicativo cuida do resto\"]\n    n24[\"Linguagem SQL\"]\n      n25[\"DML\"]\n      n26[\"DDL\"]\n      n27[\"DCL\"]\n      n28[\"TCL\"]",
+   "como_desenhar": "Escreva o tema no centro e trace seis ramos, um por ramo do mapa. Anote os filhos curtos em cada ramo, na ordem em que aparecem na lousa.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 6
+    }
+   ]
+  },
+  {
+   "titulo": "Transação com SAVEPOINT",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"BEGIN\"] --> B[\"UPDATE debita A\"]\n B --> C[\"SAVEPOINT\"]\n C --> D[\"UPDATE credita C (erro)\"]\n D --> E[\"ROLLBACK TO\"]\n E --> F[\"UPDATE credita B\"]\n F --> G[\"COMMIT\"]",
+   "como_desenhar": "Desenhe sete caixas em coluna, ligadas por setas na ordem do exemplo. Anote ao lado de ROLLBACK TO que só o que veio depois do savepoint é descartado.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "BD05-01",
+   "BD05-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalização é o termo usado para descrever os dados armazenados de uma forma que reduz dados repetidos.",
+   "alegacao_sustentada": "armazenar os dados de uma forma que reduz dados repetidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela de vendas é considerada normalizada quando armazena apenas chaves, como a chave do produto.",
+   "alegacao_sustentada": "a tabela de vendas guarda só a chave do produto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "estas diretrizes podem, algumas vezes, ter que ser violadas a fim de aumentar o desempenho",
+   "alegacao_sustentada": "as diretrizes podem ser violadas para ganhar desempenho de consultas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de anomalias e especificar visões utilizando JOIN´s para unir atributos freqüentemente",
+   "alegacao_sustentada": "usar visões com JOINs para unir atributos muito consultados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "consultas, simplifica as consultas, e em alguns casos, eleva o desempenho.",
+   "alegacao_sustentada": "o que simplifica as consultas e pode elevar o desempenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.",
+   "alegacao_sustentada": "reúne vários passos em uma operação tudo-ou-nada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "It would certainly not do for a system failure to result in Bob receiving $100.00 that was not debited from Alice.",
+   "alegacao_sustentada": "evita que o destino receba valor não debitado na origem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "só COMMIT e ROLLBACK são aceitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Savepoints allow you to selectively discard parts of the transaction, while committing the rest.",
+   "alegacao_sustentada": "SAVEPOINT permite descartar parte e confirmar o resto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "transações individuais, porém, tratam do processo como um todo.",
+   "alegacao_sustentada": "questões que não estão limitadas às transações individuais, porém, tratam do processo como um todo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela fato contém colunas de chave de dimensão, que se relacionam a tabelas de dimensão, e colunas de medida numérica.",
+   "alegacao_sustentada": "fatos (medidas numéricas)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outras colunas dão suporte à filtragem e ao agrupamento de seus dados.",
+   "alegacao_sustentada": "dimensões (colunas que dão suporte à filtragem e ao agrupamento dos dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T72:ms_dw",
+   "localizador": "Extração textual; caracteres 3162–3482. Passagem que expande a sigla OLAP.",
+   "evidencia_literal": "incluindo sistemas de processamento analítico online (OLAP) e cargas de trabalho NoSQL.",
+   "alegacao_sustentada": "OLAP (processamento analítico online)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T72:ms_dw",
+   "localizador": "Extração textual; caracteres 3162–3482. Passagem que expande a sigla OLAP.",
+   "evidencia_literal": "os sistemas OLTP (processamento de transações online)",
+   "alegacao_sustentada": "OLTP (processamento de transações online)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses sistemas suportam apenas manipulações atômicas em\n     um único agregado por vez.",
+   "alegacao_sustentada": "atomicidade só dentro de um único agregado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "o SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "o SGBD não possui ciência dos relacionamentos. Esses SGBDs não tratam restrições\nde integridade de relacionamentos. Nesse caso, a consistência dos dados deve ser\ngerenciada pelas aplicações.",
+   "alegacao_sustentada": "o SGBD (Sistema Gerenciador de Banco de Dados) não conhece os relacionamentos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "modelagem de dados: Modelo Entidade-Relacionamento MER, Diagrama Entidade-Relacionamento DER e Modelo Relacional.",
+   "alegacao_sustentada": "O edital lista, em sequência, o Modelo Entidade-Relacionamento (MER), o Diagrama Entidade-Relacionamento (DER) e o Modelo Relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 44 na extração do PDF; caracteres 103–495. Passagem que expande a sigla DDL.",
+   "evidencia_literal": "Todas as restrições de integridade deveriam ser especificadas no esquema da base de dados",
+   "alegacao_sustentada": "as restrições de integridade deveriam ser especificadas no esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 44 na extração do PDF; caracteres 103–495. Passagem que expande a sigla DDL.",
+   "evidencia_literal": "Assim, em um sistema relacional, a linguagem de definição de dados (DDL) deveria",
+   "alegacao_sustentada": "linguagem de definição de dados (DDL)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem básica da normalização consiste na separação dos dados referen-",
+   "alegacao_sustentada": "consiste na separação dos dados de elementos distintos em tabelas distintas associadas por chaves"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "estas diretrizes podem, algumas vezes, ter que ser violadas a fim de aumentar o desempenho",
+   "alegacao_sustentada": "as diretrizes de esquema sem anomalias podem ser violadas para acelerar consultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de anomalias e especificar visões utilizando JOIN´s para unir atributos freqüentemente",
+   "alegacao_sustentada": "manter relações base livres de anomalias e criar visões com JOINs"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake pode ser considerado um Star normalizado, pois emprega uma",
+   "alegacao_sustentada": "A apostila considera o Snowflake um Star normalizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "combinação de normalização da base de dados, para manter a integridade e reduzir os dados",
+   "alegacao_sustentada": "que mantém a integridade e reduz a redundância"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "tabelas desnormalizadas, implementando-se um esquema Star é um aspecto bastante",
+   "alegacao_sustentada": "manter as tabelas desnormalizadas num esquema Star é um aspecto bastante discutível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "discutível, pois a divisão das tabelas, como em um esquema Snowflake, em nome da",
+   "alegacao_sustentada": "dividi-las como no Snowflake, em nome da normalização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "normalização, pode levar as consultas a um desempenho mais baixo.",
+   "alegacao_sustentada": "pode levar as consultas a um desempenho mais baixo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A atomicidade faz uma transação indivisível, ou seja, todas as operações de uma",
+   "alegacao_sustentada": "todas as operações de uma transação são executadas ou nenhuma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "exige que a execução isolada de uma transação não viole a consistência do sistema.",
+   "alegacao_sustentada": "Consistência: exige que a execução isolada de uma transação não viole a consistência do sistema."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "as atualizações são registradas em armazenamento permanente antes de a transação ser reportada como completa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O SGBD usa o log para desfazer a(s) transação(ões).",
+   "alegacao_sustentada": "o SGBD usa o log para desfazer as transações afetadas por falha do cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O SGBD usa o log para refazer as transações que já deram commit",
+   "alegacao_sustentada": "refazer as que já deram commit mas ainda têm escritas pendentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "A técnica de write-ahead logging (WAL) é usada para",
+   "alegacao_sustentada": "a técnica de write-ahead logging (WAL) é usada para trazer o sistema a um estado consistente depois de uma queda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "Refazer o banco de dados a partir da última cópia de segurança.",
+   "alegacao_sustentada": "refazer o banco de dados a partir da última cópia de segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Contudo, esse mecanismo pode diminuir o desempenho do sistema, uma vez que ele",
+   "alegacao_sustentada": "o mecanismo de recuperação acessa o disco e pode reduzir o desempenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "alguns casos, relaxar a durabilidade (ou seja, desativar o mecanismo de recuperação)",
+   "alegacao_sustentada": "relaxar a durabilidade (desativar o mecanismo de recuperação) pode ser aceitável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dessa abordagem é a perda de atualizações em caso de falhas de sistema",
+   "alegacao_sustentada": "ao preço de perder atualizações em caso de falha de sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de sessão de seus usuários. Suponha que o website possui um tráfego muito grande.",
+   "alegacao_sustentada": "como informações de sessão de um site de grande tráfego"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "descarregadas periodicamente para um banco de dados. Essa abordagem melhora o",
+   "alegacao_sustentada": "mantidas em memória e descarregadas periodicamente para um banco de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we do not want any chance that the debit to his account will disappear in a crash just after he walks out the bank door.",
+   "alegacao_sustentada": "o débito do exemplo bancário do PostgreSQL, que não pode desaparecer em uma queda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "o data warehouse é separado dos sistemas transacionais e populado a partir deles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Além destas características, podemos citar sua não-volatilidade, ou seja, uma vez que o dado",
+   "alegacao_sustentada": "É não volátil: depois de carregado, o dado não deve mais sofrer alterações."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 120 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Após sua captura, os dados devem passar por uma etapa de transformação, já que,",
+   "alegacao_sustentada": "Os dados capturados passam por transformação e enriquecimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As colunas de chave de dimensão determinam a dimensionalidade de uma tabela de fatos, enquanto os valores de chave de dimensão determinam a granularidade de uma tabela de fatos.",
+   "alegacao_sustentada": "as chaves determinam a dimensionalidade, e seus valores determinam a granularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 8273–8307. Passagem que expande a sigla DBMS.",
+   "evidencia_literal": "DBMS — Database Management System.",
+   "alegacao_sustentada": "DBMS é Database Management System"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a SQL (Structured Query Language). SQL é uma linguagem",
+   "alegacao_sustentada": "SQL (Structured Query Language) é a linguagem padrão do modelo relacional e é declarativa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 2439–2484. Passagem que expande a sigla ANSI.",
+   "evidencia_literal": "ANSI — American National Standards Institute.",
+   "alegacao_sustentada": "ANSI é American National Standards Institute"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "comandos de manipulação de dados DML como\nSELECT, INSERT, UPDATE, DELETE; comandos de definição de dados DDL como CREATE, ALTER, DROP;",
+   "alegacao_sustentada": "DML (manipulação de dados) abrange SELECT, INSERT, UPDATE e DELETE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de dados DCL como GRANT, REVOKE; e comandos de controle de transações TCL como COMMIT, ROLLBACK,",
+   "alegacao_sustentada": "TCL (controle de transações) abrange COMMIT, ROLLBACK e SAVEPOINT"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 44 na extração do PDF; caracteres 103–495. Passagem que expande a sigla DDL.",
+   "evidencia_literal": "Assim, em um sistema relacional, a linguagem de definição de dados (DDL) deveria",
+   "alegacao_sustentada": "linguagem de definição de dados (DDL) com recursos para especificar restrições de integridade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste esquema as dimensões são normalizadas em subdimensões, sendo que",
+   "alegacao_sustentada": "No esquema Snowflake, as dimensões são normalizadas em subdimensões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "It would certainly not do for a system failure to result in Bob receiving $100.00 that was not debited from Alice.",
+   "alegacao_sustentada": "se o sistema falhar entre elas, B receberia valor não debitado de A"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "ROLLBACK TO descarta só o crédito errado e mantém o débito anterior ao savepoint"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "When and if you commit the transaction block, the committed actions become visible as a unit to other sessions",
+   "alegacao_sustentada": "COMMIT torna o conjunto visível de uma só vez às outras sessões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "como em uma transação ACID, deve ser gerenciada pelo código do aplicativo.",
+   "alegacao_sustentada": "a atomicidade entre eles caberia ao código do aplicativo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "possam ser modificados em uma transação com as garantias ACID",
+   "alegacao_sustentada": "vários registros podem ser modificados em uma transação com as garantias ACID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction, returning the session to a state where new commands can be issued.",
+   "alegacao_sustentada": "num bloco abortado, COMMIT e ROLLBACK desfazem toda a transação e encerram o bloco"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction, returning the session to a state where new commands can be issued.",
+   "alegacao_sustentada": "ambos se comportam de forma idêntica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "ROLLBACK TO is the only way to regain control of a transaction block that was put in aborted state by the system due to an error, short of rolling it back completely and starting again.",
+   "alegacao_sustentada": "Só ROLLBACK TO um savepoint definido antes do erro permite continuar o bloco"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "When and if you commit the transaction block, the committed actions become visible as a unit to other sessions",
+   "alegacao_sustentada": "numa transação sem erro, o COMMIT confirma e as ações ficam visíveis como uma unidade às outras sessões"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "ROLLBACK TO is the only way to regain control of a transaction block that was put in aborted state by the system due to an error, short of rolling it back completely and starting again.",
+   "alegacao_sustentada": "ROLLBACK TO é a única forma de recuperar o controle do bloco abortado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction, returning the session to a state where new commands can be issued.",
+   "alegacao_sustentada": "No estado abortado, o COMMIT é tratado como ROLLBACK"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "After rolling back to a savepoint, it continues to be defined, so you can roll back to it several times.",
+   "alegacao_sustentada": "Depois do ROLLBACK TO o savepoint continua definido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "estas diretrizes podem, algumas vezes, ter que ser violadas a fim de aumentar o desempenho",
+   "alegacao_sustentada": "a apostila admite violar as diretrizes para acelerar consultas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "deve-se assegurar que as anomalias sejam bem conhecidas para que as modificações nesta",
+   "alegacao_sustentada": "as anomalias sejam bem conhecidas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

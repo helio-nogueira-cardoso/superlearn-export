@@ -1,0 +1,628 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES05-02-02",
+ "titulo": "Herança e interfaces",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir herança de classes de herança de interfaces e decidir, com base nos princípios de projeto, quando composição e dependência de interfaces são preferíveis.",
+ "escopo_coberto": "Herança de classes versus composição (Prefira Composição a Herança); herança de interfaces; Princípio de Inversão de Dependências (cliente depende de interface); herança de interfaces como recurso de segregação de interfaces; Padrão Decorador como alternativa à herança. Cobertura parcial do Princípio de Substituição de Liskov, apenas quanto à relação é-um. Não coberto: regras formais de Liskov, notação gráfica de classes, edital e peso do tema na prova.",
+ "sintese_para_caderno": "Herança de classes (class A extends B) envolve reúso de código; herança de interfaces (interface I extends J) não envolve reúso de código. Quando há duas soluções de projeto, uma por herança e outra por composição, a solução por meio de composição, normalmente, é a melhor; a razão é o forte acoplamento que existe entre subclasses e superclasses. Quem decide: o trecho não atribui essa decisão a agente formal (ver lacunas).\n\n- Dependência: o cliente depende de interface, não de classe concreta (Inversão de Dependências), porque abstrações (isto é, interfaces) são mais estáveis do que classes concretas.\n- Interface extends: não envolve reúso de código e não suscita preocupações; no exemplo do texto, interfaces específicas que estendem uma genérica atendem à segregação de interfaces, para que clientes não dependam de métodos que não usam.\n- Confusão cobrada: herança de classes (reúso de código, acoplamento forte) × herança de interfaces (sem reúso de código, não suscita preocupações).\n- Decorador: usa composição para adicionar funcionalidades dinamicamente nas classes base, evitando a explosão combinatória do número de classes.",
+ "explicacao_encadeada": "A distinção central é esta: herança de classes (class A extends B) envolve reúso de código. Não apenas neste capítulo, mas em todo o livro, quando mencionarmos apenas o termo herança estaremos nos referindo a herança de classes. Herança de interfaces (interface I extends J) não envolve reúso de código e não suscita preocupações. Herança expõe para subclasses detalhes de implementação das classes pai, de modo que qualquer mudança nessas últimas pode forçar modificações nas subclasses. Além disso, herança tende a introduzir problemas na manutenção e evolução das classes de um sistema.\n\nHá composição entre duas classes A e B quando a classe A possui um atributo do tipo B. O princípio Prefira Composição a Herança não proíbe herança, mas recomenda que, entre uma solução por herança e outra por composição, a solução por meio de composição, normalmente, é a melhor. No exemplo de Stack, herdar de ArrayList não é recomendado, porque um Stack, em termos conceituais, não é um ArrayList, e a classe herdaria métodos como get e set, que não fazem parte da especificação de pilhas. Composição também evita o acoplamento estático: no exemplo, se Stack herdasse de ArrayList, estaria acoplada estaticamente a ele e não seria possível mudar essa decisão em tempo de execução; com a estrutura recebida pelo construtor, essa troca fica mais fácil. Herança é classificada como reúso caixa-branca; composição, como caixa-preta.\n\nA tabela de princípios também lista propriedades de projeto, como coesão e acoplamento. As propriedades de projeto podem ser vistas como recomendações ainda genéricas (ou táticas), enquanto os princípios estão em um nível operacional. Cinco dos princípios são conhecidos como SOLID, sigla cunhada por Robert Martin e Michael Feathers a partir da letra inicial de cada princípio em inglês: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion. Pelo Princípio de Inversão de Dependências (Dependency Inversion), o cliente deve depender de uma interface, e não de uma classe concreta, porque abstrações (isto é, interfaces) são mais estáveis. Por isso, o nome sugerido é Prefira Interfaces a Classes. Na segregação de interfaces (Interface Segregation), interfaces específicas estendem uma genérica, e o objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar. Por fim, o Padrão Decorador (que usa composição para adicionar funcionalidades dinamicamente nas classes base) evita a explosão combinatória do número de classes relacionadas com canais de comunicação.\n\nPara o Padrão Decorador, suponha que as classes TCPChannel e UDPChannel implementam uma interface Channel, com os métodos send e receive. Os decoradores propriamente ditos, como ZipChannel e BufferChannel, são subclasses de ChannelDecorator, que implementa Channel e possui internamente outro Channel, para o qual delega as chamadas aos métodos send e receive. Na configuração, o new mais interno sempre cria uma classe base, e os new mais externos decoram esse objeto: channel= new BufferChannel(new ZipChannel(new TCPChannel())); resulta em um TCPChannel com compactação e um buffer associado. Lido de dentro para fora, o TCPChannel é envolvido pelo ZipChannel, que é envolvido pelo BufferChannel. No diagrama, a seta vai do objeto envolvido para o que o envolve (é envolvido por). Na chamada, o sentido é inverso: o decorador externo repassa a chamada para o objeto que ele envolve. Por fim, o cliente usa o decorador mais externo como um Channel, pois onde se espera um Channel, pode-se passar um decorador.",
+ "exemplo_resolvido": "Situação do próprio texto: implementar uma classe Stack. A solução por herança é class Stack extends ArrayList { ... }; a solução por composição é class Stack { private ArrayList elementos; ... }. Portanto, nesse caso, devemos preferir a solução baseada em composição, porque um Stack, em termos conceituais, não é um ArrayList, mas sim uma estrutura que pode usar um ArrayList na sua implementação interna.\n\nPasso de decisão: no código de composição, a estrutura de dados que armazena os elementos da pilha passou a ser um parâmetro do construtor da classe Stack. Com isso, o tipo do atributo elementos de Stack passou a ser um List, o que aplica o Princípio de Inversão de Dependências.\n\nConsequência: se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList. Com a estrutura como parâmetro, torna-se possível instanciar objetos Stack com estruturas de dados distintas, por exemplo, um com ArrayList e outro com Vector.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que “Prefira Composição a Herança” proíbe qualquer herança, ou tratar a herança de interfaces como o mesmo problema da herança de classes. Herança de classes não é proibida: o texto afirma que, embora hoje o emprego de herança seja mais restrito e raro, alguns casos de uso ainda são justificados, e que a herança define uma relação é-um, com comportamentos comuns implementados uma única vez na classe base.\n\nContraexemplo (herança de interfaces): no exemplo de Funcionario, as interfaces específicas (FuncionarioCLT e FuncionarioPublico) atendem à segregação de interfaces, porque estendem a interface genérica Funcionario; essa herança de interfaces não envolve reúso de código. A herança de classes em class Stack extends ArrayList, por outro lado, não é recomendada, o que é diferente de ser proibida.",
+ "lacunas": [
+  "O trecho sobre o Princípio de Substituição de Liskov está truncado: as regras formais de redefinição de métodos não aparecem nas fontes fornecidas.",
+  "As fontes não trazem o edital nem questões de prova; não há base para afirmar o peso do tema na prova.",
+  "As fontes não definem notação gráfica de classes para herança e composição; os diagramas abaixo apenas reorganizam o texto.",
+  "O texto não designa agente formal para decidir entre herança e composição; a atribuição ao projetista é inferência do contexto de projeto.",
+  "Não há trecho sobre métodos default de interfaces nem sobre herança múltipla em linguagens específicas."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa do subtema: herança, composição e interfaces",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Herança e interfaces\"))\n    n1[\"Herança de classes\"]\n      n2[\"extends\"]\n      n3[\"reúso de código\"]\n      n4[\"acopla subclasse e superclasse\"]\n    n5[\"Herança de interfaces\"]\n      n6[\"interface extends\"]\n      n7[\"sem reúso de código\"]\n      n8[\"segregação de interfaces\"]\n    n9[\"Composição\"]\n      n10[\"atributo do tipo B\"]\n      n11[\"normalmente a melhor\"]\n      n12[\"reúso caixa-preta\"]\n    n13[\"Dependência de interfaces\"]\n      n14[\"Inversão de Dependências\"]\n      n15[\"Prefira Interfaces a Classes\"]\n    n16[\"Padrão Decorador\"]\n      n17[\"composição\"]\n      n18[\"evita explosão de subclasses\"]",
+   "como_desenhar": "Escreva o tema no centro e desenhe cinco ramos, um por palavra-chave. Em cada ramo, escreva os filhos curtos. Herança de classes e composição devem ficar em ramos separados, para lembrar que a composição é a preferida normalmente.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Fluxo de construção de um canal decorado",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Classe base (criada pelo new mais interno, ex.: TCPChannel)\"] -- \"é envolvido por\" --> B[\"Decorador interno (ex.: ZipChannel)\"]\n  B -- \"é envolvido por\" --> C[\"Cliente usa um Channel (o decorador mais externo)\"]",
+   "como_desenhar": "Desenhe três caixas em linha, da esquerda para a direita: a classe base criada pelo new mais interno (ex.: TCPChannel), o decorador interno (ex.: ZipChannel) e, por último, o objeto que o cliente usa como Channel (o decorador mais externo, ex.: BufferChannel). Rotule cada seta como 'é envolvido por', indo do objeto envolvido para o que o envolve. Não leia as setas como fluxo de dados: na chamada, o sentido é inverso, porque o decorador externo repassa a chamada para o objeto que ele envolve.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES05-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de classes (exemplo: class A extends B), que é aquela que envolve reúso de código.",
+   "alegacao_sustentada": "Herança de classes (class A extends B) envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "a solução por meio de composição, normalmente, é a melhor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses problemas têm sua origem no forte acoplamento que existe entre subclasses e superclasses",
+   "alegacao_sustentada": "o forte acoplamento que existe entre subclasses e superclasses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "não envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "em vez de depender de classes concretas, clientes devem depender de interfaces",
+   "alegacao_sustentada": "o cliente depende de interface, não de classe concreta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "pois abstrações (isto é, interfaces) são mais estáveis do que implementações concretas (isto é, classes).",
+   "alegacao_sustentada": "porque abstrações (isto é, interfaces) são mais estáveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "não envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "não suscita preocupações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "consiste em criar interfaces específicas (FuncionarioCLT e FuncionarioPublico) que estendem a interface genérica (Funcionario).",
+   "alegacao_sustentada": "interfaces específicas que estendem uma genérica atendem à segregação de interfaces"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de classes (exemplo: class A extends B), que é aquela que envolve reúso de código.",
+   "alegacao_sustentada": "herança de classes (reúso de código, acoplamento forte)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses problemas têm sua origem no forte acoplamento que existe entre subclasses e superclasses",
+   "alegacao_sustentada": "herança de classes (reúso de código, acoplamento forte)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar herança, usa-se composição para adicionar tais funcionalidades dinamicamente nas classes base.",
+   "alegacao_sustentada": "usa composição para adicionar funcionalidades dinamicamente nas classes base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "uma solução via herança é quase que inviável, pois ela gera uma explosão combinatória do número de classes relacionadas com canais de comunicação.",
+   "alegacao_sustentada": "explosão combinatória do número de classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Não apenas neste capítulo, mas em todo o livro, quando mencionarmos apenas o termo herança estaremos nos referindo a herança de classes.",
+   "alegacao_sustentada": "quando mencionarmos apenas o termo herança estaremos nos referindo a herança de classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "Herança de interfaces (interface I extends J) não envolve reúso de código"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "não suscita preocupações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança expõe para subclasses detalhes de implementação das classes pai.",
+   "alegacao_sustentada": "Herança expõe para subclasses detalhes de implementação das classes pai"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "qualquer mudança nessas últimas pode forçar modificações nas subclasses.",
+   "alegacao_sustentada": "qualquer mudança nessas últimas pode forçar modificações nas subclasses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Pelo contrário, herança tende a introduzir problemas na manutenção e evolução das classes de um sistema.",
+   "alegacao_sustentada": "herança tende a introduzir problemas na manutenção e evolução das classes de um sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B.",
+   "alegacao_sustentada": "Há composição entre duas classes A e B quando a classe A possui um atributo do tipo B"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "não proíbe herança, mas recomenda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "a solução por meio de composição, normalmente, é a melhor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um Stack, em termos conceituais, não é um ArrayList, mas sim uma estrutura que pode usar um ArrayList na sua implementação interna;",
+   "alegacao_sustentada": "um Stack, em termos conceituais, não é um ArrayList"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas",
+   "alegacao_sustentada": "métodos como get e set, que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "estaria acoplada estaticamente a ele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, quando se adota uma solução baseada em composição, isso fica mais fácil, como mostra o exemplo a seguir:",
+   "alegacao_sustentada": "essa troca fica mais fácil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "Herança é classificada como reúso caixa-branca"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, composição é um mecanismo de reúso caixa-preta.",
+   "alegacao_sustentada": "composição, como caixa-preta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "A tabela mostra ainda as propriedades de projeto que são contempladas ao seguir cada um desses princípios.",
+   "alegacao_sustentada": "propriedades de projeto, como coesão e acoplamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "propriedades de projeto podem ser vistas como recomendações ainda genéricas (ou táticas), enquanto que os princípios que estudaremos agora estão em um nível […]",
+   "alegacao_sustentada": "propriedades de projeto podem ser vistas como recomendações ainda genéricas (ou táticas)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link). Ela deriva da […]",
+   "alegacao_sustentada": "Cinco dos princípios são conhecidos como SOLID",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "que é uma sigla cunhada por Robert Martin e Michael Feathers (link).",
+   "alegacao_sustentada": "sigla cunhada por Robert Martin e Michael Feathers"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link). Ela deriva da […]",
+   "alegacao_sustentada": "Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "em vez de depender de classes concretas, clientes devem depender de interfaces",
+   "alegacao_sustentada": "o cliente deve depender de uma interface, e não de uma classe concreta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "pois abstrações (isto é, interfaces) são mais estáveis do que implementações concretas (isto é, classes).",
+   "alegacao_sustentada": "porque abstrações (isto é, interfaces) são mais estáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, um nome mais intuitivo para o princípio seria Prefira Interfaces a Classes.",
+   "alegacao_sustentada": "Prefira Interfaces a Classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "o objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar herança, usa-se composição para adicionar tais funcionalidades dinamicamente nas classes base.",
+   "alegacao_sustentada": "usa composição para adicionar funcionalidades dinamicamente nas classes base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "uma solução via herança é quase que inviável, pois ela gera uma explosão combinatória do número de classes relacionadas com canais de comunicação.",
+   "alegacao_sustentada": "explosão combinatória do número de classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Suponha que as classes TCPChannel e UDPChannel implementam uma interface Channel:",
+   "alegacao_sustentada": "implementam uma interface Channel, com os métodos send e receive"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "interface Channel { void send(String msg); String receive(); }",
+   "alegacao_sustentada": "implementam uma interface Channel, com os métodos send e receive"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, elas são subclasses da seguinte classe que não aparece no exemplo",
+   "alegacao_sustentada": "são subclasses de ChannelDecorator"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive.",
+   "alegacao_sustentada": "possui internamente outro Channel, para o qual delega as chamadas aos métodos send e receive"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "O new mais interno sempre cria uma classe base, no nosso exemplo TCPChannel ou UDPChannel.",
+   "alegacao_sustentada": "o new mais interno sempre cria uma classe base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "channel= new BufferChannel(new ZipChannel(new TCPChannel())); // TCPChannel com compactação e um buffer associado",
+   "alegacao_sustentada": "channel= new BufferChannel(new ZipChannel(new TCPChannel()))"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Feito isso, os operadores mais externos são usados para decorar o objeto criado com novas funcionalidades.",
+   "alegacao_sustentada": "os new mais externos decoram esse objeto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "channel= new BufferChannel(new ZipChannel(new TCPChannel())); // TCPChannel com compactação e um buffer associado",
+   "alegacao_sustentada": "resulta em um TCPChannel com compactação e um buffer associado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Falta então explicar as classes que são os decoradores propriamente ditos, como ZipChannel e BufferChannel.",
+   "alegacao_sustentada": "como ZipChannel e BufferChannel"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Feito isso, os operadores mais externos são usados para decorar o objeto criado com novas funcionalidades.",
+   "alegacao_sustentada": "o TCPChannel é envolvido pelo ZipChannel"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "ele repassa a chamada para esse decorador",
+   "alegacao_sustentada": "o decorador externo repassa a chamada para o objeto que ele envolve"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, sempre que for esperado um objeto do tipo Channel podemos passar um objeto do tipo ChannelDecorator no lugar.",
+   "alegacao_sustentada": "onde se espera um Channel, pode-se passar um decorador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "class Stack extends ArrayList { ... }",
+   "alegacao_sustentada": "class Stack extends ArrayList { ... }"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "class Stack { private ArrayList elementos; ... }",
+   "alegacao_sustentada": "class Stack { private ArrayList elementos; ... }"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, nesse caso, devemos preferir a solução baseada em composição.",
+   "alegacao_sustentada": "devemos preferir a solução baseada em composição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um Stack, em termos conceituais, não é um ArrayList, mas sim uma estrutura que pode usar um ArrayList na sua implementação interna;",
+   "alegacao_sustentada": "um Stack, em termos conceituais, não é um ArrayList"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, a estrutura de dados que armazena os elementos da pilha passou a ser um parâmetro do construtor da classe Stack.",
+   "alegacao_sustentada": "a estrutura de dados que armazena os elementos da pilha passou a ser um parâmetro do construtor da classe Stack"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "veja que o tipo do atributo elementos de Stack passou a ser um List; ou seja, fizemos uso também do Princípio de Inversão de Dependências",
+   "alegacao_sustentada": "o tipo do atributo elementos de Stack passou a ser um List"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "a classe Stack estaria acoplada estaticamente a ArrayList"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, torna-se possível instanciar objetos Stack com estruturas de dados distintas.",
+   "alegacao_sustentada": "torna-se possível instanciar objetos Stack com estruturas de dados distintas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "Herança de classes não é proibida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Hoje, o emprego de herança é mais restrito e raro.",
+   "alegacao_sustentada": "embora hoje o emprego de herança seja mais restrito e raro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, alguns casos de uso ainda são justificados.",
+   "alegacao_sustentada": "alguns casos de uso ainda são justificados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança define uma relação é-um entre objetos de uma classe base e objetos de subclasses.",
+   "alegacao_sustentada": "a herança define uma relação é-um"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "A vantagem é que comportamentos (isto é, métodos) comuns a essas classes podem ser implementados uma única vez, na classe base.",
+   "alegacao_sustentada": "comportamentos comuns implementados uma única vez na classe base"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "tratar a herança de interfaces como o mesmo problema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "consiste em criar interfaces específicas (FuncionarioCLT e FuncionarioPublico) que estendem a interface genérica (Funcionario).",
+   "alegacao_sustentada": "atendem à segregação de interfaces"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "essa herança de interfaces não envolve reúso de código"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "class Stack extends ArrayList { ... }",
+   "alegacao_sustentada": "class Stack extends ArrayList"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "o que é diferente de ser proibida"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,201 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-02",
+ "titulo": "União de ocorrências",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular a união r ∪ s de duas relações que compartilham algumas tuplas: verificar as condições de validade (aridade e domínios compatíveis) e explicar por que as tuplas comuns aparecem uma única vez no resultado.",
+ "escopo_coberto": "As fontes sustentam: a definição e as duas condições de validade da união; o exemplo de cursos de Fall 2017 e/ou Spring 2018 com projeção e seleção; relações como conjuntos (remoção de duplicatas na projeção, ordem irrelevante); composição de operações; interseção como contraste. A dedução da cardinalidade da união é inferência por pertencimento, não citação. Fora do escopo declarado: SQL (multiplicidade, UNION), comportamento de nulos, chaves do resultado da união, comutatividade e associatividade da união.",
+ "sintese_para_caderno": "A união r ∪ s combina duas relações em uma nova relação, mas só é válida se r e s tiverem a mesma aridade e se as colunas de mesma posição tiverem domínios compatíveis.\n\nQuando uma tupla ocorre em r e em s, ela aparece uma só vez no resultado: relações são conjuntos e a ordem das tuplas não importa. Por isso, o tamanho da união pode ser menor que a soma dos tamanhos das entradas.\n\nLimites desta lousa: tratamos a álgebra relacional pura; SQL, valores nulos e chaves do resultado ficam fora do que as fontes sustentam.",
+ "explicacao_encadeada": "A união é uma das operações básicas da álgebra relacional e recebe duas relações como entrada. Como o resultado de uma operação é uma relação, ele pode alimentar outra operação; por isso a união pode combinar resultados de seleções e projeções, como no exemplo da fonte, que busca cursos do semestre Fall 2017, do Spring 2018 ou de ambos.\n\nDuas condições precisam valer antes de calcular: r e s devem ter o mesmo número de atributos e os domínios das colunas correspondentes devem ser compatíveis, isto é, a segunda coluna de r deve tratar do mesmo tipo de valores que a segunda coluna de s. Domínio é o conjunto de valores permitidos para um atributo. A fonte formula a compatibilidade por posição; esta lousa não decide se os nomes dos atributos precisam coincidir, pois o trecho não trata disso.\n\nSe uma tupla estiver só em r, só em s ou nas duas, ela entra na união; o exemplo da fonte diz “ou em ambos”. A dedução seguinte é inferência elementar por pertencimento, não citação: t ∈ r ∪ s se, e somente se, t ∈ r ou t ∈ s. Como um conjunto não admite repetição, uma tupla em r ∩ s conta uma vez, e |r ∪ s| = |r| + |s| − |r ∩ s| quando r e s são finitas.\n\nA eliminação de repetidas já ocorre dentro de cada operando quando ele é uma projeção: ao apagar colunas, linhas que ficam iguais são reduzidas a uma. Isso importa porque a união opera sobre tuplas completas; se duas tuplas diferem em algum atributo mantido, nenhuma é absorvida pela outra. A ordem em que as tuplas são listadas não altera o resultado, pois ela é irrelevante.",
+ "exemplo_resolvido": "Hipóteses: relações são conjuntos; course_id não é nulo; as duas entradas têm o esquema (course_id) com o mesmo tipo de valores (texto). Seja A = π course_id(σ semester=“Fall” ∧ year=2017 (section)) = {CS-101, CS-347, PHY-101} e B = π course_id(σ semester=“Spring” ∧ year=2018 (section)) = {CS-101, CS-319, FIN-201}. Os valores são hipotéticos e não reproduzem a figura da fonte; cada elemento é uma tupla de um só atributo, escrita pelo seu course_id como abreviação.\n\nPasso 1, aridade: A e B têm 1 atributo cada; condição 1 satisfeita. Passo 2, domínios: ambas as colunas guardam códigos de curso, por hipótese do mesmo tipo; condição 2 satisfeita. Passo 3, pertencimento: CS-101 está em A e em B; CS-347 e PHY-101 só em A; CS-319 e FIN-201 só em B. Passo 4, listar cada tupla uma vez: A ∪ B = {CS-101, CS-347, PHY-101, CS-319, FIN-201}.\n\nConferência e consequência: |A| = 3, |B| = 3 e A ∩ B = {CS-101}, logo |A ∪ B| = 3 + 3 − 1 = 5, e o resultado tem 5 tuplas, não 6. A união responde a cursos de um semestre, do outro ou de ambos; quem quisesse só os cursos dados nos dois semestres usaria A ∩ B. A ordem de listagem é livre.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a união empilha as linhas das duas entradas e, portanto, sempre tem |r| + |s| tuplas. Isso ignora que relações são conjuntos: tuplas idênticas nas duas entradas colapsam em uma.\n\nO contraexemplo à soma sem desconto é A ∪ B do exemplo, que tem 5 tuplas, apesar de 3 + 3 = 6. Para contrastar com um caso em que a soma vale, mantenha o semestre nas projeções, com esquema (course_id, semester) e as mesmas hipóteses. Sejam A' = {(CS-101, Fall), (CS-347, Fall), (PHY-101, Fall)} e B' = {(CS-101, Spring), (CS-319, Spring), (FIN-201, Spring)}. Com aridade 2 nos dois lados e domínios compatíveis por hipótese, a união é válida e tem 6 tuplas, porque (CS-101, Fall) e (CS-101, Spring) são tuplas diferentes. A condição que muda a decisão é a igualdade da tupla inteira, não de um atributo isolado. Já unir A (aridade 1) com A' (aridade 2) é inválido, pois a aridade difere.",
+ "lacunas": [
+  "As fontes não definem o comportamento de valores nulos na união; dizem apenas que o nulo traz complicações em muitas operações.",
+  "SQL (UNION, UNION ALL, multiplicidade) não consta nos trechos; a lousa trata apenas de álgebra pura com conjuntos.",
+  "Os trechos não dizem se a união preserva ou cria chaves no resultado.",
+  "Os trechos não afirmam se os nomes dos atributos precisam coincidir na união, só a compatibilidade posicional de domínios.",
+  "Comutatividade e associatividade da união não são enunciadas nos trechos.",
+  "O resultado numérico do slide da união (figura) não aparece no texto extraído; os valores do exemplo são hipotéticos."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "só é válida se r e s tiverem a mesma aridade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "relações são conjuntos e a ordem das tuplas não importa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "relações são conjuntos e a ordem das tuplas não importa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "valores nulos e chaves do resultado ficam fora"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado de uma operação é uma relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "cursos do semestre Fall 2017, do Spring 2018 ou de ambos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "devem ter o mesmo número de atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "o conjunto de valores permitidos para um atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "Se uma tupla estiver só em r, só em s ou nas duas, ela entra na união",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "uma tupla em r ∩ s conta uma vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "linhas que ficam iguais são reduzidas a uma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem em que as tuplas são listadas não altera o resultado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "cada elemento é uma tupla de um só atributo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "A e B têm 1 atributo cada; condição 1 satisfeita",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 4, listar cada tupla uma vez"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "A união responde a cursos de um semestre, do outro ou de ambos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "quem quisesse só os cursos dados nos dois semestres usaria A ∩ B"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "tuplas idênticas nas duas entradas colapsam em uma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a união é válida e tem 6 tuplas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A condição que muda a decisão é a igualdade da tupla inteira"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

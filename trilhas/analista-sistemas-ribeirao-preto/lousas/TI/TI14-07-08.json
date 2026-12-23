@@ -1,0 +1,145 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-08",
+ "titulo": "Cardinalidade limitada pela entrada",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular a cardinalidade do resultado de uma projeção a partir da cardinalidade da entrada, identificando o teto que a entrada impõe e a condição em que esse teto é atingido.",
+ "escopo_coberto": "Consideramos relações finitas e projeções bem formadas. As fontes sustentam que a projeção apaga colunas e remove linhas duplicadas porque relações são conjuntos. Sustentam também a definição de seleção, a composição de operações, a definição de superchave e de chave candidata, e a noção de instância como retrato dos dados. A desigualdade |π(r)| ≤ |r| e a condição de igualdade por superchave são inferências elementares a partir dessas definições, e não frases literais dos slides. Ficam fora do escopo: SQL com multiplicidade e DISTINCT, comportamento de NULL em projeção, cardinalidade de junções e produtos, e agregação.",
+ "sintese_para_caderno": "Projeção apaga colunas e elimina linhas repetidas, porque relações são conjuntos; por isso a cardinalidade do resultado nunca excede a da entrada: |π(r)| ≤ |r|, e, se r não é vazia, |π(r)| ≥ 1.\n\nSeleção devolve tuplas completas e apenas filtra; em π(σ(r)) a cadeia é |π(σ(r))| ≤ |σ(r)| ≤ |r|, pois o resultado de uma operação é uma relação e pode ser entrada da seguinte.\n\nSe a lista projetada contém uma superchave de r, duas tuplas distintas continuam distintas e |π(r)| = |r|; sem superchave preservada, a contagem pode cair, mas não é obrigada a cair.",
+ "explicacao_encadeada": "Como relações são conjuntos, a projeção, ao apagar colunas, remove as linhas que se tornam idênticas. Cada tupla da entrada produz uma tupla projetada, e tuplas distintas podem produzir a mesma. Logo, o resultado não pode ter mais elementos que a entrada. Isso é inferência por pertencimento, não citação: o resultado é a imagem das tuplas de r pela restrição aos atributos listados, e uma imagem não tem mais elementos que o conjunto de origem.\n\nA seleção mantém tuplas completas e apenas filtra, então seu resultado é subconjunto da entrada. Na composição π name(σ dept_name=Physics(instructor)), a seleção reduz ou mantém a contagem, e a projeção reduz ou mantém de novo. A cardinalidade final é limitada tanto pela relação inteira quanto pelo resultado da seleção; este último fornece um teto pelo menos tão justo quanto o primeiro.\n\nA igualdade |π(r)| = |r| exige que nenhuma tupla colapse, e uma condição suficiente é a lista projetada conter uma superchave. Por definição, uma superchave K distingue uma tupla única em toda relação possível r(R). Então duas tuplas distintas diferem em algum atributo de K e continuam diferentes depois da projeção (inferência a partir da definição). Isso vale para qualquer superchave, e não só para a chave candidata, que é a minimal por inclusão. A propriedade precisa valer em toda instância legal: uma amostra sem repetição não prova que um conjunto de atributos seja superchave.\n\nQuando nenhuma superchave é preservada, esses limites não determinam sozinhos a contagem exata: a cardinalidade exata depende da instância, isto é, do retrato dos dados em um instante, e precisa ser contada nas tuplas que chegam à projeção. O piso é 1 se a entrada é não vazia, e uma entrada vazia gera saída vazia (inferência elementar). Este recorte não trata de SQL, que em geral preserva multiplicidade, nem de valores nulos.",
+ "exemplo_resolvido": "Hipóteses do exemplo: relações são conjuntos, nenhum valor é nulo e {ID} é declarada superchave de instructor (restrição assumida, não deduzida da amostra). Com o esquema instructor (ID, name, dept_name, salary), seja a instância legal hipotética abaixo, em ordem irrelevante, com 5 tuplas: (1, Ana, Physics, 80000), (2, Bia, Physics, 95000), (3, Caio, Music, 70000), (4, Dora, Physics, 95000), (5, Eli, Music, 70000).\n\nPrimeira projeção: π ID,name,salary(instructor). Como ID permanece e é superchave por hipótese, as 5 tuplas continuam distintas, e o resultado tem 5 tuplas. Cardinalidade antes: 5; depois: 5.\n\nSegunda e terceira projeções: π dept_name,salary(instructor) gera (Physics, 80000), (Physics, 95000) e (Music, 70000), pois Bia e Dora coincidem nos dois atributos, assim como Caio e Eli. O resultado tem 3 tuplas. Já π dept_name(instructor) gera Physics e Music, com 2 tuplas. Ao apagar atributos, mais tuplas coincidem, e a contagem cai de 5 para 3 e para 2.\n\nComposição: σ dept_name=Physics(instructor) devolve tuplas completas: (1, Ana, Physics, 80000), (2, Bia, Physics, 95000) e (4, Dora, Physics, 95000), ou seja, 3 tuplas. Aplicando π salary, obtêm-se 80000 e 95000, com 2 tuplas. A cadeia 5, 3, 2 confirma 2 ≤ 3 ≤ 5. Consequência: para estimar a saída de π salary, o teto útil é 3, o tamanho da seleção, e não 5. Neste exemplo, obtivemos o valor exato 2 contando os salários distintos depois do filtro.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que apagar uma coluna reduz o número de tuplas. Contraexemplo: π ID,name,salary(instructor) apaga dept_name e mantém 5 tuplas. A condição que muda a decisão é a lista projetada conter ID, superchave assumida; com ela nenhuma tupla colapsa.\n\nErro inverso: supor que, sem superchave, a contagem tem de diminuir, ou que uma contagem igual prove uma chave. Aqui π name,salary(instructor) também tem 5 tuplas, porque nenhum par de tuplas coincide nos dois atributos. Isso é só propriedade desta instância: nada garante {name, salary} como superchave, e outra instância legal poderia ter repetição. Já π dept_name,salary dá 3. O que decide é existir duas tuplas distintas que concordam em todos os atributos listados.",
+ "lacunas": [
+  "Os slides não enunciam literalmente a desigualdade |π(r)| ≤ |r| nem a condição de igualdade por superchave; ambas aparecem aqui como inferências a partir das definições.",
+  "O comportamento de SQL com multiplicidade (SELECT sem DISTINCT) não é tratado neste recorte.",
+  "O efeito de valores nulos sobre a projeção e sobre a igualdade de tuplas não é sustentado pelas fontes fornecidas.",
+  "Cardinalidade de produto cartesiano, junção e agregação não é coberta por este recorte.",
+  "As tabelas de resultado dos slides são imagens sem texto extraído; os valores do exemplo são hipotéticos e não vêm do PDF."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Projeção apaga colunas e elimina linhas repetidas, porque relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Seleção devolve tuplas completas e apenas filtra"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "pois o resultado de uma operação é uma relação e pode ser entrada da seguinte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Se a lista projetada contém uma superchave de r, duas tuplas distintas continuam distintas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como relações são conjuntos, a projeção, ao apagar colunas, remove as linhas que se tornam idênticas."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção mantém tuplas completas e apenas filtra, então seu resultado é subconjunto da entrada."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Por definição, uma superchave K distingue uma tupla única em toda relação possível r(R)."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "a cardinalidade exata depende da instância, isto é, do retrato dos dados em um instante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "relações são conjuntos, nenhum valor é nulo e {ID} é declarada superchave de instructor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "Como ID permanece e é superchave por hipótese, as 5 tuplas continuam distintas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "pois Bia e Dora coincidem nos dois atributos, assim como Caio e Eli"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "σ dept_name=Physics(instructor) devolve tuplas completas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "A condição que muda a decisão é a lista projetada conter ID, superchave assumida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "O que decide é existir duas tuplas distintas que concordam em todos os atributos listados."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

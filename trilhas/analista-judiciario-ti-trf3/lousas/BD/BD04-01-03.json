@@ -1,0 +1,409 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-01-03",
+ "titulo": "HDFS: NameNode e DataNodes",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as funções do NameNode e dos DataNodes no HDFS e prever o comportamento do cluster em escrita, falha de nó e inicialização, com o vocabulário que a prova costuma explorar.",
+ "escopo_coberto": "Apenas o documento Apache Hadoop – HDFS Architecture (consultado em 23/11/2026): arquitetura mestre/escravo, papéis do NameNode e do DataNode, blocos e replicação, posicionamento de réplicas, Heartbeat, Blockreport, Safemode, EditLog, FsImage e checkpoint, integridade por checksum e protocolos de comunicação. Os demais trechos (esquema em estrela, metadados da ENAP (Fundação Escola Nacional de Administração Pública), MapReduce, Rack Awareness) não sustentam este recorte e não foram usados.",
+ "sintese_para_caderno": "HDFS (Hadoop Distributed File System) é um sistema de arquivos distribuído projetado para hardware comum, com arquitetura mestre/escravo: um único NameNode e vários DataNodes, em geral um por nó do cluster. Razão: concentrar as decisões em um só ponto simplifica o desenho.\n\nNameNode (mestre): gerencia o namespace, regula o acesso dos clientes, define o mapeamento de blocos para DataNodes e decide toda a replicação; dados de usuário nunca passam por ele. Confusão típica: o NameNode guarda metadados, não os blocos.\n\nDataNode (escravo): atende leituras e escritas dos clientes e cria, apaga e replica blocos sob instrução do NameNode. Guarda cada bloco em um arquivo separado do sistema local e não conhece os arquivos HDFS.\n\nHeartbeat × Blockreport: o Heartbeat, enviado periodicamente, indica que o DataNode funciona; o Blockreport lista todos os blocos do DataNode. Sem Heartbeat recente, o NameNode marca o nó como morto.\n\nEditLog × FsImage: o EditLog é o log de transações de cada mudança nos metadados; o FsImage guarda todo o namespace, inclusive o mapeamento de blocos para arquivos. O checkpoint aplica o EditLog ao FsImage e permite truncar o EditLog antigo.\n\nQuadro de memorização: NameNode decide, DataNode executa; Heartbeat = estou vivo, Blockreport = blocos que tenho; EditLog = alterações, FsImage = estado completo; Safemode = sem replicação na partida.",
+ "explicacao_encadeada": "O NameNode único é a escolha central do HDFS: segundo a fonte, ele simplifica a arquitetura e funciona como árbitro e repositório de todos os metadados. Como os dados do usuário nunca fluem por ele, o NameNode determina o mapeamento de blocos, mas não carrega o tráfego de leitura e escrita, que cabe aos DataNodes. Daí a divisão: o mestre mantém o namespace; os escravos servem os blocos.\n\nNa escrita, cada arquivo é dividido em blocos (tamanho típico de 128 MB) e os blocos são replicados para tolerar falhas. Com fator de replicação três, o NameNode obtém a lista de DataNodes; o cliente escreve no primeiro, que repassa cada porção ao segundo, e este ao terceiro, formando um pipeline.\n\nA política de posicionamento com três réplicas coloca uma réplica no nó local se o escritor estiver em um DataNode; caso contrário, em DataNode aleatório do mesmo rack do escritor; outra em rack remoto; a última em outro nó desse mesmo rack remoto. Com fator maior que 3, da 4ª réplica em diante o posicionamento é aleatório, respeitado o limite por rack. A razão é reduzir o tráfego de escrita entre racks, já que a chance de falha de rack é bem menor que a de nó; o custo é que a leitura usa dois racks distintos, não três. A própria fonte ressalva que a política padrão atual é um trabalho em andamento.\n\nFalhas de DataNode são detectadas pela ausência de Heartbeat: o NameNode marca o nó como morto e deixa de encaminhar novas requisições de E/S a ele. O prazo é deliberadamente longo (mais de 10 minutos por padrão) para evitar uma tempestade de replicação causada por oscilação de estado; quando a contagem de réplicas cai abaixo do fator, o NameNode inicia a replicação.\n\nNa partida, o NameNode entra em Safemode: não há replicação enquanto recebe Heartbeats e Blockreports, e a saída ocorre após um percentual configurável de blocos seguramente replicados (mais 30 segundos); ao sair, o NameNode replica os blocos que têm menos réplicas que o especificado. A persistência usa o EditLog porque editar o FsImage de forma incremental é ineficiente, embora lê-lo seja eficiente.",
+ "exemplo_resolvido": "Situação: um arquivo de 300 MB é gravado com fator de replicação três e bloco de 128 MB, em cluster com ao menos três DataNodes. Passo a passo: 300 MB viram dois blocos de 128 MB e um de 44 MB, pois, em regra, todos os blocos, exceto o último, têm o mesmo tamanho (a fonte admite exceção com append e hsync). São 3 blocos x 3 réplicas = 9 réplicas, desde que o cluster tenha ao menos 3 DataNodes, pois o NameNode não admite duas réplicas do mesmo bloco no mesmo DataNode.\n\nUm DataNode perde a conexão e para de enviar Heartbeat. O NameNode, ao constatar a ausência, o marca como morto depois do prazo de time-out e não encaminha mais E/S a ele; os blocos que estavam nesse nó ficam abaixo do fator de replicação, e o NameNode inicia novas réplicas em outros nós.\n\nConsequência na leitura: o cliente confere o checksum de cada bloco recebido e, se ele não bater (bloco corrompido), pode buscar o bloco em outro DataNode que tenha réplica. Já a perda de um DataNode é tratada à parte: o NameNode o marca como morto e re-replica os blocos que ficaram abaixo do fator.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que o NameNode transporta os dados ou dispara chamadas aos DataNodes. Contraexemplo: a fonte diz que os dados do usuário nunca passam por ele e que, por desenho, o NameNode nunca inicia RPCs (Remote Procedure Call): apenas responde às requisições de DataNodes e clientes. A condição que muda a leitura é separar quem decide (NameNode) de quem trafega dados (cliente e DataNodes).\n\nErro comum: supor que, ao reiniciar, o NameNode replica blocos imediatamente. Contraexemplo: em Safemode não ocorre replicação; só depois de sair do estado ele determina os blocos com réplicas abaixo do especificado e os replica. A condição que muda a decisão é o percentual configurável de blocos seguramente replicados já ter se apresentado (mais 30 segundos).\n\nQuestões de fixação (formato Vunesp). Questão 1. Com relação à arquitetura do HDFS, assinale a alternativa correta.\nA) O cluster possui vários NameNodes ativos, um por nó.\nB) Os dados de usuário trafegam pelo NameNode, que os repassa aos DataNodes.\nC) O NameNode gerencia o namespace e define o mapeamento de blocos para DataNodes.\nD) O DataNode decide a replicação dos blocos.\nE) O DataNode conhece a estrutura de arquivos do HDFS.\nGabarito: C. Você acerta ao ver o NameNode como mestre; B, D e E invertem os papéis. Revisão: papéis de NameNode e DataNode.\n\nQuestão 2. Com a configuração padrão, um DataNode deixa de enviar Heartbeat por mais de 10 minutos. Nessa situação, o NameNode\nA) encerra o cluster até o nó voltar.\nB) apaga todos os blocos do cluster.\nC) marca-o como morto, deixa de encaminhar novas requisições de E/S a ele e inicia a replicação quando houver blocos abaixo do fator.\nD) entra em Safemode.\nE) mantém o nó ativo indefinidamente.\nGabarito: C. Revisão: Heartbeat e re-replicação.\n\nQuestão 3. Com fator de replicação três e escritor em um DataNode, a política de posicionamento padrão do HDFS coloca as réplicas\nA) as três no mesmo rack do escritor.\nB) uma no nó local, outra em rack remoto e a última em outro nó desse rack remoto.\nC) cada uma em um rack distinto.\nD) todas em rack remoto.\nE) aleatoriamente, sem considerar racks.\nGabarito: B. Revisão: posicionamento de réplicas.\n\nQuestão 4. Sobre o Safemode do NameNode, é correto afirmar que\nA) a replicação dos blocos ocorre imediatamente ao iniciar.\nB) não ocorre replicação; ele recebe Heartbeats e Blockreports.\nC) é ativado sempre que um DataNode falha.\nD) a saída independe dos blocos reportados.\nE) o EditLog é descartado ao entrar.\nGabarito: B. Revisão: Safemode.\n\nQuestão 5. Sobre EditLog, FsImage e checkpoint, é correto afirmar que\nA) o EditLog guarda todo o namespace e o FsImage registra as alterações.\nB) o FsImage é um log de transações.\nC) o checkpoint aplica as transações do EditLog ao FsImage e permite truncar o EditLog antigo.\nD) o DataNode mantém o FsImage.\nE) o FsImage nunca é lido na partida.\nGabarito: C. Revisão: EditLog × FsImage.\n\nEstudo de caso (discursiva curta): um arquivo é gravado no HDFS com fator de replicação três e, depois, um DataNode deixa de enviar Heartbeat. Explique o que ocorre. Resposta-modelo:\n- o NameNode detecta a ausência de Heartbeat e marca o nó como morto;\n- deixa de encaminhar novas requisições de E/S a ele;\n- o NameNode inicia a replicação dos blocos abaixo do fator em outros DataNodes;\n- o cliente, se o checksum falhar, pode ler o bloco de outra réplica.",
+ "lacunas": [
+  "Não há questões da Vunesp nem o texto do edital entre as fontes; o padrão de cobrança da banca não pôde ser ancorado, e as questões de fixação foram elaboradas apenas a partir do documento do HDFS.",
+  "As fontes não detalham como o NameNode transmite instruções aos DataNodes, dado que ele nunca inicia RPCs; o mecanismo não foi explicado aqui.",
+  "Alta disponibilidade com múltiplos NameNodes e Journal aparece só como menção; seu funcionamento não é coberto.",
+  "Rack Awareness (script de topologia), Federation, Erasure Coding e demais itens do índice do documento não foram sustentados pelos trechos deste recorte.",
+  "Os trechos fornecidos não relacionam o HDFS a SQL (Structured Query Language, linguagem padrão do modelo relacional para definição, manipulação e consulta de dados) nem a modelagem dimensional; o objetivo catalogado sobre consultas SQL não se aplica a este recorte."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Escrita com fator de replicação três",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Cliente grava arquivo\"] --> B[\"NameNode devolve lista de DataNodes\"]\nB --> C[\"Cliente escreve no 1º DataNode\"]\nC --> D[\"1º repassa ao 2º\"]\nD --> E[\"2º repassa ao 3º\"]",
+   "como_desenhar": "Desenhe cinco caixas em coluna, ligadas por setas de cima para baixo, na ordem: cliente grava, NameNode devolve a lista, cliente escreve no 1º DataNode, 1º repassa ao 2º, 2º repassa ao 3º.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "HDFS: NameNode e DataNodes",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"HDFS: NameNode e DataNodes\"))\n    n1[\"NameNode (mestre)\"]\n      n2[\"Namespace\"]\n      n3[\"Mapeia blocos\"]\n      n4[\"Decide replicação\"]\n      n5[\"Dados não passam\"]\n    n6[\"DataNode (escravo)\"]\n      n7[\"Serve leitura/escrita\"]\n      n8[\"Cria/apaga/replica blocos\"]\n      n9[\"Um bloco = um arquivo\"]\n    n10[\"Mensagens\"]\n      n11[\"Heartbeat: vivo\"]\n      n12[\"Blockreport: blocos\"]\n    n13[\"Metadados\"]\n      n14[\"EditLog: alterações\"]\n      n15[\"FsImage: estado\"]\n      n16[\"Checkpoint\"]\n    n17[\"Falha e partida\"]\n      n18[\"Sem Heartbeat: morto\"]\n      n19[\"Re-replicação\"]\n      n20[\"Safemode: sem replicar\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos com os rótulos indicados; em cada ramo, anote os filhos como palavras curtas.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "HDFS has a master/slave architecture. An HDFS cluster consists of a single NameNode, a master server that manages the file system namespace and regulates access to files by clients.",
+   "alegacao_sustentada": "com arquitetura mestre/escravo: um único NameNode e vários DataNodes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 3232–3600. Passagem que expande a sigla HDFS.",
+   "evidencia_literal": "The Hadoop Distributed File System (HDFS) is a distributed file system designed to run on commodity hardware.",
+   "alegacao_sustentada": "HDFS (Hadoop Distributed File System) é um sistema de arquivos distribuído"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The existence of a single NameNode in a cluster greatly simplifies the architecture of the system.",
+   "alegacao_sustentada": "concentrar as decisões em um só ponto simplifica o desenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode executes file system namespace operations like opening, closing, and renaming files and directories. It also determines the mapping of blocks to DataNodes.",
+   "alegacao_sustentada": "define o mapeamento de blocos para DataNodes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The system is designed in such a way that user data never flows through the NameNode.",
+   "alegacao_sustentada": "dados de usuário nunca passam por ele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode makes all decisions regarding replication of blocks.",
+   "alegacao_sustentada": "decide toda a replicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The DataNodes also perform block creation, deletion, and replication upon instruction from the NameNode.",
+   "alegacao_sustentada": "cria, apaga e replica blocos sob instrução do NameNode"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "The DataNode has no knowledge about HDFS files. It stores each block of HDFS data in a separate file in its local file system.",
+   "alegacao_sustentada": "não conhece os arquivos HDFS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Receipt of a Heartbeat implies that the DataNode is functioning properly. A Blockreport contains a list of all blocks on a DataNode.",
+   "alegacao_sustentada": "o Blockreport lista todos os blocos do DataNode"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode marks DataNodes without recent Heartbeats as dead and does not forward any new IO requests to them.",
+   "alegacao_sustentada": "Sem Heartbeat recente, o NameNode marca o nó como morto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode uses a transaction log called the EditLog to persistently record every change that occurs to file system metadata.",
+   "alegacao_sustentada": "o EditLog é o log de transações de cada mudança nos metadados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "It can then truncate the old EditLog because its transactions have been applied to the persistent FsImage.",
+   "alegacao_sustentada": "permite truncar o EditLog antigo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "On startup, the NameNode enters a special state called Safemode. Replication of data blocks does not occur when the NameNode is in the Safemode state.",
+   "alegacao_sustentada": "Safemode = sem replicação na partida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The existence of a single NameNode in a cluster greatly simplifies the architecture of the system. The NameNode is the arbitrator and repository for all HDFS metadata.",
+   "alegacao_sustentada": "funciona como árbitro e repositório de todos os metadados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "The client then writes to the first DataNode. The first DataNode starts receiving the data in portions, writes each portion to its local repository and transfers that portion to the second DataNode in the list.",
+   "alegacao_sustentada": "o cliente escreve no primeiro, que repassa cada porção ao segundo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "A typical block size used by HDFS is 128 MB.",
+   "alegacao_sustentada": "tamanho típico de 128 MB"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "put one replica on the local machine if the writer is on a datanode, otherwise on a random datanode in the same rack as that of the writer, another replica on a node in a different (remote) rack, and the last on a different node in the same remote rack.",
+   "alegacao_sustentada": "uma réplica no nó local se o escritor estiver em um DataNode; caso contrário, em DataNode aleatório do mesmo rack do escritor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "If the replication factor is greater than 3, the placement of the 4th and following replicas are determined randomly while keeping the number of replicas per rack below the upper limit (which is basically (replicas - 1) / racks + 2).",
+   "alegacao_sustentada": "Com fator maior que 3, da 4ª réplica em diante o posicionamento é aleatório, respeitado o limite por rack."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "This policy cuts the inter-rack write traffic which generally improves write performance. The chance of rack failure is far less than that of node failure; this policy does not impact data reliability and availability guarantees.",
+   "alegacao_sustentada": "reduzir o tráfego de escrita entre racks"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "However, it does not reduce the aggregate network bandwidth used when reading data since a block is placed in only two unique racks rather than three.",
+   "alegacao_sustentada": "a leitura usa dois racks distintos, não três"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "The current, default replica placement policy described here is a work in progress.",
+   "alegacao_sustentada": "a política padrão atual é um trabalho em andamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The time-out to mark DataNodes dead is conservatively long (over 10 minutes by default) in order to avoid replication storm caused by state flapping of DataNodes.",
+   "alegacao_sustentada": "O prazo é deliberadamente longo (mais de 10 minutos por padrão)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode constantly tracks which blocks need to be replicated and initiates replication whenever necessary.",
+   "alegacao_sustentada": "o NameNode inicia a replicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "On startup, the NameNode enters a special state called Safemode.",
+   "alegacao_sustentada": "Na partida, o NameNode entra em Safemode"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "It then determines the list of data blocks (if any) that still have fewer than the specified number of replicas. The NameNode then replicates these blocks to other DataNodes.",
+   "alegacao_sustentada": "ao sair, o NameNode replica os blocos que têm menos réplicas que o especificado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Even though it is efficient to read a FsImage, it is not efficient to make incremental edits directly to a FsImage.",
+   "alegacao_sustentada": "editar o FsImage de forma incremental é ineficiente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "All blocks in a file except the last block are the same size, while users can start a new block without filling out the last block to the configured block size after the support for variable length block was added to append and hsync.",
+   "alegacao_sustentada": "todos os blocos, exceto o último, têm o mesmo tamanho (a fonte admite exceção com append e hsync)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Because the NameNode does not allow DataNodes to have multiple replicas of the same block, maximum number of replicas created is the total number of DataNodes at that time.",
+   "alegacao_sustentada": "o NameNode não admite duas réplicas do mesmo bloco no mesmo DataNode"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The time-out to mark DataNodes dead is conservatively long (over 10 minutes by default) in order to avoid replication storm caused by state flapping of DataNodes.",
+   "alegacao_sustentada": "o marca como morto depois do prazo de time-out"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "DataNode death may cause the replication factor of some blocks to fall below their specified value. The NameNode constantly tracks which blocks need to be replicated and initiates replication whenever necessary.",
+   "alegacao_sustentada": "o NameNode inicia novas réplicas em outros nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "When a client retrieves file contents it verifies that the data it received from each DataNode matches the checksum stored in the associated checksum file. If not, then the client can opt to retrieve that block from another DataNode that has a replica of that block.",
+   "alegacao_sustentada": "pode buscar o bloco em outro DataNode que tenha réplica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "DataNode death may cause the replication factor of some blocks to fall below their specified value. The NameNode constantly tracks which blocks need to be replicated and initiates replication whenever necessary.",
+   "alegacao_sustentada": "o NameNode o marca como morto e re-replica os blocos que ficaram abaixo do fator"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "A Remote Procedure Call (RPC) abstraction wraps both the Client Protocol and the DataNode Protocol. By design, the NameNode never initiates any RPCs. Instead, it only responds to RPC requests issued by DataNodes or clients.",
+   "alegacao_sustentada": "o NameNode nunca inicia RPCs (Remote Procedure Call)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The system is designed in such a way that user data never flows through the NameNode.",
+   "alegacao_sustentada": "os dados do usuário nunca passam por ele"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "Replication of data blocks does not occur when the NameNode is in the Safemode state.",
+   "alegacao_sustentada": "em Safemode não ocorre replicação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "It then determines the list of data blocks (if any) that still have fewer than the specified number of replicas. The NameNode then replicates these blocks to other DataNodes.",
+   "alegacao_sustentada": "determina os blocos com réplicas abaixo do especificado e os replica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode executes file system namespace operations like opening, closing, and renaming files and directories. It also determines the mapping of blocks to DataNodes.",
+   "alegacao_sustentada": "gerencia o namespace e define o mapeamento de blocos para DataNodes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode marks DataNodes without recent Heartbeats as dead and does not forward any new IO requests to them.",
+   "alegacao_sustentada": "marca-o como morto, deixa de encaminhar novas requisições de E/S a ele"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "put one replica on the local machine if the writer is on a datanode, otherwise on a random datanode in the same rack as that of the writer, another replica on a node in a different (remote) rack, and the last on a different node in the same remote rack.",
+   "alegacao_sustentada": "uma no nó local, outra em rack remoto e a última em outro nó desse rack remoto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "Replication of data blocks does not occur when the NameNode is in the Safemode state. The NameNode receives Heartbeat and Blockreport messages from the DataNodes.",
+   "alegacao_sustentada": "não ocorre replicação; ele recebe Heartbeats e Blockreports"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "It can then truncate the old EditLog because its transactions have been applied to the persistent FsImage.",
+   "alegacao_sustentada": "o checkpoint aplica as transações do EditLog ao FsImage e permite truncar o EditLog antigo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "B02:hdfs_design",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The NameNode constantly tracks which blocks need to be replicated and initiates replication whenever necessary.",
+   "alegacao_sustentada": "o NameNode inicia a replicação dos blocos abaixo do fator em outros DataNodes"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

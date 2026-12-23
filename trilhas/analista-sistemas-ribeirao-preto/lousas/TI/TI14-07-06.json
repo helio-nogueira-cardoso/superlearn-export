@@ -1,0 +1,197 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-06",
+ "titulo": "Projeção e seleção dependente",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Corrigir expressões em que uma projeção remove um atributo que o predicado da seleção ainda precisa ler. O aluno deve decidir entre inverter a ordem (σ antes de Π) e manter uma projeção antecipada ampliada, e deve saber quando a ordem σ_p(Π_L(E)) é aceitável.",
+ "escopo_coberto": "Os trechos do capítulo 2 sustentam três pontos. A seleção conserva tuplas completas que satisfazem um predicado. A projeção apaga colunas não listadas e elimina repetições. Operações podem ser compostas, como em Π_name(σ_dept_name=\"Physics\"(instructor)). O capítulo 16 fornece o critério de equivalência sobre toda instância legal, a decomposição de seleções conjuntivas (regra 1), a cascata de projeções (regra 3) e a preservação dos atributos da condição numa projeção antecipada sobre junção (regra 8b). A regra geral de troca entre seleção e projeção isoladas não aparece literalmente. Ela é deduzida aqui por pertencimento e identificada como inferência.",
+ "sintese_para_caderno": "Regra de decisão: um predicado de seleção só pode ser avaliado sobre atributos que ainda existem no esquema da expressão de entrada. Como Π_L apaga as colunas fora de L, a forma segura para filtrar por um atributo e exibir outros é Π_L(σ_p(E)): selecionar primeiro, projetar depois.\n\nSe for desejável projetar antes, a projeção intermediária deve manter L mais todos os atributos citados em p. Uma projeção final sobre L descarta depois os auxiliares: Π_L(σ_p(Π_{L ∪ attr(p)}(E))). Se attr(p) ⊆ L, a ordem σ_p(Π_L(E)) também é correta.",
+ "explicacao_encadeada": "A projeção Π_L(E) produz uma relação cujo esquema contém apenas os atributos de L; as demais colunas são apagadas. A seleção σ_p, por sua vez, examina cada tupla da entrada e conserva as que satisfazem p. Logo, em σ_p(Π_L(E)), se p menciona um atributo fora de L, não há valor desse atributo nas tuplas de entrada para comparar, e a expressão não está bem formada. O defeito é de esquema, não de desempenho nem de um resultado apenas aproximado.\n\nA primeira correção inverte a ordem. Os slides compõem a consulta \"nomes dos instrutores de Física\" exatamente assim: Π_name(σ_dept_name=\"Physics\"(instructor)). A seleção recebe as tuplas completas, com dept_name disponível. Só o resultado já filtrado perde as colunas não pedidas. A composição é possível porque o resultado de uma operação é uma relação e pode servir de argumento para a seguinte.\n\nA segunda correção mantém uma projeção antecipada, mas ampliada: Π_L(σ_p(Π_{L ∪ attr(p)}(E))), em que attr(p) são os atributos lidos por p. Os trechos não trazem uma regra explícita de troca entre seleção e projeção. O apoio mais próximo é a regra 8b do capítulo 16. Ao projetar antes de uma junção, ela preserva em L3 e L4 os atributos usados na condição θ que não estão em L1 ∪ L2, e só então aplica a projeção final. Transpor esse cuidado para a seleção é uma inferência desta lousa. Para predicados conjuntivos, a regra 1 permite decompor σ_θ1∧θ2 em seleções sucessivas; cada parcela exige que seus próprios atributos sobrevivam até ser aplicada.\n\nQuando attr(p) ⊆ L, as duas ordens coincidem. Isso pode ser verificado por pertencimento (inferência, sem citação literal, supondo valores não nulos e predicados puros e determinísticos sobre os atributos citados):\n- t' ∈ σ_p(Π_L(r)) se e só se existe t ∈ r com t[L] = t' e p vale em t';\n- como p só lê atributos de L, p vale em t' exatamente quando vale em t;\n- isso equivale a existir t ∈ σ_p(r) com t[L] = t', isto é, t' ∈ Π_L(σ_p(r)).\nEsse argumento vale para toda instância, que é o critério de equivalência do capítulo 16, e não se apoia em amostra.\n\nHá também uma consequência sobre a quantidade de tuplas. Se a projeção intermediária não mantiver nenhuma superchave, ela pode fundir tuplas que ficaram iguais, pois a álgebra trabalha com conjuntos. Na álgebra de conjuntos isso não altera o resultado final. Em SQL, que opera com multiconjuntos, a contagem de repetições é outra questão, fora do escopo destes trechos.",
+ "exemplo_resolvido": "Hipóteses: esquema instructor(ID, name, dept_name, salary), relações como conjuntos, valores não nulos e {ID} assumida como chave (premissa de projeto, não deduzida da amostra). A instância hipotética r tem três tuplas completas: (10, Ana, Physics, 95000), (20, Bruno, Music, 70000) e (30, Ana, Music, 80000). Pedido: nomes dos instrutores de Física.\n\nPasso 1, versão defeituosa: σ_dept_name=\"Physics\"(Π_name(r)). Temos Π_name(r) = {(Ana), (Bruno)}: as duas tuplas de Ana colapsam numa só. O esquema intermediário é só (name), de modo que dept_name = \"Physics\" não pode ser avaliado. Diagnóstico: o atributo do predicado foi apagado antes de ser usado.\n\nPasso 2, correção por inversão: σ_dept_name=\"Physics\"(r) = {(10, Ana, Physics, 95000)}, tupla completa. Em seguida, Π_name dessa relação = {(Ana)}.\n\nPasso 3, correção com projeção antecipada ampliada: Π_{name, dept_name}(r) = {(Ana, Physics), (Bruno, Music), (Ana, Music)}. Aqui nada colapsa, porque os pares diferem. A seleção dá {(Ana, Physics)} e a projeção final sobre name dá {(Ana)}. Consequência: as duas correções concordam nesta instância, como prevê a inferência geral; a amostra apenas ilustra, não prova a equivalência.",
+ "erro_comum_e_contraexemplo": "Erro comum: raciocinar que, como a saída pede só name, convém projetar logo no início apenas name, apagando os demais atributos, para \"aliviar\" a consulta. Contraexemplo na instância do exemplo: Π_name(r) = {(Ana), (Bruno)} já perdeu dept_name e fundiu as duas Anas. A partir apenas desse resultado intermediário, nem o filtro nem uma reconstrução posterior distinguem a Ana de Física da Ana de Música: o vínculo com o departamento já não está nele. Recuperá-lo exigiria informação adicional, não fornecida pela projeção.\n\nA condição que muda a decisão é attr(p) ⊆ L. Com p: name = \"Ana\", temos σ_name=\"Ana\"(Π_name(r)) = {(Ana)} = Π_name(σ_name=\"Ana\"(r)), e a projeção antecipada é legítima. Basta, porém, o predicado comparar dois atributos, como dept_name = building numa relação department, para que ambos precisem sobreviver até a seleção, mesmo que nenhum deles apareça na saída.",
+ "lacunas": [
+  "Os trechos não enunciam uma regra explícita de equivalência entre seleção e projeção isoladas. A forma geral (attr(p) ⊆ L) foi deduzida por pertencimento nesta lousa.",
+  "O efeito de null na avaliação de predicados não é definido nos trechos, que só afirmam que null complica muitas operações. Os exemplos assumem valores não nulos.",
+  "A contagem de duplicatas em SQL (multiconjuntos) após projeção antecipada não é detalhada nos trechos.",
+  "O slide 16.13 afirma que equivalências similares valem para junções externas, sem detalhá-las. Os slides de outer join apresentam inconsistências aparentes, e essa extensão fica pendente.",
+  "Junção natural é citada nas regras, mas não é definida nos trechos fornecidos. Esta lousa não depende dela.",
+  "As tabelas de instâncias dos slides (imagens) não constam do texto extraído. Por isso os exemplos usam instâncias hipotéticas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Como Π_L apaga as colunas fora de L"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Consider the query -- Find the names of all instructors in the Physics\n                 department.\n\n                        Õname(s dept_name =“Physics” […]",
+   "alegacao_sustentada": "selecionar primeiro, projetar depois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "a projeção intermediária deve manter L mais todos os atributos citados em p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "se p menciona um atributo fora de L, não há valor desse atributo nas tuplas de entrada para comparar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção σ_p, por sua vez, examina cada tupla da entrada e conserva as que satisfazem p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Consider the query -- Find the names of all instructors in the Physics\n                 department.\n\n                        Õname(s dept_name =“Physics” […]",
+   "alegacao_sustentada": "A seleção recebe as tuplas completas, com dept_name disponível",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "Transpor esse cuidado para a seleção é uma inferência desta lousa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "1. Conjunctive selection operations can be deconstructed into a\n         sequence of individual selections.\n                   σθ1 ∧ θ2 (E) ≡ σθ1 (σθ2 (E))",
+   "alegacao_sustentada": "a regra 1 permite decompor σ_θ1∧θ2 em seleções sucessivas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Esse argumento vale para toda instância",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "ela pode fundir tuplas que ficaram iguais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "Em SQL, que opera com multiconjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "Hipóteses: esquema instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} assumida como chave (premissa de projeto, não deduzida da amostra)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "o atributo do predicado foi apagado antes de ser usado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as duas tuplas de Ana colapsam numa só"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "{(10, Ana, Physics, 95000)}, tupla completa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "correção com projeção antecipada ampliada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "a amostra apenas ilustra, não prova a equivalência",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "já perdeu dept_name e fundiu as duas Anas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "Basta, porém, o predicado comparar dois atributos"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

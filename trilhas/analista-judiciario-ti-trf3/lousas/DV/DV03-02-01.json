@@ -1,0 +1,516 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03-02-01",
+ "titulo": "Ciclo vermelho, verde e refatorar",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Explicar o ciclo vermelho-verde-refatorar do Test-Driven Development (TDD), o papel de cada passo, a relação com código autotestável e com integração contínua, e as distinções que a banca explora (refatorar × depurar × teste de confirmação).",
+ "escopo_coberto": "As fontes sustentam: a definição e os três passos do TDD segundo Martin Fowler, a lista inicial de testes, os dois benefícios de escrever o teste primeiro, a refatoração como transformações pequenas que preservam comportamento, a ligação com código autotestável e com Integração Contínua (CI), e a distinção com depuração e teste de confirmação no Certified Tester Foundation Level Syllabus (documento do International Software Testing Qualifications Board, ISTQB, traduzido pelo BSTQB). Não sustentam: significado das cores, questões reais da Vunesp, nem outros frameworks de teste.",
+ "sintese_para_caderno": "Regra: Test-Driven Development (TDD) é uma técnica para construir software guiada pela escrita de testes, desenvolvida por Kent Beck no fim dos anos 1990 como parte do Extreme Programming (XP). Segundo o SWEBOK 3.0 (Guide to the Software Engineering Body of Knowledge), o XP desenvolve os testes primeiro e prevê refatoração e integração contínuas do código. O ciclo repete três passos: escrever um teste para a próxima funcionalidade, escrever o código funcional até o teste passar e refatorar código novo e antigo para ficar bem estruturado.\n\nPorquê e pegadinha: segundo Martin Fowler, \"the most common way ... to screw up TDD is neglecting the third step\", ou seja, a forma mais comum de errar o TDD é negligenciar o refatorar; sem ele sobra uma agregação bagunçada de fragmentos de código, ainda que testados.\n\nConfusão da banca (refatorar × depurar × teste de confirmação): segundo o Certified Tester Foundation Level Syllabus (documento do International Software Testing Qualifications Board (ISTQB), traduzido pelo BSTQB, sigla que as fontes não expandem, e que define o conteúdo da certificação Certified Tester Foundation Level), depurar parte de uma falha acionada pelo teste dinâmico e envolve reproduzir a falha, diagnosticar a causa principal e corrigi-la; o teste de confirmação verifica se a correção resolveu o problema. Já refatorar é melhorar a estrutura com transformações pequenas que preservam o comportamento, enquanto depurar é encontrar e eliminar a causa de uma falha. No teste estático não há reprodução nem diagnóstico, pois ele encontra defeitos diretamente.\n\nQuadro de memorização:\n- Sequência: lista de testes → escolher um → teste → código até passar → refatorar → próximo teste. Porquê: o processo começa por uma lista de casos escritos antes, da qual se escolhe um de cada vez.\n- Teste primeiro: porquê, é um caminho para obter código autotestável e leva a pensar na interface antes da implementação.\n- Refatorar: porquê, transformações pequenas que preservam o comportamento reduzem a chance de introduzir bugs. Confusão: não é depurar (eliminar a causa de falha) nem teste de confirmação (verificar a correção).\n- Integração Contínua (CI): prática em que cada membro da equipe integra suas mudanças ao menos diariamente, com verificação por build automatizado; porquê, a integração frequente resolve o dilema dos merges longos após refatorar, pois todos sincronizam o trabalho com regularidade.",
+ "explicacao_encadeada": "O ciclo começa antes do primeiro teste: escreve-se uma lista de casos de teste, escolhe-se um deles, aplica-se vermelho-verde-refatorar a ele e, ao terminar, escolhe-se o próximo. Durante o processo, novos testes entram na lista. A ordem importa: convém escolher testes que levem rapidamente aos pontos centrais do design.\n\nEscrever o teste primeiro traz dois ganhos. O primeiro é que escrever o teste primeiro é um caminho para obter código autotestável, pois só se escreve código funcional em resposta a um teste que precisa passar. Código autotestável é aquele em que se roda uma série de testes automatizados e, se passam, há confiança de que não há defeitos substanciais; para isso, os testes precisam ser abrangentes. O segundo é que pensar no teste antes obriga a pensar na interface do código, separando interface de implementação.\n\nO passo de refatorar é seguro porque as transformações são pequenas e preservam comportamento, o que reduz a chance de introduzir bugs, e podem ser feitas rapidamente quando apoiadas em código autotestável. O benefício é frear a deterioração: sem refatorar, ninguém quer mexer na estrutura existente, e a entrega de novas funcionalidades desacelera.\n\nA Integração Contínua (CI) é a prática em que cada membro da equipe integra suas mudanças à base de código ao menos diariamente, e cada integração é verificada por um build automatizado (Fowler). Refatorar em grande escala sem integrar cria outro problema: uma sessão longa de refatoração pode resultar em merges longos, porque os demais seguem trabalhando na estrutura antiga. A integração frequente resolve esse dilema, pois quem refatora e os demais sincronizam o trabalho com regularidade; quem muda uma biblioteca central causa ajustes de poucas horas, e não de semanas.",
+ "exemplo_resolvido": "Situação: O Estudante precisa implementar uma função que calcula a multa de atraso de um pagamento. Ele anota uma lista de casos (sem atraso, um dia de atraso, atraso longo) e escolhe o primeiro.\n\nEtapa seguinte: escreve o teste do caso sem atraso e, depois, o código funcional para o teste passar; repete para o caso de um dia. Se surgir um caso novo, como pagamento antecipado, ele o acrescenta à lista.\n\nRefatorar: com os testes passando, remove a duplicação entre os dois cálculos e renomeia variáveis, sem alterar o comportamento, e roda a bateria. Fowler afirma que, com código autotestável, quem roda os testes e os vê passar fica confiante de que o código está livre de defeitos substanciais. Como a refatoração usa transformações pequenas que preservam o comportamento, essa bateria apoia a verificação, e a transformação pequena reduz a chance de introduzir bugs.\n\nFixação 1: no TDD, qual passo Fowler indica como o que mais se negligencia, levando à falha mais comum do TDD? (A) montar a lista de testes; (B) escrever o teste; (C) escrever o código até passar; (D) refatorar; (E) depurar. Gabarito: D, pois a forma mais comum de errar o TDD é negligenciar o terceiro passo, o refatorar. As demais alternativas descrevem a lista inicial, os passos de teste e código, ou a depuração, que não é o passo apontado.\n\nFixação 2: segundo o Certified Tester Foundation Level Syllabus, quando o teste dinâmico aciona uma falha, a atividade de encontrar as causas, analisá-las e eliminá-las chama-se: (A) refatoração; (B) depuração; (C) integração contínua; (D) lista de testes; (E) código autotestável. Gabarito: B, pois a depuração se preocupa em encontrar as causas dessa falha. A é a pegadinha: a refatoração usa transformações pequenas que preservam o comportamento, e é a depuração que parte de uma falha.\n\nEstudo de caso (discursiva curta): uma equipe passou a escrever testes antes do código, mas nunca refatora. Explique o que está faltando no ciclo e as consequências. Resposta-modelo:\n- falta o terceiro passo, refatorar código novo e antigo para ficar bem estruturado;\n- sem ele sobra uma agregação bagunçada de fragmentos de código, ainda que testados;\n- a estrutura se deteriora, ninguém quer mexer nela e a entrega de novas funcionalidades desacelera;\n- a refatoração usa transformações pequenas que preservam o comportamento, apoiadas em código autotestável.\nPróximo passo de revisão: refaça o ciclo com um caso seu, citando o que cada passo exige.",
+ "erro_comum_e_contraexemplo": "Erro: achar que, se o teste já passa, o refatorar é opcional. Contraexemplo: o código passa nos testes, mas vira uma agregação bagunçada de fragmentos; a falha de design é menos dolorosa por haver testes, não inexistente. Passar nos testes não dispensa o terceiro passo.\n\nErro: chamar de refatoração a correção de um bug. Contraexemplo: corrigir uma causa de falha é depuração, que reproduz, diagnostica e corrige; já a refatoração usa transformações que preservam o comportamento. O teste de confirmação, por sua vez, verifica se a correção resolveu o problema.\n\nErro: refatorar por semanas, isolado. Contraexemplo: com integração frequente, uma mudança intrusiva na biblioteca central exige ajustar poucas horas de programação. A condição que muda o resultado é a frequência de integração.",
+ "lacunas": [
+  "As fontes não explicam o significado das cores (por exemplo, que 'red' seja um teste falhando); a lousa evita afirmá-lo.",
+  "Não há questão real da Vunesp nas fontes; as questões de fixação e a pergunta discursiva são autorais, construídas sobre os trechos.",
+  "Frameworks de teste aparecem só de passagem nas fontes e não são explicados aqui.",
+  "Não há base nas fontes para dizer quem decide aplicar TDD na organização.",
+  "As fontes fornecidas não expandem a sigla BSTQB nem dizem quem mantém o SWEBOK; a lousa não supõe essas informações.",
+  "As fontes não definem a sigla XP em trecho próprio além da descrição do SWEBOK; a expansão Extreme Programming aparece apenas no texto de Fowler e do SWEBOK."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ciclo vermelho, verde e refatorar",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Lista de casos de teste\"] --> B[\"Escolher um teste\"]\nB --> C[\"Passo 1: escrever o teste\"]\nC --> D[\"Passo 2: código até passar\"]\nD --> E[\"Passo 3: refatorar código novo e antigo\"]\nE --> B",
+   "como_desenhar": "Desenhe a lista de casos como caixa inicial e, abaixo, a sequência de caixas teste, código e refatoração. Faça uma seta da refatoração de volta para a escolha do próximo teste.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV03-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Test-Driven Development (TDD) is a technique for building",
+   "alegacao_sustentada": "Test-Driven Development (TDD) é uma técnica para construir software guiada pela escrita de testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Beck in the late 1990's as part of",
+   "alegacao_sustentada": "desenvolvida por Kent Beck no fim dos anos 1990 como parte do Extreme Programming (XP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 169 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "for requirements, develops tests first, has",
+   "alegacao_sustentada": "o XP desenvolve os testes primeiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 169 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "pair programming, and provides for continuous code refactoring and integration.",
+   "alegacao_sustentada": "prevê refatoração e integração contínuas do código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write a test for the next bit of functionality you want to add.",
+   "alegacao_sustentada": "escrever um teste para a próxima funcionalidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write the functional code until the test passes.",
+   "alegacao_sustentada": "escrever o código funcional até o teste passar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactor both new and old code to make it well structured.",
+   "alegacao_sustentada": "refatorar código novo e antigo para ficar bem estruturado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "a forma mais comum de errar o TDD é negligenciar o refatorar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "of the process, otherwise we just end up with a messy aggregation of",
+   "alegacao_sustentada": "sem ele sobra uma agregação bagunçada de fragmentos de código, ainda que testados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 2100–3976. Numeração impressa não presumida.",
+   "evidencia_literal": "©International Software Testing Qualifications Board",
+   "alegacao_sustentada": "International Software Testing Qualifications Board (ISTQB)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando o teste dinâmico (ver capítulo 4) aciona uma falha, a depuração se preocupa em encontrar as causas",
+   "alegacao_sustentada": "depurar parte de uma falha acionada pelo teste dinâmico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Diagnosticar (encontrar a causa principal)",
+   "alegacao_sustentada": "diagnosticar a causa principal e corrigi-la"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O teste de confirmação subsequente verifica se as correções resolveram o problema.",
+   "alegacao_sustentada": "o teste de confirmação verifica se a correção resolveu o problema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "small, behavior-preserving transformations of the code. These",
+   "alegacao_sustentada": "transformações pequenas que preservam o comportamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando o teste dinâmico (ver capítulo 4) aciona uma falha, a depuração se preocupa em encontrar as causas",
+   "alegacao_sustentada": "depurar é encontrar e eliminar a causa de uma falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "reprodução ou diagnóstico, pois o teste estático encontra defeitos diretamente",
+   "alegacao_sustentada": "No teste estático não há reprodução nem diagnóstico, pois ele encontra defeitos diretamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "lista de testes → escolher um → teste → código até passar → refatorar → próximo teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "to get SelfTestingCode , since we can only write some functional",
+   "alegacao_sustentada": "é um caminho para obter código autotestável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "greatly reduce their chances of introducing bugs, and",
+   "alegacao_sustentada": "transformações pequenas que preservam o comportamento reduzem a chance de introduzir bugs"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colleagues changes at least daily. Each of these integrations is verified by",
+   "alegacao_sustentada": "cada membro da equipe integra suas mudanças ao menos diariamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "Frequent integration solves this dilemma by ensuring",
+   "alegacao_sustentada": "a integração frequente resolve o dilema dos merges longos após refatorar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "that both those doing the refactoring and everyone else are regularly",
+   "alegacao_sustentada": "todos sincronizam o trabalho com regularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "escreve-se uma lista de casos de teste, escolhe-se um deles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "more tests to our lists as they occur to us.",
+   "alegacao_sustentada": "Durante o processo, novos testes entram na lista."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Sequencing the tests properly is a skill, we want to pick tests that drive us",
+   "alegacao_sustentada": "convém escolher testes que levem rapidamente aos pontos centrais do design"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "to get SelfTestingCode , since we can only write some functional",
+   "alegacao_sustentada": "escrever o teste primeiro é um caminho para obter código autotestável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "You have self-testing code when you can run a series of automated tests against the code base and be confident that, should the tests pass, your code is free […]",
+   "alegacao_sustentada": "Código autotestável é aquele em que se roda uma série de testes automatizados e, se passam, há confiança de que não há defeitos substanciais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "the practice of writing comprehensive automated tests in conjunction with the functional software.",
+   "alegacao_sustentada": "os testes precisam ser abrangentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "about the test first forces us to think about the interface to the code first.",
+   "alegacao_sustentada": "pensar no teste antes obriga a pensar na interface do código"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "greatly reduce their chances of introducing bugs, and",
+   "alegacao_sustentada": "O passo de refatorar é seguro porque as transformações são pequenas e preservam comportamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "they can be done quickly, especially when supported by a foundation of",
+   "alegacao_sustentada": "podem ser feitas rapidamente quando apoiadas em código autotestável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactoring is an essential technique to attenuate and indeed reverse",
+   "alegacao_sustentada": "O benefício é frear a deterioração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "nobody wants to rework the structure of",
+   "alegacao_sustentada": "ninguém quer mexer na estrutura existente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "of a team merges their changes into a codebase together with their",
+   "alegacao_sustentada": "cada membro da equipe integra suas mudanças à base de código ao menos diariamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colleagues changes at least daily. Each of these integrations is verified by",
+   "alegacao_sustentada": "cada integração é verificada por um build automatizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "refactoring session may greatly improve the code, but result in long",
+   "alegacao_sustentada": "uma sessão longa de refatoração pode resultar em merges longos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "Frequent integration solves this dilemma by ensuring",
+   "alegacao_sustentada": "integração frequente resolve esse dilema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "that both those doing the refactoring and everyone else are regularly",
+   "alegacao_sustentada": "quem refatora e os demais sincronizam o trabalho com regularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "makes intrusive changes to a core library I'm using, I only have to",
+   "alegacao_sustentada": "quem muda uma biblioteca central causa ajustes de poucas horas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "Ele anota uma lista de casos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write a test for the next bit of functionality you want to add.",
+   "alegacao_sustentada": "escreve o teste do caso sem atraso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Write the functional code until the test passes.",
+   "alegacao_sustentada": "o código funcional para o teste passar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "small, behavior-preserving transformations of the code. These",
+   "alegacao_sustentada": "sem alterar o comportamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "You have self-testing code when you can run a series of automated tests against the code base and be confident that, should the tests pass, your code is free […]",
+   "alegacao_sustentada": "fica confiante de que o código está livre de defeitos substanciais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "greatly reduce their chances of introducing bugs, and",
+   "alegacao_sustentada": "a transformação pequena reduz a chance de introduzir bugs"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "a forma mais comum de errar o TDD é negligenciar o terceiro passo, o refatorar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando o teste dinâmico (ver capítulo 4) aciona uma falha, a depuração se preocupa em encontrar as causas",
+   "alegacao_sustentada": "a depuração se preocupa em encontrar as causas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "small, behavior-preserving transformations of the code. These",
+   "alegacao_sustentada": "a refatoração usa transformações pequenas que preservam o comportamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactor both new and old code to make it well structured.",
+   "alegacao_sustentada": "falta o terceiro passo, refatorar código novo e antigo para ficar bem estruturado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "of the process, otherwise we just end up with a messy aggregation of",
+   "alegacao_sustentada": "sem ele sobra uma agregação bagunçada de fragmentos de código, ainda que testados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "nobody wants to rework the structure of",
+   "alegacao_sustentada": "ninguém quer mexer nela e a entrega de novas funcionalidades desacelera"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "small, behavior-preserving transformations of the code. These",
+   "alegacao_sustentada": "a refatoração usa transformações pequenas que preservam o comportamento, apoiadas em código autotestável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "of the process, otherwise we just end up with a messy aggregation of",
+   "alegacao_sustentada": "o código passa nos testes, mas vira uma agregação bagunçada de fragmentos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "painful result than most failures of design.)",
+   "alegacao_sustentada": "a falha de design é menos dolorosa por haver testes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Diagnosticar (encontrar a causa principal)",
+   "alegacao_sustentada": "depuração, que reproduz, diagnostica e corrige"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "small, behavior-preserving transformations of the code. These",
+   "alegacao_sustentada": "a refatoração usa transformações que preservam o comportamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O teste de confirmação subsequente verifica se as correções resolveram o problema.",
+   "alegacao_sustentada": "verifica se a correção resolveu o problema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 65100–67700. Numeração impressa não presumida.",
+   "evidencia_literal": "makes intrusive changes to a core library I'm using, I only have to",
+   "alegacao_sustentada": "exige ajustar poucas horas de programação"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

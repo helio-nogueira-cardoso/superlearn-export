@@ -1,0 +1,465 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-01",
+ "titulo": "Modelagem e normalização",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Ler um cenário de dados, localizar a redundância, decidir se a relação está na 3FN ou na FNBC (Forma Normal de Boyce-Codd) e justificar quando normalizar e quando não normalizar, num texto articulado.",
+ "escopo_coberto": "As fontes sustentam: a finalidade da normalização; a regra da FNBC e sua diferença para a 3FN, com o exemplo da relação leciona e o dos lotes; o risco de perder dependência na decomposição; e o contraste com a modelagem dimensional do data warehouse (esquema em estrela e Snowflake) e com agregados NoSQL. Não sustentam: as definições de 1FN, 2FN e 3FN, de dependência funcional, superchave e chave candidata, a notação do MER e do DER, nem um modelo de cadastro processual. O caso processual abaixo é autoral e aplica o padrão do exemplo da apostila.",
+ "sintese_para_caderno": "Conceito: normalização é o modo de armazenar dados que reduz dados repetidos. Por quê: ela busca garantir consistência e reduzir redundância e espaço. O edital cobra o Modelo Entidade-Relacionamento (MER), os diagramas (DER, Diagrama Entidade-Relacionamento) e as Primeira, Segunda e Terceira Formas Normais (1FN, 2FN, 3FN), além da Forma Normal de Boyce-Codd (FNBC).\n\nRegra da FNBC: toda dependência funcional não trivial deve ter como lado esquerdo uma superchave. A definição formal difere da 3FN porque a condição b da 3FN está ausente. Quando se aplica: o projeto relacional deve buscar FNBC ou 3FN, e parar na 1FN ou 2FN não é adequado, porque essas formas são caminho até a 3FN e a FNBC. Pegadinha: a FNBC é mais restrita, então uma relação pode estar na 3FN e não estar na FNBC.\n\nExceção de contexto: no data warehouse (dados separados dos sistemas transacionais e populados a partir deles, integrados em uma base única e padrão e orientados por assunto) modelado em esquema Star, a apostila recomenda manter as dimensões desnormalizadas: \"Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão\", porque normalizar deixa as consultas mais complexas e lentas. O Snowflake é a variação que normaliza as dimensões. Quem decide: as fontes não atribuem a decisão a órgão ou norma, e ela cabe ao modelador conforme o uso dos dados. Definições: o esquema em estrela é uma abordagem de modelagem madura amplamente adotada por data warehouses relacionais; a tabela fato contém colunas de chave de dimensão e colunas de medida numérica, e a tabela dimensão descreve as entidades de negócios e dá suporte à filtragem e ao agrupamento dos dados. A modelagem dimensional é a maneira de reordenar os dados no data warehouse, e seu resultado é o modelo dimensional, que representa os indicadores importantes para uma área de negócios.\n\nQuadro de memorização: 3FN × FNBC (na FNBC todo determinante é superchave); normalizar × desnormalizar (base convencional × dimensão no Star); esquema em estrela (Star) × Snowflake (Snowflake é um Star normalizado: normaliza as dimensões em subdimensões para manter a integridade e reduzir a redundância, mantendo parte da desnormalização para obter desempenho; a apostila ressalva que dividir as tabelas em nome da normalização pode levar as consultas a um desempenho mais baixo). Decompor para a FNBC pode perder uma dependência funcional.",
+ "explicacao_encadeada": "O ponto de partida de um caso é localizar a redundância. Pela definição do Microsoft Learn, uma tabela de vendas é normalizada quando guarda só a chave do produto, e fica desnormalizada se passar a armazenar detalhes do produto além da chave. Em bases tradicionais, a razão é garantir consistência e reduzir redundância e espaço. Com a redundância localizada, o passo seguinte é testar as dependências funcionais contra a forma normal pretendida.\n\nA distinção que importa é entre 3FN e FNBC. A apostila da USP afirma que a relação está na FNBC quando o lado esquerdo de toda dependência funcional não trivial é superchave, e que a condição b da 3FN não existe na FNBC. Isso explica o exemplo leciona: (aluno, disciplina) é chave candidata, mas instrutor determina disciplina sem ser superchave. Por isso a relação está na 3FN e não na FNBC. No exemplo dos lotes, a área determina o município e o município se repetiria em milhares de tuplas. A FNBC sugere decompor, mas a decomposição pode fazer uma dependência funcional se perder, e a apostila adverte que decompor leciona não é simples.\n\nNormalizar nem sempre é a resposta. Segundo a apostila, a modelagem de um data warehouse usa abordagem diferente da modelagem entidade-relacionamento, e não há preocupação com a normalização das tabelas no data warehouse, no esquema Star; o Snowflake normaliza as dimensões. Um data warehouse reúne dados separados dos sistemas transacionais e populados a partir deles. A justificativa é de desempenho: normalizar dimensões deixa as consultas mais complexas e o banco gasta mais tempo para recuperar os dados, e a Wikipédia observa que algumas consultas em bases normalizadas ficam lentas pelas junções. Nesse modelo, a dimensão leva uma chave substituta, isto é, um identificador exclusivo que se adiciona à tabela para dar suporte à modelagem de esquema em estrela.\n\nHá limites. As fontes dizem que a modelagem entidade-relacionamento é a maneira convencional de desenhar uma base relacional, mas não trazem símbolos, cardinalidades nem regras de 1FN, 2FN e 3FN. Em NoSQL (bancos de dados não relacionais), a desnormalização em agregados também é decisão de projeto, porque a modelagem depende de como os dados serão usados, e cada modelagem tem seus trade-offs. O roteiro de resposta do caso discursivo, portanto, usa só o que as fontes autorizam e declara o resto como lacuna.",
+ "exemplo_resolvido": "Cenário autoral: um tribunal fictício guarda a atribuição de processos na relação ATRIBUICAO (processo, area, relator). Pelas regras do cenário, um processo pode ter mais de uma área, em cada área o processo tem um único relator, e cada relator atua em uma única área. Logo, (processo, area) determina relator, (processo, area) é chave candidata e vale relator determina area, o mesmo padrão da relação leciona.\n\nPasso a passo. Primeiro, listar as dependências: (processo, area) determina relator, e relator determina area. Segundo, aplicar a regra da FNBC: o determinante relator não é superchave, então a relação viola a FNBC. Terceiro, concluir: pelo mesmo padrão do caso leciona, a relação está na 3FN mas não na FNBC. Quarto, decompor em (relator, area) e (processo, relator).\n\nConsequência: a área de cada relator passa a constar uma só vez, como no exemplo dos lotes. O risco é perder uma dependência funcional, porque (processo, area) determina relator deixa de ser conferida numa única tabela, como a apostila mostra com a perda de df2. Essa observação sobre a dependência perdida é inferência autoral por analogia, e não texto da fonte.\n\nEstudo de caso discursivo: \"Uma relação com dependências em que um determinante não é superchave está na 3FN. Avalie a normalização.\" Resposta-modelo em tópicos: (1) problema central: determinante que não é superchave repete informação; (2) solução: buscar a FNBC, decompondo a relação; (3) fundamentação: o projeto relacional deve buscar FNBC ou 3FN, e parar na 1FN ou 2FN não é adequado; (4) risco: a decomposição pode perder dependência funcional e não é simples; (5) ressalva: em dimensões de data warehouse, a normalização é evitada por desempenho.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que, estando a relação na 3FN, ela já está na FNBC. Contraexemplo da própria apostila: a relação leciona, com (aluno, disciplina) como chave candidata e instrutor determinando disciplina, está na 3FN e não está na FNBC. A condição que muda a decisão é existir dependência funcional não trivial cujo determinante não seja superchave.\n\nErro: normalizar sempre, em qualquer modelo. Contraexemplo: nas tabelas dimensão de um data warehouse, a apostila manda resistir ao impulso de aplicar normalização, pois ela encarece as consultas. A condição que muda a decisão é a finalidade, que pode ser uma base relacional convencional ou uma dimensão analítica. O Snowflake é um meio-termo entre normalizar e desnormalizar, com o risco de consultas mais lentas apontado pela apostila.",
+ "lacunas": [
+  "As fontes não definem a 1FN, a 2FN nem a 3FN: faltam os critérios (atributos atômicos, dependência parcial e transitiva) e a condição b da 3FN.",
+  "As fontes não definem dependência funcional, superchave nem chave candidata; usamos esses termos como pré-requisito de graduação.",
+  "As fontes não trazem a notação do MER e do DER (entidade, atributo, cardinalidade) nem um passo a passo de modelagem.",
+  "Nenhuma fonte trata de cadastro processual: o caso processual é fictício e autoral.",
+  "As fontes não dizem quem decide entre normalizar e desnormalizar além do contexto do projeto; não há norma ou órgão competente nos trechos.",
+  "A resposta discursiva usa só o que as fontes sustentam; a decomposição da relação ATRIBUICAO e a perda da dependência são inferência por analogia ao exemplo da apostila."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Teste da FNBC e decomposição",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Pegar uma dependência funcional não trivial X determina A\"] --> B{\"X é superchave?\"}\nB -->|\"sim\"| C[\"Esta dependência respeita a FNBC\"]\nB -->|\"não\"| D[\"Relação fora da FNBC (pode estar na 3FN)\"]\nD --> E[\"Decompor a relação\"]\nE --> F[\"Conferir se alguma dependência se perdeu\"]",
+   "como_desenhar": "Desenhe um fluxo de cima para baixo: uma caixa com a dependência funcional, um losango com a pergunta 'X é superchave?', o ramo 'sim' terminando na FNBC e o ramo 'não' seguindo para decompor e, por fim, conferir a perda de dependência.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05",
+  "filhos": [
+   "BD05-01-01",
+   "BD05-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalização é o termo usado para descrever os dados armazenados de uma forma que reduz dados repetidos.",
+   "alegacao_sustentada": "normalização é o modo de armazenar dados que reduz dados repetidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas de base de dados tradicionais utilizam a normalização do formato de dados para garantir consistência dos dados, minimização do espaço de armazenamento necessário e diminuição (redução) de redundâncias",
+   "alegacao_sustentada": "ela busca garantir consistência e reduzir redundância e espaço"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de dados: Modelo Entidade-Relacionamento (MER) e diagramas (DER). Normalização de dados: 1FN, 2FN, 3FN e Forma Normal",
+   "alegacao_sustentada": "O edital cobra o Modelo Entidade-Relacionamento (MER)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Processo de normalização de dados: conceitos e aplicação prática da Primeira, Segunda e Terceira Formas Normais 1FN, 2FN,",
+   "alegacao_sustentada": "Primeira, Segunda e Terceira Formas Normais (1FN, 2FN, 3FN)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "a condição b da 3FN está ausente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "na 1FN ou na 2FN não é considerado adequado, uma vez que essas formas foram",
+   "alegacao_sustentada": "parar na 1FN ou 2FN não é adequado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "uma forma normal mais restrita que não admitiria LOTES1A e sugeriria a decomposição da",
+   "alegacao_sustentada": "a FNBC é mais restrita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "dados separados dos sistemas transacionais e populados a partir deles"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integrados para ser uma base única e padrão para o modelo da empresa;",
+   "alegacao_sustentada": "integrados em uma base única e padrão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Orientados por assunto, ou seja, organizado para descrever o desempenho do",
+   "alegacao_sustentada": "orientados por assunto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "consultas fiquem bem mais complexas, o banco de dados gaste mais tempo para recuperar os",
+   "alegacao_sustentada": "normalizar deixa as consultas mais complexas e lentas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste esquema as dimensões são normalizadas em subdimensões, sendo que",
+   "alegacao_sustentada": "O Snowflake é a variação que normaliza as dimensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema em estrela é uma abordagem de modelagem madura amplamente adotada por data warehouses relacionais.",
+   "alegacao_sustentada": "o esquema em estrela é uma abordagem de modelagem madura amplamente adotada por data warehouses relacionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela fato contém colunas de chave de dimensão, que se relacionam a tabelas de dimensão, e colunas de medida numérica.",
+   "alegacao_sustentada": "a tabela fato contém colunas de chave de dimensão e colunas de medida numérica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Tabelas de dimensões descrevem as entidades de negócios",
+   "alegacao_sustentada": "a tabela dimensão descreve as entidades de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Outras colunas dão suporte à filtragem e ao agrupamento de seus dados.",
+   "alegacao_sustentada": "dá suporte à filtragem e ao agrupamento dos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa maneira de reordenar os dados chama-se Modelagem Dimensional, e o resultado da modelagem é o Modelo Dimensional, ou MD.",
+   "alegacao_sustentada": "A modelagem dimensional é a maneira de reordenar os dados no data warehouse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "warehouse, representa os indicadores importantes para uma área de negócios, que são",
+   "alegacao_sustentada": "representa os indicadores importantes para uma área de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake pode ser considerado um Star normalizado, pois emprega uma",
+   "alegacao_sustentada": "Snowflake é um Star normalizado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "combinação de normalização da base de dados, para manter a integridade e reduzir os dados",
+   "alegacao_sustentada": "normaliza as dimensões em subdimensões para manter a integridade e reduzir a redundância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "normalização, pode levar as consultas a um desempenho mais baixo.",
+   "alegacao_sustentada": "dividir as tabelas em nome da normalização pode levar as consultas a um desempenho mais baixo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "Decompor para a FNBC pode perder uma dependência funcional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se, no entanto, a tabela de vendas armazenar detalhes do produto além da chave, ela será considerada desnormalizada.",
+   "alegacao_sustentada": "armazenar detalhes do produto além da chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas de base de dados tradicionais utilizam a normalização do formato de dados para garantir consistência dos dados, minimização do espaço de armazenamento necessário e diminuição (redução) de redundâncias",
+   "alegacao_sustentada": "a razão é garantir consistência e reduzir redundância e espaço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Note que (aluno, disciplina) é uma chave candidata para essa relação e que as dependências",
+   "alegacao_sustentada": "(aluno, disciplina) é chave candidata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "a relação está na 3FN e não na FNBC"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "redundância de se repetir a mesma informação em milhares de tuplas de LOTES1A.",
+   "alegacao_sustentada": "o município se repetiria em milhares de tuplas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "a decomposição pode fazer uma dependência funcional se perder"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "na FNBC. A decomposição desse esquema em dois esquemas não é simples porque pode ser",
+   "alegacao_sustentada": "decompor leciona não é simples"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A modelagem de um data warehouse normalmente utiliza uma abordagem diferente da",
+   "alegacao_sustentada": "a modelagem de um data warehouse usa abordagem diferente da modelagem entidade-relacionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 102 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "a normalização das tabelas no data warehouse, conforme já exposto no item 3.2.2 acima. Este",
+   "alegacao_sustentada": "não há preocupação com a normalização das tabelas no data warehouse"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste esquema as dimensões são normalizadas em subdimensões, sendo que",
+   "alegacao_sustentada": "o Snowflake normaliza as dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "Um data warehouse reúne dados separados dos sistemas transacionais e populados a partir deles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "consultas fiquem bem mais complexas, o banco de dados gaste mais tempo para recuperar os",
+   "alegacao_sustentada": "o banco gasta mais tempo para recuperar os dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas transações e consultas em bases de dados normalizadas podem se tornar lentas",
+   "alegacao_sustentada": "algumas consultas em bases normalizadas ficam lentas pelas junções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma chave substituta é um identificador exclusivo que você adiciona a uma tabela para dar suporte à modelagem de esquema em estrela.",
+   "alegacao_sustentada": "um identificador exclusivo que se adiciona à tabela para dar suporte à modelagem de esquema em estrela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "modelagem entidade-relacionamento, que é a maneira convencional para desenhar uma base",
+   "alegacao_sustentada": "a modelagem entidade-relacionamento é a maneira convencional de desenhar uma base relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "universal para modelar agregados. Esse processo depende de como os dados serão",
+   "alegacao_sustentada": "a modelagem depende de como os dados serão usados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Note que (aluno, disciplina) é uma chave candidata para essa relação e que as dependências",
+   "alegacao_sustentada": "(processo, area) é chave candidata"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "o determinante relator não é superchave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "pelo mesmo padrão do caso leciona, a relação está na 3FN mas não na FNBC"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "redundância de se repetir a mesma informação em milhares de tuplas de LOTES1A.",
+   "alegacao_sustentada": "a área de cada relator passa a constar uma só vez"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "O risco é perder uma dependência funcional"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "FNBC ou a 3FN para todo esquema da relação. Alcançar o status de normalização somente",
+   "alegacao_sustentada": "o projeto relacional deve buscar FNBC ou 3FN"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "em dimensões de data warehouse, a normalização é evitada por desempenho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "está na 3FN e não está na FNBC"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "cujo determinante não seja superchave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "a apostila manda resistir ao impulso de aplicar normalização"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake pode ser considerado um Star normalizado, pois emprega uma",
+   "alegacao_sustentada": "O Snowflake é um meio-termo entre normalizar e desnormalizar"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "normalização, pode levar as consultas a um desempenho mais baixo.",
+   "alegacao_sustentada": "com o risco de consultas mais lentas apontado pela apostila"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

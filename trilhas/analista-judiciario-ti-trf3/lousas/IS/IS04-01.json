@@ -1,0 +1,703 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS04-01",
+ "titulo": "Incidente e desenvolvimento seguro",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver um caso de segurança da informação ligando a tríade confidencialidade, integridade e disponibilidade, a proteção e o compartilhamento de dados (Resolução nº 615/2025), o ciclo de desenvolvimento seguro, a análise estática e a dinâmica, a modelagem de ameaças e a resposta a incidentes, justificando cada escolha.",
+ "escopo_coberto": "As fontes sustentam: definições de confidencialidade, integridade, disponibilidade, evento e incidente; arts. 29, 30 e 42 da Resolução nº 615/2025; fases de um ciclo seguro descrito em apostila; análise estática × dinâmica; criptografia; modelagem de ameaças em documentação de provedor de nuvem; funções do PPINC-PJ e ETIR.\n\nNão sustentam: lista ou definição do OWASP Top 10, expansão de STRIDE, definição de modelagem de ameaças e de superfície de ataque, equivalência expressa entre SAST/DAST e análise estática/dinâmica, definição de pseudoanonimização, nem o formato da resposta dissertativa de 30 linhas.",
+ "sintese_para_caderno": "Tríade: confidencialidade, integridade e disponibilidade. A confidencialidade impede a revelação a quem não está autorizado nem credenciado; a integridade exclui modificação ou destruição não autorizada ou acidental; a disponibilidade exige informação acessível e utilizável sob demanda. Por quê: cada propriedade nomeia um dano distinto, e o cenário se resolve ao identificar qual foi violada. Confusão: no edital, a sigla CID aparece como Classificação Internacional de Doenças (CID), e não como a tríade.\n\nA Resolução nº 615/2025 foi editada pelo Presidente do Conselho Nacional de Justiça (CNJ) (preâmbulo) e rege soluções de inteligência artificial (IA) no Judiciário; segundo o título da fonte, o art. 15 foi alterado pela Resolução nº 674/2026. Art. 29: os dados devem ser protegidos de forma eficaz contra destruição, modificação, extravio ou acessos e transmissões não autorizados. Pelo § 1º, a proteção inclui criptografia, controle de acesso baseado em permissões, auditorias regulares e monitoramento. Por quê: o conjunto combina prevenção e detecção. O dispositivo não nomeia agente decisor.\n\nArt. 30: é vedado compartilhar dados custodiados pelo Judiciário quando a solução de IA, acessada por sítio, aplicativo ou interface de programação de aplicações (API), os usa para alimentar o repositório central ou treinar o modelo, exceto se anonimizados ou pseudoanonimizados na origem. Anonimização na origem é a eliminação da possibilidade de associação, direta ou indireta, com pessoa natural identificável, feita antes da transmissão ou do processamento pela solução. Por quê: na anonimização na origem o dado perde a possibilidade de associação com a pessoa natural antes de ser transmitido ou processado (art. 30, § 1º). Para a pseudoanonimização, as fontes não trazem definição nem a razão. Confusão: o trecho define anonimização na origem, mas não define pseudoanonimização.\n\nCiclo seguro, conforme a apostila de segurança no desenvolvimento de aplicações: requisitos com análise de custos e rastreamento de bugs de segurança; design com análise da superfície de ataque e modelo de ameaças; implementação com padrões de codificação segura e programação defensiva; verificação com testes e inspeções; release com plano de ação de resposta a incidentes. Por quê: os padrões tendem a evitar a injeção de código e outros ataques.\n\nEstática × dinâmica: a análise estática verifica a lógica interna em busca de falhas, em abordagem caixa-branca, sobre código-fonte ou binários; a análise dinâmica executa o software com dados de teste, trata-o como caixa-preta e complementa a estática. Por quê: a dinâmica evidencia vulnerabilidades de origem complexa demais para a estática. Confusão: o principal objetivo da dinâmica é encontrar e eliminar erros (debug), embora possa contribuir para a segurança.\n\nModelagem de ameaças e superfície de ataque: as fontes citam os termos, mas não os definem. A apostila coloca, na fase de design, a análise da superfície de ataque e a produção de um modelo de ameaças; a documentação de um provedor de nuvem trata a modelagem de ameaças como exercício que leva a mitigações e controles. Essa documentação recomenda controles sobre o código próprio, como validação de entrada, processamento de sessões e processamento de limites. Por quê: a maioria das vulnerabilidades é introduzida em código personalizado. Quem melhora o modelo: a equipe e a organização, por prática, aprendizado, instrução e revisão.\n\nIncidente: o Protocolo de Prevenção de Incidentes Cibernéticos do Poder Judiciário (PPINC-PJ) tem como funções básicas identificar, proteger, detectar, responder e recuperar. Evento é qualquer ocorrência observável; incidente de segurança é evento adverso, confirmado ou sob suspeita. Art. 42 da Resolução nº 615/2025: os órgãos deverão informar ao Comitê Nacional de Inteligência Artificial do Judiciário os eventos adversos em até 72 horas após a identificação, com descrição, causas e medidas adotadas. Por quê: o comitê analisa e pode recomendar ações corretivas.",
+ "explicacao_encadeada": "Todo caso começa por localizar a propriedade violada, porque ela orienta o controle: acesso indevido atinge a confidencialidade, alteração indevida atinge a integridade e indisponibilidade atinge a disponibilidade. Depois se classifica o fato com o vocabulário da Portaria: um evento é só uma ocorrência observável; vira incidente de segurança quando é evento adverso, confirmado ou sob suspeita; e o glossário de segurança da informação lembra que incidente cibernético não significa que as informações já estão comprometidas, mas que estão ameaçadas.\n\nO art. 29 trata da proteção dos dados armazenados no desenvolvimento e na execução das soluções de IA; o art. 30 veda o compartilhamento de dados custodiados quando a solução de IA, acessada por sítio, aplicativo ou API, os usa para alimentar o repositório central ou treinar o modelo, salvo se anonimizados ou pseudoanonimizados na origem. O art. 30 não menciona criptografia como exceção; e, pelo glossário, a criptografia é transformação em texto cifrado que somente quem possui a chave de decifragem consegue reverter, enquanto a anonimização elimina a possibilidade de associação com a pessoa natural. Na criptografia simétrica a chave de decifragem é igual à de cifragem; na de chave pública há um par, com a chave pública amplamente disseminável e a privada conhecida apenas pelo proprietário.\n\nNo desenvolvimento, o raciocínio é por fase. O Open Web Application Security Project (OWASP) é citado na apostila como responsável pelo CLASP (Comprehensive, Lightweight Application Security Process), um conjunto de componentes de processo dirigido por atividade e baseado em regras que articula práticas para construir software seguro. A apostila recomenda, na implementação, ferramentas de análise estática de código, que identificam formas de codificação propensas à introdução de vulnerabilidades, para verificar a adoção dos padrões; na fase de verificação, cita testes, inspeções e ferramentas automatizadas. A nota de rodapé 20, sobre a análise estática, está cortada no trecho e não foi usada. As páginas de referência da OWASP expandem SAST (Static Application Security Testing) e DAST (Dynamic Application Security Testing); pelos nomes, correspondem a teste estático e dinâmico, mas nenhuma fonte declara essa equivalência, então na prova parta das definições do glossário.\n\nA resposta liga o desenvolvimento à operação. Na release, é produzido um plano de ação para a equipe de tratamento de incidentes de segurança. No Judiciário, o item 5.1 do protocolo manda instituir formalmente a Equipe de Tratamento e Resposta a Incidentes de Segurança Cibernética (ETIR) em todos os órgãos, à exceção do STF (sigla sem expansão nas fontes). Atenção às palavras da prova: a ETIR poderá solicitar apoio multidisciplinar, o que é faculdade; já os órgãos deverão informar o comitê sobre eventos adversos com IA, o que é dever. Na contenção, a prioridade é isolar o que foi afetado e manter a produção; na erradicação, a ameaça é removida por patches ou reconstrução do sistema, preservando evidências.",
+ "exemplo_resolvido": "Estudo de caso. Um tribunal usa uma solução de IA por API de fornecedor externo, que reaproveita os dados enviados para treinar o modelo. Um invasor explorou, em produção, uma falha de validação de entrada e leu dados de partes. Pergunta: qual o problema central, como responder ao incidente e o que corrigir no ciclo de desenvolvimento?\n\nResposta-modelo:\n1) Problema central: violação de confidencialidade (se confirmada a leitura dos dados) por falha no código próprio e possível compartilhamento vedado dos dados.\n2) Contenção e erradicação: isolar o que foi afetado, manter a produção e remover a ameaça, preservando evidências.\n3) Comunicação: por se tratar de evento adverso relacionado ao uso de solução de IA, informar o Comitê Nacional de Inteligência Artificial do Judiciário em até 72 horas após a identificação, com descrição, causas e medidas.\n4) Dados: verificar se o fornecedor recebeu dados identificáveis; o compartilhamento só é admitido se anonimizados ou pseudoanonimizados na origem.\n5) Correção: no ciclo, modelo de ameaças e superfície de ataque no design; padrões de codificação segura e análise estática na implementação; verificação por testes e inspeções. Na proteção dos dados (art. 29, § 1º): criptografia, controle de acesso por permissões, auditorias regulares e monitoramento.\n\nConsequência: a comunicação ao comitê é dever, com prazo contado da identificação; se os dados saíram identificáveis, o compartilhamento contraria a vedação do art. 30; e o ciclo de resposta inclui recuperar os serviços prejudicados.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que dados apenas criptografados podem ir para a solução externa de IA. Contraexemplo: o art. 30 só excepciona dados anonimizados ou pseudoanonimizados na origem, e a criptografia é reversível por quem tem a chave. Condição que muda a decisão: se a API não usa os dados para alimentar o repositório central nem para treinamento, a hipótese do caput não se configura; se usa, só a exceção libera o compartilhamento.\n\nErro: tratar todo evento como sujeito ao prazo de 72 horas. Contraexemplo: evento é qualquer ocorrência observável, e o art. 42, § 1º, só considera eventos adversos os incidentes com impactos negativos sobre a operação do sistema, a segurança dos dados ou a prestação de serviços. Condição que muda a decisão: o prazo corre da identificação do evento adverso, não de toda ocorrência observável.",
+ "lacunas": [
+  "OWASP Top 10: nenhuma fonte fornecida lista ou define a relação; não foi explicada.",
+  "STRIDE: o trecho de modelagem de ameaças não traz a expansão da sigla nem suas categorias.",
+  "Definição de modelagem de ameaças e de superfície de ataque: as fontes citam os termos, mas não os definem; não foi inventada definição.",
+  "SAST e DAST: as fontes expandem as siglas, mas não declaram expressamente que correspondem à análise estática e à dinâmica do glossário.",
+  "Pseudoanonimização: o art. 30 a menciona, mas o § 1º citado só define anonimização na origem; a definição, a razão e a distinção entre as duas não são sustentadas.",
+  "STF: a sigla aparece no item 5.1 do protocolo sem expansão nas fontes.",
+  "CID como tríade: nenhuma fonte expande a sigla assim; o edital a usa para Classificação Internacional de Doenças.",
+  "O inciso III sobre criptografia robusta aparece sem o caput do artigo; não foi usado como regra.",
+  "A nota de rodapé 20 da apostila (sobre análise estática, iniciada como 'Há controvérsia') está cortada no trecho.",
+  "Formato e correção da resposta dissertativa de 30 linhas, quadro de memorização e questões objetivas de cinco alternativas não são sustentados pelas fontes e não cabem neste formato de saída.",
+  "Quais agentes decidem sobre a proteção de dados do art. 29 não consta nos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ciclo de desenvolvimento seguro",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Requisitos: segurança e privacidade\"] --> B[\"Design: superfície de ataque e modelo de ameaças\"]\nB --> C[\"Implementação: codificação segura\"]\nC --> D[\"Verificação: testes e inspeções\"]\nD --> E[\"Release: plano de ação de resposta\"]\nE --> F[\"Resposta a incidentes\"]",
+   "como_desenhar": "Desenhe seis caixas em coluna, da primeira fase (requisitos) à última (resposta a incidentes), ligadas por setas para baixo. Escreva em cada caixa o nome da fase e a atividade central.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  },
+  {
+   "titulo": "Art. 30: pode compartilhar dados do Judiciário?",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Solução de IA usa os dados para repositório central ou treinamento?\"] -->|\"Não\"| B[\"Fora da hipótese do caput\"]\nA -->|\"Sim\"| C{\"Dados anonimizados ou pseudoanonimizados na origem?\"}\nC -->|\"Sim\"| D[\"Exceção: compartilhamento admitido, conforme a lei\"]\nC -->|\"Não\"| E[\"Vedado compartilhar\"]",
+   "como_desenhar": "Desenhe a pergunta inicial no topo, com duas saídas (Não e Sim). A saída Sim leva a um losango com a pergunta sobre anonimização na origem, que ramifica em permitido e vedado.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS04",
+  "filhos": [
+   "IS04-01-01",
+   "IS04-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "CONFIDENCIALIDADE - propriedade pela qual se assegura que a informação não esteja disponível ou não seja revelada à pessoa, ao sistema, ao órgão ou à entidade não autorizados nem credenciados;",
+   "alegacao_sustentada": "A confidencialidade impede a revelação a quem não está autorizado nem credenciado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "44. Integridade: propriedade de que a informação não foi modificada ou destruída",
+   "alegacao_sustentada": "a integridade exclui modificação ou destruição não autorizada ou acidental"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 103 na extração do PDF; caracteres 0–2052. Numeração impressa não presumida.",
+   "evidencia_literal": "24. Disponibilidade: propriedade de que a informação esteja acessível e utilizável",
+   "alegacao_sustentada": "a disponibilidade exige informação acessível e utilizável sob demanda"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 12 na extração do PDF; caracteres 2494–3023. Passagem que expande a sigla CID.",
+   "evidencia_literal": "Internacional de Doenças (CID), a provável causa da deficiência, contendo a assinatura e o carimbo do número do CRM do",
+   "alegacao_sustentada": "a sigla CID aparece como Classificação Internacional de Doenças (CID)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 1 na extração do PDF; caracteres 498–598. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA (CNJ),",
+   "alegacao_sustentada": "Presidente do Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2047. Numeração impressa não presumida.",
+   "evidencia_literal": "técnicas de inteligência artificial (IA) no âmbito do Poder Judiciário, com o objetivo de",
+   "alegacao_sustentada": "rege soluções de inteligência artificial (IA) no Judiciário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "contra os riscos de destruição, modificação, extravio ou acessos e transmissões não",
+   "alegacao_sustentada": "protegidos de forma eficaz contra destruição, modificação, extravio ou acessos e transmissões não autorizados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de acesso baseado em permissões, auditorias regulares e monitoramento para",
+   "alegacao_sustentada": "a proteção inclui criptografia, controle de acesso baseado em permissões, auditorias regulares e monitoramento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhamento de dados custodiados pelo Judiciário, exceto quando esses dados forem",
+   "alegacao_sustentada": "é vedado compartilhar dados custodiados pelo Judiciário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicações (APIs) que utilizem os dados compartilhados para alimentar o repositório",
+   "alegacao_sustentada": "interface de programação de aplicações (API)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "eliminação da possibilidade de associação, direta ou indireta, entre os dados pessoais e",
+   "alegacao_sustentada": "eliminação da possibilidade de associação, direta ou indireta, com pessoa natural identificável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "uma pessoa natural identificável, realizado antes que os dados sejam transmitidos ou",
+   "alegacao_sustentada": "feita antes da transmissão ou do processamento pela solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "um sistema para rastreamento dos bugs de segurança que devem ser classificados quanto aos",
+   "alegacao_sustentada": "requisitos com análise de custos e rastreamento de bugs de segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa fase se realiza análise da superfície de ataque da aplicação e se produz um modelo",
+   "alegacao_sustentada": "design com análise da superfície de ataque e modelo de ameaças"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "de programação defensiva para desenvolver código que resista ao ataque de usuários hackers.",
+   "alegacao_sustentada": "implementação com padrões de codificação segura e programação defensiva"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de release é produzido um plano de ação descrevendo como poderá se dar",
+   "alegacao_sustentada": "release com plano de ação de resposta a incidentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Tais padrões tendem a evitar a injeção de código e outros ataques.",
+   "alegacao_sustentada": "tendem a evitar a injeção de código e outros ataques"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "ANÁLISE ESTÁTICA - tipo de teste de software que verifica a lógica interna em busca de falhas ou vulnerabilidades.",
+   "alegacao_sustentada": "a análise estática verifica a lógica interna em busca de falhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A análise estática ocorre por meio de revisão, análise automatizada ou verificação formal do código-fonte ou dos binários, usando uma abordagem do tipo caixa-branca.",
+   "alegacao_sustentada": "em abordagem caixa-branca, sobre código-fonte ou binários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A análise dinâmica ocorre por meio de execução do software com dados de teste para examinar as saídas e o comportamento operacional.",
+   "alegacao_sustentada": "a análise dinâmica executa o software com dados de teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela opera como complemento da análise estática, considerando o código como uma caixa-preta.",
+   "alegacao_sustentada": "trata-o como caixa-preta e complementa a estática"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A principal vantagem da análise dinâmica é evidenciar defeitos sutis ou vulnerabilidades cujas origens são muito complexas para serem descobertas na análise estática.",
+   "alegacao_sustentada": "a dinâmica evidencia vulnerabilidades de origem complexa demais para a estática"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A análise dinâmica pode desempenhar um papel na garantia da segurança, mas seu principal objetivo é encontrar e eliminar erros (debug).",
+   "alegacao_sustentada": "o principal objetivo da dinâmica é encontrar e eliminar erros (debug)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa fase se realiza análise da superfície de ataque da aplicação e se produz um modelo",
+   "alegacao_sustentada": "a análise da superfície de ataque e a produção de um modelo de ameaças"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "seu exercício de modelagem de ameaças para as mitigações que estão sob seu controle, que, geralmente, são uma combinação de opções de configuração de serviços […]",
+   "alegacao_sustentada": "trata a modelagem de ameaças como exercício que leva a mitigações e controles",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses controles podem ser fatores como validação de entrada, processamento de sessões e processamento de limites.",
+   "alegacao_sustentada": "validação de entrada, processamento de sessões e processamento de limites"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Com frequência, a maioria das vulnerabilidades é introduzida em código personalizado, então concentre-se nessa área.",
+   "alegacao_sustentada": "a maioria das vulnerabilidades é introduzida em código personalizado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas melhorias vêm de uma combinação de prática, aprendizado, instrução e revisão.",
+   "alegacao_sustentada": "prática, aprendizado, instrução e revisão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1998. Numeração impressa não presumida.",
+   "evidencia_literal": "Protocolo de Prevenção de Incidentes Cibernéticos do Poder Judiciário",
+   "alegacao_sustentada": "Protocolo de Prevenção de Incidentes Cibernéticos do Poder Judiciário (PPINC-PJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1998. Numeração impressa não presumida.",
+   "evidencia_literal": "São funções básicas do PPINC-PJ: identificar, proteger, detectar, responder e",
+   "alegacao_sustentada": "tem como funções básicas identificar, proteger, detectar, responder e recuperar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 103 na extração do PDF; caracteres 0–2052. Numeração impressa não presumida.",
+   "evidencia_literal": "29. Evento: qualquer ocorrência observável em um sistema ou rede de uma",
+   "alegacao_sustentada": "Evento é qualquer ocorrência observável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "41. Incidente de segurança: qualquer evento adverso, confirmado ou sob suspeita,",
+   "alegacao_sustentada": "incidente de segurança é evento adverso, confirmado ou sob suspeita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 42. Os órgãos do Poder Judiciário deverão informar ao Comitê",
+   "alegacao_sustentada": "os órgãos deverão informar ao Comitê Nacional de Inteligência Artificial do Judiciário os eventos adversos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "em até 72 horas após a identificação, com descrição, causas e medidas adotadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 3º O Comitê analisará as informações recebidas e poderá recomendar",
+   "alegacao_sustentada": "o comitê analisa e pode recomendar ações corretivas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "CONFIDENCIALIDADE - propriedade pela qual se assegura que a informação não esteja disponível ou não seja revelada à pessoa, ao sistema, ao órgão ou à entidade não autorizados nem credenciados;",
+   "alegacao_sustentada": "acesso indevido atinge a confidencialidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "44. Integridade: propriedade de que a informação não foi modificada ou destruída",
+   "alegacao_sustentada": "alteração indevida atinge a integridade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 103 na extração do PDF; caracteres 0–2052. Numeração impressa não presumida.",
+   "evidencia_literal": "29. Evento: qualquer ocorrência observável em um sistema ou rede de uma",
+   "alegacao_sustentada": "um evento é só uma ocorrência observável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "41. Incidente de segurança: qualquer evento adverso, confirmado ou sob suspeita,",
+   "alegacao_sustentada": "vira incidente de segurança quando é evento adverso, confirmado ou sob suspeita"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Um incidente de segurança cibernética não significa necessariamente que as informações já estão comprometidas; significa apenas que a informação está ameaçada;",
+   "alegacao_sustentada": "incidente cibernético não significa que as informações já estão comprometidas, mas que estão ameaçadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "execução de soluções de inteligência artificial devem ser protegidos de forma eficaz",
+   "alegacao_sustentada": "O art. 29 trata da proteção dos dados armazenados no desenvolvimento e na execução das soluções de IA"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhamento de dados custodiados pelo Judiciário, exceto quando esses dados forem",
+   "alegacao_sustentada": "o art. 30 veda o compartilhamento de dados custodiados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "anonimizados ou pseudoanonimizados na origem, em conformidade com a Lei Geral de",
+   "alegacao_sustentada": "salvo se anonimizados ou pseudoanonimizados na origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "a fim de que somente o(s) possuidor(es) da chave de decifragem possa(m) reverter o texto criptografado de volta ao original (texto pleno).",
+   "alegacao_sustentada": "transformação em texto cifrado que somente quem possui a chave de decifragem consegue reverter"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "eliminação da possibilidade de associação, direta ou indireta, entre os dados pessoais e",
+   "alegacao_sustentada": "a anonimização elimina a possibilidade de associação com a pessoa natural"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A chave de decifragem pode ser igual (criptografia simétrica) ou diferente (criptografia assimétrica) da chave de cifragem;",
+   "alegacao_sustentada": "Na criptografia simétrica a chave de decifragem é igual à de cifragem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "chaves públicas, que podem ser amplamente disseminadas, e chaves privadas, que são conhecidas apenas pelo proprietário",
+   "alegacao_sustentada": "a chave pública amplamente disseminável e a privada conhecida apenas pelo proprietário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 1074–1379. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "The Open Web Application Security Project (OWASP) Application Threat Modeling",
+   "alegacao_sustentada": "Open Web Application Security Project (OWASP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "OWASP, o CLASP (Comprehensive, Lightweight Application Security Process) é um conjunto de com-",
+   "alegacao_sustentada": "responsável pelo CLASP (Comprehensive, Lightweight Application Security Process)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "ponentes de processo dirigido por atividade e baseado em regras, que articula práticas para cons-",
+   "alegacao_sustentada": "um conjunto de componentes de processo dirigido por atividade e baseado em regras que articula práticas para construir software seguro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "go20, que identificam formas de codificação propensas à introdução de vulnerabilidades.",
+   "alegacao_sustentada": "que identificam formas de codificação propensas à introdução de vulnerabilidades"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Envolve a realização de testes, inspeções de código e análise de documentação do softwa-",
+   "alegacao_sustentada": "na fase de verificação, cita testes, inspeções e ferramentas automatizadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S02:owasp_dast",
+   "localizador": "Extração textual; caracteres 16883–17266. Passagem que expande a sigla SAST.",
+   "evidencia_literal": "SAST Tools - OWASP page with similar information on Static Application Security Testing (SAST) Tools",
+   "alegacao_sustentada": "SAST (Static Application Security Testing)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S02:owasp_dast",
+   "localizador": "Extração textual; caracteres 16883–17266. Passagem que expande a sigla SAST.",
+   "evidencia_literal": "Free for Open Source Application Security Tools - OWASP page that lists the Commercial Dynamic Application Security Testing (DAST) tools we know of that are free for Open Source",
+   "alegacao_sustentada": "DAST (Dynamic Application Security Testing)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de release é produzido um plano de ação descrevendo como poderá se dar",
+   "alegacao_sustentada": "Na release, é produzido um plano de ação para a equipe de tratamento de incidentes de segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "Deverá ser formalmente instituída Equipe de Tratamento e Resposta a Incidentes",
+   "alegacao_sustentada": "Equipe de Tratamento e Resposta a Incidentes de Segurança Cibernética (ETIR)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "de Segurança Cibernética (ETIR), em todos os órgãos do Poder Judiciário, à exceção do",
+   "alegacao_sustentada": "à exceção do STF (sigla sem expansão nas fontes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "A ETIR poderá solicitar apoio multidisciplinar para responder aos incidentes de",
+   "alegacao_sustentada": "a ETIR poderá solicitar apoio multidisciplinar, o que é faculdade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 42. Os órgãos do Poder Judiciário deverão informar ao Comitê",
+   "alegacao_sustentada": "os órgãos deverão informar o comitê sobre eventos adversos com IA, o que é dever"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2416. Numeração impressa não presumida.",
+   "evidencia_literal": "dimensão, a prioridade geral é isolar o que foi afetado, manter a produção e,",
+   "alegacao_sustentada": "a prioridade é isolar o que foi afetado e manter a produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2416. Numeração impressa não presumida.",
+   "evidencia_literal": "para essa função podem variar desde patches ou reconstruções do sistema até",
+   "alegacao_sustentada": "a ameaça é removida por patches ou reconstrução do sistema, preservando evidências"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "central ou para fins de treinamento ou (re)adequação do modelo, é vedado o",
+   "alegacao_sustentada": "que reaproveita os dados enviados para treinar o modelo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses controles podem ser fatores como validação de entrada, processamento de sessões e processamento de limites.",
+   "alegacao_sustentada": "Um invasor explorou, em produção, uma falha de validação de entrada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "CONFIDENCIALIDADE - propriedade pela qual se assegura que a informação não esteja disponível ou não seja revelada à pessoa, ao sistema, ao órgão ou à entidade não autorizados nem credenciados;",
+   "alegacao_sustentada": "Problema central: violação de confidencialidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2416. Numeração impressa não presumida.",
+   "evidencia_literal": "evidências que apoiarão o processo de investigação do crime cibernético.",
+   "alegacao_sustentada": "Contenção e erradicação: isolar o que foi afetado, manter a produção e remover a ameaça, preservando evidências."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "informar o Comitê Nacional de Inteligência Artificial do Judiciário em até 72 horas após a identificação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 42. Os órgãos do Poder Judiciário deverão informar ao Comitê",
+   "alegacao_sustentada": "por se tratar de evento adverso relacionado ao uso de solução de IA"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "anonimizados ou pseudoanonimizados na origem, em conformidade com a Lei Geral de",
+   "alegacao_sustentada": "o compartilhamento só é admitido se anonimizados ou pseudoanonimizados na origem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa fase se realiza análise da superfície de ataque da aplicação e se produz um modelo",
+   "alegacao_sustentada": "modelo de ameaças e superfície de ataque no design"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de acesso baseado em permissões, auditorias regulares e monitoramento para",
+   "alegacao_sustentada": "criptografia, controle de acesso por permissões, auditorias regulares e monitoramento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 2º A comunicação dos eventos adversos deverá ser realizada no prazo de",
+   "alegacao_sustentada": "a comunicação ao comitê é dever, com prazo contado da identificação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhamento de dados custodiados pelo Judiciário, exceto quando esses dados forem",
+   "alegacao_sustentada": "o compartilhamento contraria a vedação do art. 30"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2149. Numeração impressa não presumida.",
+   "evidencia_literal": "2.1.5 recuperar: desenvolvimento, implementação e manutenção dos planos de",
+   "alegacao_sustentada": "o ciclo de resposta inclui recuperar os serviços prejudicados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "anonimizados ou pseudoanonimizados na origem, em conformidade com a Lei Geral de",
+   "alegacao_sustentada": "só excepciona dados anonimizados ou pseudoanonimizados na origem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "a fim de que somente o(s) possuidor(es) da chave de decifragem possa(m) reverter o texto criptografado de volta ao original (texto pleno).",
+   "alegacao_sustentada": "a criptografia é reversível por quem tem a chave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicações (APIs) que utilizem os dados compartilhados para alimentar o repositório",
+   "alegacao_sustentada": "se a API não usa os dados para alimentar o repositório central nem para treinamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 103 na extração do PDF; caracteres 0–2052. Numeração impressa não presumida.",
+   "evidencia_literal": "29. Evento: qualquer ocorrência observável em um sistema ou rede de uma",
+   "alegacao_sustentada": "evento é qualquer ocorrência observável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "impactos negativos sobre a operação do sistema, a segurança dos dados ou a prestação de",
+   "alegacao_sustentada": "só considera eventos adversos os incidentes com impactos negativos sobre a operação do sistema, a segurança dos dados ou a prestação de serviços"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "o prazo corre da identificação do evento adverso"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

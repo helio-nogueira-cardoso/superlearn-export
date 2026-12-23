@@ -1,0 +1,159 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-10",
+ "titulo": "Legibilidade da expressão",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Escolher nomes que distingam as duas ocorrências de uma mesma relação numa autojunção. Com nomes distintos, o predicado indica sem ambiguidade de que lado vem cada atributo e lê-se como a pergunta que se quer responder.",
+ "escopo_coberto": "Os trechos do capítulo 2 sustentam o seguinte. O produto cartesiano forma todos os pares de tuplas. Atributos de mesmo nome vindos de relações diferentes são distinguidos pelo nome da relação de origem. A junção por condição é definida como seleção sobre o produto. O predicado de seleção pode comparar dois atributos. A renomeação ρx(E) devolve o resultado de E sob o nome x, e existe a forma ρx(A1,...,An)(E). Superchave e chave candidata são definidas nos mesmos trechos. Não há nos trechos um exemplo explícito de autojunção. A aplicação ao caso de uma relação combinada consigo mesma é inferência sobre essas regras e vem identificada como tal.",
+ "sintese_para_caderno": "Numa autojunção, a mesma relação entra duas vezes no produto cartesiano. O prefixo com o nome da relação, que distingue atributos de relações diferentes, deixa então de distinguir as duas ocorrências. É preciso que os papéis tenham nomes distintos: pode-se manter o nome original de uma ocorrência e renomear a outra. Aqui damos um nome próprio a cada uma com ρx(E) para tornar ambos os papéis explícitos.\n\nRegra de caderno: escolha nomes que digam o papel de cada lado (maior/menor, por exemplo). A renomeação não altera valores nem cardinalidade; apenas devolve o mesmo resultado sob outro nome.",
+ "explicacao_encadeada": "O ponto de partida é o produto cartesiano, que constrói uma tupla do resultado para cada par possível de tuplas. Quando as relações são diferentes, como instructor × teaches, os slides resolvem o conflito do atributo ID acrescentando o nome da relação de origem: instructor.ID e teaches.ID. Em instructor × instructor esse recurso não funciona. Por inferência, ambos os lados têm a mesma origem, e instructor.salary poderia designar qualquer um deles. Os trechos não trazem regra que desfaça essa ambiguidade.\n\nA saída é a renomeação. ρx(E) devolve o resultado de E sob o nome x. Escrevendo ρmaior(instructor) e ρmenor(instructor), obtêm-se dois operandos com as mesmas tuplas e nomes distintos. Assim, maior.salary e menor.salary identificam o lado de cada valor. A outra forma, ρx(A1,...,An)(E), explicita também nomes de atributos. Os slides, porém, apenas a apresentam, sem detalhar seu uso numa autojunção.\n\nCom os nomes fixados, aplica-se a junção por condição, definida como seleção sobre o produto. O predicado pode comparar dois atributos, por exemplo maior.dept_name = menor.dept_name ∧ maior.salary > menor.salary. A escolha dos nomes é uma decisão de legibilidade. Nomes como i1 e i2 também desambiguam, mas obrigam o leitor a lembrar qual lado faz qual papel. Nomes de papel deixam o predicado espelhar a pergunta.\n\nHá uma consequência para chaves. {ID} é superchave de instructor, mas não precisa identificar uma tupla do resultado, porque um docente pode formar par com vários outros. Por inferência, como ID é superchave de cada operando, o par (maior.ID, menor.ID) determina o par de tuplas de origem no produto.",
+ "exemplo_resolvido": "Hipóteses: o esquema é instructor(ID, name, dept_name, salary); relações são conjuntos; os valores são não nulos; ID é chave assumida. A instância hipotética tem três tuplas: (10, Ana, Física, 95000), (20, Bruno, Física, 80000) e (30, Carla, Música, 70000). A pergunta é: quais pares de docentes do mesmo departamento têm o primeiro salário maior que o segundo?\n\nPasso 1: ρmaior(instructor) × ρmenor(instructor) gera 3 × 3 = 9 tuplas de 8 atributos. Passo 2: aplica-se σ maior.dept_name = menor.dept_name ∧ maior.salary > menor.salary. Os pares entre Física e Música caem pelo departamento. Os pares de um docente consigo mesmo caem porque o salário não é maior que ele próprio. O par (Bruno, Ana) cai porque 80000 não é maior que 95000. Resta uma tupla completa: (maior.ID=10, maior.name=Ana, maior.dept_name=Física, maior.salary=95000, menor.ID=20, menor.name=Bruno, menor.dept_name=Física, menor.salary=80000).\n\nConsequência: acrescente-se (40, Dora, Física, 60000). O resultado passa a ter três tuplas: (Ana, Bruno), (Ana, Dora) e (Bruno, Dora), abreviadas aqui pelos nomes. O valor maior.ID=10 aparece duas vezes. Logo, maior.ID sozinho não identifica as tuplas desse resultado, embora {ID} seja superchave da relação de origem.",
+ "erro_comum_e_contraexemplo": "Erro comum: escrever σ instructor.dept_name = instructor.dept_name ∧ instructor.salary > instructor.salary (instructor × instructor), sem renomear. Contraexemplo, na instância de três tuplas: um leitor lê o primeiro prefixo como lado esquerdo e o segundo como direito, e espera (Ana, Bruno). Outro leitor lê os dois prefixos como a mesma ocorrência; para ele, salary > salary nunca vale e o resultado fica vazio. Essas são leituras informais de uma escrita ambígua, não dois resultados formalmente válidos para a mesma expressão. Uma leitura pretende uma tupla e a outra zero; a expressão não fixa a consulta. É necessário desambiguar os operandos antes de avaliá-la.\n\nA condição que muda a decisão é a origem dos operandos. Se forem relações distintas, como em instructor × teaches, o prefixo do nome da relação já basta: instructor.ID = teaches.ID não é ambíguo. Nesse caso, renomear é opcional e serve apenas à legibilidade.\n\nSegundo erro: atribuir à renomeação o papel de filtro. ρmaior(instructor) contém exatamente as mesmas tuplas que instructor, de modo que os pares de um docente consigo mesmo continuam no produto. Quem os exclui é o predicado. Com maior.salary ≥ menor.salary, o par (Ana, Ana) voltaria ao resultado.",
+ "lacunas": [
+  "Os trechos não apresentam nenhum exemplo de autojunção; a aplicação a instructor × instructor é inferência sobre as regras do produto e da renomeação.",
+  "Os slides não definem como resolver nomes qualificados idênticos quando a mesma relação aparece duas vezes, nem regras de precedência entre nomes.",
+  "A forma ρx(A1,...,An)(E) é só apresentada; os trechos não detalham sua semântica nem seu uso para distinguir papéis.",
+  "Os trechos não dizem se variáveis criadas pela operação de atribuição (←) podem servir de prefixo de atributos numa autojunção.",
+  "A projeção sobre atributos qualificados (por exemplo, maior.name) não aparece nos trechos; por isso o exemplo mantém as tuplas completas.",
+  "Junção natural, junções externas e o comportamento de comparações com null estão fora do que os trechos sustentam para esta lousa."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "O prefixo com o nome da relação, que distingue atributos de relações diferentes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "apenas devolve o mesmo resultado sob outro nome"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "os slides resolvem o conflito do atributo ID acrescentando o nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "constrói uma tupla do resultado para cada par possível de tuplas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "ρx(E) devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "aplica-se a junção por condição, definida como seleção sobre o produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "O predicado pode comparar dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} é superchave de instructor, mas não precisa identificar uma tupla do resultado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "o esquema é instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Resta uma tupla completa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "gera 3 × 3 = 9 tuplas de 8 atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "maior.ID sozinho não identifica as tuplas desse resultado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "a expressão não fixa a consulta",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "o prefixo do nome da relação já basta",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "ρmaior(instructor) contém exatamente as mesmas tuplas que instructor"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

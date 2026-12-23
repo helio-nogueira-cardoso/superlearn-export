@@ -1,0 +1,255 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR02-02",
+ "titulo": "Árvores de busca e balanceadas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Ligar o funcionamento da árvore binária de busca (BST), em especial a remoção de Hibbard e o percurso em ordem, ao balanceamento por árvores 2–3. Em seguida, mostrar como a red-black inclinada à esquerda implementa a árvore 2–3 com rotações e inversão de cores, garantindo custo logarítmico no pior caso.",
+ "escopo_coberto": "As fontes aproveitáveis são os trechos do booksite Algorithms, 4ª edição (seções 3.2 e 3.3). Elas sustentam: remoção do mínimo; remoção de nó com nenhum ou um filho; remoção de nó com dois filhos pelo sucessor (Hibbard) e sua assimetria; menção ao percurso em ordem; inserção em árvore 2–3 com divisão de 4-nós temporários e da raiz; propriedades local e global dessa inserção; codificação red-black (links vermelhos inclinados à esquerda, cor guardada no nó); rotações; inversão de cores; limite de altura 2 lg N; operações logarítmicas no pior caso; inserção em ordem crescente. Os trechos sobre segurança, engenharia de software, MST e bancos de dados não tratam do tema e foram descartados. Vocabulário básico, busca, chaves repetidas, pré e pós-ordem, AVL e a comparação sistemática entre árvores não têm base suficiente.",
+ "sintese_para_caderno": "Remoção em BST (Hibbard): um nó sem filhos ou com um filho sai quando o link que aponta para ele passa a apontar para o filho restante. Um nó com dois filhos é substituído pelo sucessor, o menor nó da subárvore direita, que depois é retirado dessa subárvore com deleteMin.\n\nÁrvore 2–3: inserir num 3-nó cria um 4-nó temporário. Ele se divide e a chave do meio sobe para o pai. A subida para quando encontra um 2-nó; se chegar à raiz, a raiz se divide em três 2-nós. São transformações locais que mantêm a árvore ordenada e balanceada, e busca e inserção visitam no máximo lg N nós.\n\nRed-black inclinada à esquerda: cada 3-nó vira dois 2-nós ligados por um link vermelho inclinado à esquerda. A busca é a mesma da BST comum. Rotações e inversão de cores corrigem violações temporárias, e a altura não passa de 2 lg N.",
+ "explicacao_encadeada": "O ponto de partida é a ordem simétrica da BST: tudo à esquerda de um nó é menor que ele, tudo à direita é maior. Essa ordem permite listar as chaves em sequência pelo percurso em ordem e orienta a remoção. Um nó com dois filhos é o caso difícil, porque o pai tem lugar para um só link. A solução de Hibbard troca o nó por seu sucessor, e a troca preserva a ordem porque não há chave entre a do nó removido e a do sucessor. O custo é a assimetria: a escolha do sucessor é arbitrária, e remoções e inserções aleatórias repetidas deixam a árvore pendendo para a esquerda.\n\nEssa perda de forma mostra que a ordem sozinha não garante desempenho; é preciso garantir também o equilíbrio. A árvore 2–3 resolve isso com uma regra local: a nova chave entra no nó do fundo e, quando ele estoura (vira 4-nó temporário), divide-se e entrega a chave do meio ao pai. Cada passo altera um número pequeno e limitado de links e não examina o resto da árvore. Mesmo assim, preserva uma propriedade global: todo caminho da raiz até um link nulo tem o mesmo número de links. A altura só cresce quando a raiz se divide, e então cresce para todos os caminhos ao mesmo tempo.\n\nO problema seguinte é de implementação: manipular diretamente tipos distintos para 2-nós e 3-nós é inconveniente. A red-black BST representa a árvore 2–3 dentro de uma BST comum. O 3-nó vira dois 2-nós ligados por um link vermelho, e a cor fica num booleano no nó filho, já que cada nó recebe exatamente um link do pai. A correspondência é um a um: dada uma árvore 2–3, obtém-se a red-black correspondente, e vice-versa.\n\nDurante uma inserção podem surgir, temporariamente, um link vermelho inclinado à direita, dois vermelhos seguidos ou um pai preto com dois filhos vermelhos. A rotação muda a orientação de um link vermelho sem quebrar a ordem. A inversão de cores torna pretos os dois filhos e vermelho o pai, o que equivale a dividir o 4-nó e passar a chave do meio para cima. A validade final pode ser conferida por métodos de certificação: isBST, is23 (nenhum nó ligado a dois links vermelhos e nenhum vermelho inclinado à direita) e isBalanced (mesmo número de links pretos em todo caminho até um link nulo).\n\nA consequência prática é o desempenho garantido. A altura fica limitada a 2 lg N, e busca, inserção, mínimo, máximo, piso, teto, posto (rank), seleção, remoções e contagem por intervalo levam tempo logarítmico no pior caso. Inserir em ordem crescente faz a altura crescer de forma monotônica, mas sempre dentro desse limite. Isso contrasta com a deriva observada na BST sujeita à remoção de Hibbard.",
+ "exemplo_resolvido": "Situação: uma árvore 2–3 tem raiz [M], filho esquerdo no fundo [C E] (um 3-nó) e filho direito [R]. Inserimos D. A busca desce à esquerda porque D < M e termina no 3-nó [C E], que vira o 4-nó temporário [C D E]. Ele se divide em [C] e [E], e o D sobe para o pai. Como o pai [M] era um 2-nó, vira o 3-nó [D M] com filhos [C], [E] e [R], e o processo para. A altura não muda.\n\nEm seguida inserimos F e depois G. F entra no 2-nó [E], que vira [E F]. G encontra o 3-nó [E F], que vira o 4-nó [E F G]. Ele se divide e F sobe para [D M], que também era um 3-nó e vira o 4-nó temporário [D F M]. Como esse 4-nó está na raiz, divide-se em três 2-nós: a raiz [F], o filho [D] (com filhos [C] e [E]) e o filho [M] (com filhos [G] e [R]). Conferindo a ordem: C < D < E < F < G < M < R.\n\nConsequência: a altura subiu um nível, mas igualmente para todos os caminhos, então todo link nulo continua à mesma distância da raiz. Na red-black correspondente, o 3-nó [D M] da etapa anterior aparece como M com D pendurado à esquerda por um link vermelho. Por isso a busca por D funciona como numa BST comum: compara com M e desce à esquerda.",
+ "erro_comum_e_contraexemplo": "Erro comum: remover um nó com dois filhos como se fosse um nó com um filho, simplesmente religando um dos filhos ao avô. Contraexemplo: numa BST com raiz M, filho esquerdo E (com filhos C e G) e filho direito R, apagar E deixa dois links (C e G) para um único lugar no pai M. O correto é usar o sucessor de E, o menor da subárvore direita, que é G. O G ocupa o lugar de E, a subárvore direita perde G via deleteMin, e o resultado é M → G → C, com a ordem preservada. A condição que muda a decisão é o número de filhos: com zero ou um filho, basta religar o link; com dois, é preciso recorrer ao sucessor.\n\nSegundo erro: supor que a remoção de Hibbard é neutra para a forma da árvore. Escolher sempre o sucessor é assimétrico, e sob remoções e inserções aleatórias repetidas a árvore se inclina para a esquerda. A condição que muda a garantia é usar uma árvore balanceada: na red-black, até a remoção é logarítmica no pior caso.",
+ "lacunas": [
+  "Vocabulário e forma de uma árvore (raiz, folha, nível, grau) não é definido nos trechos.",
+  "Não há enunciado explícito do invariante da BST, nem o procedimento de busca em BST passo a passo.",
+  "Inserção em BST simples e tratamento de chaves repetidas não aparecem nos trechos.",
+  "Os percursos pré-ordem e pós-ordem não aparecem; o percurso em ordem só é mencionado no início.",
+  "Não há definição operacional de predecessor nem de máximo além da menção à simetria.",
+  "A degeneração da BST simples por inserção ordenada e sua complexidade de pior caso não são descritas.",
+  "Os passos detalhados das rotações (código ou diagrama) e da inserção na red-black aparecem só como títulos.",
+  "Não há nenhum trecho sobre árvores AVL.",
+  "Falta base para a comparação sistemática entre BST, 2–3, red-black e AVL.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI03), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "PR02",
+  "filhos": [
+   "PR02-02-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Because x has a right child, its successor is the node with the smallest\nkey in its right subtree.",
+   "alegacao_sustentada": "Um nó com dois filhos é substituído pelo sucessor, o menor nó da subárvore direita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "We can proceed in a similar manner to delete any node that has one child (or no children),",
+   "alegacao_sustentada": "Remoção em BST (Hibbard): um nó sem filhos ou com um filho sai quando o link que aponta para ele passa a apontar para o filho restante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "split the temporary 4-node into three 2-nodes.",
+   "alegacao_sustentada": "se chegar à raiz, a raiz se divide em três 2-nós"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Search and insert operations in a 2-3 tree with N keys are guaranteed\nto visit at most lg N nodes.",
+   "alegacao_sustentada": "busca e inserção visitam no máximo lg N nós"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "as two 2-nodes connected by a single red link that leans left.",
+   "alegacao_sustentada": "cada 3-nó vira dois 2-nós ligados por um link vermelho inclinado à esquerda"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "The height of a red-blackBST with N nodes is no more than 2 lg N.",
+   "alegacao_sustentada": "a altura não passa de 2 lg N"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The replacement preserves order in the tree because there are no keys between x.key",
+   "alegacao_sustentada": "a troca preserva a ordem porque não há chave entre a do nó removido e a do sucessor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The BST becomes skewed toward the left.",
+   "alegacao_sustentada": "remoções e inserções aleatórias repetidas deixam a árvore pendendo para a esquerda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "we begin with a basic recursive BST traversal method, known as inorder traversal.",
+   "alegacao_sustentada": "permite listar as chaves em sequência pelo percurso em ordem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The number of links changed for each transformation is bounded by a small constant.",
+   "alegacao_sustentada": "Cada passo altera um número pequeno e limitado de links e não examina o resto da árvore"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "the tree is ordered and balanced: the number of links on the path from",
+   "alegacao_sustentada": "todo caminho da raiz até um link nulo tem o mesmo número de links"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Given any 2-3 tree, we can immediately derive a corresponding red-black BST, just by",
+   "alegacao_sustentada": "A correspondência é um a um: dada uma árvore 2–3, obtém-se a red-black correspondente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Since each node is pointed to by precisely one link (from its",
+   "alegacao_sustentada": "a cor fica num booleano no nó filho, já que cada nó recebe exatamente um link do pai"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "that switches orientation of red links.",
+   "alegacao_sustentada": "A rotação muda a orientação de um link vermelho sem quebrar a ordem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "flips the colors of the\nthe two red children to black and the color of the black parent to red.",
+   "alegacao_sustentada": "A inversão de cores torna pretos os dois filhos e vermelho o pai"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 10500–13098. Numeração impressa não presumida.",
+   "evidencia_literal": "check that all paths\nfrom the root to a null link have the same number of black\nlinks.",
+   "alegacao_sustentada": "isBalanced (mesmo número de links pretos em todo caminho até um link nulo)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "In a red-black BST, the following operations take logarithmic time",
+   "alegacao_sustentada": "levam tempo logarítmico no pior caso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Solution. True, see the next question.",
+   "alegacao_sustentada": "Inserir em ordem crescente faz a altura crescer de forma monotônica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "reaching a 2-node, which we replace with a 3-node that does not to",
+   "alegacao_sustentada": "Como o pai [M] era um 2-nó, vira o 3-nó [D M]"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "split the temporary 4-node into three 2-nodes.",
+   "alegacao_sustentada": "Como esse 4-nó está na raiz, divide-se em três 2-nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "splitting 4-nodes and inserting their middle keys in their parents until",
+   "alegacao_sustentada": "Ele se divide e F sobe para [D M], que também era um 3-nó"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "as two 2-nodes connected by a single red link that leans left.",
+   "alegacao_sustentada": "M com D pendurado à esquerda por um link vermelho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "representation is that it allows us to use our get()",
+   "alegacao_sustentada": "a busca por D funciona como numa BST comum"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "We are left with two links, but have a place in the parent node for only one of them.",
+   "alegacao_sustentada": "apagar E deixa dois links (C e G) para um único lugar no pai M"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "the link to that node by its right link.",
+   "alegacao_sustentada": "a subárvore direita perde G via deleteMin"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-32bst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The problem is that the choice of using the successor is arbitrary",
+   "alegacao_sustentada": "Escolher sempre o sucessor é assimétrico"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-33balanced",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "delete the minimum, delete the maximum, delete, and range count.",
+   "alegacao_sustentada": "na red-black, até a remoção é logarítmica no pior caso"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,555 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES06-01",
+ "titulo": "Arquitetura e integração de sistemas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Saber decidir, num cenário de integração do Judiciário, se uma solução pode entrar na PDPJ-Br, como tratar o sistema legado e como desenhar a API de interoperabilidade, justificando com o texto da Portaria CNJ nº 252/2020 e com as práticas de API RESTful e de interoperabilidade das fontes.",
+ "escopo_coberto": "Cobertura parcial. As fontes sustentam: as condições de integração à PDPJ-Br (Portaria CNJ nº 252/2020, art. 2º); a situação dos sistemas legados e a evolução por microsserviços (Guia do CNJ); princípios de API Web RESTful e rastreamento distribuído (Microsoft Learn); o conceito de interoperabilidade e os cinco segmentos da ePING; os itens do edital sobre microsserviços e APIs. Não sustentam o conteúdo de SOLID, arquitetura limpa e doze fatores, nem técnicas de decomposição de monólito (ver lacunas).",
+ "sintese_para_caderno": "Condições de integração à Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br), segundo a Portaria do Conselho Nacional de Justiça (CNJ) nº 252/2020, art. 2º, I a III: a solução deve integrar-se à arquitetura definida da Plataforma, não sobrepor solução já existente na estrutura principal e não depender compulsoriamente de componentes licenciados. Razão: a plataforma enfrenta a multiplicidade de sistemas com o mesmo escopo negocial. Quem coordena: o CNJ.\n\nExceção do § 2º: componentes licenciados e soluções proprietárias podem ser admitidos fora dos serviços essenciais, desde que substituíveis por código aberto. Pegadinha: o inciso III veda a dependência compulsória; o § 2º só admite o uso substituível e fora do essencial.\n\nSistemas legados: mesmo integrados à PDPJ-Br, continuam legados; enquanto não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br, deverão estar integrados por meio da totalidade dos serviços estruturantes e assegurar interoperabilidade pelo modelo nacional de interoperabilidade (as definições de serviços estruturantes e do modelo nacional não estão nas fontes).\n\nEvolução dos legados: orientada por padrões aderentes à PDPJ-Br, com microsserviços modulares desenvolvidos de forma não acoplada aos sistemas legados.\n\nAPI RESTful: interface sem estado e livremente acoplada entre cliente e serviço; o acoplamento flexível permite que cliente e serviço evoluam de forma independente.\n\nInteroperabilidade (ePING, Padrões de Interoperabilidade de Governo Eletrônico): capacidade de sistemas e organizações trabalharem em conjunto para trocar informações; a ePING se organiza em cinco segmentos. Rastreamento: propagar Correlation-ID para acompanhar a requisição do cliente até os serviços de back-end.",
+ "explicacao_encadeada": "A PDPJ-Br (Plataforma Digital do Poder Judiciário Brasileiro) é a estratégia contra um ambiente de fragmentação da transformação digital, sobreposição de iniciativas e multiplicidade de sistemas com o mesmo escopo negocial, o que, segundo o Guia, aumenta custos e prejudica a qualidade dos serviços. Por isso cabe ao CNJ (Conselho Nacional de Justiça), no âmbito de sua competência e como órgão governante superior, orquestrar a racionalização de recursos por meio de soluções universais.\n\nDessa lógica decorrem as condições do art. 2º da Portaria CNJ nº 252/2020: consumir e disponibilizar dados e mensagens no padrão divulgado, não sobrepor solução existente e não depender de componente licenciado. O § 1º acrescenta deveres (“o órgão ou instituição aderente deve”): ter propriedade intelectual e autonomia para modificar as aplicações, disponibilizar módulo conforme o Proname (Programa Nacional de Gestão Documental e Memória do Poder Judiciário, instituído por meio da Recomendação CNJ nº 37/2011, segundo o próprio § 1º, II) e a LGPD (Lei nº 13.709/2018, Lei Geral de Proteção de Dados Pessoais, listada pelo edital entre os “Normativos Obrigatórios do Poder Judiciário”), manter planos de suporte, manutenção e evolução e prestar auxílio na coordenação, para colaboração e contribuição de melhorias por outros órgãos, repassando boas práticas e auxiliando o CNJ na gestão de demandas corretivas e na implementação de novas funcionalidades (§ 1º, IV). A Resolução CNJ nº 324/2020, por sua vez, trata da gestão documental e da memória: pelo art. 42, os órgãos do Poder Judiciário, coordenados pelo CNJ, promoverão a interoperabilidade dos sistemas de gestão documental e da memória. Não o confunda com o modelo nacional de interoperabilidade citado pelo Guia, que as fontes não definem. O § 3º condiciona o desenvolvimento e a colaboração à assinatura do Termo de Adesão disponibilizado pelo CNJ. Pegadinha de verbo: o caput diz que as soluções “devem satisfazer” as condições, enquanto o § 2º apenas admite (“podem ser admitidos”) componentes licenciados em hipótese restrita.\n\nQuanto aos sistemas legados, o Guia trata como legadas as soluções de tramitação processual eletrônica ainda que integradas à PDPJ-Br; entre os exemplos está o PJe (Processo Judicial Eletrônico, expansão que consta apenas no título do link “Documentação técnica do Processo Judicial Eletrônico (PJe)” do Guia; nenhuma fonte define o sistema). A consequência é dupla: enquanto os legados não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br, deverão estar integrados pela totalidade dos serviços estruturantes e assegurar interoperabilidade (serviços estruturantes e modelo nacional de interoperabilidade não são definidos nas fontes); e a evolução deve adotar microsserviços modulares não acoplados ao legado, com padrões técnicos e negociais universais, para permitir aproveitamento comunitário. O edital confirma o tema ao listar “Arquitetura de Microsserviços na PDPJ”, mas SpringCloud, Eureka, Zuul e Hystrix constam no edital só como nomes, sem definição nas fontes (ver lacunas).\n\nNa camada de serviço, o edital cobra “APIs e Interoperabilidade”. API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações. Uma API Web RESTful emprega princípios do REST (Representational State Transfer), estilo arquitetural para sistemas hipermídia distribuídos segundo Fielding. O recurso é identificado por URI (Uniform Resource Identifier) e transportado sobre HTTP, pois a API Web RESTful dá suporte ao protocolo HTTP padrão para executar operações em recursos. A API também dá suporte a um formato familiar de troca de dados, como JSON. HTTP e JSON: sigla usada pela fonte da Microsoft sem expansão nem definição nos trechos; aqui só se ancora a função na API RESTful. O acoplamento flexível exige apenas protocolos padrão e um mecanismo de acordo sobre o formato dos dados.\n\nNo plano governamental, a ePING (Padrões de Interoperabilidade de Governo Eletrônico) parte da interoperabilidade como capacidade de sistemas e organizações trabalharem em conjunto para trocar informações, e organiza seus padrões em cinco segmentos: Interconexão, Segurança, Meios de Acesso, Organização e Intercâmbio de Informações e Áreas de Integração para Governo Eletrônico. Em arquiteturas de microsserviço, propagar cabeçalhos como Correlation-ID dá visibilidade de ponta a ponta, o que facilita localizar falhas entre serviços. Correlation-ID é um cabeçalho usado para propagar o contexto de rastreamento em solicitações de API, o que facilita identificar falhas, monitorar latência e mapear dependências.",
+ "exemplo_resolvido": "Cenário hipotético: um tribunal mantém um sistema legado de tramitação e quer (a) oferecer a outro órgão a consulta da situação de um processo e (b) criar um módulo de cadastro de partes. Suponha que a estrutura principal da PDPJ-Br já ofereça um serviço de cadastro equivalente e que o módulo novo use uma biblioteca licenciada de geração de relatórios.\n\nPasso 1, sobreposição: o módulo de cadastro duplicaria solução existente na estrutura principal; pelo art. 2º, II, não deve ser criado, e o tribunal passa a consumir o serviço existente no padrão divulgado.\n\nPasso 2, componente licenciado: a biblioteca de relatórios não é serviço essencial; se puder ser trocada por solução de código aberto, é admitida pelo § 2º. Se o módulo só funcionasse com ela, haveria a dependência compulsória vedada pelo inciso III.\n\nPasso 3, consulta: seguindo a diretriz do Guia para a evolução dos legados, a consulta pode ser feita como microsserviço não acoplado ao legado, que continua integrado pelos serviços estruturantes; o modelo de microsserviço é escolha deste cenário, não obrigação para toda nova consulta. A consulta pode expor um recurso identificado por URI (por exemplo, um endereço fictício como https://api.exemplo.jus.br/processos/1), com representação em JSON sobre HTTP. Consequência: o cliente do outro órgão evolui independentemente do serviço, e a propagação de Correlation-ID permite rastrear falhas do cliente ao back-end. Para desenvolver e colaborar na PDPJ-Br é necessário o Termo de Adesão (§ 3º).\n\nQuestão de fixação. De acordo com a Portaria CNJ nº 252/2020, art. 2º, § 2º, o uso de componentes licenciados em solução integrada à PDPJ-Br:\n(A) é vedado em qualquer hipótese;\n(B) pode ser admitido fora dos serviços essenciais, desde que substituível por solução de código aberto;\n(C) é livre nos serviços essenciais da plataforma;\n(D) depende apenas da assinatura do Termo de Adesão;\n(E) é exigido para a interoperabilidade entre tribunais.\nGabarito: B. O inciso III veda a dependência compulsória, e o § 2º admite apenas o uso fora do essencial e substituível. Próximo passo de revisão: reler o art. 2º, caput e §§ 1º a 3º.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que, por estar integrado à PDPJ-Br, o sistema já deixou de ser legado. Contraexemplo: o Guia considera legadas as soluções de tramitação “ainda que integradas” à plataforma; a condição que muda a decisão é a evolução completa da arquitetura para microsserviços modulares depositados na PDPJ-Br.\n\nErro: ler o § 2º como dispensa das demais condições. Contraexemplo: uma solução licenciada, fora dos serviços essenciais e substituível, ainda não pode sobrepor solução já existente (art. 2º, II); o § 2º trata só de componentes licenciados e soluções proprietárias.",
+ "lacunas": [
+  "As fontes não definem SOLID, arquitetura limpa (Clean Architecture) nem os doze fatores; o edital apenas cita SOLID e Clean Architecture, sem definição nos trechos.",
+  "Não há trecho sobre técnicas de decomposição de monólito (por exemplo, critérios de corte de serviços); o exemplo usa apenas a diretriz do Guia de evoluir por microsserviços não acoplados.",
+  "SpringCloud, Eureka, Zuul, Hystrix, RabbitMQ, Kafka e demais componentes do edital aparecem só como nomes; nenhuma fonte os define.",
+  "Os trechos da Resolução CNJ nº 335/2020 e da Portaria CNJ nº 253/2020 só são referenciados por título; seu texto não foi fornecido.",
+  "A fonte de engenharia de software define API como conjunto de assinaturas; a definição operacional da API Web vem do texto da Microsoft sobre API Web RESTful.",
+  "Não há trecho sobre o modelo nacional de interoperabilidade nem sobre quais são os serviços estruturantes; ambos só são mencionados.",
+  "Nenhuma fonte define o PJe; ele aparece só como exemplo de sistema legado e, com a expansão, no título de um link de documentação.",
+  "HTTP e JSON: sigla usada pela fonte da Microsoft sem expansão nem definição nos trechos; aqui só se ancora a função na API RESTful.",
+  "Não há trecho sobre o formato da resposta dissertativa da Vunesp nem critérios de correção."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Decisão de integração à PDPJ-Br (art. 2º)",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Nova solução para a PDPJ-Br\"] --> I{\"Integra-se à arquitetura definida e consome/disponibiliza dados no padrão divulgado? (inciso I)\"}\nI -->|\"Não\"| X[\"Não atende o inciso I\"]\nI -->|\"Sim\"| B{\"Sobrepõe solução existente? (inciso II)\"}\nB -->|\"Sim\"| C[\"Não criar: consumir a existente\"]\nB -->|\"Não\"| D{\"Usa componente licenciado? (inciso III)\"}\nD -->|\"Dependência compulsória\"| E[\"Não atende o inciso III\"]\nD -->|\"Substituível, fora do essencial\"| F[\"Admitido pelo § 2º\"]\nD -->|\"Não usa\"| G[\"Atende às condições do art. 2º, I a III\"]\nF --> G\nG --> H[\"Termo de Adesão necessário para desenvolver e colaborar (§ 3º)\"]\nG -.-> N[\"Nota: o § 1º exige também propriedade intelectual e autonomia, módulo conforme Proname e LGPD, planos de suporte, manutenção e evolução e auxílio na coordenação\"]",
+   "como_desenhar": "Desenhe o ponto de partida no topo e três losangos em sequência: primeiro a integração à arquitetura definida (inciso I; 'não' encerra em 'Não atende o inciso I'), depois a sobreposição (sim leva a consumir a solução existente) e por fim o uso de componente licenciado (três saídas). Ligue 'substituível, fora do essencial' e 'não usa' ao quadro 'Atende às condições do art. 2º, I a III'. Dele, siga ao quadro 'Termo de Adesão necessário para desenvolver e colaborar (§ 3º)' e, em linha tracejada, a uma nota com os deveres do § 1º.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES06",
+  "filhos": [
+   "ES06-01-01",
+   "ES06-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "A Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br) é a es-",
+   "alegacao_sustentada": "Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "Cabe ao Conselho Nacional de Justiça (CNJ), no âmbito de sua",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "II – não haver sobreposição de soluções já existentes na estrutura principal da",
+   "alegacao_sustentada": "não sobrepor solução já existente na estrutura principal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "III – não haver dependência compulsória de componentes licenciados para o",
+   "alegacao_sustentada": "não depender compulsoriamente de componentes licenciados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "tiplicidade de sistemas com o mesmo escopo negocial.",
+   "alegacao_sustentada": "a multiplicidade de sistemas com o mesmo escopo negocial"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "proprietárias podem ser admitidos fora dos serviços essenciais da plataforma, desde que",
+   "alegacao_sustentada": "podem ser admitidos fora dos serviços essenciais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "III – não haver dependência compulsória de componentes licenciados para o",
+   "alegacao_sustentada": "o inciso III veda a dependência compulsória"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "são consideradas sistemas legados. São exemplos de sistemas legados:",
+   "alegacao_sustentada": "mesmo integrados à PDPJ-Br, continuam legados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas legados, enquanto não evoluírem suas arquiteturas por",
+   "alegacao_sustentada": "enquanto não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "mentação da totalidade dos serviços estruturantes e assegurar intero-",
+   "alegacao_sustentada": "deverão estar integrados por meio da totalidade dos serviços estruturantes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "ção do modelo de microsserviços modulares, desenvolvidos de forma",
+   "alegacao_sustentada": "microsserviços modulares desenvolvidos de forma não acoplada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "O processo evolutivo dos sistemas legados deverá ser orienta-",
+   "alegacao_sustentada": "Evolução dos legados: orientada por padrões aderentes à PDPJ-Br"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma implementação de API Web RESTful é uma API Web que emprega princípios arquitetônicos REST (Transferência de Estado Representacional) para alcançar uma […]",
+   "alegacao_sustentada": "interface sem estado e livremente acoplada",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento flexível, o que significa que o cliente e o serviço Web podem evoluir de forma independente.",
+   "alegacao_sustentada": "permite que cliente e serviço evoluam de forma independente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura ePING – Padrões de Interoperabilidade de Governo Eletrônico – define um conjunto",
+   "alegacao_sustentada": "ePING, Padrões de Interoperabilidade de Governo Eletrônico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2452. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura ePING foi segmentada em cinco partes, com a finalidade de organizar as definições",
+   "alegacao_sustentada": "a ePING se organiza em cinco segmentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem permite o acompanhamento de solicitações conforme elas fluem do cliente para os serviços de back-end.",
+   "alegacao_sustentada": "propagar Correlation-ID para acompanhar a requisição do cliente até os serviços de back-end"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "A Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br) é a es-",
+   "alegacao_sustentada": "A PDPJ-Br (Plataforma Digital do Poder Judiciário Brasileiro) é a estratégia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "tiplicidade de sistemas com o mesmo escopo negocial.",
+   "alegacao_sustentada": "multiplicidade de sistemas com o mesmo escopo negocial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1664. Numeração impressa não presumida.",
+   "evidencia_literal": "Cabe ao Conselho Nacional de Justiça (CNJ), no âmbito de sua",
+   "alegacao_sustentada": "cabe ao CNJ (Conselho Nacional de Justiça)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "Nacional de Gestão Documental e Memória do Poder Judiciário – Proname e de seus",
+   "alegacao_sustentada": "Proname (Programa Nacional de Gestão Documental e Memória do Poder Judiciário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "instrumentos, instituído por meio da Recomendação CNJ no 37/2011, e com a Lei Geral de",
+   "alegacao_sustentada": "instituído por meio da Recomendação CNJ nº 37/2011"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Normativos Obrigatórios do Poder Judiciário: Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais – LGPD) aplicada",
+   "alegacao_sustentada": "Lei nº 13.709/2018, Lei Geral de Proteção de Dados Pessoais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N18:cnj_res324",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1927. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 42. Os órgãos do Poder Judiciário, coordenados pelo CNJ, promoverão a",
+   "alegacao_sustentada": "os órgãos do Poder Judiciário, coordenados pelo CNJ, promoverão a interoperabilidade dos sistemas de gestão documental e da memória"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 3o Para o desenvolvimento e colaboração na PDPJ-Br será necessário a",
+   "alegacao_sustentada": "O § 3º condiciona o desenvolvimento e a colaboração à assinatura do Termo de Adesão disponibilizado pelo CNJ"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "III – possuir planos de suporte, manutenção e evolução da solução",
+   "alegacao_sustentada": "manter planos de suporte, manutenção e evolução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "IV – prestar auxílio na coordenação, para fins de colaboração e contribuição",
+   "alegacao_sustentada": "prestar auxílio na coordenação, para colaboração e contribuição de melhorias por outros órgãos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 2o As soluções a serem integradas à PDPJ-Br devem satisfazer às",
+   "alegacao_sustentada": "o caput diz que as soluções “devem satisfazer” as condições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "das à PDPJ-Br para consumo dos serviços disponibilizados na plataforma,",
+   "alegacao_sustentada": "ainda que integradas à PDPJ-Br"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "PJe, PJe-JT, e-Proc, Projudi e SAJ.",
+   "alegacao_sustentada": "entre os exemplos está o PJe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–1800. Numeração impressa não presumida.",
+   "evidencia_literal": "Documentação técnica do Processo Judicial Eletrônico (PJe):",
+   "alegacao_sustentada": "Documentação técnica do Processo Judicial Eletrônico (PJe)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas legados, enquanto não evoluírem suas arquiteturas por",
+   "alegacao_sustentada": "enquanto os legados não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "não acoplada aos sistemas legados e com padrões técnicos e negociais",
+   "alegacao_sustentada": "microsserviços modulares não acoplados ao legado, com padrões técnicos e negociais universais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Arquitetura de Microsserviços na PDPJ: conceitos operacionais e componentes integrados - SpringCloud, Eureka (service",
+   "alegacao_sustentada": "“Arquitetura de Microsserviços na PDPJ”"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "APIs e Interoperabilidade: desenvolvimento de APIs",
+   "alegacao_sustentada": "o edital cobra “APIs e Interoperabilidade”"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T35:rest",
+   "localizador": "Extração textual; caracteres 0–424. Passagem que expande a sigla REST.",
+   "evidencia_literal": "This chapter introduces and elaborates the Representational State Transfer (REST) architectural style for distributed hypermedia systems",
+   "alegacao_sustentada": "estilo arquitetural para sistemas hipermídia distribuídos segundo Fielding"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "O recurso é identificado por URI (Uniform Resource Identifier)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma API Web que é RESTful dá suporte ao protocolo HTTP padrão para executar operações em recursos e retornar representações de recursos que contêm links de […]",
+   "alegacao_sustentada": "a API Web RESTful dá suporte ao protocolo HTTP padrão para executar operações em recursos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dá suporte a um formato familiar de troca de dados, como JSON ou XML.",
+   "alegacao_sustentada": "A API também dá suporte a um formato familiar de troca de dados, como JSON"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para obter acoplamento flexível em uma API Web RESTful, use apenas protocolos padrão e implemente um mecanismo que permita que o cliente e o serviço Web […]",
+   "alegacao_sustentada": "O acoplamento flexível exige apenas protocolos padrão e um mecanismo de acordo sobre o formato dos dados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura ePING – Padrões de Interoperabilidade de Governo Eletrônico – define um conjunto",
+   "alegacao_sustentada": "a ePING (Padrões de Interoperabilidade de Governo Eletrônico)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "A interoperabilidade pode ser entendida como uma característica que se refere à capacidade de",
+   "alegacao_sustentada": "a interoperabilidade como capacidade de sistemas e organizações trabalharem em conjunto para trocar informações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2452. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura ePING foi segmentada em cinco partes, com a finalidade de organizar as definições",
+   "alegacao_sustentada": "organiza seus padrões em cinco segmentos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "para propagar o contexto de rastreamento em solicitações de API é uma prática recomendada para obter visibilidade de ponta a ponta.",
+   "alegacao_sustentada": "propagar cabeçalhos como Correlation-ID dá visibilidade de ponta a ponta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar cabeçalhos, como Correlation-ID, X-Request-IDou X-Trace-ID, para propagar o contexto de rastreamento em solicitações de API é uma prática recomendada para […]",
+   "alegacao_sustentada": "Correlation-ID é um cabeçalho usado para propagar o contexto de rastreamento em solicitações de API",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele facilita a identificação rápida de falhas, monitora a latência e mapeia as dependências da API entre serviços.",
+   "alegacao_sustentada": "facilita identificar falhas, monitorar latência e mapear dependências"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "são consideradas sistemas legados. São exemplos de sistemas legados:",
+   "alegacao_sustentada": "um tribunal mantém um sistema legado de tramitação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "II – não haver sobreposição de soluções já existentes na estrutura principal da",
+   "alegacao_sustentada": "pelo art. 2º, II, não deve ser criado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "proprietárias podem ser admitidos fora dos serviços essenciais da plataforma, desde que",
+   "alegacao_sustentada": "é admitida pelo § 2º"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "III – não haver dependência compulsória de componentes licenciados para o",
+   "alegacao_sustentada": "haveria a dependência compulsória vedada pelo inciso III"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "não acoplada aos sistemas legados e com padrões técnicos e negociais",
+   "alegacao_sustentada": "a consulta pode ser feita como microsserviço não acoplado ao legado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "pode expor um recurso identificado por URI",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 3o Para o desenvolvimento e colaboração na PDPJ-Br será necessário a",
+   "alegacao_sustentada": "Para desenvolver e colaborar na PDPJ-Br é necessário o Termo de Adesão (§ 3º)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem permite o acompanhamento de solicitações conforme elas fluem do cliente para os serviços de back-end.",
+   "alegacao_sustentada": "a propagação de Correlation-ID permite rastrear falhas do cliente ao back-end"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "proprietárias podem ser admitidos fora dos serviços essenciais da plataforma, desde que",
+   "alegacao_sustentada": "pode ser admitido fora dos serviços essenciais, desde que substituível por solução de código aberto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "das à PDPJ-Br para consumo dos serviços disponibilizados na plataforma,",
+   "alegacao_sustentada": "o Guia considera legadas as soluções de tramitação “ainda que integradas” à plataforma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas legados, enquanto não evoluírem suas arquiteturas por",
+   "alegacao_sustentada": "a evolução completa da arquitetura para microsserviços modulares"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "II – não haver sobreposição de soluções já existentes na estrutura principal da",
+   "alegacao_sustentada": "ainda não pode sobrepor solução já existente (art. 2º, II)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N17:cnj_port252c",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 2o O uso de componentes licenciados e a integração com soluções",
+   "alegacao_sustentada": "o § 2º trata só de componentes licenciados e soluções proprietárias"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

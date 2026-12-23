@@ -1,0 +1,716 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-02-01",
+ "titulo": "Entidades, atributos e relacionamentos",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir entidade, atributo e tipo de relacionamento no Modelo Entidade-Relacionamento, aplicar as restrições de participação e de cardinalidade e decidir onde colocar um atributo de relacionamento.",
+ "escopo_coberto": "Entidade, atributo (simples, composto, chave, multivalorado), entidade-fraca, tipo de relacionamento com razão de cardinalidade (1:1, 1:N, M:N) e participação (total ou parcial), atributo de relacionamento, notação do Diagrama Entidade-Relacionamento (DER) e distinção entre esquema e instância. Fontes: apostila de Takai, Italiano e Ferreira e material de aula sobre o Modelo Entidade-Relacionamento. Não coberto: mapeamento para tabelas, linguagem de consulta, especialização, agregação e modelagem dimensional, listados em lacunas.",
+ "sintese_para_caderno": "Modelo Entidade-Relacionamento (MER): trabalha com entidades, atributos e relacionamentos. Diagrama Entidade-Relacionamento (DER): diagrama do MER com ênfase na representação de esquemas, e não de instâncias. Entidade (retângulo) é um objeto representado na base de dados. Atributo (elipse) é a propriedade que descreve o objeto; o atributo-chave é sublinhado e identifica cada entidade de forma única. Entidade-fraca é o tipo sem atributo-chave; tem chave-parcial e participação total no relacionamento identificador. Quem decide entre representar o tipo como entidade-fraca ou como atributo composto e multivalorado é o projetista da base de dados; um critério para adotar a representação de entidade-fraca é ter muitos atributos ou participar, independentemente, de outros tipos de relacionamentos.\n\nRelacionamento (losango): cada instância liga exatamente uma entidade de cada tipo participante. Restrições possíveis para relacionamentos binários: razão de cardinalidade e restrição de participação. A razão de cardinalidade indica quantas entidades de um tipo se associam a uma entidade do outro (1 ou N); as razões são 1:1, 1:N e M:N, em que N representa muitos. Participação e razão podem ser derivadas da restrição estrutural (min, max) de cada participação. Se min>0 então a participação é total, e se min=0 ela é parcial; a participação total é também conhecida como dependência de existência. Não confunda participação, que é a cardinalidade mínima, com a razão, que traz a cardinalidade máxima.\n\nAtributo de relacionamento (onde colocar):\n- M:N: deve ser especificado como atributo de relacionamento, como Horas em TRABALHA-EM, porque as entidades podem participar em inúmeras instâncias de relacionamento.\n- 1:N: a apostila diz que o atributo pode somente ser colocado no lado N, porque cada entidade desse lado participa apenas uma única vez na relação.\n- 1:1: o atributo pode ser representado em uma das entidades participantes; a apostila diz que, conceitualmente, ele pertence ao relacionamento.\n- Quem decide, em 1:1 e 1:N: a decisão é determinada subjetivamente pelo projetista, segundo a apostila; os trechos não resolvem essa tensão sobre qual posição vale na prova (ver lacunas).\nEsquema é a descrição do tipo, que raramente muda; extensão é o conjunto de instâncias, que muda com frequência.",
+ "explicacao_encadeada": "O Modelo Entidade-Relacionamento (MER) trabalha com entidades, atributos e relacionamentos. A apostila de Takai, Italiano e Ferreira diz que os modelos de alto nível usam esses conceitos, que ficam próximos à percepção dos usuários. Uma entidade é um objeto representado na base de dados, e o atributo é a propriedade que descreve algum aspecto dele. Sem atributos definidos, as entidades não guardam informação alguma. O Diagrama Entidade-Relacionamento (DER) mostra esquemas: a ênfase está na representação de esquemas, não de instâncias, porque o esquema de uma base de dados raramente sofre mudanças.\n\nOs atributos podem ser simples ou compostos: os compostos podem ser divididos em partes menores, e o valor do atributo é a concatenação dos valores dos componentes simples. Uma chave é a restrição de atributo-chave ou unicidade: a propriedade de unicidade deve valer para quaisquer extensões do tipo de entidade. Alguns tipos de entidades podem não ter atributo-chave; esses tipos são chamados entidades-fracas. Uma entidade-fraca normalmente tem uma chave-parcial, que pode identificar univocamente entidades-fracas relacionadas à mesma entidade proprietária, e tem participação total no relacionamento identificador.\n\nUm tipo de relacionamento liga, em cada instância, exatamente uma entidade de cada tipo participante. Cada entidade deve participar ao menos min e no máximo max vezes, pelo par (min, max); se min>0 então a participação é total, e se min=0 ela é parcial. Em GERENCIA, a participação de EMPREGADO é parcial: as entidades “poderão estar relacionadas” a um departamento, mas não necessariamente todas.\n\nSe o valor de um atributo é determinado pela combinação das entidades participantes, o atributo deve ser especificado como um atributo de relacionamento, como Horas em TRABALHA-EM (M:N), porque as entidades podem participar em inúmeras instâncias de relacionamento. Segundo a apostila, em 1:N o atributo pode somente ser colocado no lado N, porque cada entidade desse lado participa apenas uma única vez na relação. Em 1:1, como cada entidade participa de apenas uma instância de relacionamento, o atributo pode ser representado em uma das entidades participantes (ex.: DataInício de GERENCIA, que conceitualmente pertence ao relacionamento). A apostila também diz que a decisão de onde colocar um atributo de relacionamento é determinada subjetivamente pelo projetista; os trechos não resolvem essa tensão.",
+ "exemplo_resolvido": "Situação autoral: uma oficina registra TÉCNICO e CHAMADO. Um técnico atende vários chamados, e um chamado pode ser atendido por mais de um técnico; logo, ATENDE é M:N, situação em que as entidades podem participar em inúmeras instâncias de relacionamento. HorasGastas depende do par técnico-chamado, então deve ser especificado como um atributo de relacionamento de ATENDE. Cenário: todo chamado exige ao menos um técnico, então CHAMADO tem (1,N) e participação total. Nem todo técnico está em chamado, então TÉCNICO tem (0,N) e participação parcial. Em ambos os casos a razão continua M:N.\n\nConsequência: o esquema fica com ATENDE(HorasGastas). Se a regra fosse de que cada chamado é atendido por um só técnico (1:N, com CHAMADO do lado N), HorasGastas poderia ficar em CHAMADO, porque o atributo pode somente ser colocado no lado N, e cada entidade desse lado participa apenas uma única vez na relação. A apostila diz que, em 1:N, o atributo pode somente ser colocado no lado N; a mesma apostila diz que a decisão é determinada subjetivamente pelo projetista (ver lacunas).",
+ "erro_comum_e_contraexemplo": "Erro: pôr HorasGastas em TÉCNICO, como se fosse dado só do técnico. Contraexemplo: um técnico com dois chamados teria duas horas diferentes, mas TÉCNICO guardaria um único valor. Como ATENDE é M:N, o atributo deve ser especificado como um atributo de relacionamento, e a posição em TÉCNICO não é adequada. Se a razão fosse 1:N, com CHAMADO do lado N, HorasGastas poderia ficar em CHAMADO, porque o atributo pode somente ser colocado no lado N; a apostila também diz que a decisão de posição é determinada subjetivamente pelo projetista (ver lacunas).\n\nErro: confundir participação com cardinalidade máxima. A participação é a restrição de cardinalidade mínima, enquanto a cardinalidade máxima indica a quantidade máxima de ocorrências. Contraexemplo: TRABALHA-PARA é 1:N e tem participação total nos dois lados; a razão continua 1:N, porque o máximo do lado N é muitos.\n\nQuestão 1. Sobre participação em um tipo de relacionamento, assinale a alternativa correta. A) Participação total significa cardinalidade máxima igual a 1. B) Se min=0, a participação é total e obrigatória. C) Se min>0, a participação é total, e se min=0, é parcial. D) Atributo de relacionamento M:N pode ficar em qualquer participante. E) Participação parcial exige min maior que 1. Gabarito: C, pois se min>0 então a participação é total, conforme o par (min, max). As demais estão erradas: A) participação total refere-se ao mínimo (min>0), não ao máximo; o máximo é dado pela razão (1 ou N). B) min=0 dá participação parcial, não total. D) em M:N o valor depende da combinação das entidades, então deve ser atributo do relacionamento. E) min=0 dá participação parcial, sem exigir min maior que 1.\n\nQuestão 2. Um tipo de relacionamento M:N, como TRABALHA-EM, possui o atributo Horas. Assinale a alternativa correta. A) Horas pode ficar em qualquer um dos participantes. B) Horas deve ficar no tipo de entidade do lado 1. C) Horas deve ser especificado como um atributo de relacionamento. D) Horas deve ficar no tipo de entidade do lado N. E) Relacionamentos M:N não aceitam atributos. Gabarito: C, porque o valor de Horas depende da combinação empregado-projeto. A, B e D estão erradas porque, segundo a apostila, o valor de Horas é determinado pela combinação empregado-projeto e, por isso, deve ser especificado como atributo de relacionamento. E contraria o exemplo do próprio material, em que Horas é atributo de TRABALHA-EM.\n\nEstudo de caso discursivo. Enunciado: um dependente só existe vinculado a um empregado e não tem atributo-chave; modele a situação. Resposta-modelo, em tópicos: (1) DEPENDENTE é entidade-fraca, por não ter atributo-chave. (2) O relacionamento identificador DEPENDENTE-DE (1:N) tem participação total de DEPENDENTE e parcial de EMPREGADO. (3) Chave-parcial: Nome de DEPENDENTE, se o modelo admitir que dependentes de um mesmo empregado não repetem nome. (4) Se DEPENDENTE não participar de outros relacionamentos além do que o identifica, pode virar atributo composto e multivalorado de EMPREGADO; a escolha cabe ao projetista.",
+ "lacunas": [
+  "Mapeamento do modelo para tabelas e para linguagem de consulta: a apostila traz só o início dos passos de mapeamento e nenhum trecho com consulta; essa parte não foi resolvida.",
+  "Chave primária, chave candidata e superchave: os trechos citam chave-primária apenas no mapeamento, sem defini-la; não foram definidas aqui.",
+  "Atributo derivado: a fonte mostra apenas a notação (elipse tracejada), sem definir como o valor é calculado.",
+  "Tensão interna da apostila sobre atributo de relacionamento: ela afirma, para 1:N, que o atributo só pode ficar no lado N, e, para 1:1 e 1:N, que a decisão é subjetiva do projetista. Os trechos não resolvem essa tensão; a lousa não afirma qual vale na prova.",
+  "Especialização/generalização e agregação: há trechos com definições, mas não foram desenvolvidos nesta lousa.",
+  "Modelagem dimensional e bancos orientados a agregados e a grafos: os trechos sobre esses temas tratam de outros recortes e não foram usados.",
+  "Padrão de questões da banca e edital: não há trecho sobre o formato da prova; as questões são autorais e o gabarito depende só das regras citadas.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD01-02-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Entidade, atributo e relacionamento no MER",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Entidades, atributos e relacionamentos (MER)\"))\n    n1[\"Entidade\"]\n      n2[\"Retângulo\"]\n      n3[\"Objeto na base\"]\n      n4[\"Atributo-chave sublinhado\"]\n      n5[\"Fraca: sem atributo-chave\"]\n    n6[\"Atributo\"]\n      n7[\"Elipse\"]\n      n8[\"Simples × composto\"]\n      n9[\"Chave: unicidade\"]\n      n10[\"Multivalorado: elipse dupla\"]\n    n11[\"Relacionamento\"]\n      n12[\"Losango\"]\n      n13[\"Razão: 1:1, 1:N, M:N\"]\n      n14[\"Participação total × parcial\"]\n      n15[\"Atributo de relacionamento\"]\n    n16[\"Esquema × instância\"]\n      n17[\"Esquema: pouco muda\"]\n      n18[\"Extensão: muda com frequência\"]",
+   "como_desenhar": "Escreva o tema no centro e um ramo por conceito. Em cada ramo, anote o símbolo e a regra curta, sem texto corrido.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Onde fica o atributo de relacionamento",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Atributo de relacionamento: qual a razão?\"] --> B[\"M:N: deve ser atributo de relacionamento\"]\n  A --> C[\"1:N: a apostila diz que pode somente ser colocado no lado N\"]\n  A --> D[\"1:1: pode ser representado em um dos participantes\"]\n  C --> F[\"Em 1:1 e 1:N a apostila diz que a escolha do local é determinada subjetivamente pelo projetista\"]\n  D --> F",
+   "como_desenhar": "Escreva a pergunta no topo e trace setas para M:N, 1:N e 1:1. Ligue 1:N e 1:1 ao nó de decisão subjetiva, porque a apostila diz que a escolha do local é determinada subjetivamente pelo projetista nesses dois casos. Use rótulos curtos entre aspas, sem cores.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–1071. Numeração impressa não presumida.",
+   "evidencia_literal": "CBD5951 | Modelo Entidade-Relacionamento",
+   "alegacao_sustentada": "Modelo Entidade-Relacionamento (MER): trabalha com entidades, atributos e relacionamentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "MER, ou simplesmente DER, a ênfase está na representação de esquemas ao invés de",
+   "alegacao_sustentada": "Diagrama Entidade-Relacionamento (DER): diagrama do MER com ênfase na representação de esquemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "Diagrama Entidade-Relacionamento (DER)",
+   "alegacao_sustentada": "Diagrama Entidade-Relacionamento (DER): diagrama do MER"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma entidade é um objeto que é representado na base de dados.",
+   "alegacao_sustentada": "Entidade (retângulo) é um objeto representado na base de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1406. Numeração impressa não presumida.",
+   "evidencia_literal": "retângulos: representam os conjuntos de entidades;",
+   "alegacao_sustentada": "Entidade (retângulo) é um objeto representado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1406. Numeração impressa não presumida.",
+   "evidencia_literal": "elipses: representam os atributos;",
+   "alegacao_sustentada": "Atributo (elipse) é a propriedade que descreve o objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "propriedade que descreve algum aspecto de um objeto.",
+   "alegacao_sustentada": "é a propriedade que descreve o objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "Os atributos-chaves são sublinhados.",
+   "alegacao_sustentada": "o atributo-chave é sublinhado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamado atributo-chave, e o seu valor pode ser usado para identificar cada entidade",
+   "alegacao_sustentada": "identifica cada entidade de forma única"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Tais tipos de entidades são chamadas tipos de entidades-fracas.",
+   "alegacao_sustentada": "Entidade-fraca é o tipo sem atributo-chave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um tipo de entidade-fraca tem uma chave-parcial, que é um conjunto de atributos que pode",
+   "alegacao_sustentada": "tem chave-parcial e participação total no relacionamento identificador"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 51 na extração do PDF; caracteres 0–980. Numeração impressa não presumida.",
+   "evidencia_literal": "Um tipo de entidade fraca sempre tem uma restrição de",
+   "alegacao_sustentada": "participação total no relacionamento identificador"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "escolha de qual representação usar é determinada pelo projetista da base de dados.",
+   "alegacao_sustentada": "é o projetista da base de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "entidade-fraca tem muitos atributos ou participa, independentemente, em outros tipos de",
+   "alegacao_sustentada": "ter muitos atributos ou participar, independentemente, de outros tipos de relacionamentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–1074. Numeração impressa não presumida.",
+   "evidencia_literal": "que inclui exatamente uma\n          entidade de cada tipo de entidade participante.",
+   "alegacao_sustentada": "cada instância liga exatamente uma entidade de cada tipo participante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–622. Numeração impressa não presumida.",
+   "evidencia_literal": "Restrições possíveis para relacionamentos binários:",
+   "alegacao_sustentada": "Restrições possíveis para relacionamentos binários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–1465. Numeração impressa não presumida.",
+   "evidencia_literal": "entidades que podem estar associadas a uma ocorrência da outra entidade (1 ou N).",
+   "alegacao_sustentada": "A razão de cardinalidade indica quantas entidades de um tipo se associam a uma entidade do outro (1 ou N)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–1465. Numeração impressa não presumida.",
+   "evidencia_literal": "a cardinalidade máxima “muitos” representada pela letra N.",
+   "alegacao_sustentada": "em que N representa muitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "As restrições de participação e razão de cardinalidade podem ser derivadas da restrição",
+   "alegacao_sustentada": "podem ser derivadas da restrição estrutural (min, max) de cada participação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "participação é parcial e se min>0 então a participação é total.",
+   "alegacao_sustentada": "Se min>0 então a participação é total"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–1071. Numeração impressa não presumida.",
+   "evidencia_literal": "também é conhecido como dependência de existência.",
+   "alegacao_sustentada": "a participação total é também conhecida como dependência de existência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–1071. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é chamada de restrição de cardinalidade mínima",
+   "alegacao_sustentada": "participação, que é a cardinalidade mínima"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–1465. Numeração impressa não presumida.",
+   "evidencia_literal": "A cardinalidade máxima indica a quantidade máxima de ocorrências de",
+   "alegacao_sustentada": "com a razão, que traz a cardinalidade máxima"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "deve ser especificado como um atributo de relacionamento.",
+   "alegacao_sustentada": "deve ser especificado como atributo de relacionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "participantes podem participar em inúmeras instâncias de relacionamento.",
+   "alegacao_sustentada": "porque as entidades podem participar em inúmeras instâncias de relacionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocado no tipo de entidade que está do lado N do relacionamento.",
+   "alegacao_sustentada": "a apostila diz que o atributo pode somente ser colocado no lado N"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que cada entidade empregado participa apenas uma única vez em uma instância de",
+   "alegacao_sustentada": "porque cada entidade desse lado participa apenas uma única vez na relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "atributos de um dos tipos de entidades participantes.",
+   "alegacao_sustentada": "o atributo pode ser representado em uma das entidades participantes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "embora, conceitualmente, ele pertença ao relacionamento",
+   "alegacao_sustentada": "a apostila diz que, conceitualmente, ele pertence ao relacionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocar um atributo de relacionamento é determinada subjetivamente pelo projetista de",
+   "alegacao_sustentada": "a decisão é determinada subjetivamente pelo projetista"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A descrição do tipo de entidade é chamada esquema do tipo de entidade e especifica uma",
+   "alegacao_sustentada": "Esquema é a descrição do tipo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O conjunto de instâncias de entidades em um particular",
+   "alegacao_sustentada": "extensão é o conjunto de instâncias, que muda com frequência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "instâncias podem mudar freqüentemente.",
+   "alegacao_sustentada": "extensão é o conjunto de instâncias, que muda com frequência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–1071. Numeração impressa não presumida.",
+   "evidencia_literal": "CBD5951 | Modelo Entidade-Relacionamento",
+   "alegacao_sustentada": "O Modelo Entidade-Relacionamento (MER) trabalha com entidades, atributos e relacionamentos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Modelos de alto-nível utilizam conceitos tais como Entidades, Atributos e Relacionamentos.",
+   "alegacao_sustentada": "os modelos de alto nível usam esses conceitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Modelos de Dados Conceituais ou de Alto-Nível fornecem conceitos próximos à",
+   "alegacao_sustentada": "que ficam próximos à percepção dos usuários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma entidade é um objeto que é representado na base de dados.",
+   "alegacao_sustentada": "é um objeto representado na base de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "propriedade que descreve algum aspecto de um objeto.",
+   "alegacao_sustentada": "a propriedade que descreve algum aspecto dele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1702. Numeração impressa não presumida.",
+   "evidencia_literal": "as entidades não guardam informação alguma.",
+   "alegacao_sustentada": "as entidades não guardam informação alguma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "Diagrama Entidade-Relacionamento (DER)",
+   "alegacao_sustentada": "O Diagrama Entidade-Relacionamento (DER) mostra esquemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "MER, ou simplesmente DER, a ênfase está na representação de esquemas ao invés de",
+   "alegacao_sustentada": "a ênfase está na representação de esquemas, não de instâncias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2100–3575. Numeração impressa não presumida.",
+   "evidencia_literal": "o esquema de uma base de dados raramente sofre mudanças",
+   "alegacao_sustentada": "o esquema de uma base de dados raramente sofre mudanças"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–956. Numeração impressa não presumida.",
+   "evidencia_literal": "Atributos compostos – podem ser divididos em partes",
+   "alegacao_sustentada": "os compostos podem ser divididos em partes menores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–956. Numeração impressa não presumida.",
+   "evidencia_literal": "O seu valor é dado pela concatenação dos valores dos atributos",
+   "alegacao_sustentada": "o valor do atributo é a concatenação dos valores dos componentes simples"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "é a restrição de atributo-chave ou unicidade.",
+   "alegacao_sustentada": "é a restrição de atributo-chave ou unicidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "de unicidade deve valer para quaisquer extensões deste tipo de entidade.",
+   "alegacao_sustentada": "a propriedade de unicidade deve valer para quaisquer extensões do tipo de entidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns tipos de entidades podem não ter quaisquer atributos-chaves.",
+   "alegacao_sustentada": "Alguns tipos de entidades podem não ter atributo-chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Tais tipos de entidades são chamadas tipos de entidades-fracas.",
+   "alegacao_sustentada": "esses tipos são chamados entidades-fracas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 51 na extração do PDF; caracteres 0–980. Numeração impressa não presumida.",
+   "evidencia_literal": "Um tipo de entidade fraca normalmente tem uma chave",
+   "alegacao_sustentada": "Uma entidade-fraca normalmente tem uma chave-parcial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "univocamente identificar entidades-fracas relacionadas à mesma entidade proprietária.",
+   "alegacao_sustentada": "que pode identificar univocamente entidades-fracas relacionadas à mesma entidade proprietária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 51 na extração do PDF; caracteres 0–980. Numeração impressa não presumida.",
+   "evidencia_literal": "Um tipo de entidade fraca sempre tem uma restrição de",
+   "alegacao_sustentada": "tem participação total no relacionamento identificador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–1074. Numeração impressa não presumida.",
+   "evidencia_literal": "que inclui exatamente uma\n          entidade de cada tipo de entidade participante.",
+   "alegacao_sustentada": "exatamente uma entidade de cada tipo participante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "e deve participar ao menos min e no máximo max",
+   "alegacao_sustentada": "Cada entidade deve participar ao menos min e no máximo max vezes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "participação é parcial e se min>0 então a participação é total.",
+   "alegacao_sustentada": "se min>0 então a participação é total"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "Note-se, que se min=0 então a restrição de",
+   "alegacao_sustentada": "se min=0 ela é parcial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "EMPREGADO é parcial. A participação de DEPARTAMENTO é total.",
+   "alegacao_sustentada": "a participação de EMPREGADO é parcial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "poderão estar relacionadas a uma entidade departamento via",
+   "alegacao_sustentada": "mas não necessariamente todas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor de um atributo é determinado pela combinação das entidades participantes em",
+   "alegacao_sustentada": "Se o valor de um atributo é determinado pela combinação das entidades participantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "disso é o atributo Horas do relacionamento M:N TRABALHA-EM (Figura 4.9).",
+   "alegacao_sustentada": "Horas em TRABALHA-EM (M:N)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "participantes podem participar em inúmeras instâncias de relacionamento.",
+   "alegacao_sustentada": "porque as entidades podem participar em inúmeras instâncias de relacionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocado no tipo de entidade que está do lado N do relacionamento.",
+   "alegacao_sustentada": "em 1:N o atributo pode somente ser colocado no lado N"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que cada entidade empregado participa apenas uma única vez em uma instância de",
+   "alegacao_sustentada": "porque cada entidade desse lado participa apenas uma única vez na relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "entidade departamento ou empregado participam em apenas uma instância de",
+   "alegacao_sustentada": "como cada entidade participa de apenas uma instância de relacionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "atributos de um dos tipos de entidades participantes.",
+   "alegacao_sustentada": "o atributo pode ser representado em uma das entidades participantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "embora, conceitualmente, ele pertença ao relacionamento",
+   "alegacao_sustentada": "que conceitualmente pertence ao relacionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocar um atributo de relacionamento é determinada subjetivamente pelo projetista de",
+   "alegacao_sustentada": "a decisão de onde colocar um atributo de relacionamento é determinada subjetivamente pelo projetista"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "participantes podem participar em inúmeras instâncias de relacionamento.",
+   "alegacao_sustentada": "as entidades podem participar em inúmeras instâncias de relacionamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor de um atributo é determinado pela combinação das entidades participantes em",
+   "alegacao_sustentada": "HorasGastas depende do par técnico-chamado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "deve ser especificado como um atributo de relacionamento.",
+   "alegacao_sustentada": "deve ser especificado como um atributo de relacionamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "participação é parcial e se min>0 então a participação é total.",
+   "alegacao_sustentada": "CHAMADO tem (1,N) e participação total"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "Note-se, que se min=0 então a restrição de",
+   "alegacao_sustentada": "TÉCNICO tem (0,N) e participação parcial"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "atributos de tipos de relacionamentos M:N, porque as entidades dos tipos de entidades",
+   "alegacao_sustentada": "Em ambos os casos a razão continua M:N"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocado no tipo de entidade que está do lado N do relacionamento.",
+   "alegacao_sustentada": "o atributo pode somente ser colocado no lado N"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que cada entidade empregado participa apenas uma única vez em uma instância de",
+   "alegacao_sustentada": "cada entidade desse lado participa apenas uma única vez na relação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "colocar um atributo de relacionamento é determinada subjetivamente pelo projetista de",
+   "alegacao_sustentada": "a decisão é determinada subjetivamente pelo projetista"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "deve ser especificado como um atributo de relacionamento.",
+   "alegacao_sustentada": "deve ser especificado como um atributo de relacionamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–1071. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é chamada de restrição de cardinalidade mínima",
+   "alegacao_sustentada": "A participação é a restrição de cardinalidade mínima"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3940. Numeração impressa não presumida.",
+   "evidencia_literal": "participação é parcial e se min>0 então a participação é total.",
+   "alegacao_sustentada": "participação total refere-se ao mínimo (min>0), não ao máximo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "horas que um empregado trabalha em um projeto é determinado pela combinação",
+   "alegacao_sustentada": "o valor de Horas é determinado pela combinação empregado-projeto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns tipos de entidades podem não ter quaisquer atributos-chaves.",
+   "alegacao_sustentada": "DEPENDENTE é entidade-fraca, por não ter atributo-chave"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

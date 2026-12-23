@@ -1,0 +1,346 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-04-02",
+ "titulo": "Concorrência",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Explicar por que o SGBD precisa de controle de concorrência, qual parte das propriedades transacionais ele garante, como o protocolo 2PL (Two-Phase Locking) funciona, como o deadlock é tratado e que confusões a banca pode explorar.",
+ "escopo_coberto": "As fontes sustentam: a necessidade da execução concorrente, a divisão de tarefas entre controle de concorrência e log, o 2PL (bloqueios S e X, regra das duas fases, versão estrita), o deadlock e sua detecção, o write-ahead logging (WAL), a consistência lógica e a ligação com o item do edital. Não sustentam: definição de escalonamento serializável, níveis de isolamento do SQL, controle por versões ou por timestamp, nem a frequência com que a banca cobra cada ponto.",
+ "sintese_para_caderno": "Conceito: concorrência é a execução concorrente de programas dos usuários, em que o SGBD entrelaça ações (leituras e escritas) de várias transações. É essencial ao desempenho do SGBD porque acessos a disco são lentos e a CPU (Central Processing Unit) deve ficar ocupada. A sigla SGBD é usada nas fontes, mas a expansão dela não consta literalmente nos trechos.\n\nDivisão de tarefas (a banca pode trocar os pares): o controle de concorrência garante Consistência e Isolação, dada a atomicidade das transações (e supondo que cada transação seja consistente e que o banco de dados comece consistente). Logging e recuperação garantem Atomicidade e Durabilidade. Razão: bloqueios coordenam o acesso simultâneo, e o log desfaz ou refaz escritas.\n\n2PL (Two-Phase Locking, ou Bloqueio em Duas Fazes): a transação obtém bloqueio S (shared, compartilhado) antes de ler e bloqueio X (exclusivo) antes de escrever. Depois de retirar algum bloqueio, ela não pode requisitar novos. Razão: o 2PL só permite escalonamentos serializáveis quanto ao conflito. Lacuna: nenhum trecho define esse termo; as fontes só afirmam que o 2PL o permite.\n\nExceção e quem decide: no 2PL estrito, a transação retém seus bloqueios até o commit ou o abort; é uma variação que só acrescenta essa retenção à regra das duas fases. Havendo deadlock, o SGBD detecta e aborta uma das transações, liberando seus bloqueios.\n\nEdital: o conteúdo programático lista \"Propriedades transacionais ACID e controle de concorrência\". As fontes listam Atomicidade, Consistência, Isolação e Durabilidade, mas não expandem a sigla ACID.",
+ "explicacao_encadeada": "O ponto de partida é um conflito de objetivos. Os usuários submetem transações e podem pensar que cada uma roda sozinha, como dona da máquina. Para aproveitar o tempo em que o disco responde, porém, a concorrência é implementada pelo SGBD, que entrelaça as leituras e escritas das várias transações. Mesmo assim, cada transação deve deixar o banco de dados num estado consistente.\n\nO controle de concorrência resolve esse conflito, pois assegura que transações distintas acessem os dados concorrentemente sem levar o sistema a uma inconsistência. Em um SGBD multiusuário, é isso que faz atualizações simultâneas resultarem em modificações corretas. Ele também sustenta a disponibilidade de informações atualizadas, que só é possível devido ao subsistema de controle de concorrência e restauração.\n\nO mecanismo detalhado nas fontes é o 2PL (Two-Phase Locking, ou Bloqueio em Duas Fazes), protocolo baseado em bloqueios. Antes de ler, a transação obtém um bloqueio S. Antes de escrever, obtém um bloqueio X. Enquanto uma transação detiver bloqueio X sobre um objeto, nenhuma outra obtém S ou X sobre ele. Por isso T2 deve esperar até que T1 desbloqueie os dados. A regra das duas fases é esta: depois que uma transação retirar algum bloqueio, ela não pode requisitar novos. O tipo de consistência que faz dados diferentes terem sentido juntos é chamado de consistência lógica.\n\nO custo do bloqueio é o deadlock: um ciclo de transações em que cada uma espera que a predecessora retire um bloqueio. Quem resolve é o SGBD, que o detecta e aborta uma das transações envolvidas. Há uma distinção para a prova: bloqueios cuidam de Consistência e Isolação, enquanto o log cuida de Atomicidade e Durabilidade. O write-ahead logging (WAL) é a técnica usada para desfazer as ações das transações abortadas e trazer o sistema a um estado consistente. No WAL, o registro do log, com o valor antigo (imagem anterior) e o novo (imagem posterior), precisa ir para disco antes da modificação no objeto.",
+ "exemplo_resolvido": "Situação autoral: duas transações, T1 e T2, atualizam o saldo da mesma conta. T1 vai escrever, então precisa obter um bloqueio X sobre a conta, porque a regra do 2PL exige o bloqueio exclusivo antes da escrita.\n\nT2 também quer escrever. Enquanto T1 detiver o bloqueio X, nenhuma outra transação consegue S ou X sobre a conta, e T2 espera. Se o sistema usar o 2PL estrito, T1 retém o bloqueio até ser efetivada ou abortada, e só então T2 prossegue.\n\nConsequência: suponha que T2 já tenha bloqueio sobre outra conta de que T1 precisa. Forma-se um ciclo, ou seja, um deadlock. O SGBD o detecta, aborta uma das duas transações e libera os bloqueios dela, de modo que a outra prossiga. Assim, cada transação continua deixando o banco consistente.",
+ "erro_comum_e_contraexemplo": "Erro comum: afirmar que o controle de concorrência garante Atomicidade e Durabilidade, ou que o 2PL impede qualquer deadlock. Contraexemplo: Atomicidade e Durabilidade são tarefas de logging e recuperação, e o ciclo de transações em espera ainda pode ocorrer com bloqueios, como no exemplo acima.\n\nCondição que muda a decisão: se uma transação libera um bloqueio e depois pede outro, ela viola o 2PL. No 2PL estrito, os bloqueios só saem no commit ou no abort. Quando há deadlock, a transação escolhida é abortada pelo SGBD, que libera os bloqueios dela para que as demais prossigam.",
+ "lacunas": [
+  "A sigla SGBD é usada nas fontes, mas nenhum trecho a expande literalmente. O glossário do NIST expande apenas DBMS (Database Management System).",
+  "A sigla ACID não é expandida nos trechos. Eles listam apenas as quatro propriedades.",
+  "Nenhum trecho define 'escalonamento serializável quanto ao conflito'; as fontes só afirmam que o 2PL só o permite. Também não há definição formal de transação.",
+  "Não há trecho sobre níveis de isolamento, anomalias de leitura, controle por versões ou por timestamp.",
+  "Os trechos não indicam como a Vunesp cobra o tema nem a profundidade esperada.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD02-02-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Concorrência: visão geral",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Concorrência\"))\n    n1[\"Por quê\"]\n      n2[\"Disco lento\"]\n      n3[\"CPU ocupada\"]\n      n4[\"Entrelaçar transações\"]\n    n5[\"Divisão de tarefas\"]\n      n6[\"Concorrência: Consistência e Isolação\"]\n      n7[\"Log: Atomicidade e Durabilidade\"]\n    n8[\"2PL\"]\n      n9[\"S para ler\"]\n      n10[\"X para escrever\"]\n      n11[\"Após liberar, não pede novos\"]\n      n12[\"Estrito: retém até commit ou abort\"]\n    n13[\"Deadlock\"]\n      n14[\"Ciclo de espera\"]\n      n15[\"SGBD detecta\"]\n      n16[\"Aborta uma transação\"]",
+   "como_desenhar": "Escreva \"Concorrência\" no centro e trace quatro ramos. Em cada ramo, anote os itens curtos listados, mantendo os pares de propriedades separados entre o ramo de concorrência e o do log.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1488. Numeração impressa não presumida.",
+   "evidencia_literal": "A concorrência é implementada pelo SGBD, que entrelaça ações",
+   "alegacao_sustentada": "o SGBD entrelaça ações (leituras e escritas) de várias transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1488. Numeração impressa não presumida.",
+   "evidencia_literal": "Como acessos a disco são freqüentes e relativamente",
+   "alegacao_sustentada": "essencial ao desempenho do SGBD porque acessos a disco são lentos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 6660–6690. Passagem que expande a sigla CPU.",
+   "evidencia_literal": "CPU — Central Processing Unit.",
+   "alegacao_sustentada": "a CPU (Central Processing Unit) deve ficar ocupada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante a Consistência e a Isolação, dada a",
+   "alegacao_sustentada": "o controle de concorrência garante Consistência e Isolação, dada a atomicidade das transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Consistência: Se a transação é consistente e o BD",
+   "alegacao_sustentada": "supondo que cada transação seja consistente e que o banco de dados comece consistente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "Logging e recuperação garantem Atomicidade e Durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "O protocolo 2PL só permite escalonamentos serializáveis",
+   "alegacao_sustentada": "o 2PL só permite escalonamentos serializáveis quanto ao conflito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois que uma transação retirar algum bloqueio ela não poderá",
+   "alegacao_sustentada": "Depois de retirar algum bloqueio, ela não pode requisitar novos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de concorrência baseado em bloqueio, como o Bloqueio em Duas Fazes (Two-Phase",
+   "alegacao_sustentada": "Two-Phase Locking, ou Bloqueio em Duas Fazes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Variação: o protocolo 2PL estrito, no qual cada transação retém seus",
+   "alegacao_sustentada": "no 2PL estrito, a transação retém seus bloqueios até o commit ou o abort"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma das transações envolvidas no deadlock é abortada pelo",
+   "alegacao_sustentada": "Havendo deadlock, o SGBD detecta e aborta uma das transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Atomicidade: Ou todas as ações da transação",
+   "alegacao_sustentada": "As fontes listam Atomicidade, Consistência, Isolação e Durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Propriedades transacionais ACID e controle de concorrência.",
+   "alegacao_sustentada": "o conteúdo programático lista \"Propriedades transacionais ACID e controle de concorrência\""
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1488. Numeração impressa não presumida.",
+   "evidencia_literal": "A concorrência é implementada pelo SGBD, que entrelaça ações",
+   "alegacao_sustentada": "a concorrência é implementada pelo SGBD, que entrelaça as leituras e escritas das várias transações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1488. Numeração impressa não presumida.",
+   "evidencia_literal": "Usuários submetem transações e podem pensar que cada",
+   "alegacao_sustentada": "Os usuários submetem transações e podem pensar que cada uma roda sozinha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "acessem os dados concorrentemente sem levar o sistema a uma inconsistência.",
+   "alegacao_sustentada": "assegura que transações distintas acessem os dados concorrentemente sem levar o sistema a uma inconsistência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concorrência para assegurar que atualizações simultâneas resultem em modificações",
+   "alegacao_sustentada": "atualizações simultâneas resultarem em modificações corretas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 17 na extração do PDF; caracteres 2100–4266. Numeração impressa não presumida.",
+   "evidencia_literal": "possível devido ao subsistema de controle de concorrência e restauração do SGBD;",
+   "alegacao_sustentada": "só é possível devido ao subsistema de controle de concorrência e restauração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Enquanto uma transação detiver algum bloqueio X sobre um objeto,",
+   "alegacao_sustentada": "Enquanto uma transação detiver bloqueio X sobre um objeto, nenhuma outra obtém S ou X sobre ele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois que uma transação retirar algum bloqueio ela não poderá",
+   "alegacao_sustentada": "depois que uma transação retirar algum bloqueio, ela não pode requisitar novos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "T2 que necessite alterar dados bloqueados por T1 deve esperar até que T1 não",
+   "alegacao_sustentada": "T2 deve esperar até que T1 desbloqueie os dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que diferentes tipos de dados façam sentido juntos, é chamado de consistência lógica",
+   "alegacao_sustentada": "é chamado de consistência lógica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Problema potencial de deadlocks: pode haver um ciclo de",
+   "alegacao_sustentada": "um ciclo de transações em que cada uma espera que a predecessora retire um bloqueio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "bloqueios cuidam de Consistência e Isolação, enquanto o log cuida de Atomicidade e Durabilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 1149–1323. Passagem que expande a sigla WAL.",
+   "evidencia_literal": "A técnica de write-ahead logging (WAL) é usada para",
+   "alegacao_sustentada": "O write-ahead logging (WAL) é a técnica usada para desfazer as ações das transações abortadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "Ti escreve num objeto: são registrados o valor antigo (imagem anterior) e o",
+   "alegacao_sustentada": "com o valor antigo (imagem anterior) e o novo (imagem posterior)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "O registro do log precisa ir para disco antes da modificação no objeto",
+   "alegacao_sustentada": "precisa ir para disco antes da modificação no objeto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "objeto, a transação precisa obter um bloqueio X (exclusivo) sobre o",
+   "alegacao_sustentada": "T1 vai escrever, então precisa obter um bloqueio X sobre a conta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Enquanto uma transação detiver algum bloqueio X sobre um objeto,",
+   "alegacao_sustentada": "Enquanto T1 detiver o bloqueio X, nenhuma outra transação consegue S ou X sobre a conta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Variação: o protocolo 2PL estrito, no qual cada transação retém seus",
+   "alegacao_sustentada": "T1 retém o bloqueio até ser efetivada ou abortada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Problema potencial de deadlocks: pode haver um ciclo de",
+   "alegacao_sustentada": "Forma-se um ciclo, ou seja, um deadlock"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma das transações envolvidas no deadlock é abortada pelo",
+   "alegacao_sustentada": "aborta uma das duas transações e libera os bloqueios dela"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "Atomicidade e Durabilidade são tarefas de logging e recuperação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Problema potencial de deadlocks: pode haver um ciclo de",
+   "alegacao_sustentada": "o ciclo de transações em espera ainda pode ocorrer com bloqueios"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois que uma transação retirar algum bloqueio ela não poderá",
+   "alegacao_sustentada": "se uma transação libera um bloqueio e depois pede outro, ela viola o 2PL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_transacoes",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1735. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma das transações envolvidas no deadlock é abortada pelo",
+   "alegacao_sustentada": "a transação escolhida é abortada pelo SGBD"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,217 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI15",
+ "titulo": "Normalização",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-30",
+ "objetivo": "Encadear os recortes de normalização presentes nas fontes (decomposição, BCNF, 3NF, 1NF, 4NF) e aplicá-los a um caso autoral de decisão sobre decompor um esquema.",
+ "escopo_coberto": "Os trechos sustentam: motivação da decomposição pela repetição de informação; definição de decomposição sem perda e exemplo com perda; definições de BCNF, 3NF, 1NF e 4NF; procedimento de decomposição em BCNF; algoritmo de síntese em 3NF com exemplo; menção a formas superiores e à desnormalização. Não sustentam o cálculo de fecho de atributos, a obtenção de chaves candidatas, a inferência/cobertura de dependências em detalhe nem a 2NF.",
+ "sintese_para_caderno": "Normalizar é decompor um esquema para eliminar repetição de informação, mas nem toda decomposição é boa: ela precisa ser sem perda.\n\nBCNF exige que cada dependência não trivial tenha determinante superchave; na 3NF, além de α → β trivial ou α superchave, basta que cada atributo de β − α pertença a alguma chave candidata.\n\n1NF exige domínios atômicos; 4NF acrescenta dependências multivaloradas.",
+ "explicacao_encadeada": "O ponto de partida é a repetição. No esquema in_dep, dept_name determina building e budget, então esses valores se repetem para cada instrutor do departamento, e a fonte afirma que a saída é decompor em instructor e department. Decompor, porém, exige cuidado: uma decomposição R1, R2 é sem perda quando a junção das projeções devolve exatamente r.\n\nO critério para decidir se decompor é a BCNF. Se uma dependência α → β do fecho F+ não é trivial e α não é superchave, ela causa violação. O procedimento da fonte substitui R por (α ∪ β) e (R − (β − α)); em in_dep, α = dept_name e β = building, budget, o que gera (dept_name, building, budget) e (ID, name, dept_name, salary).\n\nA BCNF tem um custo: em certas situações ela não preserva dependências, e verificar violações em atualizações pode ser importante. A 3NF é uma forma normal mais fraca que a BCNF (um relaxamento mínimo dela): permite alguma redundância, mas as dependências podem ser verificadas em relações individuais, sem junção, e sempre existe decomposição sem perda e que preserva dependências.\n\nO algoritmo de síntese de 3NF parte de uma cobertura canônica Fc: cria um esquema α β para cada dependência quando nenhum esquema existente já a contém, acrescenta uma chave candidata de R se nenhum esquema contiver alguma, e remove esquemas contidos em outros. Os trechos não detalham como calcular Fc nem fecho de atributos; também só mencionam 4NF e formas superiores, sem desenvolvê-las além de sua definição.",
+ "exemplo_resolvido": "Considere um esquema autoral pedido(pedido_id, cliente, cidade). Admita-se, como hipótese autoral, que pedido_id → cliente e cliente → cidade; combinando as duas (transitividade, raciocínio não desenvolvido nas fontes), pedido_id → cidade. Logo pedido_id → R e, pela definição das fontes (K é superchave sse K → R), pedido_id é superchave.\n\nPasso 1: cliente → cidade não é trivial, pois cidade não está em cliente, e cliente não é superchave; logo há violação de BCNF. Passo 2: α = cliente e β = cidade. Passo 3: gera-se (α ∪ β) = (cliente, cidade) e R − (β − α) = (pedido_id, cliente).\n\nConsequência: cidade passa a ser armazenada uma vez por cliente, e juntar as duas projeções reconstrói a relação original se a decomposição for sem perda, condição que a definição formal exige verificar.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que qualquer divisão de atributos que reduza repetição serve. Contraexemplo da fonte: employee(ID, name, street, city, salary) dividido em employee1(ID, name) e employee2(name, street, city, salary) perde informação quando dois empregados têm o mesmo nome.\n\nA condição que muda a decisão é a reconstrução: se a junção das projeções não devolve r, a decomposição é com perda, mesmo que cada parte pareça mais enxuta.\n\nOutro erro é supor que 3NF sempre elimina a redundância; a fonte diz que ela permite alguma redundância.",
+ "lacunas": [
+  "Fecho de atributos e cálculo de chaves candidatas não são desenvolvidos nos trechos.",
+  "Inferência e cobertura canônica de dependências são apenas mencionadas no algoritmo, sem procedimento.",
+  "2NF não aparece nos trechos.",
+  "Não há teste detalhado de ausência de perda para o exemplo autoral nem prova de preservação de dependências na decomposição BCNF.",
+  "Dependências multivaloradas e 4NF aparecem só pela definição, sem procedimento de decomposição."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI15-01",
+   "TI15-02",
+   "TI15-03",
+   "TI15-04",
+   "TI15-05",
+   "TI15-06",
+   "TI15-07",
+   "TI15-08",
+   "TI15-09",
+   "TI15-10",
+   "TI15-11",
+   "TI15-12",
+   "TI15-13",
+   "TI15-14",
+   "TI15-15"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–879. Numeração impressa não presumida.",
+   "evidencia_literal": "Not all decompositions are good. Suppose we decompose",
+   "alegacao_sustentada": "nem toda decomposição é boa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–520. Numeração impressa não presumida.",
+   "evidencia_literal": "A relation schema R is in BCNF with respect to a set F of",
+   "alegacao_sustentada": "BCNF exige que cada dependência não trivial tenha determinante superchave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–856. Numeração impressa não presumida.",
+   "evidencia_literal": "Each attribute A in β – α is contained in a candidate key for",
+   "alegacao_sustentada": "na 3NF, além de α → β trivial ou α superchave, basta que cada atributo de β − α pertença a alguma chave candidata"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1001. Numeração impressa não presumida.",
+   "evidencia_literal": "A relational schema R is in first normal form if the domains of",
+   "alegacao_sustentada": "1NF exige domínios atômicos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 76 na extração do PDF; caracteres 0–577. Numeração impressa não presumida.",
+   "evidencia_literal": "A relation schema R is in 4NF with respect to a set D of\n                 functional and multivalued dependencies if for all multivalued\n                 […]",
+   "alegacao_sustentada": "4NF acrescenta dependências multivaloradas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–879. Numeração impressa não presumida.",
+   "evidencia_literal": "The only way to avoid the repetition-of-information problem in",
+   "alegacao_sustentada": "a fonte afirma que a saída é decompor em instructor e department"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–642. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that the decomposition is a lossless decomposition",
+   "alegacao_sustentada": "uma decomposição R1, R2 é sem perda quando a junção das projeções devolve exatamente r"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–624. Numeração impressa não presumida.",
+   "evidencia_literal": "Let R be a schema R that is not in BCNF. Let α →β be the",
+   "alegacao_sustentada": "O procedimento da fonte substitui R por (α ∪ β) e (R − (β − α))"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–520. Numeração impressa não presumida.",
+   "evidencia_literal": "A relation schema R is in BCNF with respect to a set F of",
+   "alegacao_sustentada": "Se uma dependência α → β do fecho F+ não é trivial e α não é superchave, ela causa violação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "BCNF is not dependency preserving, and",
+   "alegacao_sustentada": "em certas situações ela não preserva dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–856. Numeração impressa não presumida.",
+   "evidencia_literal": "Third condition is a minimal relaxation of BCNF to ensure",
+   "alegacao_sustentada": "A 3NF é uma forma normal mais fraca que a BCNF (um relaxamento mínimo dela)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "There is always a lossless-join, dependency-",
+   "alegacao_sustentada": "sempre existe decomposição sem perda e que preserva dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 63 na extração do PDF; caracteres 0–1055. Numeração impressa não presumida.",
+   "evidencia_literal": "Let Fc be a canonical cover for F;",
+   "alegacao_sustentada": "parte de uma cobertura canônica Fc"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 63 na extração do PDF; caracteres 0–1055. Numeração impressa não presumida.",
+   "evidencia_literal": "if any schema Rj is contained in another schema Rk",
+   "alegacao_sustentada": "remove esquemas contidos em outros"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "K is a superkey for relation schema R if and only if K → R",
+   "alegacao_sustentada": "pela definição das fontes (K é superchave sse K → R), pedido_id é superchave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–624. Numeração impressa não presumida.",
+   "evidencia_literal": "Let R be a schema R that is not in BCNF. Let α →β be the",
+   "alegacao_sustentada": "Passo 2: α = cliente e β = cidade."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–624. Numeração impressa não presumida.",
+   "evidencia_literal": "(α U β ) = ( dept_name, building, budget )",
+   "alegacao_sustentada": "gera-se (α ∪ β) = (cliente, cidade)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–642. Numeração impressa não presumida.",
+   "evidencia_literal": "if there is no loss of information by replacing R with the two",
+   "alegacao_sustentada": "juntar as duas projeções reconstrói a relação original se a decomposição for sem perda"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–879. Numeração impressa não presumida.",
+   "evidencia_literal": "The problem arises when we have two employees with the",
+   "alegacao_sustentada": "perde informação quando dois empregados têm o mesmo nome"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–879. Numeração impressa não presumida.",
+   "evidencia_literal": "The next slide shows how we lose information",
+   "alegacao_sustentada": "se a junção das projeções não devolve r, a decomposição é com perda"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "Allows some redundancy (with resultant problems; we",
+   "alegacao_sustentada": "a fonte diz que ela permite alguma redundância"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

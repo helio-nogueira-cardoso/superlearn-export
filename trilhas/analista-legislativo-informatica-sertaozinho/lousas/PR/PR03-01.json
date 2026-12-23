@@ -1,0 +1,255 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR03-01",
+ "titulo": "Programação estruturada: sequência, seleção, repetição e modularização",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Ler um trecho de código identificando sequência, seleção, repetição e a função que isola a tarefa, e rastrear a execução passo a passo para marcar a alternativa correta.",
+ "escopo_coberto": "O edital cita estruturas de controle de fluxo e programação estruturada. Os trechos sustentam esta cobertura parcial: leitura de uma ordenação por seleção em linguagem C (ordem de comandos, if, for, função com parâmetros), a lista de comandos de controle de um guia de JavaScript, ideias de modularização e ocultamento de informação e um cuidado de programação defensiva. A passagem de parâmetros por valor e por referência não está coberta.",
+ "sintese_para_caderno": "No edital, o assunto aparece como estruturas de controle de fluxo e programação estruturada. Leia um código com quatro perguntas: em que ordem os comandos rodam (sequência), que condição decide (seleção), o que se repete (repetição) e que tarefa foi isolada em uma função (modularização).\n\nQuadro de memorização\nSequência: um comando após o outro; a ordem pode mudar o resultado (troca com a variável x).\nSeleção: if...else e switch; na ordenação, o if só decide se min muda.\nRepetição: for, while e do...while; na ordenação, há um for dentro de outro.\nFunção: selectionsort (int n, int v[]) tem nome, parâmetros e corpo.\nModularização: não basta cortar o código; o critério de divisão conta.\nArmadilha: a troca fica fora do if e fora do for interno.",
+ "explicacao_encadeada": "Sequência. Na ordenação por seleção em linguagem C, a troca de dois elementos usa três comandos: int x = v[i]; v[i] = v[min]; v[min] = x;. O porquê da ordem: o primeiro guarda em x o valor que o segundo vai sobrescrever, e o terceiro coloca esse valor na outra posição. A confusão a evitar é tratar as três atribuições como se pudessem ser escritas em qualquer ordem.\n\nSeleção. O guia de JavaScript lista if...else e switch no bloco de controle de fluxo. No código em C, if (v[j] < v[min]) min = j; faz a atribuição somente quando a condição é verdadeira; caso contrário, min fica como está, e não há else. O porquê: min guarda a posição do menor elemento visto até o momento. Não confunda: min é a posição, e v[min] é o valor armazenado nela.\n\nRepetição. O mesmo guia reúne for, while e do...while em laços e iteração. A ordenação tem dois for: o externo avança i, a posição que receberá o próximo menor; o interno leva j de i+1 até n-1 à procura dele. A troca vem depois do laço interno e ainda dentro das chaves do externo: ocorre uma vez para cada valor de i, mesmo que min continue igual a i. No início de cada volta externa, v[0..i-1] já está em ordem crescente; uma propriedade assim, mantida a cada repetição, chama-se invariante.\n\nModularização. A função selectionsort (int n, int v[]) recebe a quantidade de elementos e o vetor. O cabeçalho declara os parâmetros n e v, e o comentário informa o efeito: rearranjar v[0..n-1] em ordem crescente. A palavra void aparece antes do nome, mas os trechos não a explicam (ver lacunas). Quem chama a função precisa saber o nome, o que passar e o efeito esperado.\n\nDividir não basta: a efetividade da modularização depende do critério usado para separar o sistema. Módulo não significa apenas classe, pois a ideia vale também para métodos, funções, pacotes e componentes. Modularizar é dividir; ocultar informação é esconder detalhes de implementação do restante do sistema. A fonte aponta três vantagens de ocultar informação: desenvolvimento em paralelo (pessoas diferentes implementam partes diferentes), flexibilidade a mudanças (troca-se uma implementação com mais facilidade e menos risco de introduzir erros nas outras partes) e facilidade de entendimento (um novo desenvolvedor não precisa entender o sistema inteiro).\n\nChamar uma rotina também não garante o resultado. A programação defensiva manda não presumir que os dados chegarão no formato esperado nem que a rotina chamada produzirá exatamente o que se espera. Na nossa função, isso recomenda conferir, antes da chamada, se n corresponde à quantidade de elementos do vetor.",
+ "exemplo_resolvido": "Situação fictícia: a informática da Câmara quer listar, do menor para o maior, o tamanho em gigabytes de quatro cópias de segurança do servidor de correio. O vetor é v = {40, 10, 30, 20}, com n = 4, e a chamada é selectionsort(4, v). Este é o código que será rastreado:\n```c\n// Esta função rearranja o vetor v[0..n-1]\n// em ordem crescente.\nvoid\nselectionsort (int n, int v[])\n{\n   for (int i = 0; i < n-1; ++i) {\n      int min = i;\n      for (int j = i+1; j < n; ++j)\n         if (v[j] < v[min])  min = j;\n      int x = v[i]; v[i] = v[min]; v[min] = x;\n   }\n}\n```\n\nVolta i = 0: min começa em 0. Em j = 1, 10 < 40 é verdadeiro, e min passa a 1. Em j = 2, 30 < 10 é falso. Em j = 3, 20 < 10 é falso. A troca entre v[0] e v[1] produz {10, 40, 30, 20}.\n\nVolta i = 1: min começa em 1. Em j = 2, 30 < 40 é verdadeiro, e min passa a 2. Em j = 3, 20 < 30 é verdadeiro, e min passa a 3. A troca entre v[1] e v[3] produz {10, 20, 30, 40}.\n\nVolta i = 2: min começa em 2. Em j = 3, 40 < 30 é falso. A troca de v[2] com ele mesmo não altera nada, mas os comandos são executados. Depois, i vale 3, a condição i < n-1 (3 < 3) é falsa e o laço termina. O vetor já estava ordenado após a segunda volta, porém este código não testa isso para parar antes.\n\nContagem de comparações entre elementos: 3 + 2 + 1 = 6, ou 4 × 3 / 2 = 6. A fonte resume o pior caso como cerca de n²/2, o que daria 8 aqui; é uma aproximação, não a contagem exata. Consequência: com 100 cópias, a conta exata pelos laços é 100 × 99 / 2 = 4.950 comparações, perto de 100² / 2 = 5.000.",
+ "erro_comum_e_contraexemplo": "Erro comum: inverter a ordem da troca. Contraexemplo com v[i] = 40 e v[min] = 10: se o código fizer v[i] = v[min]; depois int x = v[i]; e por fim v[min] = x;, as duas posições terminam com 10, e o 40 se perde. A condição que muda a decisão é salvar o valor antes de sobrescrevê-lo. Só quando as duas posições já têm o mesmo valor, como em min igual a i, essa inversão não muda o resultado.\n\nQuestão 1. Na função selectionsort, com v = {25, 15, 35, 5} e n = 4, qual é o vetor ao fim da primeira volta do for externo?\nA) {5, 15, 25, 35}\nB) {5, 15, 35, 25}\nC) {15, 25, 35, 5}\nD) {5, 25, 15, 35}\nE) {25, 15, 35, 5}\n\nQuestão 2. Na mesma função, com n = 5, quantas vezes a condição v[j] < v[min] é avaliada?\nA) 4\nB) 5\nC) 10\nD) 20\nE) 25\n\nQuestão 3. Sobre modularização, assinale a alternativa correta.\nA) Qualquer divisão em módulos é igualmente efetiva.\nB) Apenas classes podem ser unidades de modularização.\nC) A efetividade depende do critério usado para dividir o sistema.\nD) Ocultar detalhes de implementação dificulta trocá-la.\nE) Chamar uma rotina garante o resultado esperado.\n\nGabarito comentado (responda antes de ler). Questão 1: B, pois a primeira volta só posiciona o menor, trocando 25 com 5; a alternativa A é o resultado final. Questão 2: C, porque 4 + 3 + 2 + 1 = 10. Questão 3: C, porque o critério de divisão determina a efetividade. Ao enviar suas respostas, o retorno partirá do que você acertou. Próximo passo: rastrear a função com outro vetor, anotando i, j, min e o conteúdo após cada troca.",
+ "lacunas": [
+  "Os trechos não explicam passagem de parâmetros por valor e por referência, nem o efeito de cada uma sobre a variável de quem chama. É parte central do objetivo do tema e precisa de fonte própria.",
+  "Não há definição formal de programação estruturada nem das três estruturas (sequência, seleção, repetição). A classificação usada aqui é uma leitura didática do código e da lista de comandos.",
+  "Não há explicação da diferença entre while e do...while, nem do funcionamento de switch, break e continue; o guia de JavaScript só lista os nomes.",
+  "Não há base sobre escopo de variáveis, retorno de valores (incluindo o significado de void), recursão, coesão e acoplamento entre funções.",
+  "Os trechos não trazem a distinção entre parâmetro e argumento, nem questões anteriores da banca sobre o tema."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ordenação por seleção: sequência, seleção e repetição",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"i = 0\"] --> B{\"i < n-1?\"}\n  B -->|\"sim\"| C[\"min = i; j = i+1\"]\n  C --> D{\"j < n?\"}\n  D -->|\"sim\"| E{\"v[j] < v[min]?\"}\n  E -->|\"sim\"| F[\"min = j\"]\n  E -->|\"não\"| G[\"++j\"]\n  F --> G\n  G --> D\n  D -->|\"não\"| H[\"troca v[i] e v[min]\"]\n  H --> I[\"++i\"]\n  I --> B\n  B -->|\"não\"| J[\"fim\"]",
+   "como_desenhar": "Desenhe retângulos para os comandos e losangos para as condições, de cima para baixo. Faça uma seta de retorno para o laço interno (de ++j até j < n) e outra para o externo (de ++i até i < n-1). A troca sai pelo \"não\" do laço interno.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR03",
+  "filhos": [
+   "PR03-01-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "estruturas de controle de fluxo;\nProgramação estruturada.",
+   "alegacao_sustentada": "No edital, o assunto aparece como estruturas de controle de fluxo e programação estruturada."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "for (int j = i+1; j < n; ++j)\n         if (v[j] < v[min])  min = j;\n      int x = v[i]; v[i] = v[min]; v[min] = x;",
+   "alegacao_sustentada": "Armadilha: a troca fica fora do if e fora do for interno."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R40:mdn-javascript",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Laços e iteração\n\nfor while do...while break/continue for..in for..of",
+   "alegacao_sustentada": "Repetição: for, while e do...while"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "int x = v[i]; v[i] = v[min]; v[min] = x;",
+   "alegacao_sustentada": "a troca de dois elementos usa três comandos: int x = v[i]; v[i] = v[min]; v[min] = x;"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R40:mdn-javascript",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Controle de fluxo e manipulação de erro\n\nif...else\nswitch",
+   "alegacao_sustentada": "O guia de JavaScript lista if...else e switch no bloco de controle de fluxo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "no início de cada iteração \nv[0], . . . , v[i-1]\njá estão em suas posições definitivas.",
+   "alegacao_sustentada": "No início de cada volta externa, v[0..i-1] já está em ordem crescente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R40:mdn-javascript",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Laços e iteração\n\nfor while do...while break/continue for..in for..of",
+   "alegacao_sustentada": "O mesmo guia reúne for, while e do...while em laços e iteração."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "// Esta função rearranja o vetor v[0..n-1]\n// em ordem crescente.",
+   "alegacao_sustentada": "o comentário informa o efeito: rearranjar v[0..n-1] em ordem crescente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A efetividade de uma determinada modularização depende do critério usado para dividir um sistema em módulos.",
+   "alegacao_sustentada": "a efetividade da modularização depende do critério usado para separar o sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "incluindo aquelas menores do que classes, como métodos e funções; e também a unidades maiores, como pacotes e componentes.",
+   "alegacao_sustentada": "a ideia vale também para métodos, funções, pacotes e componentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "fica mais fácil implementá-las em paralelo, por desenvolvedores diferentes.",
+   "alegacao_sustentada": "desenvolvimento em paralelo (pessoas diferentes implementam partes diferentes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa troca também é mais segura, pois como as classes são independentes, diminui-se o risco de a mudança introduzir bugs em outras classes.",
+   "alegacao_sustentada": "flexibilidade a mudanças (troca-se uma implementação com mais facilidade e menos risco de introduzir erros nas outras partes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, ele não precisará entender toda a complexidade do sistema, mas apenas a implementação das classes pelas quais",
+   "alegacao_sustentada": "facilidade de entendimento (um novo desenvolvedor não precisa entender o sistema inteiro)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "nem assumir que uma rotina que\nfoi chamada pelo seu código vai produzir os resultados exatamente da forma como esperado.",
+   "alegacao_sustentada": "nem que a rotina chamada produzirá exatamente o que se espera"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "// Esta função rearranja o vetor v[0..n-1]\n// em ordem crescente.",
+   "alegacao_sustentada": "Esta função rearranja o vetor v[0..n-1]\n// em ordem crescente."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "void\nselectionsort (int n, int v[])\n{\n   for (int i = 0; i < n-1; ++i) {\n      int min = i;",
+   "alegacao_sustentada": "selectionsort (int n, int v[])\n{\n   for (int i = 0; i < n-1; ++i) {"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "int min = i;\n      for (int j = i+1; j < n; ++j)\n         if (v[j] < v[min])  min = j;",
+   "alegacao_sustentada": "Volta i = 0: min começa em 0."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "int x = v[i]; v[i] = v[min]; v[min] = x;",
+   "alegacao_sustentada": "A troca entre v[1] e v[3] produz {10, 20, 30, 40}."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "for (int i = 0; i < n-1; ++i) {",
+   "alegacao_sustentada": "a condição i < n-1 (3 < 3) é falsa e o laço termina"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "o algoritmo de ordenação por seleção faz cerca de n2/2 \ncomparações entre elementos do vetor no \npior caso.",
+   "alegacao_sustentada": "A fonte resume o pior caso como cerca de n²/2"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "int x = v[i]; v[i] = v[min]; v[min] = x;",
+   "alegacao_sustentada": "A condição que muda a decisão é salvar o valor antes de sobrescrevê-lo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "seleciona o menor elemento do vetor, \ndepois o segundo menor,",
+   "alegacao_sustentada": "qual é o vetor ao fim da primeira volta do for externo?"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R50:feof-ordena",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "for (int j = i+1; j < n; ++j)\n         if (v[j] < v[min])  min = j;",
+   "alegacao_sustentada": "quantas vezes a condição v[j] < v[min] é avaliada?"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A efetividade de uma determinada modularização depende do critério usado para dividir um sistema em módulos.",
+   "alegacao_sustentada": "A efetividade depende do critério usado para dividir o sistema."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A efetividade de uma determinada modularização depende do critério usado para dividir um sistema em módulos.",
+   "alegacao_sustentada": "Questão 3: C, porque o critério de divisão determina a efetividade."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

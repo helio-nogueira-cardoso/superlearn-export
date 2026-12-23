@@ -1,0 +1,137 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-05-01",
+ "titulo": "Referência entre relações",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Identificar, num exemplo, qual relação é a referenciante e qual é a referenciada numa restrição de chave estrangeira. Verificar se uma instância legal respeita essa direção e distinguir referência de unicidade.",
+ "escopo_coberto": "Os trechos do capítulo 2 sustentam quatro pontos. O primeiro é a formulação da restrição de chave estrangeira: um valor numa relação precisa aparecer em outra. O segundo são os papéis de relação referenciante e referenciada, com o exemplo dept_name de instructor referenciando department. O terceiro é a distinção entre esquema e instância, assim como entre superchave e chave candidata. O quarto é a junção por condição, definida como seleção sobre produto cartesiano. Os trechos não detalham que atributo de department recebe a referência, o tratamento de nulos na chave estrangeira nem as ações do sistema quando a restrição é violada.",
+ "sintese_para_caderno": "Chave estrangeira é a restrição pela qual o valor de um atributo numa relação precisa aparecer em outra. A relação que contém o atributo restrito é a referenciante. A relação onde o valor deve existir é a referenciada. No exemplo dos slides, dept_name em instructor referencia department: instructor é a referenciante e department é a referenciada.\n\nPara decidir a direção, pergunte de qual relação os valores são exigidos e em qual relação devem estar. A exigência vale num só sentido. Ela não torna a coluna referenciante única e deve valer em toda instância legal, não apenas numa amostra observada.",
+ "explicacao_encadeada": "Comece separando esquema de instância. O esquema é a estrutura lógica, como instructor (ID, name, dept_name, salary). A instância é o conjunto de tuplas num dado momento. A chave estrangeira é uma exigência sobre todas as instâncias admitidas. Por isso, conferir essa condição numa tabela de exemplo mostra apenas se a instância satisfaz a condição examinada; não revela, sozinho, qual restrição foi declarada.\n\nA direção nasce da própria formulação: o valor de uma relação precisa aparecer na outra. Por inferência, essa exigência se escreve por pertencimento: para toda tupla t de instructor, t[dept_name] pertence a Π dept_name(department). A recíproca não está exigida. Um departamento pode existir sem nenhum instrutor vinculado sem violar a restrição. Quem carrega a obrigação é a referenciante; a referenciada apenas fornece o conjunto de valores admitidos.\n\nReferência não é identificação. Uma superchave é um conjunto de atributos cujos valores bastam para identificar uma tupla única. Nos slides, {ID} é chave candidata de instructor. A restrição referencial, por si só, não impõe unicidade em dept_name. Sem uma restrição adicional de unicidade nesse atributo, vários instrutores podem apontar para o mesmo departamento, como mostra a instância hipotética abaixo. Do lado referenciado, os trechos não afirmam que o atributo apontado precisa ser chave de department; esse ponto fica registrado como lacuna.\n\nA consequência prática aparece nas consultas. A referência indica um critério natural para combinar as duas relações: instructor ⋈ instructor.dept_name = department.dept_name department. Essa junção equivale a filtrar o produto cartesiano, que forma todos os pares de tuplas sem inferir vínculo algum. Quantas tuplas de department casam com cada instrutor depende de dept_name ser ou não chave em department, e isso precisa ser assumido explicitamente.\n\nHá um limite: valores nulos complicam a definição de muitas operações. Os trechos não dizem se um dept_name nulo satisfaz a restrição; esse caso fica fora do escopo.",
+ "exemplo_resolvido": "Hipóteses: as relações são conjuntos, não há nulos e department tem o esquema department(dept_name, building). Assumimos ainda que {dept_name} é chave de department e que dept_name em instructor referencia department. A instância department é {(Física, Bloco A), (Música, Bloco B), (Biologia, Bloco C)}. A instância instructor é {(10, Ana, Física, 95000), (20, Bruno, Física, 80000), (30, Carla, Música, 70000)}.\n\nPasso 1: identificar os papéis. instructor contém o atributo restrito, logo é a referenciante; department é a referenciada. Passo 2: verificar a restrição. Π dept_name(instructor) = {Física, Música}, e os dois valores pertencem a Π dept_name(department). A instância é legal. Passo 3: observar que Biologia não aparece em instructor. Isso não viola nada, porque a exigência só vai da referenciante para a referenciada.\n\nPasso 4: testar uma inclusão. Acrescentar (40, Davi, Química, 60000) a instructor produziria um valor Química ausente em department. A instância resultante seria ilegal. Que ação um sistema de gerenciamento tomaria diante disso não consta das fontes. Passo 5: aplicar a junção por condição sobre a instância legal. Ela devolve 3 tuplas, uma por instrutor, porque, pela hipótese de chave, cada dept_name casa com exatamente uma tupla de department. Ana e Bruno aparecem ambos com Bloco A.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar a referência como simétrica e concluir que, se dept_name de instructor referencia department, então department também referencia instructor. Contraexemplo: na instância legal acima, Biologia está em department e não está em instructor. Se a exigência valesse no sentido inverso, essa instância seria ilegal. Ela é legal porque a exigência vale apenas de instructor para department. Exigir pertencimento também no sentido oposto seria uma segunda restrição, que não decorre da primeira. Os trechos não fornecem todos os requisitos para declarar uma segunda chave estrangeira formal, como a condição sobre a chave referenciada; portanto, não se afirma aqui que bastaria inverter uma declaração SQL.\n\nUm erro vizinho é supor que a coluna referenciante precisa ser única. Contraexemplo: Física aparece em duas tuplas de instructor e a restrição continua satisfeita. A condição que muda a decisão é outra restrição, de chave: se {dept_name} fosse declarada superchave de instructor, a repetição passaria a ser proibida. Mesmo assim, a proibição viria da chave, não da referência.",
+ "lacunas": [
+  "Os trechos não afirmam que o atributo referenciado precisa ser chave primária ou candidata da relação referenciada.",
+  "O esquema completo de department não aparece em texto; o diagrama do slide 2.9 está disponível apenas pelo título.",
+  "Os trechos não tratam o efeito de nulo num atributo de chave estrangeira; dizem apenas que nulos complicam operações.",
+  "Ações diante de violação, como rejeição ou propagação em cascata, e políticas de sistemas de gerenciamento não constam das fontes.",
+  "Chaves estrangeiras compostas por vários atributos não são exemplificadas.",
+  "A junção natural não é definida nos trechos; a explicação se limita à junção por condição."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-05",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "instructor é a referenciante e department é a referenciada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A exigência vale num só sentido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "O esquema é a estrutura lógica, como instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "Quem carrega a obrigação é a referenciante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma superchave é um conjunto de atributos cujos valores bastam para identificar uma tupla única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Nos slides, {ID} é chave candidata de instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "Essa junção equivale a filtrar o produto cartesiano"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "valores nulos complicam a definição de muitas operações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "dept_name em instructor referencia department"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "a exigência só vai da referenciante para a referenciada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "aplicar a junção por condição sobre a instância legal"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "Ela é legal porque a exigência vale apenas de instructor para department"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "a proibição viria da chave, não da referência"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

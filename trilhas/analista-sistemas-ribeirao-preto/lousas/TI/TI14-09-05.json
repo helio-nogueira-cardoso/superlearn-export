@@ -1,0 +1,200 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-05",
+ "titulo": "Idempotência em conjuntos",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir a idempotência da união e da interseção clássicas (E ∪ E = E e E ∩ E = E) de uma concatenação que preserva repetições. Reconhecer quando essa diferença altera contagens e equivalências entre expressões.",
+ "escopo_coberto": "As fontes sustentam os seguintes pontos: relações tratadas como conjuntos e eliminação de duplicatas na projeção; condições de validade da união e sua leitura como tuplas de uma entrada, da outra ou de ambas; interseção e diferença; equivalência de expressões sob conjuntos e sob multiconjuntos (cap. 16); agregações sobre multiconjuntos de valores; semijunção definida pela multiplicidade das tuplas. A identidade E ∪ E = E não aparece literalmente nos slides. Ela é demonstrada aqui por inferência de pertencimento.",
+ "sintese_para_caderno": "Na álgebra relacional clássica, relações são conjuntos de tuplas. Por isso, a união de uma expressão consigo mesma devolve a própria expressão: E ∪ E = E. A condição de validade da união (mesma aridade e domínios compatíveis) é satisfeita automaticamente quando os dois operandos são a mesma expressão.\n\nSob semântica de multiconjunto, como a das entradas e saídas em SQL, cada ocorrência conta. Uma concatenação que preserva repetições não é idempotente: juntar E a si mesma duplica as ocorrências e altera agregações como count.",
+ "explicacao_encadeada": "O slide de união descreve o resultado como os cursos de um semestre, do outro ou de ambos. Logo, uma tupla pertence a r ∪ s quando pertence a r, a s ou aos dois. Aplicando isso com s = r, por inferência elementar de pertencimento: t ∈ E ∪ E se e somente se t ∈ E ou t ∈ E, o que equivale a t ∈ E. Os slides não enunciam essa identidade; ela decorre da definição. O mesmo raciocínio dá E ∩ E = E, porque a interseção guarda as tuplas presentes em ambas as entradas. A diferença não segue o padrão: E − E não tem tuplas, pois nenhuma tupla está em E e, ao mesmo tempo, fora de E.\n\nA demonstração dessas identidades usa a semântica de conjuntos e as definições específicas de união e interseção. Produzir um conjunto, por si só, não torna toda operação idempotente, como mostra a diferença consigo mesma. Em um conjunto não há como registrar que uma tupla aparece duas vezes, e a ordem das tuplas é irrelevante. Portanto, não existe “E seguida de E” como algo distinto de E. É a mesma razão pela qual a projeção remove linhas duplicadas: o colapso de repetições não é um efeito colateral da união, mas uma propriedade do modelo de conjuntos.\n\nO capítulo 16 define a equivalência em duas versões. Na álgebra de conjuntos, duas expressões são equivalentes se geram o mesmo conjunto de tuplas em toda instância legal; na versão de multiconjunto, se geram o mesmo multiconjunto. Daí a consequência prática: simplificar E ∪ E para E é uma reescrita válida sob conjuntos, mas uma combinação que preserva repetições precisa ser reavaliada, porque a multiplicidade passa a fazer parte do resultado. Os slides mostram que essa contagem importa: a semijunção é definida pelo número n de ocorrências de cada tupla, e a reescrita de subconsulta por junção é apontada como geradora de quantidades diferentes de duplicatas. Os trechos, porém, não definem um operador de união de multiconjuntos. Por isso, nesta lousa, a concatenação com repetição é tratada como operador hipotético, sem atribuí-la a SQL.",
+ "exemplo_resolvido": "Hipóteses: section é tratada como conjunto, com esquema reduzido section(course_id, sec_id, semester, year), sem valores nulos e sem qualquer afirmação sobre chaves (uma amostra não prova chave). Instância hipotética: (C1, 1, Fall, 2017), (C1, 2, Fall, 2017), (C2, 1, Fall, 2017), (C3, 1, Spring, 2018). Passo 1: σ semester=“Fall” ∧ year=2017 (section) devolve as tuplas completas (C1, 1, Fall, 2017), (C1, 2, Fall, 2017) e (C2, 1, Fall, 2017); a quarta falha no predicado.\n\nPasso 2: E = Π course_id(resultado do passo 1) apaga as demais colunas. As duas ocorrências de (C1) colapsam, e E = {(C1), (C2)}. Passo 3: E ∪ E é válida, pois os operandos têm a mesma aridade e o mesmo domínio por serem a mesma expressão. Pelo pertencimento, E ∪ E = {(C1), (C2)}: nada é acrescentado nem perdido, e γcount(course_id)(E ∪ E) = 2.\n\nPasso 4: defina-se, apenas para o contraste, a concatenação hipotética E ⊕ E. Ela lista todas as ocorrências da primeira entrada seguidas de todas as da segunda, sem eliminar repetições. O resultado tem quatro ocorrências: (C1), (C2), (C1), (C2). Como count opera sobre o multiconjunto de valores da coluna, γcount(course_id) passa de 2 para 4. Consequência: um relatório de quantos cursos houve no outono de 2017 dobraria se a combinação de uma expressão consigo mesma preservasse repetições. Sob a união de conjuntos, a resposta permanece 2.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que combinar um resultado com ele mesmo é sempre inofensivo ou, no sentido inverso, que sempre dobra a quantidade. Contraexemplo: na instância acima, E ∪ E tem 2 tuplas e E ⊕ E tem 4 ocorrências. A condição que muda a decisão é a semântica adotada. Sob conjuntos, E ∪ E ≡ E vale em toda instância legal (pela dedução de pertencimento). Sob multiconjunto, a equivalência exige o mesmo multiconjunto, e é preciso conferir o efeito do operador sobre as ocorrências antes de remover uma cópia. Na concatenação hipotética, E não vazia passa de |E| para 2|E| ocorrências; se E é vazia, ambas as formas continuam vazias. Os trechos não definem esse operador para SQL.\n\nSegundo erro: estender a idempotência a toda operação de conjuntos. Contraexemplo: com E = {(C1), (C2)}, E − E = ∅, diferente de E. A condição que muda o resultado é E ser vazia: só então E − E = E. Também não é a união que elimina repetições de E — elas já foram removidas pela projeção. A idempotência apenas garante que a união não cria repetições novas.",
+ "lacunas": [
+  "Os slides não enunciam explicitamente a idempotência da união nem da interseção; ela é demonstrada aqui por inferência de pertencimento.",
+  "Os trechos não definem união de multiconjuntos nem operadores SQL de união com ou sem eliminação de duplicatas; a concatenação ⊕ usada no contraste é hipotética e autoral.",
+  "Os trechos não apresentam definições de seleção e projeção na versão de multiconjunto da álgebra; o exemplo aplica a concatenação apenas sobre um resultado já calculado como conjunto.",
+  "Os trechos não detalham o efeito de null sobre a igualdade de tuplas e a eliminação de duplicatas; apenas registram que null causa complicações. O exemplo assume ausência de nulos.",
+  "As tabelas de resultado dos slides de união não estão disponíveis em texto; os resultados do exemplo são calculados sobre instância hipotética."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Na álgebra relacional clássica, relações são conjuntos de tuplas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "Sob semântica de multiconjunto, como a das entradas e saídas em SQL, cada ocorrência conta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "altera agregações como count",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "uma tupla pertence a r ∪ s quando pertence a r, a s ou aos dois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "O mesmo raciocínio dá E ∩ E = E, porque a interseção guarda as tuplas presentes em ambas as entradas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "E − E não tem tuplas, pois nenhuma tupla está em E e, ao mesmo tempo, fora de E"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a projeção remove linhas duplicadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two expressions in the multiset version of the relational algebra\n                  are said to be equivalent if the two expressions generate the same\n         […]",
+   "alegacao_sustentada": "na versão de multiconjunto, se geram o mesmo multiconjunto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 55 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.57.",
+   "evidencia_literal": "A tuple ri appears n times in r ⋉ θ s if it appears n times in r, and there is\n                  at least one matching tuple si in s",
+   "alegacao_sustentada": "a semijunção é definida pelo número n de ocorrências de cada tupla"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "a reescrita de subconsulta por junção é apontada como geradora de quantidades diferentes de duplicatas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a quarta falha no predicado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "As duas ocorrências de (C1) colapsam"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "E ∪ E é válida, pois os operandos têm a mesma aridade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "Como count opera sobre o multiconjunto de valores da coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two expressions in the multiset version of the relational algebra\n                  are said to be equivalent if the two expressions generate the same\n         […]",
+   "alegacao_sustentada": "Sob multiconjunto, a equivalência exige o mesmo multiconjunto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Sob conjuntos, E ∪ E ≡ E vale em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "estender a idempotência a toda operação de conjuntos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "elas já foram removidas pela projeção"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

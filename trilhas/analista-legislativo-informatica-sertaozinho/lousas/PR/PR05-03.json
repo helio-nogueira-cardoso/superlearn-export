@@ -1,0 +1,242 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR05-03",
+ "titulo": "PHP, JSP e Servlets",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Ler um trecho de servlet Java, dizendo o que entra, o que é convertido, o que é respondido e o que ocorre com entrada não numérica, e explicar por que separar a lógica de domínio facilita o teste.",
+ "escopo_coberto": "Cobertura parcial do tema: somente Servlets, a partir do exemplo de cálculo de índice de massa corporal (método doGet, leitura de parâmetros, resposta, exceção de formato, separação entre apresentação e domínio, teste com mocks). Os trechos não ensinam PHP nem JSP e não descrevem o ciclo de vida do servlet.",
+ "sintese_para_caderno": "Servlet é uma tecnologia Java para páginas Web dinâmicas. O edital lista PHP, JSP e Servlets em Programação Web. Esta lousa cobre só Servlets: os trechos não ensinam PHP nem JSP, e também não expandem essas duas siglas.\n\nRoteiro de leitura: a classe estende HttpServlet (HTTP é Hypertext Transfer Protocol, o protocolo da Web citado por Fielding). No exemplo, doGet recebe req (pedido) e res (resposta). setContentType declara \"text/html\", getWriter fornece a saída, getParameter lê cada entrada como String, parseDouble converte o texto em número e println escreve a resposta.\n\nDecisão de projeto: o servlet cuida da apresentação e uma classe separada cuida do cálculo. Por quê: a classe de cálculo não depende dos tipos de Servlet e, por isso, é mais fácil de instanciar e testar.",
+ "explicacao_encadeada": "Comece pela assinatura. A classe do exemplo estende HttpServlet e define doGet com dois parâmetros. O primeiro, do tipo HttpServletRequest, é de onde o código tira os dados de entrada. O segundo, HttpServletResponse, é por onde ele configura e produz a saída. Confusão a evitar: getParameter é chamado em req, enquanto setContentType e getWriter são chamados em res.\n\nDepois siga os tipos. getParameter entrega o valor para uma variável String, mesmo que o usuário tenha digitado um número. Como a conta exige números, o código chama Double.parseDouble. Se o texto não puder ser lido como número, ocorre NumberFormatException, e o bloco catch escreve \"Dados devem ser numéricos\" no lugar do resultado. O porquê do try é esse: a entrada vem de fora e a conversão pode falhar.\n\nAgora o projeto. Testar o servlet que mistura tudo não é simples, porque ele depende de vários tipos do pacote de Servlets. Para chamar doGet num teste seria preciso fornecer um pedido e uma resposta. A refatoração move a conversão e o cálculo para IMCModel, sendo IMC o Índice de Massa Corporal. O servlet continua lendo parâmetros, tratando a exceção e escrevendo a resposta. O limite é claro: testar só IMCModel não testa o código completo.\n\nPara testar também o servlet, o exemplo usa mocks: objetos que simulam as dependências reais e respondem apenas às chamadas necessárias ao teste. O mock do pedido devolve os parâmetros escolhidos, e o mock da resposta devolve um PrintWriter que grava num StringWriter, permitindo comparar o texto produzido. O custo é o maior acoplamento entre o teste e o método testado, o que torna o teste mais frágil.",
+ "exemplo_resolvido": "Situação fictícia: a intranet de uma câmara municipal tem uma página que mostra o percentual ocupado do disco de cópias de segurança. Ela recebe os parâmetros \"usado\" e \"total\", em gigabytes. Aplicamos a mesma separação do exemplo da fonte. No código abaixo, doGet declara throws IOException porque getWriter pode lançar essa exceção verificada; esse ponto vem da API Java de Servlet, não dos trechos.\n\nclass DiscoModel {\n  public double percentual(String u1, String t1) throws NumberFormatException {\n    double u = Double.parseDouble(u1);\n    double t = Double.parseDouble(t1);\n    return u / t * 100;\n  }\n}\npublic class DiscoServlet extends HttpServlet {\n  DiscoModel model = new DiscoModel();\n  public void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {\n    res.setContentType(\"text/html\");\n    PrintWriter out = res.getWriter();\n    try {\n      double p = model.percentual(req.getParameter(\"usado\"), req.getParameter(\"total\"));\n      out.println(\"Uso do disco (%): \" + p);\n    } catch (NumberFormatException e) {\n      out.println(\"Dados devem ser numéricos\");\n    }\n  }\n}\n\nPasso a passo com usado = \"300\" e total = \"500\": (1) os dois valores chegam como texto; (2) a conversão produz 300.0 e 500.0; (3) 300.0 / 500.0 = 0.6; (4) 0.6 × 100 = 60.0; (5) a resposta é \"Uso do disco (%): 60.0\".\n\nSe usado = \"trezentos\", a primeira conversão lança NumberFormatException. O cálculo é interrompido, o controle vai para o catch e a página responde \"Dados devem ser numéricos\". Consequência para o teste: DiscoModel pode ser verificado passando duas Strings, sem criar pedido nem resposta. Isso não verifica a mensagem escrita pelo servlet.",
+ "erro_comum_e_contraexemplo": "Erro: ver um método init no código de teste e concluir que ele descreve o ciclo de vida do servlet. Contraexemplo: o init abaixo de @Before pertence a IMCServletTest e prepara os mocks antes do teste. A condição que muda a leitura é a classe em que o método está declarado. O ciclo de vida do servlet não aparece nos trechos.\n\nOutro erro: \"testei o Model, logo o servlet está testado\". Se o servlet ler um nome de parâmetro errado, um teste que chama apenas o Model não passa por essa leitura. A conclusão muda quando o teste chama o próprio doGet, com pedido e resposta simulados.\n\nAtenção ao teste impresso na fonte: ele espera \"IMC: 25.3\" para peso 82 e altura 1.80. Pela conta, 1.80 × 1.80 = 3.24 e 82 / 3.24 = 25.3086..., e o código mostrado não faz arredondamento. Com o Model apresentado, essa comparação de textos não bateria. Leia a conta, não apenas o valor esperado.\n\nQUADRO DE MEMORIZAÇÃO\nreq.getParameter → lê a entrada (String)\nDouble.parseDouble → converte texto em número\nNumberFormatException → texto não numérico, tratado no catch\nres.setContentType → tipo do conteúdo da resposta\nres.getWriter → objeto de saída\nServlet = apresentação; Model = lógica de domínio\nMock = simula a dependência; custo: mais acoplamento\n\nQuestão 1. Em String peso = req.getParameter(\"peso\"); dentro de um servlet, é correto afirmar:\nA) o valor já é recebido como double.\nB) o valor é recebido como texto e precisa ser convertido antes da conta.\nC) o parâmetro é lido do objeto de resposta.\nD) a linha define o tipo de conteúdo da página.\nE) a linha cria o objeto de saída.\n\nQuestão 2. A extração do cálculo para IMCModel:\nA) elimina a necessidade do servlet.\nB) faz o teste do Model cobrir todo o doGet.\nC) transfere getParameter para o Model.\nD) facilita testar o domínio, sem depender de tipos de Servlet.\nE) impede a ocorrência de NumberFormatException.\n\nQuestão 3. Sobre os mocks no teste do servlet:\nA) substituem o método doGet que está sendo testado.\nB) só servem para métodos estáticos.\nC) simulam dependências, mas podem tornar o teste mais frágil.\nD) eliminam o acoplamento entre teste e código.\nE) exigem um pedido real vindo do navegador.\n\nGabarito: 1-B (getParameter alimenta uma String; C, D e E confundem os papéis de req e res). 2-D (domínio separado; B é falso porque o código completo não é testado). 3-C (simulam pedido e resposta, com maior acoplamento; o método testado continua sendo o doGet real). Próximo passo: reescreva de memória o doGet, marcando o que pertence a req e a res, e refaça a questão que errar.",
+ "lacunas": [
+  "PHP: nenhum trecho traz sintaxe, variáveis, superglobais ou execução no servidor. Falta fonte, e o item está no edital.",
+  "JSP: nenhum trecho traz diretivas, scriptlets, expressões, objetos implícitos ou relação com servlets.",
+  "Ciclo de vida do servlet (objetivo catalogado): os trechos não descrevem carregamento, inicialização, atendimento ou destruição, nem o papel do contêiner.",
+  "Não há base para doPost, diferenças entre métodos do protocolo, sessão, cookies, redirecionamento ou configuração e mapeamento do servlet.",
+  "As siglas PHP, JSP e HTML não são expandidas nos trechos.",
+  "Os códigos são didáticos: a fonte avisa que não detalha todo o protocolo de servlets. Não há importações nem instruções de compilação ou implantação, e o código de disco não foi executado.",
+  "Os códigos impressos na fonte omitem a declaração throws IOException, exigida porque getWriter pode lançar essa exceção verificada. Esse ponto vem da API Java, não dos trechos. No código de disco a declaração foi incluída; as importações continuam omitidas.",
+  "Os trechos não dizem o que ocorre quando um parâmetro está ausente, nem tratam total igual a zero.",
+  "Não há questões anteriores da banca nos trechos; as três questões são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Como ler o doGet do exemplo",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"doGet(req, res)\"] --> B[\"res.setContentType\"]\n  B --> C[\"res.getWriter\"]\n  C --> D[\"req.getParameter: texto\"]\n  D --> E{\"Converte em double?\"}\n  E -->|\"sim\"| F[\"Calcula e escreve\"]\n  E -->|\"não\"| G[\"catch: mensagem de erro\"]",
+   "como_desenhar": "Desenhe quatro caixas de cima para baixo, até a leitura do parâmetro. Faça um losango para a conversão. Saia dele com uma seta \"sim\" para o resultado e outra \"não\" para o catch.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR05",
+  "filhos": [
+   "PR05-03-01",
+   "PR05-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "Servlet é uma tecnologia de Java para implementação de páginas Web\ndinâmicas.",
+   "alegacao_sustentada": "Servlet é uma tecnologia Java para páginas Web dinâmicas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "linguagens: HTML, XML, DHTML, Javascript, JQuery, PHP, JSP, Servlets.",
+   "alegacao_sustentada": "O edital lista PHP, JSP e Servlets em Programação Web."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "public void doGet(HttpServletRequest req, \n                    HttpServletResponse res) {\n    res.setContentType(\"text/html\");\n    PrintWriter out = […]",
+   "alegacao_sustentada": "No exemplo, doGet recebe req (pedido) e res (resposta).",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 44100–46699. Numeração impressa não presumida.",
+   "evidencia_literal": "specifications of the Hypertext Transfer Protocol (HTTP/1.1)",
+   "alegacao_sustentada": "HTTP é Hypertext Transfer Protocol, o protocolo da Web citado por Fielding"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "a ideia consiste em separar apresentação (via Servlet)\nde lógica de domínio.",
+   "alegacao_sustentada": "o servlet cuida da apresentação e uma classe separada cuida do cálculo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "public class IMCServlet extends HttpServlet {\n\n  public void doGet(HttpServletRequest req, \n                    HttpServletResponse res) {",
+   "alegacao_sustentada": "A classe do exemplo estende HttpServlet e define doGet com dois parâmetros."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "catch (NumberFormatException e) {\n        out.println(\"Dados devem ser numéricos\");",
+   "alegacao_sustentada": "o bloco catch escreve \"Dados devem ser numéricos\" no lugar do resultado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "É verdade que com essa refatoração não vamos\ntestar o código completo.",
+   "alegacao_sustentada": "O limite é claro: testar só IMCModel não testa o código completo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "não é simples escrever um teste para\nIMCServlet, pois essa classe depende de diversos tipos do\npacote de Servlets de Java.",
+   "alegacao_sustentada": "Testar o servlet que mistura tudo não é simples, porque ele depende de vários tipos do pacote de Servlets."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "podemos criar mocks para essas dependências, isto é, objetos que vão\nsimular as dependências reais, porém respondendo apenas às\nchamadas que precisamos no […]",
+   "alegacao_sustentada": "objetos que simulam as dependências reais e respondem apenas às chamadas necessárias ao teste.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 52500–55099. Numeração impressa não presumida.",
+   "evidencia_literal": "A principal delas é o fato de mocks aumentarem o acoplamento\nentre o teste e o método testado.",
+   "alegacao_sustentada": "O custo é o maior acoplamento entre o teste e o método testado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "a ideia consiste em separar apresentação (via Servlet)\nde lógica de domínio.",
+   "alegacao_sustentada": "Aplicamos a mesma separação do exemplo da fonte."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "public class IMCServlet extends HttpServlet {\n  IMCModel model = new IMCModel();",
+   "alegacao_sustentada": "public class DiscoServlet extends HttpServlet {"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "public double calculaIMC(String p1, String a1) \n                throws NumberFormatException {\n    double p = Double.parseDouble(p1);",
+   "alegacao_sustentada": "os dois valores chegam como texto; (2) a conversão produz 300.0 e 500.0"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "catch (NumberFormatException e) {\n      out.println(\"Dados devem ser numéricos\");",
+   "alegacao_sustentada": "o controle vai para o catch e a página responde \"Dados devem ser numéricos\"."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 52500–55099. Numeração impressa não presumida.",
+   "evidencia_literal": "@Before\n  public void init() {\n    req = Mockito.mock(HttpServletRequest.class);",
+   "alegacao_sustentada": "o init abaixo de @Before pertence a IMCServletTest e prepara os mocks antes do teste."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "É verdade que com essa refatoração não vamos\ntestar o código completo.",
+   "alegacao_sustentada": "um teste que chama apenas o Model não passa por essa leitura."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 52500–55099. Numeração impressa não presumida.",
+   "evidencia_literal": "assertEquals(\"IMC: 25.3\\n\", sw.toString());",
+   "alegacao_sustentada": "ele espera \"IMC: 25.3\" para peso 82 e altura 1.80."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "try {\n        double p = Double.parseDouble(peso);\n        double a = Double.parseDouble(altura);",
+   "alegacao_sustentada": "Double.parseDouble → converte texto em número"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 35700–38299. Numeração impressa não presumida.",
+   "evidencia_literal": "String peso = req.getParameter(\"peso\");\n    String altura = req.getParameter(\"altura\");",
+   "alegacao_sustentada": "Em String peso = req.getParameter(\"peso\"); dentro de um servlet"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 37800–40397. Numeração impressa não presumida.",
+   "evidencia_literal": "fica mais fácil testar a classe\nextraída, chamada IMCModel, pois ela não depende de tipos\nrelacionados com Servlet.",
+   "alegacao_sustentada": "facilita testar o domínio, sem depender de tipos de Servlet."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 52500–55099. Numeração impressa não presumida.",
+   "evidencia_literal": "A principal delas é o fato de mocks aumentarem o acoplamento\nentre o teste e o método testado.",
+   "alegacao_sustentada": "simulam dependências, mas podem tornar o teste mais frágil."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses mocks serão usados como parâmetros da chamada de\ndoGet que faremos no método de teste.",
+   "alegacao_sustentada": "simulam pedido e resposta, com maior acoplamento; o método testado continua sendo o doGet real"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

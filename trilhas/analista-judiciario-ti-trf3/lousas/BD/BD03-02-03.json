@@ -1,0 +1,422 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD03-02-03",
+ "titulo": "Seletividade e otimização de consultas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as ferramentas de otimização de consultas (plano de execução, índice, limit, projeção, hint) e decidir quando cada uma se aplica e quanto custa.",
+ "escopo_coberto": "As fontes sustentam a otimização de consultas no MongoDB (explain, índices, limit, projeção, hints) e, na apostila de Takai, três ideias: agregados pré-computados, violação controlada de diretrizes de projeto por desempenho e o efeito dos valores nulos em agregações. Elas não definem \"seletividade\", não tratam de plano de execução nem de hints em bancos relacionais e não trazem estruturas de índice nem estatísticas do otimizador.",
+ "sintese_para_caderno": "Otimizador e explain: o otimizador do SGBD (Sistema de Gerenciamento de Banco de Dados) avalia diferentes planos de execução e escolhe o que considera mais eficiente, porque uma mesma operação admite vários planos. No MongoDB, o comando explain retorna o plano escolhido: queryPlanner é o padrão, executionStats acrescenta estatísticas e allPlansExecution inclui também os planos alternativos; CollScan indica percorrer a coleção inteira. Segundo a fonte, o otimizador tenta selecionar o melhor plano de execução, mas nem sempre consegue; nesses casos o desenvolvedor pode forçar um plano com hint. Confusão cobrada: explain apenas informa o plano; hint o impõe.\n\nÍndice: acelera consultas porque percorrer índices pode ser mais rápido do que percorrer a coleção. Índices são mais adequados a um sistema que faça muito mais consultas do que atualizações, porque cada atualização exige trabalho adicional na estrutura de índice (MongoDB Documentation 2024, citado na fonte). Limite: a criação deve ser bem planejada, porque o índice pode prejudicar outras operações e degradar o desempenho geral.\n\nReduzir o que trafega: limit restringe o número de linhas retornadas, de modo similar ao Limit da SQL (Structured Query Language), e a projeção devolve apenas um subconjunto dos campos. Hint (dica) é outra coisa: o desenvolvedor, na própria consulta, força o otimizador a selecionar um determinado plano de execução; nos exemplos da fonte, o plano usa o índice de um campo (age:1) ou um índice pelo nome (age_1).\n\nFora do MongoDB, a apostila de Takai mostra a mesma lógica de custo e benefício: dados previamente sumariados (agregados) aceleram consultas, mas armazenar todos os agregados é impraticável; e as diretrizes de projeto podem ser violadas para ganhar desempenho, desde que as anomalias sejam conhecidas.\n\nQuadro de memorização: limit reduz linhas; projeção reduz campos; hint força um plano (nos exemplos, por índice); queryPlanner mostra só o plano escolhido, executionStats acrescenta estatísticas, allPlansExecution mostra também os rejeitados.",
+ "explicacao_encadeada": "O ponto parte de uma decisão do SGBD: para uma mesma operação existem vários planos de execução, e o otimizador de consultas avalia alternativas e escolhe o que considera mais eficiente. Por isso a primeira ferramenta do analista é enxergar o plano, não adivinhar. O explain devolve o plano escolhido; com executionStats vêm as estatísticas, e com allPlansExecution também as de outros planos encontrados na seleção. No exemplo da fonte, db.foo.find() sem filtro resulta em CollScan, isto é, leitura da coleção inteira.\n\nSe a consulta é lenta, a fonte indica criar índices nos atributos consultados, porque percorrer índices pode ser mais rápido do que percorrer a coleção. A contrapartida é causal: cada atualização do campo indexado exige atualizar também a estrutura de índice. Logo, a decisão depende da proporção entre leitura e escrita, e não só da lentidão de uma consulta. Quando o otimizador, mesmo assim, não escolhe o índice adequado, o desenvolvedor pode usar hint, indicando o campo ou o nome do índice (como age_1).\n\nHá ainda a otimização por redução de volume: segundo a fonte, limitar o número de resultados reduz a quantidade de dados trafegados pela rede, e a projeção devolve apenas os campos necessários.\n\nO mesmo raciocínio de custo e benefício aparece na apostila de Takai. Segundo Takai, agregados pré-computados aceleram as consultas, mas não se armazenam todos. Como complemento de projeto relacional, e não como técnica de otimização de plano, Takai aconselha usar relações base livres de anomalias e especificar visões com JOIN para os atributos muito referenciados, o que reduz os JOINs nas consultas, as simplifica e, em alguns casos, eleva o desempenho. Segundo Takai, os valores nulls não podem ser contados quando se aplicam agregações como COUNT ou SUM, o que pode comprometer consultas.",
+ "exemplo_resolvido": "Situação autoral: a coleção posts é consultada o dia todo pelo campo author_name e raramente é atualizada. A consulta está lenta. Passo 1: rodar explain sobre a consulta para ver o plano escolhido; se aparecer CollScan, a coleção inteira está sendo percorrida. Passo 2: criar um índice em author_name, porque o perfil é de muito mais consultas do que atualizações.\n\nPasso 3: para não devolver o documento inteiro, aplicar projeção só com os campos que a tela usa e limit(10), reduzindo dados na rede. Passo 4: reexecutar explain e conferir o plano escolhido; se o otimizador ainda não usar o índice desejado, forçar com hint. Consequência: a busca por autor pode melhorar, pois percorrer índices pode ser mais rápido do que percorrer a coleção, e qualquer atualização de author_name passa a custar mais por causa do índice. Se o perfil mudar para muitas atualizações, o índice precisa ser reavaliado.\n\nEstudo de caso (discursiva curta): uma consulta frequente sobre uma coleção grande está lenta e o sistema também recebe muitas atualizações do campo filtrado. Que medidas avaliar e quais os riscos? Resposta-modelo: (a) usar explain para ver o plano escolhido; (b) considerar índice no atributo consultado; (c) ponderar o custo: atualizações ficam mais lentas e o desempenho geral pode degradar; (d) reduzir tráfego com limit e projeção; (e) usar hint apenas se o otimizador não escolher bem o índice.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que índice sempre melhora o desempenho e criá-lo em todo atributo. Contraexemplo: em um sistema com muito mais atualizações do que consultas, o índice em author_name torna cada atualização mais lenta e pode degradar o desempenho geral. A condição que muda a decisão é a proporção entre consultas e atualizações.\n\nOutro erro: tratar limit, projeção e hint como a mesma ferramenta. Limit reduz linhas e projeção reduz campos, ambos para diminuir o tráfego; hint força o otimizador a selecionar um determinado plano de execução (nos exemplos da fonte, o plano que usa o índice de um campo ou um índice pelo nome). Condição de decisão: se o problema é o volume trafegado, use limit e projeção; se é o plano escolhido, avalie índice e, só quando o otimizador não acerta, hint.",
+ "lacunas": [
+  "Nenhuma fonte define \"seletividade\"; o termo do título não foi explicado, e a lousa trata apenas dos mecanismos de otimização que as fontes sustentam.",
+  "As fontes não expandem nem definem \"NoSQL\" e não explicam o que é o MongoDB; ele é tratado apenas como o produto citado.",
+  "As fontes fornecidas não definem com detalhe suficiente JOIN, COUNT e SUM; esses termos aparecem só como citados por Takai e não foram explicados como conceito.",
+  "Nenhuma fonte fornecida define \"data warehouse\" para este ponto; os agregados de Takai entram apenas como ideia de custo e benefício.",
+  "Não há fonte sobre plano de execução, hints ou índices em SQL (Structured Query Language) relacional (tipos de índice, estatísticas do otimizador), nem sobre leitura de planos além de CollScan.",
+  "As questões de fixação de cinco alternativas não cabem no formato JSON pedido; sugere-se criá-las a partir do quadro de memorização."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de decisão para uma consulta lenta",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Consulta lenta\"] --> B[\"explain: ver plano escolhido\"]\nB --> C{\"Muito mais leitura que escrita?\"}\nC -->|\"sim\"| D[\"Criar índice no atributo\"]\nC -->|\"não\"| E[\"Índice pode degradar outras operações: avaliar antes de criar\"]\nD --> F{\"Otimizador usou o índice?\"}\nF -->|\"não\"| G[\"hint\"]\nF -->|\"sim\"| I[\"Reexecutar explain e manter\"]\nG --> I\nA -->|\"se o problema é volume trafegado\"| H[\"limit e projeção\"]",
+   "como_desenhar": "Desenhe a caixa 'Consulta lenta' no topo. Dela saem duas setas: uma para 'explain: ver plano escolhido' e outra, rotulada 'se o problema é volume trafegado', para 'limit e projeção'. Depois do explain, um losango pergunta se há muito mais leitura que escrita. Se 'sim', vai para 'Criar índice no atributo'; se 'não', vai direto para 'Índice pode degradar outras operações: avaliar antes de criar'. Depois de criar o índice, um losango pergunta se o otimizador usou o índice: 'sim' leva a 'Reexecutar explain e manter'; 'não' leva a 'hint', que também desemboca em 'Reexecutar explain e manter'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD03-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD (Sistema de Gerenciamento de Banco de Dados)",
+   "alegacao_sustentada": "o otimizador do SGBD (Sistema de Gerenciamento de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "O otimizador de consultas do SGBD avalia diferentes planos de execução e",
+   "alegacao_sustentada": "avalia diferentes planos de execução e escolhe o que considera mais eficiente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "O parâmetro queryPlanner é o padrão de execução de",
+   "alegacao_sustentada": "queryPlanner é o padrão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "CollScan (percorrer a coleção inteira)",
+   "alegacao_sustentada": "CollScan indica percorrer a coleção inteira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "O otimizador do SGBD tenta selecionar o melhor plano de execução para uma con-",
+   "alegacao_sustentada": "Segundo a fonte, o otimizador tenta selecionar o melhor plano de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "um determinado plano de execução por meio de hints (dicas).",
+   "alegacao_sustentada": "o desenvolvedor pode forçar um plano com hint"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "O comando explain é capaz de retornar informações sobre o plano de exe-",
+   "alegacao_sustentada": "explain apenas informa o plano; hint o impõe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "atributos, visto que percorrer índices pode ser mais rápido do que percorrer uma",
+   "alegacao_sustentada": "percorrer índices pode ser mais rápido do que percorrer a coleção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Índices são mais adequados a um sistema que faça muito",
+   "alegacao_sustentada": "Índices são mais adequados a um sistema que faça muito mais consultas do que atualizações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "author_name devem ficar mais lentas devido ao trabalho adicional de atualização",
+   "alegacao_sustentada": "cada atualização exige trabalho adicional na estrutura de índice"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "índice melhorar o desempenho de uma determinada consulta, ele pode prejudicar o",
+   "alegacao_sustentada": "o índice pode prejudicar outras operações e degradar o desempenho geral"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma projeção permite que apenas um subconjunto dos campos de uma coleção seja",
+   "alegacao_sustentada": "a projeção devolve apenas um subconjunto dos campos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Limitar o número de resultados de uma consulta é uma boa estratégia para reduzir",
+   "alegacao_sustentada": "limit restringe o número de linhas retornadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "SQL (Structured Query Language)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "um determinado plano de execução por meio de hints (dicas).",
+   "alegacao_sustentada": "força o otimizador a selecionar um determinado plano de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "Como exemplo, a consulta da Listagem 3.42 possui uma hint que faz a con-",
+   "alegacao_sustentada": "nos exemplos da fonte, o plano usa o índice de um campo (age:1) ou um índice pelo nome (age_1)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "estas diretrizes podem, algumas vezes, ter que ser violadas a fim de aumentar o desempenho",
+   "alegacao_sustentada": "as diretrizes de projeto podem ser violadas para ganhar desempenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 115 na extração do PDF; caracteres 0–2066. Numeração impressa não presumida.",
+   "evidencia_literal": "utilização de dados previamente sumariados (agregados) é um recurso bastante eficiente para",
+   "alegacao_sustentada": "dados previamente sumariados (agregados) aceleram consultas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 115 na extração do PDF; caracteres 0–2066. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenar todos os agregados é impraticável, não é uma tarefa trivial.",
+   "alegacao_sustentada": "armazenar todos os agregados é impraticável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "O parâmetro queryPlanner é o padrão de execução de",
+   "alegacao_sustentada": "queryPlanner mostra só o plano escolhido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "um determinado plano de execução por meio de hints (dicas).",
+   "alegacao_sustentada": "hint força um plano (nos exemplos, por índice)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "O otimizador de consultas do SGBD avalia diferentes planos de execução e",
+   "alegacao_sustentada": "o otimizador de consultas avalia alternativas e escolhe o que considera mais eficiente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "CollScan (percorrer a coleção inteira)",
+   "alegacao_sustentada": "resulta em CollScan, isto é, leitura da coleção inteira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "sultas lentas podem ter um melhor desempenho se índices forem criados para seus",
+   "alegacao_sustentada": "a fonte indica criar índices nos atributos consultados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "author_name devem ficar mais lentas devido ao trabalho adicional de atualização",
+   "alegacao_sustentada": "cada atualização do campo indexado exige atualizar também a estrutura de índice"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "índices mais adequados à execução da consulta. Porém, nem sempre o otimizador",
+   "alegacao_sustentada": "o desenvolvedor pode usar hint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "pode especificar o nome do índice a ser utilizado na execução de uma consulta. A",
+   "alegacao_sustentada": "indicando o campo ou o nome do índice"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "a quantidade de dados trafegados pela rede, pois retornar todos os dados de uma",
+   "alegacao_sustentada": "reduz a quantidade de dados trafegados pela rede"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "a uma consulta, visto que apenas os campos necessários são retornados,",
+   "alegacao_sustentada": "a projeção devolve apenas os campos necessários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 115 na extração do PDF; caracteres 0–2066. Numeração impressa não presumida.",
+   "evidencia_literal": "necessário para acelerar cada uma das consultas, sendo que o efeito sobre o desempenho é",
+   "alegacao_sustentada": "agregados pré-computados aceleram as consultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 115 na extração do PDF; caracteres 0–2066. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenar todos os agregados é impraticável, não é uma tarefa trivial.",
+   "alegacao_sustentada": "mas não se armazenam todos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral é aconselhável utilizar relações base livre",
+   "alegacao_sustentada": "Takai aconselha usar relações base livres de anomalias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "consultas, simplifica as consultas, e em alguns casos, eleva o desempenho.",
+   "alegacao_sustentada": "as simplifica e, em alguns casos, eleva o desempenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "problema com valores nulls é que não se pode contá-los quando operações de agregação, tais",
+   "alegacao_sustentada": "os valores nulls não podem ser contados quando se aplicam agregações como COUNT ou SUM"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2240. Numeração impressa não presumida.",
+   "evidencia_literal": "CollScan (percorrer a coleção inteira)",
+   "alegacao_sustentada": "se aparecer CollScan, a coleção inteira está sendo percorrida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Índices são mais adequados a um sistema que faça muito",
+   "alegacao_sustentada": "porque o perfil é de muito mais consultas do que atualizações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "a quantidade de dados trafegados pela rede, pois retornar todos os dados de uma",
+   "alegacao_sustentada": "reduzindo dados na rede"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "atributos, visto que percorrer índices pode ser mais rápido do que percorrer uma",
+   "alegacao_sustentada": "a busca por autor pode melhorar, pois percorrer índices pode ser mais rápido do que percorrer a coleção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "author_name devem ficar mais lentas devido ao trabalho adicional de atualização",
+   "alegacao_sustentada": "qualquer atualização de author_name passa a custar mais por causa do índice"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "desempenho da execução de outras operações. Como consequência, o desempenho",
+   "alegacao_sustentada": "(c) ponderar o custo: atualizações ficam mais lentas e o desempenho geral pode degradar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "índices mais adequados à execução da consulta. Porém, nem sempre o otimizador",
+   "alegacao_sustentada": "(e) usar hint apenas se o otimizador não escolher bem o índice"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "índice melhorar o desempenho de uma determinada consulta, ele pode prejudicar o",
+   "alegacao_sustentada": "pode degradar o desempenho geral"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Índices são mais adequados a um sistema que faça muito",
+   "alegacao_sustentada": "A condição que muda a decisão é a proporção entre consultas e atualizações."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma projeção permite que apenas um subconjunto dos campos de uma coleção seja",
+   "alegacao_sustentada": "Limit reduz linhas e projeção reduz campos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "um determinado plano de execução por meio de hints (dicas).",
+   "alegacao_sustentada": "hint força o otimizador a selecionar um determinado plano de execução"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2414. Numeração impressa não presumida.",
+   "evidencia_literal": "índices mais adequados à execução da consulta. Porém, nem sempre o otimizador",
+   "alegacao_sustentada": "só quando o otimizador não acerta, hint"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

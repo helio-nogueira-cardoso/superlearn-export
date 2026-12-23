@@ -1,0 +1,605 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-05-01",
+ "titulo": "Criacionais",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Compreender os padrões criacionais descritos nas fontes (Método Fábrica, Fábrica Abstrata, Singleton e Builder), distinguir cada um, reconhecer os usos indevidos e registrar que Prototype não tem descrição nos trechos.",
+ "escopo_coberto": "Sustentado pelos trechos: a categoria dos criacionais (cap. 6); Fábrica e Fábrica Abstrata (6.2); Singleton (6.3); Builder (6.12, com a versão de Joshua Bloch); o custo e a análise de adoção de padrões (6.13); definições de uma lista de exercícios. Não sustentado: Prototype, concorrência, questões reais da banca e diagramas de classes.",
+ "sintese_para_caderno": "Padrões de projeto oferecem soluções prontas para problemas de projeto; na fonte, eles são estudados sempre focando nesses elementos: contexto, problema e solução.\nCriacionais: padrões que propõem soluções flexíveis para criação de objetos. A classificação de Builder como criacional vem da lista de categorias da fonte, que traz Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) e Prototype. Quatro têm descrição nos trechos fornecidos: Método Fábrica, Fábrica Abstrata, Singleton e Builder. Prototype aparece só na lista de categorias, sem descrição.\n\nMétodo Fábrica: oferece um método para centralizar a criação de um tipo de objeto. Na prática, um método fábrica estático funciona como um aspirador de métodos new. Se quisermos mudar o tipo de canal, temos agora que modificar um único elemento do código. Limite: uma fábrica requer a implementação de pelo menos mais uma classe no sistema. Quem escolhe o padrão não é nomeado nos trechos (ver lacunas).\n\nFábrica Abstrata: variação do padrão Fábrica em que uma classe abstrata é usada para concentrar vários métodos fábrica. Serve para criação de uma família de objetos relacionados, com subclasses concretas que implementam os métodos de criação.\n\nSingleton: garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela. Uso correto: modelar recursos que, conceitualmente, devem possuir no máximo uma instância; no exemplo das fontes, o recurso é um arquivo de log. Uso abusivo: quando o padrão é adotado como um artifício para criação de variáveis globais.\n\nBuilder: facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais. Gangue dos Quatro (Gang of Four): nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto. GoF aparece nas fontes apenas como valor de exemplo no código, sem expansão; nenhum trecho diz que GoF é abreviação de Gang of Four. A versão de Builder apresentada nas fontes não corresponde à descrição original do padrão; é a versão proposta por Joshua Bloch.\n\nFixação (autoral; não é questão real da banca): assinale a alternativa correta. (A) Singleton garante que uma classe tenha ao menos uma instância. (B) Builder facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais. (C) Fábrica Abstrata oferece um método para centralizar a criação de um tipo de objeto. (D) Builder permite alterar atributos a qualquer momento por métodos set. (E) Método Fábrica cria uma família de objetos relacionados. Gabarito: B. Fundamentação: (A) contradiz o Singleton, que garante que uma classe possui, no máximo, uma instância; (B) é a correta, pois é a definição do Builder: facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais; (C) atribui à Fábrica Abstrata a definição do Método Fábrica (centralizar a criação de um tipo de objeto); (D) contradiz o Builder, pois os atributos somente podem ser definidos em tempo de instanciação da classe; (E) atribui ao Método Fábrica a definição da Fábrica Abstrata (família de objetos relacionados).",
+ "explicacao_encadeada": "No exemplo, três funções criam, cada uma, um canal de comunicação com new. Como a fonte observa, o código funciona, mas não dá origem a um projeto flexível. Com o método fábrica estático, todas as chamadas antigas de new migram para uma única chamada; se quisermos mudar o tipo de canal, temos agora que modificar um único elemento do código.\n\nA Fábrica Abstrata é uma variação do padrão Fábrica em que uma classe abstrata é usada para concentrar vários métodos fábrica, para criação de uma família de objetos relacionados. No exemplo, createChannel e createPort ficam na classe abstrata ProtocolFactory; as subclasses que vão implementar, de fato, os métodos concretos para criação de canais e portas de comunicação são omitidas, e a fonte dá como exemplo a possibilidade de duas subclasses. Além disso, uma fábrica requer a implementação de pelo menos mais uma classe no sistema, e a adoção de padrões de projeto exige uma análise cuidadosa.\n\nSingleton tem um uso legítimo e um uso abusivo. Para um recurso conceitualmente único, como um arquivo de log, o construtor privado impede new externo, e getInstance() devolve a instância única. Quando adotado como artifício para criação de variáveis globais, o padrão vira uso abusivo, e isso complica testes automáticos.\n\nAs fontes apresentam Builder contra duas alternativas. Com construtores, teríamos que criar diversos construtores, e a ordem dos parâmetros poderia gerar confusão. Com métodos set na própria classe, isso quebraria o princípio de ocultamento da informação; com Builder, os atributos somente podem ser definidos em tempo de instanciação da classe. Atributos opcionais não informados devem ser inicializados com um valor default. Por isso, a versão usada nas fontes é a versão proposta por Joshua Bloch, e não a original da Gangue dos Quatro.",
+ "exemplo_resolvido": "Situação autoral: três funções criam, cada uma, um canal de comunicação com new. Passo 1: localizar os pontos de criação, que são as três funções com new. Passo 2: criar um método fábrica estático, pois todas as chamadas antigas de new migram para uma única chamada, e fazer as funções chamá-lo.\n\nConsequência: trocar o tipo de canal passa a exigir a edição de um único elemento. O custo é pelo menos uma classe a mais. Se o sistema passar a criar um conjunto de canais e portas relacionados, a Fábrica Abstrata é a variação descrita para esse caso: uma classe abstrata concentra os métodos fábrica, para criação de uma família de objetos relacionados.\n\nEstudo de caso (discursiva curta): um módulo de auditoria grava em um único arquivo de log. Qual padrão criacional usar e qual cuidado tomar? Resposta-modelo: (a) Singleton, porque o recurso de log deve ser tratado como um dos recursos que, conceitualmente, devem possuir no máximo uma instância, já que todo novo objeto instanciado vai apagar o arquivo anterior; (b) construtor privado e acesso por getInstance(); (c) não deixar a instância virar variável global, pois esse é o uso abusivo do padrão.",
+ "erro_comum_e_contraexemplo": "Erro: usar Singleton como atalho para qualquer dado compartilhado. Contraexemplo: quando o padrão é adotado como um artifício para criação de variáveis globais, o uso é abusivo. A condição que muda a decisão é modelar recursos que, conceitualmente, devem possuir no máximo uma instância, e não a conveniência de acesso.\n\nErro: confundir Método Fábrica com Fábrica Abstrata. Contraexemplo: a definição 'oferece um método para centralizar a criação de um tipo de objeto' corresponde ao Método Fábrica, enquanto uma classe abstrata é usada para concentrar vários métodos fábrica na Fábrica Abstrata. A condição que decide é criar um tipo de objeto ou uma família de objetos relacionados.\n\nErro: achar que Builder equivale a métodos set. Contraexemplo: implementar os métodos set diretamente na classe quebraria o princípio de ocultamento da informação, pois tornaria possível alterar, a qualquer momento, qualquer atributo da classe. Erro também: definir Singleton como 'ao menos uma instância'; a definição das fontes é 'no máximo, uma instância'.",
+ "lacunas": [
+  "Prototype: aparece só na lista de categorias da fonte, sem descrição de problema, contexto ou solução; não foi explicado.",
+  "Gangue dos Quatro (Gang of Four): os trechos dizem apenas que é o nome pelo qual ficaram conhecidos os autores e o livro; a lista de autores não consta.",
+  "GoF: aparece nas fontes só como valor de exemplo no código (setAutores), sem expansão; nenhum trecho diz que GoF é abreviação de Gang of Four.",
+  "Concorrência (acesso ao Singleton por várias threads): as fontes não tratam do tema.",
+  "Agente competente para escolher o padrão criacional: os trechos não nomeiam quem decide.",
+  "Questões no formato da banca: os trechos não trazem provas; a questão de fixação é autoral e não reproduz padrão real da banca."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Reconhecer o padrão criacional pela definição",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  P1[\"Oferece um método para centralizar a criação de um tipo de objeto\"] --> M[\"Método Fábrica\"]\n  P2[\"Oferece interface ou classe abstrata para criação de uma família de objetos relacionados\"] --> AF[\"Fábrica Abstrata\"]\n  P3[\"Garante no máximo uma instância e ponto único de acesso\"] --> S[\"Singleton\"]\n  P4[\"Facilita a construção de objetos com vários atributos, alguns opcionais\"] --> B[\"Builder\"]\n  P5[\"Nenhum dos problemas acima\"] --> N[\"Nenhum padrão; avaliar o custo (6.13)\"]",
+   "como_desenhar": "Desenhe cada linha como um par problema → padrão, sem losangos e sem ligação entre as linhas: o leitor identifica o padrão pela definição do problema. A última linha leva ao destino 'Nenhum padrão; avaliar o custo (6.13)', seção das fontes que trata de quando não usar padrões. Este quadro é um recurso didático autoral: as fontes trazem as definições e o custo dos padrões, mas não trazem um fluxo de escolha entre eles.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa dos padrões criacionais",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Padrões criacionais (cap. 6)\"))\n    n1[\"Método Fábrica\"]\n      n2[\"Centraliza new\"]\n      n3[\"Método estático\"]\n      n4[\"Custo: uma classe a mais\"]\n    n5[\"Fábrica Abstrata\"]\n      n6[\"Classe abstrata\"]\n      n7[\"Família relacionada\"]\n      n8[\"Subclasses concretas\"]\n    n9[\"Singleton\"]\n      n10[\"No máximo uma instância\"]\n      n11[\"Construtor privado\"]\n      n12[\"getInstance()\"]\n      n13[\"Uso abusivo: variável global\"]\n    n14[\"Builder\"]\n      n15[\"Muitos atributos\"]\n      n16[\"Opcionais com default\"]\n      n17[\"Versão de Joshua Bloch\"]\n    n18[\"Prototype\"]\n      n19[\"Sem descrição nas fontes\"]",
+   "como_desenhar": "Escreva o tema no centro e desenhe um ramo por padrão. Em cada ramo, anote no máximo cinco palavras-chave.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-05",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Além de oferecer soluções prontas para problemas de projeto, padrões de projeto transformaram-se em um vocabulário largamente adotado por desenvolvedores de […]",
+   "alegacao_sustentada": "soluções prontas para problemas de projeto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste livro, vamos descrever alguns padrões de projeto, sempre focando nesses elementos: contexto, problema e solução.",
+   "alegacao_sustentada": "sempre focando nesses elementos: contexto, problema e solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos.",
+   "alegacao_sustentada": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "No livro sobre padrões de projeto, são propostos 23 padrões, divididos nas seguintes três categorias",
+   "alegacao_sustentada": "A classificação de Builder como criacional vem da lista de categorias da fonte"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Factory Method, Singleton (6.3), Builder (6.12) e Prototype.",
+   "alegacao_sustentada": "Prototype aparece só na lista de categorias"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece um método para centralizar a criação de um tipo de objeto.",
+   "alegacao_sustentada": "oferece um método para centralizar a criação de um tipo de objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "um método fábrica estático funciona como um aspirador de métodos new",
+   "alegacao_sustentada": "um método fábrica estático funciona como um aspirador de métodos new"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "temos agora que modificar um único elemento do código",
+   "alegacao_sustentada": "temos agora que modificar um único elemento do código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema",
+   "alegacao_sustentada": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma delas, uma classe abstrata é usada para concentrar vários métodos fábrica.",
+   "alegacao_sustentada": "em que uma classe abstrata é usada para concentrar vários métodos fábrica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados.",
+   "alegacao_sustentada": "para criação de uma família de objetos relacionados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "que vão implementar, de fato, os métodos concretos para criação de canais e portas de comunicação",
+   "alegacao_sustentada": "com subclasses concretas que implementam os métodos de criação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela.",
+   "alegacao_sustentada": "garante que uma classe possui, no máximo, uma instância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Em resumo: Singleton deve ser usado para modelar recursos que, conceitualmente, devem possuir no máximo uma instância durante a execução de um programa.",
+   "alegacao_sustentada": "modelar recursos que, conceitualmente, devem possuir no máximo uma instância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "temos um recurso que é único — um arquivo de log, no caso",
+   "alegacao_sustentada": "o recurso é um arquivo de log"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais.",
+   "alegacao_sustentada": "facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto",
+   "alegacao_sustentada": "nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Livro gof = new Livro.Builder().setName(\"Design Patterns\"). setAutores(\"GoF\").setAno(1995).build();",
+   "alegacao_sustentada": "GoF aparece nas fontes apenas como valor de exemplo no código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "a versão de Builder que apresentamos não corresponde à descrição original do padrão",
+   "alegacao_sustentada": "A versão de Builder apresentada nas fontes não corresponde à descrição original do padrão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez disso, apresentamos uma versão proposta por Joshua Bloch",
+   "alegacao_sustentada": "versão proposta por Joshua Bloch"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela.",
+   "alegacao_sustentada": "garante que uma classe possui, no máximo, uma instância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "os atributos somente podem ser definidos em tempo de instanciação da classe",
+   "alegacao_sustentada": "os atributos somente podem ser definidos em tempo de instanciação da classe"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece um método para centralizar a criação de um tipo de objeto.",
+   "alegacao_sustentada": "centralizar a criação de um tipo de objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Facilita a construção de objetos complexos com vários atributos, sendo alguns deles opcionais.",
+   "alegacao_sustentada": "facilita a construção de objetos complexos com vários atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "void f() { TCPChannel c = new TCPChannel(); ... }",
+   "alegacao_sustentada": "três funções criam, cada uma, um canal de comunicação com new"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, ele não dá origem a um projeto flexível",
+   "alegacao_sustentada": "não dá origem a um projeto flexível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "todas as chamadas antigas de new migram para uma única chamada, no método fábrica estático.",
+   "alegacao_sustentada": "todas as chamadas antigas de new migram para uma única chamada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "temos agora que modificar um único elemento do código",
+   "alegacao_sustentada": "temos agora que modificar um único elemento do código"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma delas, uma classe abstrata é usada para concentrar vários métodos fábrica.",
+   "alegacao_sustentada": "em que uma classe abstrata é usada para concentrar vários métodos fábrica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados.",
+   "alegacao_sustentada": "para criação de uma família de objetos relacionados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "abstract Channel createChannel(); abstract Port createPort();",
+   "alegacao_sustentada": "createChannel e createPort ficam na classe abstrata ProtocolFactory"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo acima, omitimos as classes que estendem a classe abstrata ProtocolFactory e que vão implementar, de fato, os métodos concretos para criação de […]",
+   "alegacao_sustentada": "que vão implementar, de fato, os métodos concretos para criação de canais e portas de comunicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Podemos, por exemplo, ter duas subclasses",
+   "alegacao_sustentada": "a possibilidade de duas subclasses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema",
+   "alegacao_sustentada": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, a adoção de padrões de projeto exige uma análise cuidadosa.",
+   "alegacao_sustentada": "a adoção de padrões de projeto exige uma análise cuidadosa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, essa classe tem um construtor default privado. Com isso, um erro de compilação ocorrerá quando qualquer código fora da classe tentar chamar new […]",
+   "alegacao_sustentada": "o construtor privado impede new externo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando precisarmos dessa instância, devemos chamar o método público e estático getInstance().",
+   "alegacao_sustentada": "getInstance() devolve a instância única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "um uso abusivo do padrão ocorre quando ele é adotado como um artifício para criação de variáveis globais",
+   "alegacao_sustentada": "adotado como artifício para criação de variáveis globais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "eles tornam o teste automático de métodos mais complicado",
+   "alegacao_sustentada": "isso complica testes automáticos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, teríamos que criar diversos construtores",
+   "alegacao_sustentada": "teríamos que criar diversos construtores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "a chamada desses construtores poderia gerar confusão, pois o desenvolvedor teria que conhecer exatamente a ordem dos diversos parâmetros",
+   "alegacao_sustentada": "a ordem dos parâmetros poderia gerar confusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "isso quebraria o princípio de ocultamento da informação",
+   "alegacao_sustentada": "isso quebraria o princípio de ocultamento da informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "os atributos somente podem ser definidos em tempo de instanciação da classe",
+   "alegacao_sustentada": "os atributos somente podem ser definidos em tempo de instanciação da classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o valor desses atributos opcionais não for informado, eles devem ser inicializados com um valor default.",
+   "alegacao_sustentada": "devem ser inicializados com um valor default"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez disso, apresentamos uma versão proposta por Joshua Bloch",
+   "alegacao_sustentada": "versão proposta por Joshua Bloch"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "descrição original do padrão contida no livro da Gangue dos Quatro",
+   "alegacao_sustentada": "a original da Gangue dos Quatro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "void f() { TCPChannel c = new TCPChannel(); ... }",
+   "alegacao_sustentada": "três funções criam, cada uma, um canal de comunicação com new"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "um método fábrica estático funciona como um aspirador de métodos new",
+   "alegacao_sustentada": "criar um método fábrica estático"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "todas as chamadas antigas de new migram para uma única chamada, no método fábrica estático.",
+   "alegacao_sustentada": "todas as chamadas antigas de new migram para uma única chamada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "temos agora que modificar um único elemento do código",
+   "alegacao_sustentada": "trocar o tipo de canal passa a exigir a edição de um único elemento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fábrica requer a implementação de pelo menos mais uma classe no sistema",
+   "alegacao_sustentada": "O custo é pelo menos uma classe a mais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma delas, uma classe abstrata é usada para concentrar vários métodos fábrica.",
+   "alegacao_sustentada": "uma classe abstrata concentra os métodos fábrica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Em resumo: Singleton deve ser usado para modelar recursos que, conceitualmente, devem possuir no máximo uma instância durante a execução de um programa.",
+   "alegacao_sustentada": "recursos que, conceitualmente, devem possuir no máximo uma instância"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "todo novo objeto instanciado vai apagar o arquivo anterior",
+   "alegacao_sustentada": "todo novo objeto instanciado vai apagar o arquivo anterior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando precisarmos dessa instância, devemos chamar o método público e estático getInstance().",
+   "alegacao_sustentada": "acesso por getInstance()"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "um uso abusivo do padrão ocorre quando ele é adotado como um artifício para criação de variáveis globais",
+   "alegacao_sustentada": "esse é o uso abusivo do padrão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "um uso abusivo do padrão ocorre quando ele é adotado como um artifício para criação de variáveis globais.",
+   "alegacao_sustentada": "quando o padrão é adotado como um artifício para criação de variáveis globais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "modelar recursos que, conceitualmente, devem possuir no máximo uma instância",
+   "alegacao_sustentada": "modelar recursos que, conceitualmente, devem possuir no máximo uma instância"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece um método para centralizar a criação de um tipo de objeto.",
+   "alegacao_sustentada": "oferece um método para centralizar a criação de um tipo de objeto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma delas, uma classe abstrata é usada para concentrar vários métodos fábrica.",
+   "alegacao_sustentada": "uma classe abstrata é usada para concentrar vários métodos fábrica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados.",
+   "alegacao_sustentada": "uma família de objetos relacionados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma segunda alternativa seria implementar os métodos set diretamente na classe Livro.",
+   "alegacao_sustentada": "implementar os métodos set diretamente na classe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "isso quebraria o princípio de ocultamento da informação",
+   "alegacao_sustentada": "quebraria o princípio de ocultamento da informação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "tornaria possível alterar, a qualquer momento, qualquer atributo da classe",
+   "alegacao_sustentada": "tornaria possível alterar, a qualquer momento, qualquer atributo da classe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma classe possui, no máximo, uma instância e oferece um ponto único de acesso a ela.",
+   "alegacao_sustentada": "no máximo, uma instância"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,477 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-02",
+ "titulo": "Integração e entrega contínuas (CI/CD)",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir integração contínua, entrega contínua e implantação contínua como etapas de um pipeline de CI/CD (integração e entrega/implantação contínuas), indicando quem decide a liberação, a condição de cada etapa e o que as fontes não cobrem (Jenkinsfile declarativo).",
+ "escopo_coberto": "As fontes sustentam: o propósito de CI/CD; a definição e o porquê da integração contínua; a distinção entre entrega contínua (versão pronta para liberar, com a decisão de liberar descrita de modo diferente conforme a fonte) e implantação contínua (liberação automática em produção); a dependência da implantação em testes automatizados; a relação com DevOps; e a menção a Jenkins como ferramenta. NÃO sustentam: a definição, a sintaxe ou a estrutura de um Jenkinsfile declarativo, nem comparação detalhada entre ferramentas.",
+ "sintese_para_caderno": "CI/CD: sigla em inglês para integração e entrega/implantação contínuas; serve para otimizar e acelerar o ciclo de vida de desenvolvimento de software. CI (Continuous Integration, integração contínua) e CD (Continuous Delivery ou Continuous Deployment, entrega ou implantação contínua) são as duas partes da sigla. Exige operações e desenvolvimento trabalhando juntos, o que a fonte associa a DevOps (combinação de filosofias culturais, práticas e ferramentas que aumentam a capacidade de uma empresa de distribuir aplicativos e serviços em alta velocidade) ou a engenharia de confiabilidade de sites (SRE, sem outra definição nas fontes). Pipeline de CI/CD: nome pelo qual essas práticas relacionadas, juntas, são muitas vezes chamadas nas fontes.\n\nIntegração contínua (CI): prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado. Por quê: integrações pequenas geram menos conflitos. Confusão da banca: integrar não é liberar, pois o código integrado pode ser versão preliminar, ainda não pronta para produção.\n\nEntrega contínua (Delivery): libera a versão para ser objeto de deployment; deployment é o processo de liberar uma nova versão de um sistema para seus usuários. A finalidade, segundo a Red Hat, é ter uma base de código sempre pronta para a implantação em um ambiente de produção. Quem decide: as fontes divergem. Na fonte de engenharia de software, a decisão é de uma autoridade externa (gerente de projetos ou de releases); na Red Hat, a equipe de operações pode implantar a mudança em produção a partir do repositório, e a fonte não diz quem decide; em Fowler, a entrega assegura que a liberação é possível e a decisão é de negócio.\n\nImplantação contínua (Deployment contínuo): libera automaticamente as mudanças em produção. Condição: depende de automação de testes bem desenvolvida, pois não há interferência manual no estágio final. Quem decide: o próprio pipeline, ao passar nos testes; a escolha entre entrega e implantação depende da tolerância a riscos e das necessidades das equipes.\n\nJenkinsfile declarativo: lacuna, pois as fontes não o definem nem descrevem sua sintaxe. Só aparece Jenkins, descrito na fonte como projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo, o que não basta para explicar o arquivo.\n\nQuadro de memorização: CI = integrar e testar com frequência; entrega = versão pronta, com a decisão de liberar variando conforme a fonte; implantação = liberação automática se todos os testes passam.",
+ "explicacao_encadeada": "O ponto de partida é um problema de integração. Quando cada desenvolvedor trabalha isolado por muito tempo, os conflitos se acumulam: em sistemas grandes, os problemas causados por conflitos podem assumir proporções consideráveis e atrasar novas funcionalidades, e a resolução é manual. A fonte de engenharia de software resume o princípio: se um passo causa dor, execute-o com mais frequência e o quanto antes. A integração contínua aplica isso ao código, quebrando uma integração grande em várias pequenas.\n\nA integração contínua só tem valor se cada mudança for verificada. Depois que o desenvolvedor consolida o código, essas atualizações são validadas com a automação da compilação e dos testes em diferentes níveis da app, normalmente de unidade e de integração. Código autotestável (self-testing code) é a prática de escrever testes automatizados abrangentes junto com o software, de modo que um único comando os execute e revele defeitos (Fowler, Self Testing Code). Fowler afirma que você não está realmente fazendo integração contínua sem código autotestável (\"you aren't really doing continuous integration unless you have self-testing code\"). O ganho prático é que, se o teste revela conflito entre o código novo e o anterior, o defeito é corrigido mais rápido.\n\nA sigla CD tem usos distintos nas fontes. Para a Red Hat, CD pode significar entrega contínua e/ou implantação contínua; para a fonte de engenharia de software, CD é Deployment Contínuo e a entrega contínua é uma versão mais fraca dele. A entrega contínua automatiza o caminho até uma versão pronta para produção, e quem decide liberar depende da fonte, como na síntese. Ela pressupõe a CI: para ser eficaz, é importante já ter a prática de CI incorporada ao pipeline. A implantação contínua é uma extensão da entrega contínua, na qual a liberação em produção também é automática. Pipeline, aqui, é o nome dado ao conjunto dessas práticas relacionadas.\n\nCada nível tem custo e limite. Na implantação contínua não há passo manual antes da produção, então a qualidade depende do investimento inicial em testes automatizados em vários estágios. A fonte de engenharia de software observa que sistemas desktop, aplicativos móveis e software embutido em hardware demandam uma instalação que não é transparente para o usuário; mesmo neles, pode-se usar uma versão mais fraca de CD, a entrega contínua. O pipeline também precisa de segurança: verificações e testes automatizados protegem o pipeline e evitam vulnerabilidades na entrega do software. Sobre o Jenkinsfile declarativo, as fontes não oferecem base; estudá-lo exigirá fonte própria.",
+ "exemplo_resolvido": "Situação hipotética: uma equipe mantém um sistema web interno de consulta de documentos. Uma desenvolvedora conclui uma pequena mudança e a integra ao repositório compartilhado. Passo 1: a integração dispara a compilação e os testes; rodam testes automáticos de unidade e integração para confirmar que a mudança não danificou a aplicação. Isso é integração contínua. Consequência: se houver conflito com código de colegas, ele aparece em minutos, com a mudança ainda pequena.\n\nPasso 2: os testes passam e a versão fica pronta no repositório. A equipe decide que quem escolhe a data de lançamento é o gerente de projetos ou de releases. Segundo a fonte de engenharia de software, como a liberação aos usuários depende dessa autoridade externa, o processo é entrega contínua; outras fontes descrevem quem decide de modo diferente (ver, na síntese, o item sobre entrega contínua). Consequência: a versão está sempre pronta, mas o lançamento segue a estratégia do negócio.\n\nPasso 3: meses depois, a equipe amadurece os testes e decide que toda mudança aprovada vá direto à produção. Agora é implantação contínua. Consequência: a segurança do processo passa a ser altamente dependente de uma automação bem desenvolvida dos testes, porque nenhuma pessoa confere a versão antes dos usuários.\n\nQuestão de fixação (formato da banca). Segundo a fonte de engenharia de software, na entrega contínua: (A) toda mudança aprovada nos testes é lançada automaticamente em produção, sem decisão humana; (B) a entrega é realizada com frequência, mas o deployment depende de uma autorização manual; (C) a integração ao repositório compartilhado ocorre só no fim do projeto; (D) os testes automatizados são dispensados; (E) desenvolvimento e operações trabalham em silos independentes. Gabarito: B. A alternativa A descreve a implantação contínua, o conceito parecido que a banca troca. C está errada porque contraria a integração frequente: a CI recomenda integrar com frequência, de preferência diariamente. D está errada porque a entrega contínua envolve a automação de testes e da liberação do código. E está errada porque a cultura DevOps não admite times de desenvolvimento e operações em silos independentes. O ponto-chave está em o deployment depende de uma autorização manual. Próximo passo de revisão: refazer a distinção entre Delivery e Deployment com suas palavras.\n\nQuadro de memorização: CI = integrar e testar com frequência; entrega = versão pronta, com autorização manual para o deployment na fonte de engenharia de software; implantação = liberação automática se todos os testes passam, o que exige testes automatizados bem desenvolvidos.\n\nEstudo de caso discursivo: \"Um órgão quer liberar versões de um sistema com frequência, mas teme riscos. Qual prática de CD adotar e por quê?\" Resposta-modelo: (1) consolidar a CI, pois a entrega pressupõe integração e testes automáticos; (2) a escolha entre entrega e implantação depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e operações; (3) com tolerância baixa, adotar entrega contínua, com liberação autorizada por pessoa; (4) adotar implantação contínua só após investir em testes automatizados nos vários estágios; (5) registrar que o Jenkinsfile não foi tratado nas fontes.",
+ "erro_comum_e_contraexemplo": "Erro 1: tratar entrega contínua e implantação contínua como a mesma coisa, ou achar que entrega contínua já lança automaticamente em produção. Contraexemplo: na fonte de engenharia de software, com Entrega Contínua a liberação é frequente, mas depende de autorização manual. A condição que muda a decisão é quem aciona a ida à produção: pessoa (entrega) ou pipeline, ao passar nos testes (implantação).\n\nErro 2: achar que há integração contínua apenas por enviar código com frequência ao repositório. Contraexemplo: sem testes automatizados que detectem defeitos, falta o mecanismo de verificação; Fowler afirma que você não está realmente fazendo integração contínua sem código autotestável. A condição que muda a decisão é a existência de uma suíte de testes automatizados executada a cada integração.\n\nErro 3: ler a sigla CD sempre com o mesmo sentido. Contraexemplo: a fonte da Red Hat usa CD para entrega e/ou implantação, em ambos os casos como automação de estágios subsequentes, enquanto o livro de engenharia de software usa Deployment Contínuo como CD. A condição que muda a decisão é o contexto: leia o enunciado e veja se a liberação em produção é automática ou depende de autorização.",
+ "lacunas": [
+  "Jenkinsfile declarativo: nenhuma fonte fornecida o define nem descreve sintaxe, estrutura (stages, steps) ou diferença para o Jenkinsfile scripted; o subtema fica sem cobertura.",
+  "As fontes mencionam Jenkins apenas como ferramenta de CI/CD; não detalham instalação, configuração ou uso.",
+  "As fontes não trazem referências normativas (edital ou legislação) sobre CI/CD.",
+  "SRE: a fonte da Red Hat traz apenas a expansão (engenharia de confiabilidade de sites), sem defini-la; nenhuma fonte fornecida a explica, e ela não é necessária à distinção central.",
+  "Não há base nas fontes para estratégias de implantação (blue-green, canário) além de menção marginal; não foram desenvolvidas."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do código à produção: CI, entrega e implantação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Mudança no código\"] --> B[\"CI: integra, compila e testa\"]\nB --> C[\"Versão pronta para liberar (resultado da entrega)\"]\nC -->|\"decisão/autorização manual de pessoa (entrega contínua, fonte de engenharia de software)\"| D[\"Produção\"]\nC -->|\"liberação automática pelo pipeline se todos os testes passam (implantação contínua)\"| D",
+   "como_desenhar": "Desenhe quatro caixas em coluna: mudança no código, CI, versão pronta para liberar (resultado da entrega) e produção. Da caixa da versão pronta até produção, trace duas setas com rótulos neutros: uma rotulada decisão ou autorização manual de pessoa (entrega contínua, fonte de engenharia de software) e outra rotulada liberação automática pelo pipeline se todos os testes passam (implantação contínua). Produção é o destino de ambas.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02",
+  "filhos": [
+   "DV02-02-01",
+   "DV02-02-02",
+   "DV02-02-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "O propósito da abordagem de CI/CD, sigla em inglês para integração e entrega/implantação contínuas, é otimizar e acelerar o ciclo de vida de desenvolvimento de […]",
+   "alegacao_sustentada": "sigla em inglês para integração e entrega/implantação contínuas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integração Contínua (Continuous Integration ou CI) é uma prática de desenvolvimento proposta por Extreme Programming (XP).",
+   "alegacao_sustentada": "CI (Continuous Integration, integração contínua)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "chamado de Deployment Contínuo (Continuous Deployment ou CD)",
+   "alegacao_sustentada": "CD (Continuous Delivery ou Continuous Deployment"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "com uma abordagem de DevOps ou de engenharia de confiabilidade de sites (SRE).",
+   "alegacao_sustentada": "engenharia de confiabilidade de sites (SRE"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevOps é a combinação de filosofias culturais, práticas e ferramentas que aumentam a capacidade de uma empresa de distribuir aplicativos e serviços em alta […]",
+   "alegacao_sustentada": "combinação de filosofias culturais, práticas e ferramentas que aumentam a capacidade de uma empresa de distribuir aplicativos e serviços em alta velocidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Juntas, essas práticas relacionadas são muitas vezes chamadas de",
+   "alegacao_sustentada": "Pipeline de CI/CD: nome pelo qual essas práticas relacionadas, juntas, são muitas vezes chamadas nas fontes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.",
+   "alegacao_sustentada": "prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, CI recomenda integrar o código de forma frequente, isto é, contínua. Com isso, as integrações serão pequenas e irão gerar menos conflitos.",
+   "alegacao_sustentada": "integrações pequenas geram menos conflitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "esse código não precisa estar pronto para entrar em produção. Ou seja, ele pode ser uma versão preliminar",
+   "alegacao_sustentada": "o código integrado pode ser versão preliminar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Delivery é o processo de liberar uma nova versão de um sistema para ser objeto de deployment.",
+   "alegacao_sustentada": "libera a versão para ser objeto de deployment"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Deployment é o processo de liberar uma nova versão de um sistema para seus usuários.",
+   "alegacao_sustentada": "deployment é o processo de liberar uma nova versão de um sistema para seus usuários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "a finalidade da entrega contínua é ter uma base de código sempre pronta para a implantação em um ambiente de produção, com o mínimo de esforço para implantar […]",
+   "alegacao_sustentada": "uma base de código sempre pronta para a implantação em um ambiente de produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma autoridade externa — um gerente de projetos ou de releases, por exemplo — que toma a decisão sobre quando os commits, de fato, serão liberados para os usuários finais.",
+   "alegacao_sustentada": "a decisão é de uma autoridade externa (gerente de projetos ou de releases)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse repositório, a equipe de operações pode implantar essas mudanças em um ambiente de produção ativo.",
+   "alegacao_sustentada": "a equipe de operações pode implantar a mudança em produção a partir do repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "ensuring that the release to production is a business decision.",
+   "alegacao_sustentada": "a entrega assegura que a liberação é possível e a decisão é de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "Continuous Delivery just assures that this is possible (and is",
+   "alegacao_sustentada": "a entrega assegura que a liberação é possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é quase uma implantação automática em produção, enquanto a implantação contínua implica em automaticamente lançar atualizações no ambiente […]",
+   "alegacao_sustentada": "libera automaticamente as mudanças em produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma automação bem […]",
+   "alegacao_sustentada": "depende de automação de testes bem desenvolvida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a escolha entre entrega e implantação depende da tolerância a riscos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Jenkins, projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo.",
+   "alegacao_sustentada": "projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Se todos os testes passarem, os commits entram imediatamente em produção.",
+   "alegacao_sustentada": "implantação = liberação automática se todos os testes passam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Em sistemas grandes, com milhares de arquivos, dezenas de desenvolvedores e de branches de funcionalidades, os problemas causados por conflitos podem assumir proporções consideráveis e atrasar a entrada em produção de novas funcionalidades.",
+   "alegacao_sustentada": "os problemas causados por conflitos podem assumir proporções consideráveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um passo causa dor, execute-o com mais frequência e o quanto antes.",
+   "alegacao_sustentada": "execute-o com mais frequência e o quanto antes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "essas atualizações são validadas com a automação da compilação e dos testes em diferentes níveis da app.",
+   "alegacao_sustentada": "essas atualizações são validadas com a automação da compilação e dos testes em diferentes níveis da app"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-Testing Code is the name I used in Refactoring to refer to the practice of writing comprehensive automated tests in conjunction with the functional […]",
+   "alegacao_sustentada": "Código autotestável (self-testing code) é a prática de escrever testes automatizados abrangentes junto com o software",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-testing code is a key part of Continuous Integration, indeed I say that you aren't really doing continuous integration unless you have self-testing code.",
+   "alegacao_sustentada": "you aren't really doing continuous integration unless you have self-testing code"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "Para a Red Hat, CD pode significar entrega contínua e/ou implantação contínua"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "chamado de Deployment Contínuo (Continuous Deployment ou CD)",
+   "alegacao_sustentada": "para a fonte de engenharia de software, CD é Deployment Contínuo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "pode-se usar um versão mais fraca de CD, chamada de Entrega Contínua (Continuous Delivery).",
+   "alegacao_sustentada": "a entrega contínua é uma versão mais fraca dele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada ao pipeline de desenvolvimento.",
+   "alegacao_sustentada": "para ser eficaz, é importante já ter a prática de CI incorporada ao pipeline"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "extensão da entrega contínua",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Juntas, essas práticas relacionadas são muitas vezes chamadas de",
+   "alegacao_sustentada": "Pipeline, aqui, é o nome dado ao conjunto dessas práticas relacionadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso requer muito investimento inicial, já que tais testes precisam ser executados nos vários estágios do pipeline de CI/CD.",
+   "alegacao_sustentada": "o investimento inicial em testes automatizados em vários estágios"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "sistemas, incluindo sistemas desktop (como uma IDE ou um navegador Web), aplicações móveis e aplicações embutidas em hardware.",
+   "alegacao_sustentada": "sistemas desktop, aplicativos móveis e software embutido em hardware"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses sistemas demandam um processo de instalação que não é transparente para seus usuários, como é a atualização de um sistema Web.",
+   "alegacao_sustentada": "demandam uma instalação que não é transparente para o usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "pode-se usar um versão mais fraca de CD, chamada de Entrega Contínua (Continuous Delivery).",
+   "alegacao_sustentada": "pode-se usar uma versão mais fraca de CD, a entrega contínua"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A segurança de CI/CD é utilizada para proteger pipelines de códigos com a automação de verificações e testes para evitar vulnerabilidades na entrega do […]",
+   "alegacao_sustentada": "verificações e testes automatizados protegem o pipeline e evitam vulnerabilidades na entrega do software",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a app.",
+   "alegacao_sustentada": "rodam testes automáticos de unidade e integração"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma autoridade externa — um gerente de projetos ou de releases, por exemplo — que toma a decisão sobre quando os commits, de fato, serão liberados para os usuários finais.",
+   "alegacao_sustentada": "gerente de projetos ou de releases"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma automação bem […]",
+   "alegacao_sustentada": "altamente dependente de uma automação bem desenvolvida dos testes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, com Entrega Contínua, a entrega é realizada com frequência, mas o deployment depende de uma autorização manual.",
+   "alegacao_sustentada": "o deployment depende de uma autorização manual"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, CI recomenda integrar o código de forma frequente, isto é, contínua.",
+   "alegacao_sustentada": "a CI recomenda integrar com frequência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "a recomendação consiste em integrar código novo com mais frequência e o quanto antes, se possível, diariamente.",
+   "alegacao_sustentada": "de preferência diariamente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Na entrega contínua, todos os estágios (da consolidação das mudanças no código à disponibilização de versões prontas para a produção) envolvem a automação de […]",
+   "alegacao_sustentada": "a entrega contínua envolve a automação de testes e da liberação do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "não admite-se mais que os times de desenvolvimento e de operações trabalham em silos independentes e troquem informações apenas na véspera de uma implantação.",
+   "alegacao_sustentada": "a cultura DevOps não admite times de desenvolvimento e operações em silos independentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Se todos os testes passarem, os commits entram imediatamente em produção.",
+   "alegacao_sustentada": "implantação = liberação automática se todos os testes passam"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e operações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, com Entrega Contínua, a entrega é realizada com frequência, mas o deployment depende de uma autorização manual.",
+   "alegacao_sustentada": "com Entrega Contínua a liberação é frequente, mas depende de autorização manual"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-testing code is a key part of Continuous Integration, indeed I say that you aren't really doing continuous integration unless you have self-testing code.",
+   "alegacao_sustentada": "Fowler afirma que você não está realmente fazendo integração contínua sem código autotestável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Em ambos os casos, trata-se da automação de estágios subsequentes do pipeline, mas são usados separadamente de vez em quando para ilustrar o nível de automação.",
+   "alegacao_sustentada": "em ambos os casos como automação de estágios subsequentes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, existe mais um passo da cadeia de automação proposta por DevOps, chamado de Deployment Contínuo (Continuous Deployment ou CD).",
+   "alegacao_sustentada": "o livro de engenharia de software usa Deployment Contínuo como CD"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

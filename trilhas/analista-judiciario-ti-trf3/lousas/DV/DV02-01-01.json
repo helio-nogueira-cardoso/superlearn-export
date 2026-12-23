@@ -1,0 +1,306 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-01-01",
+ "titulo": "Conceitos do Git",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir Git de GitHub, explicar commit, pull, push, branch e merge na arquitetura distribuída e decidir quando branches são compatíveis com a integração contínua (CI), isto é, o processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação compartilhada com mais frequência.",
+ "escopo_coberto": "As fontes sustentam: o que é um Sistema de Controle de Versões Distribuído (DVCS), ou seja, aquele em que cada desenvolvedor trabalha em seu repositório local e o sincroniza com o central por pull e push; Git × GitHub; vantagens do DVCS; branch, merge e conflitos de merge; monorepo × multirepo; integração contínua (CI), processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação compartilhada com mais frequência; e desenvolvimento baseado no trunk (trunk based development ou TBD), em que todo desenvolvimento ocorre no branch principal, sem branches de funcionalidades. Não sustentam a explicação de init, clone e add, nem de rebase (só aparece no título de uma fonte).",
+ "sintese_para_caderno": "Git × GitHub: Git é um Sistema de Controle de Versões Distribuído (DVCS), de código aberto e de linha de comando. GitHub é um serviço de hospedagem de código que usa o Git. Razão: o Git é de código aberto e pode ser gratuitamente instalado em qualquer máquina; o GitHub é um serviço de hospedagem que usa o Git, e há serviços semelhantes, como GitLab e BitBucket. Forks e pull requests são conceitos específicos do GitHub. Pegadinha: tratar GitHub como sinônimo de Git.\n\nComandos do edital: commit, pull, push. Commit grava primeiro no repositório local. Pull atualiza o repositório local com os commits do central. Push faz o contrário: envia ao central os commits locais. Quem decide: o desenvolvedor sincroniza o repositório local com o central de tempos em tempos, por pull e push. Razão: a arquitetura é distribuída, então os commits são executados em menos tempo, porque são realizados no repositório local, e funcionam offline. Pegadinha: inverter pull e push.\n\nBranch e merge: branch é um sub-diretório interno e virtual gerenciado pelo sistema de controle de versões. O merge copia o código do branch de volta ao master quando a funcionalidade termina. Risco: branch longo gera conflitos de merge, também chamados de conflitos de integração. Exceção: a integração contínua (CI) é um processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação compartilhada com mais frequência. Os branches devem ser integrados ao master com frequência, via de regra todo dia. Segundo Martin Fowler, “na maioria das vezes, branches de funcionalidades constituem uma abordagem incompatível com CI”; a não ser que durem menos do que um dia, eles são “um animal diferente de CI”. O material conclui que CI não é incompatível com branches, mas apenas com branches de longa duração. Pegadinha: achar que qualquer branch é incompatível com CI, ou que feature branches são tranquilos com CI.\n\nMonorepo × multirepo: multirepos têm um repositório por projeto; monorepo tem um único repositório, com os projetos como diretórios. Pegadinha: multirepos são vários repositórios; monorepo é um único repositório. Razão da escolha: no monorepo uma mudança que afeta dois sistemas cabe em um commit atômico, mas ele exige ferramentas para navegar em grandes bases de código. Quem decide: a própria organização, pois “uma organização precisa decidir os repositórios que vai criar”; soluções com um único repositório vêm sendo adotadas com mais frequência por grandes empresas, como Google, Facebook e Microsoft.",
+ "explicacao_encadeada": "O ponto de partida é a arquitetura. No início dos anos 2000 surgiram os sistemas de controle de versões distribuídos (DVCS), e o Git é um deles, com desenvolvimento liderado por Linus Torvalds. Nesse modelo, cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório. Os commits são realizados primeiro no repositório instalado localmente na máquina do desenvolvedor. Consequências diretas: trabalho offline, commits mais frequentes (inclusive parciais) e mais rápidos. A sincronização com o repositório central ocorre por pull e push, e dois nodos também podem sincronizar entre si.\n\nBranches resolvem o isolamento, mas cobram o preço na integração. Um branch de funcionalidade pode levar meses para voltar à linha principal. No exemplo do material, Alice trabalhou 40 dias isolada; quando integrou seu código ao master, surgiram diversos conflitos, por exemplo porque a assinatura de uma função que ela chamava fora modificada por outros desenvolvedores. Logo, o conflito de merge decorre do tempo de isolamento, não do comando em si.\n\nA resposta a esse problema é a integração contínua (CI): um processo de automação que ajuda desenvolvedores a consolidar mudanças em uma ramificação compartilhada com mais frequência, acionando testes automatizados. Daí a regra de prova: CI não é incompatível com branches, mas apenas com branches com um tempo de vida elevado. Ao migrar para CI, é comum adotar o desenvolvimento baseado no trunk (trunk based development ou TBD), em que todo desenvolvimento ocorre no branch principal, também chamado trunk ou master.\n\nLimite das fontes: o edital lista, entre as ferramentas de controle de versão distribuído, os “comandos operacionais do Git como init, clone, add, commit, push, pull, branch” e merge. Os trechos explicam commit, push, pull, branch e merge; init, clone e add não são descritos, e rebase aparece apenas no título de uma fonte, sem texto. Estude esses comandos por outra fonte antes da prova.",
+ "exemplo_resolvido": "Situação autoral: Rafael cria um branch para uma nova funcionalidade e faz commits locais por 30 dias, sem sincronizar com o master. Nesse período, colegas alteram a assinatura de uma função que o código dele chama.\n\nRaciocínio: os commits de Rafael ficam no repositório local; só chegam ao repositório central quando ele faz o push. Ao fazer o merge de volta ao master, o código dele chama uma função cuja assinatura mudou, e surge um conflito de integração. A causa é o tempo de isolamento, o mesmo padrão do caso de Alice no material.\n\nConsequência: se a equipe adotar a integração contínua (CI), os branches precisam ser integrados ao master de forma frequente, via de regra todo dia. O branch de 30 dias de Rafael não é compatível com CI; para adotar CI, ele deveria integrar ao master todo dia, via de regra. Se não for viável, a alternativa é o desenvolvimento baseado no trunk (TBD), sem branches de funcionalidade. Assim cada conflito é pequeno e descoberto cedo.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que a integração contínua (CI) proíbe o uso de branches. Contraexemplo: o material diz que, a não ser que durem menos do que um dia, os branches de funcionalidades são “um animal diferente de CI”; um branch integrado ao master em menos de um dia é compatível. Na maioria das vezes, porém, o material os considera incompatíveis com CI. A condição que muda a decisão é o tempo de vida do branch, não a existência dele.\n\nErro: chamar de CI o simples build automático após cada commit. Contraexemplo: o texto chama isso de building contínuo, que pode ser bom, mas, sem integração frequente das mudanças na linha principal, não é CI. A condição é haver integração, e não apenas compilação automatizada.",
+ "lacunas": [
+  "init, clone e add constam do edital, mas nenhum trecho fornecido os descreve.",
+  "rebase aparece só no título de uma fonte (Pro Git: Rebase); nenhum trecho traz seu conteúdo.",
+  "Forks e pull requests são mencionados apenas como conceitos específicos do GitHub, sem definição nos trechos.",
+  "Este formato de saída não tem campos para o quadro de memorização, as questões de fixação de cinco alternativas nem o estudo de caso discursivo; eles ficam para uma etapa própria."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo local–central no Git",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Commit no repositório local\"] --> B[\"Push\"]\nB --> C[\"Repositório central\"]\nC --> D[\"Pull\"]\nD --> A",
+   "como_desenhar": "Desenhe um ciclo com quatro caixas: commit local, push, repositório central e pull. As setas seguem esta ordem, e a última volta ao commit local. Anote ao lado: push envia, pull atualiza.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "GitHub é um serviço de hospedagem de código que usa o Git"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o Linux, o Git é um sistema de código aberto, que pode ser gratuitamente instalado em qualquer máquina.",
+   "alegacao_sustentada": "o Git é de código aberto e pode ser gratuitamente instalado em qualquer máquina"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Apesar de o GitHub ser o mais popular, existem serviços semelhantes providos por outras empresas, como GitLab e BitBucket.",
+   "alegacao_sustentada": "há serviços semelhantes, como GitLab e BitBucket"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "São explicados também os conceitos de forks e pull requests, os quais são específicos do GitHub.",
+   "alegacao_sustentada": "Forks e pull requests são conceitos específicos do GitHub"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pull atualiza o repositório local com novos commits disponíveis no repositório central. Por sua vez, um push faz a operação contrária, isto é, ele envia para o repositório central os commits mais recentes realizados pelo desenvolvedor em seu repositório local.",
+   "alegacao_sustentada": "Push faz o contrário: envia ao central os commits locais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "De tempos em tempos, ele deve sincronizar esse repositório com o central, por meio de duas operações: pull e push.",
+   "alegacao_sustentada": "o desenvolvedor sincroniza o repositório local com o central de tempos em tempos, por pull e push"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Commits são executados em menos tempo, isto é, eles são operações mais rápidas e leves. O motivo é que eles são realizados no repositório local de cada máquina.",
+   "alegacao_sustentada": "os commits são executados em menos tempo, porque são realizados no repositório local"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando a implementação da nova funcionalidade terminar, o código do branch deve ser copiado de volta para o master, por meio de um comando do sistema de controle de versões chamado merge.",
+   "alegacao_sustentada": "O merge copia o código do branch de volta ao master"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse momento, uma variedade de conflitos pode ocorrer, os quais são conhecidos como conflitos de integração ou conflitos de merge.",
+   "alegacao_sustentada": "também chamados de conflitos de integração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Trata-se de um processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação (ou “tronco”) compartilhada com mais […]",
+   "alegacao_sustentada": "processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação compartilhada com mais frequência",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "sim, desde que os branches sejam integrados de forma frequente no master, via de regra, todo dia.",
+   "alegacao_sustentada": "Os branches devem ser integrados ao master com frequência, via de regra todo dia"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Na maioria das vezes, branches de funcionalidades constituem uma abordagem incompatível com CI.",
+   "alegacao_sustentada": "“na maioria das vezes, branches de funcionalidades constituem uma abordagem incompatível com CI”"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Então, a não ser que os branches de funcionalidades durem menos do que um dia, eles são um animal diferente de CI.",
+   "alegacao_sustentada": "a não ser que durem menos do que um dia, eles são “um animal diferente de CI”"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Dizendo de outra forma, CI não é incompatível com branches, mas apenas com branches com um tempo de vida elevado.",
+   "alegacao_sustentada": "CI não é incompatível com branches, mas apenas com branches de longa duração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Mudanças são sempre atômicas. Com multirepos, dois commits podem ser necessários para implementar uma única mudança, caso ela afete dois sistemas. Com monorepos, a mesma mudança pode ser realizada por meio de um único commit.",
+   "alegacao_sustentada": "no monorepo uma mudança que afeta dois sistemas cabe em um commit atômico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Um VCS gerencia repositórios. Assim, uma organização precisa decidir os repositórios que vai criar em seu VCS. Uma decisão tradicional consiste em criar um repositório para cada projeto ou sistema da organização. Porém, soluções baseadas em um único repositório estão sendo adotadas com mais frequência, principalmente por grandes empresas, como Google, Facebook e Microsoft.",
+   "alegacao_sustentada": "“uma organização precisa decidir os repositórios que vai criar”"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Multirepos: um VCS gerencia vários repositórios. Normalmente, um repositório por projeto ou sistema.\nMonorepos: VCS gerencia um único repositório. Projetos são diretórios desse repositório.",
+   "alegacao_sustentada": "multirepos têm um repositório por projeto; monorepo tem um único repositório, com os projetos como diretórios"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório.",
+   "alegacao_sustentada": "cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 11871–11967. Passagem que expande a sigla DVCS.",
+   "evidencia_literal": "No início dos anos 2000, começaram a surgir Sistemas de Controle de Versões Distribuídos (DVCS).",
+   "alegacao_sustentada": "No início dos anos 2000 surgiram os sistemas de controle de versões distribuídos (DVCS)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Então, após 40 dias, quando Alice integrou seu código no master, surgiram diversos conflitos.",
+   "alegacao_sustentada": "quando integrou seu código ao master, surgiram diversos conflitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Dizendo de outra forma, CI não é incompatível com branches, mas apenas com branches com um tempo de vida elevado.",
+   "alegacao_sustentada": "CI não é incompatível com branches, mas apenas com branches com um tempo de vida elevado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Com TBD, não existem mais branches para implementação de novas funcionalidades ou para correção de bugs. Em vez disso, todo desenvolvimento ocorre no branch principal, também conhecido como trunk ou master.",
+   "alegacao_sustentada": "todo desenvolvimento ocorre no branch principal, também chamado trunk ou master"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Trata-se de um processo de automação que ajuda desenvolvedores a consolidar mudanças no código em uma ramificação (ou “tronco”) compartilhada com mais […]",
+   "alegacao_sustentada": "um processo de automação que ajuda desenvolvedores a consolidar mudanças em uma ramificação compartilhada com mais frequência",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "etapas de teste automatizadas são acionadas para garantir a confiabilidade das mudanças consolidadas no código",
+   "alegacao_sustentada": "acionando testes automatizados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Ferramentas de controle de versão distribuído: comandos operacionais do Git como init, clone, add, commit, push, pull, branch,",
+   "alegacao_sustentada": "init, clone e add não são descritos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, no intervalo de 40 dias, a assinatura dessa função foi modificada no master por outros desenvolvedores.",
+   "alegacao_sustentada": "colegas alteram a assinatura de uma função que o código dele chama"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Por sua vez, um push faz a operação contrária, isto é, ele envia para o repositório central os commits mais recentes realizados pelo desenvolvedor em seu repositório local.",
+   "alegacao_sustentada": "só chegam ao repositório central quando ele faz o push"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "sim, desde que os branches sejam integrados de forma frequente no master, via de regra, todo dia.",
+   "alegacao_sustentada": "os branches precisam ser integrados ao master de forma frequente, via de regra todo dia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Então, a não ser que os branches de funcionalidades durem menos do que um dia, eles são um animal diferente de CI.",
+   "alegacao_sustentada": "O branch de 30 dias de Rafael não é compatível com CI"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Então, a não ser que os branches de funcionalidades durem menos do que um dia, eles são um animal diferente de CI.",
+   "alegacao_sustentada": "a não ser que durem menos do que um dia, os branches de funcionalidades são “um animal diferente de CI”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Na maioria das vezes, branches de funcionalidades constituem uma abordagem incompatível com CI.",
+   "alegacao_sustentada": "Na maioria das vezes, porém, o material os considera incompatíveis com CI"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso pode ser chamado de building contínuo e pode ser uma coisa boa. Porém, como não há integração, não podemos chamar essa prática de CI.",
+   "alegacao_sustentada": "o texto chama isso de building contínuo"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

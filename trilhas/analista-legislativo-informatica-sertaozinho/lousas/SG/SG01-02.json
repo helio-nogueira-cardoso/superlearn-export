@@ -1,0 +1,291 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SG01-02",
+ "titulo": "Firewall, IDS e IPS",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir, no vocabulário de prova, a filtragem feita por firewall, a detecção (IDS), a prevenção com bloqueio (IPS e sensor em linha) e a análise de protocolo com estado, e aplicar a distinção à rede de uma câmara municipal.",
+ "escopo_coberto": "Coberto pelos trechos: firewall de rede, de host e pessoal; filtragem por endereço, protocolo e porta; negação por padrão; proxy; NAT; firewall de aplicação Web; DMZ; definição de IDS; sensor em linha; análise de protocolo com estado; uma limitação da detecção por anomalia.\n\nCobertura parcial: inspeção de estado em firewall, definição formal de IPS, sensor fora de linha, detecção por assinatura, números de porta e comandos ficam nas lacunas.",
+ "sintese_para_caderno": "Firewall restringe tráfego. O de rede fica entre redes; o de host é um software que controla só a máquina onde roda. A regra recomendada é negar por padrão a entrada: passa apenas o que foi expressamente permitido.\n\nIDS (Intrusion Detection System, sistema de detecção de intrusão) é o software que automatiza a detecção de intrusões. IPS (Intrusion Prevention System, sistema de prevenção de intrusão) aparece no guia de malware entre as ferramentas que mitigam ameaças. IDPS (Intrusion Detection and Prevention Systems, sistemas de detecção e prevenção de intrusão) é a sigla do guia que trata dos dois em conjunto. Para bloquear o próprio tráfego, o sensor é posto em linha (inline), no caminho dos dados. Para a prova, guarde o contraste dos nomes: IDS fala em detecção; IPS, em prevenção. Atenção: os trechos não trazem definição formal de IPS nem afirmam que todo IPS opera em linha. O que eles sustentam sobre bloqueio é que o sensor de IDPS em linha permite parar ataques e que muitos IDPS podem reconfigurar firewalls ou roteadores.",
+ "explicacao_encadeada": "O edital lista firewall, IDS e IPS no conteúdo, e as atribuições do cargo incluem operar sistemas de firewall. Comece pela pergunta que o firewall responde: este tráfego pode passar? Firewalls e roteadores filtram por características como endereço IP (Internet Protocol, o protocolo da camada de rede) de origem e de destino, protocolo e porta. TCP (Transmission Control Protocol) e UDP (User Datagram Protocol) são protocolos comuns da camada de transporte; neles, o firewall pode filtrar pelo número da porta. ICMP (Internet Control Message Protocol), que o guia cita entre os protocolos da camada de rede, é filtrado por tipo e código, não por porta. A banca pode trocar esses critérios.\n\nAlguns firewalls de rede atuam como proxy (intermediário): cada conexão bem-sucedida vira duas, cliente–proxy e proxy–destino. Por estar no meio, um proxy de aplicação pode analisar o HTTP (Hypertext Transfer Protocol, protocolo de aplicação da Web) e rejeitar pedidos inválidos. Firewalls também costumam fazer NAT (Network Address Translation), o mapeamento de endereços de uma rede para endereços de outra. Não confunda: NAT traduz; filtrar é decidir se passa. Já o WAF (Web Application Firewall, firewall de aplicação Web) identifica e bloqueia ataques comuns a aplicações, como camada a mais e nunca como solução única.\n\nNo IDPS, a posição do sensor define o que ele consegue fazer. Em linha, o tráfego monitorado precisa atravessá-lo, como num firewall; o motivo principal é permitir o bloqueio de ataques. Alguns sensores em linha são híbridos de firewall e IDPS, outros são apenas IDPS. Além disso, muitos IDPS podem reconfigurar firewalls ou roteadores para barrar uma ameaça. Portanto, bloquear não transforma o equipamento em firewall.\n\nQuanto ao método, a análise de protocolo com estado (stateful protocol analysis) compara os eventos observados com perfis de atividade benigna para cada estado do protocolo. Numa sessão FTP (File Transfer Protocol, protocolo de transferência de arquivos), um comando aceitável depois da autenticação pode ser suspeito antes dela. Esses perfis são universais, feitos pelo fornecedor; na detecção por anomalia, são específicos do host ou da rede. A anomalia pode gerar falso positivo, um alerta que não corresponde a ataque, e dificultar a explicação do alerta.",
+ "exemplo_resolvido": "Situação fictícia: a Câmara de Vila Exemplo mantém o site, um servidor de acesso remoto e a rede interna. Pede-se publicar o site, proteger a rede e interromper ataques.\nPasso 1, filtrar: no firewall de borda, negue a entrada por padrão e permita expressamente só o protocolo e a porta de cada serviço que precisa receber conexões de fora (o do site e o do acesso remoto). Consequência: um serviço esquecido e ligado em um servidor não fica exposto pela entrada só por estar ativo. Restrinja também a saída no que for viável, sobretudo serviços proibidos usados por malware (código malicioso).\n\nPasso 2, separar: se o firewall tiver DMZ (Demilitarized Zone, zona desmilitarizada, separada logicamente da rede interna), ela é o local provavelmente melhor para o servidor de acesso remoto. Limite a comunicação dele com a rede interna, para reduzir o impacto caso seja comprometido.\n\nPasso 3, detectar ou interromper: se a exigência fosse só automatizar a detecção, a função descrita é a de IDS. Como se quer interromper ataques, coloque um sensor em linha numa divisão entre redes. Para o site, um WAF acrescenta outra camada, sem dispensar as anteriores.",
+ "erro_comum_e_contraexemplo": "Erro comum: “stateful” é sempre firewall. Contraexemplo: a análise de protocolo com estado é um método de detecção do IDPS, que acompanha se a sessão FTP já foi autenticada. Se a questão fala em comparar eventos com perfis por estado do protocolo, marque esse método. Os trechos não permitem descrever a inspeção de estado do firewall.\n\nOutra armadilha: “a saída deve ser sempre liberada”. A Cartilha, para firewall pessoal, indica em geral liberar a saída e bloquear a entrada. Para organizações, o guia de malware manda restringir também a saída no que for viável. A decisão muda conforme o contexto: computador pessoal ou rede institucional.\n\nQUADRO DE MEMORIZAÇÃO\n• Firewall de rede: entre redes. De host: só aquela máquina.\n• Negar por padrão: entra só o expressamente permitido.\n• IDS: automatiza a detecção.\n• Sensor em linha: tráfego atravessa; permite bloquear.\n• NAT: traduz endereços. Proxy: duas conexões. WAF: camada extra da aplicação Web.\n• Estado do protocolo: perfis universais. Anomalia: perfis do host ou da rede.\n\nQuestão 1 (fixação). A informática da Câmara quer que o próprio sensor de IDPS possa parar ataques bloqueando o tráfego. A implantação indicada é\n(A) um software de detecção, sem exigência sobre o caminho do tráfego.\n(B) a tradução de endereços no roteador.\n(C) o sensor em linha, atravessado pelo tráfego monitorado.\n(D) o registro das conexões no firewall pessoal de uma estação.\n(E) a troca dos perfis do fornecedor por perfis da rede.\n\nQuestão 2 (fixação). Em um conjunto de regras com negação por padrão, o tráfego de entrada sem permissão expressa é\n(A) aceito e registrado.\n(B) negado.\n(C) traduzido por NAT e aceito.\n(D) aceito se usar TCP.\n(E) aceito até gerar alerta.\n\nQuestão 3 (fixação). Comparar eventos observados com perfis de atividade benigna para cada estado do protocolo caracteriza\n(A) a tradução de endereços.\n(B) a filtragem por endereço de origem.\n(C) a negação por padrão.\n(D) a criação de uma DMZ.\n(E) a análise de protocolo com estado.\n\nGABARITO (confira depois de responder)\n1-C: acertando, você ligou bloqueio à posição em linha. A, B, D e E não colocam o sensor no caminho do tráfego.\n2-B: acertando, você aplicou a negação por padrão; protocolo ou alerta não substituem a permissão expressa.\n3-E: acertando, você reconheceu o método pelo “estado”; A a D tratam de endereços, regras ou segmentação.\nPróximo passo: reescreva o quadro de memória e, para cada erro, anote a palavra do enunciado que decidia a resposta.",
+ "lacunas": [
+  "Inspeção de estado em firewall (tabela de conexões, firewall stateless × stateful): os trechos só tratam de estado na análise de protocolo do IDPS.",
+  "Definição formal de IPS e comparação explícita IDS × IPS: há a sigla IPS, o guia conjunto de IDPS e o sensor em linha.",
+  "Modo de sensor fora de linha (passivo): o trecho anuncia dois modos, mas só descreve o em linha.",
+  "Definição e comparação completa da detecção por assinatura; a detecção por anomalia aparece só parcialmente.",
+  "Tipos de IDPS (baseado em rede, host, sem fio, análise de comportamento) não são explicados.",
+  "Números de porta, comandos e telas de configuração de firewall (Windows Server ou Linux) não constam nos trechos.",
+  "Expansão da sigla CERT.br, do órgão ligado à Cartilha, não consta; por isso ela não é usada no texto. Os guias citados são do National Institute of Standards and Technology (NIST), instituto norte-americano de padrões e tecnologia."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Qual função a questão está pedindo?",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"O que o enunciado pede?\"] --> B[\"Restringir tráfego\"]\n  A --> C[\"Detectar intrusão\"]\n  A --> D[\"Bloquear no sensor\"]\n  A --> E[\"Seguir estado do protocolo\"]\n  B --> F[\"Firewall\"]\n  C --> G[\"IDS\"]\n  D --> H[\"Sensor IDPS em linha\"]\n  E --> I[\"Análise com estado\"]",
+   "como_desenhar": "Escreva a pergunta no topo e puxe quatro setas, uma para cada verbo do enunciado. Abaixo de cada verbo, anote o nome da função ou do método.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SG01",
+  "filhos": [
+   "SG01-02-01",
+   "SG01-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R53:nist-800-83r1",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A network firewall is a device deployed between networks to restrict which types of traffic can pass from\none network to another. A host-based firewall is a piece of software running on a single host",
+   "alegacao_sustentada": "O de rede fica entre redes; o de host é um software que controla só a máquina onde roda."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 9 na extração do PDF; caracteres 3539–3640. Passagem que expande a sigla IDS.",
+   "evidencia_literal": "An intrusion detection system (IDS) is software that automates the intrusion detection process.",
+   "alegacao_sustentada": "é o software que automatiza a detecção de intrusões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R53:nist-800-83r1",
+   "localizador": "Posição 21 na extração do PDF; caracteres 1453–1669. Passagem que expande a sigla IPS.",
+   "evidencia_literal": "This section describes several types of security tools that can mitigate malware threats: antivirus software,\nintrusion prevention systems (IPS), firewalls",
+   "alegacao_sustentada": "aparece no guia de malware entre as ferramentas que mitigam ameaças"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary motivation for deploying IDPS\n  sensors inline is to enable them to stop attacks by blocking network traffic.",
+   "alegacao_sustentada": "Para bloquear o próprio tráfego, o sensor é posto em linha (inline), no caminho dos dados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 2100–3780. Numeração impressa não presumida.",
+   "evidencia_literal": "many IDPSs can reconfigure firewalls or routers to block\n  particular threats.",
+   "alegacao_sustentada": "muitos IDPS podem reconfigurar firewalls ou roteadores."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Firewalls (network-based and host-based) and routers filter network traffic based on TCP/IP\ncharacteristics such as the source and destination IP addresses, […]",
+   "alegacao_sustentada": "Firewalls e roteadores filtram por características como endereço IP",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 35 na extração do PDF; caracteres 2103–2226. Passagem que expande a sigla TCP.",
+   "evidencia_literal": "Transmission Control Protocol (TCP) and User\n          Datagram Protocol (UDP) are commonly used transport layer protocols.",
+   "alegacao_sustentada": "são protocolos comuns da camada de transporte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "basic protocol information (e.g., TCP or UDP port numbers, ICMP type and code).",
+   "alegacao_sustentada": "neles, o firewall pode filtrar pelo número da porta."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 17 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "implanta ou acompanha implantação por terceiros e opera sistemas de Firewall, Gerenciadores de e-mail",
+   "alegacao_sustentada": "as atribuições do cargo incluem operar sistemas de firewall"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "certificação digital, criptografia, firewall, IDS, IPS, malwares, entre outros.",
+   "alegacao_sustentada": "O edital lista firewall, IDS e IPS no conteúdo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "When a proxy is used, each successful\nconnection attempt actually results in the creation of two separate connections",
+   "alegacao_sustentada": "cada conexão bem-sucedida vira duas, cliente–proxy e proxy–destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 2100–3780. Numeração impressa não presumida.",
+   "evidencia_literal": "network address translation (NAT), which is the\n  process of mapping addresses on one network to addresses on another network.",
+   "alegacao_sustentada": "o mapeamento de endereços de uma rede para endereços de outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R56:certbr-ddos",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "ele deve ser usado como uma camada a mais e não como solução única de segurança",
+   "alegacao_sustentada": "como camada a mais e nunca como solução única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "In fact, some inline sensors are hybrid\n  firewall/IDPS devices, while others are simply IDPSs.",
+   "alegacao_sustentada": "Alguns sensores em linha são híbridos de firewall e IDPS, outros são apenas IDPS."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 2100–3780. Numeração impressa não presumida.",
+   "evidencia_literal": "many IDPSs can reconfigure firewalls or routers to block\n  particular threats.",
+   "alegacao_sustentada": "muitos IDPS podem reconfigurar firewalls ou roteadores para barrar uma ameaça"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4653. Numeração impressa não presumida.",
+   "evidencia_literal": "Stateful protocol analysis is the process of comparing predetermined profiles of generally accepted\ndefinitions of benign protocol activity for each protocol […]",
+   "alegacao_sustentada": "compara os eventos observados com perfis de atividade benigna para cada estado do protocolo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4653. Numeração impressa não presumida.",
+   "evidencia_literal": "it is often difficult for analysts to determine why a particular alert was\ngenerated and to validate that an alert is accurate and not a false positive",
+   "alegacao_sustentada": "A anomalia pode gerar falso positivo, um alerta que não corresponde a ataque, e dificultar a explicação do alerta."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R53:nist-800-83r1",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Organizations should configure their firewalls with deny by default\nrulesets, meaning that the firewalls deny all incoming traffic that is not expressly permitted.",
+   "alegacao_sustentada": "negue a entrada por padrão e permita expressamente só o protocolo e a porta de cada serviço que precisa receber conexões de fora"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F84:nist_sp800_46r2",
+   "localizador": "Posição 25 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "associated with it, then that DMZ is likely the best location for the remote access server, otherwise the",
+   "alegacao_sustentada": "ela é o local provavelmente melhor para o servidor de acesso remoto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "Inline sensors are\n  typically placed where network firewalls and other network security devices would be placed",
+   "alegacao_sustentada": "coloque um sensor em linha numa divisão entre redes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4653. Numeração impressa não presumida.",
+   "evidencia_literal": "The “stateful” in stateful protocol analysis means that the IDPS is capable\nof understanding and tracking the state of network, transport, and application […]",
+   "alegacao_sustentada": "a análise de protocolo com estado é um método de detecção do IDPS",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 73 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "liberar todo tráfego de saı́da do seu computador (ou seja, permitir que seu computador acesse\n     outros computadores e serviços) e;\n   • bloquear todo tráfego de entrada ao seu computador",
+   "alegacao_sustentada": "indica em geral liberar a saída e bloquear a entrada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R53:nist-800-83r1",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Organizations should also restrict outgoing traffic to the degree feasible",
+   "alegacao_sustentada": "o guia de malware manda restringir também a saída no que for viável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "An inline sensor is deployed so that the network traffic it is monitoring must pass through it,\n  much like the traffic flow associated with a firewall. In […]",
+   "alegacao_sustentada": "Sensor em linha: tráfego atravessa; permite bloquear.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary motivation for deploying IDPS\n  sensors inline is to enable them to stop attacks by blocking network traffic.",
+   "alegacao_sustentada": "quer que o próprio sensor de IDPS possa parar ataques bloqueando o tráfego"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R53:nist-800-83r1",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "meaning that the firewalls deny all incoming traffic that is not expressly permitted.",
+   "alegacao_sustentada": "Em um conjunto de regras com negação por padrão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4653. Numeração impressa não presumida.",
+   "evidencia_literal": "Stateful protocol analysis is the process of comparing predetermined profiles of generally accepted\ndefinitions of benign protocol activity for each protocol […]",
+   "alegacao_sustentada": "Comparar eventos observados com perfis de atividade benigna para cada estado do protocolo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R48:nist-ids-ips",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2089. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary motivation for deploying IDPS\n  sensors inline is to enable them to stop attacks by blocking network traffic.",
+   "alegacao_sustentada": "acertando, você ligou bloqueio à posição em linha"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

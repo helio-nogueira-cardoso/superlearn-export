@@ -1,0 +1,156 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-04",
+ "titulo": "Desambiguação em produto",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir, num produto cartesiano, duas colunas de mesmo nome vindas de relações diferentes, e decidir quando o produto basta e quando é preciso um predicado de seleção para relacionar as tuplas.",
+ "escopo_coberto": "Os trechos sustentam: o produto cartesiano forma um par para cada combinação de tuplas; atributos homônimos (instructor.ID e teaches.ID) são distinguidos pelo nome da relação de origem; a seleção pode comparar dois atributos; a junção por condição é definida como σθ(r × s); a notação ρx(E) nomeia um resultado. Os exemplos usam esquemas e instâncias hipotéticos, declarados como tais. Ficam fora do escopo: junção natural, outer joins, comportamento de NULL, SQL e planos físicos.",
+ "sintese_para_caderno": "No produto cartesiano, duas colunas homônimas são distinguidas pelo prefixo da relação de origem, como em instructor.ID e teaches.ID. O prefixo só dá identidade ao atributo; não filtra nada.\n\nO produto apenas combina pares. O vínculo entre as duas colunas vem de um predicado de seleção escrito com os nomes qualificados, e a junção por condição empacota essa seleção sobre o produto.",
+ "explicacao_encadeada": "O produto cartesiano constrói uma tupla do resultado para cada par possível de tuplas, uma de cada relação. Com duas tuplas numa relação e três na outra, o resultado tem seis. O esquema resultante reúne os atributos das duas relações, inclusive os que têm o mesmo nome em ambas.\n\nQuando instructor e teaches possuem um atributo ID, o resultado teria duas colunas com o mesmo nome. Segundo os slides, a distinção é feita anexando ao atributo o nome da relação de origem, o que dá instructor.ID e teaches.ID. Assim, cada ocorrência passa a ter identidade própria no predicado.\n\nO prefixo só nomeia; ele não estabelece correspondência. Para relacionar um instrutor às suas turmas é preciso um predicado, e a seleção admite comparar dois atributos. Os slides aplicam σ instructor.id = teaches.id ao produto e definem a junção por condição como σθ(r × s). A junção, portanto, apenas empacota seleção e produto.\n\nHá consequências e limites. Se {ID} é chave de instructor por hipótese, essa superchave vale para a relação de origem, mas, quando um mesmo instrutor tem várias correspondências, instructor.ID se repete no resultado e não se pode presumir que seja chave dele. A forma ρx(E) apenas dá nome ao resultado de E. A forma com lista de atributos aparece nos slides, mas eles não detalham seu uso para este caso, o que fica como lacuna.",
+ "exemplo_resolvido": "Hipóteses do exemplo: relações são conjuntos, todos os valores são não nulos, {ID} é chave de instructor e o par (ID, course_id) é único em teaches. Assume-se que teaches.ID usa o identificador de instructor.ID para indicar quem ministra a disciplina; essa interpretação de negócio é premissa do exemplo, não consequência de os nomes coincidirem. Esquemas hipotéticos: instructor(ID, name) e teaches(ID, course_id). Instância legal: instructor = {(10, Ana), (20, Bruno)}; teaches = {(10, BD1), (10, BD2), (20, AL1)}.\n\nPasso 1: instructor × teaches forma 2 × 3 = 6 pares, com esquema (instructor.ID, name, teaches.ID, course_id): (10, Ana, 10, BD1), (10, Ana, 10, BD2), (10, Ana, 20, AL1), (20, Bruno, 10, BD1), (20, Bruno, 10, BD2), (20, Bruno, 20, AL1). Sem os prefixos, ID designaria duas colunas diferentes.\n\nPasso 2: σ instructor.ID = teaches.ID mantém as tuplas completas em que os dois valores coincidem: (10, Ana, 10, BD1), (10, Ana, 10, BD2) e (20, Bruno, 20, AL1). Consequência: o resultado tem três tuplas e a ordem não importa. Além disso, instructor.ID = 10 aparece duas vezes, logo {instructor.ID} não é chave desse resultado, embora seja chave de instructor por hipótese.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que qualificar os nomes já relaciona cada instrutor às suas turmas. Contraexemplo: com as mesmas instâncias, σ teaches.ID = teaches.ID compara a coluna com ela mesma e, com valores não nulos, mantém as seis tuplas do produto, inclusive (10, Ana, 20, AL1), que não corresponde ao vínculo de ensino que desejamos selecionar sob as hipóteses do exemplo. A identidade do atributo no predicado importa: instructor.ID = teaches.ID filtra, teaches.ID = teaches.ID não.\n\nA condição que muda a decisão é o objetivo da consulta. Se só interessam pares com ID coincidente, o produto exige o predicado. O produto sem filtro é legítimo quando se desejam todas as combinações, por exemplo cada instrutor com cada sala candidata, e nesse caso o prefixo só é necessário se houver nomes repetidos.",
+ "lacunas": [
+  "As tabelas de instructor e teaches aparecem como imagens, fora do texto extraído; por isso os esquemas e as instâncias do exemplo são hipotéticos.",
+  "Junção natural não está definida nos trechos fornecidos; a explicação se limita à junção por condição.",
+  "Os slides apresentam ρx(A1,...,An)(E), mas não detalham seu uso para desambiguar atributos, nem o uso de aliases para duas ocorrências da mesma relação.",
+  "Comportamento de NULL, outer joins, SQL e planos físicos ficam fora do escopo desta lousa."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "duas colunas homônimas são distinguidas pelo prefixo da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "O produto apenas combina pares."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto cartesiano constrói uma tupla do resultado para cada par possível de tuplas, uma de cada relação.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "a distinção é feita anexando ao atributo o nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "a distinção é feita anexando ao atributo o nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "O prefixo só nomeia; ele não estabelece correspondência."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 18 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.20.",
+   "evidencia_literal": "The table corresponding to:\n                       s instructor.id = teaches.id (instructor x teaches))",
+   "alegacao_sustentada": "Os slides aplicam σ instructor.id = teaches.id ao produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Se {ID} é chave de instructor por hipótese, essa superchave vale para a relação de origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "A forma ρx(E) apenas dá nome ao resultado de E."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Assume-se que teaches.ID usa o identificador de instructor.ID para indicar quem ministra a disciplina; essa interpretação de negócio é premissa do exemplo, não consequência de os nomes coincidirem. Esquemas hipotéticos: instructor(ID, name) e teaches(ID, course_id)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "Sem os prefixos, ID designaria duas colunas diferentes.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "mantém as tuplas completas em que os dois valores coincidem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "o resultado tem três tuplas e a ordem não importa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "A identidade do atributo no predicado importa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "The Cartesian-product operation (denoted by X) allows us to combine\n                 information from any two relations.",
+   "alegacao_sustentada": "O produto sem filtro é legítimo quando se desejam todas as combinações"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

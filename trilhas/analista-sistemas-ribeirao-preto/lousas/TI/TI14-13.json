@@ -1,0 +1,247 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-13",
+ "titulo": "Composição de expressões algébricas",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Traduzir uma pergunta curta em uma sequência de operadores da álgebra relacional. A sequência usa seleção, projeção, produto e junção por condição, operações de conjunto, atribuição e renomeação. O esquema é conferido a cada etapa, e o resultado é testado com uma instância pequena e hipotética.",
+ "escopo_coberto": "Os trechos sustentam os seguintes recortes: pergunta e atributos de saída, relações necessárias, condições de ligação, filtros locais, resultados intermediários nomeados, consulta de existência, consulta de ausência por diferença, conferência de esquema e validação com contraexemplo. A base vem do capítulo 2 (operadores, composição, atribuição, renomeação, chaves) e das regras de equivalência do capítulo 16. A consulta universal (TI14-13-08) fica fora desta lousa, porque os trechos recebidos não trazem um operador ou padrão para 'para todos'. A semijunção e a antissemijunção aparecem só como reescrita de subconsultas SQL. A explicação usa junção por condição, e não junção natural.",
+ "sintese_para_caderno": "Roteiro de composição: (1) ler a pergunta e fixar os atributos de saída; (2) listar as relações que contêm esses atributos e os usados em filtros e ligações; (3) escrever as condições de ligação; (4) aplicar filtros locais; (5) nomear resultados intermediários; (6) projetar no fim. Como o resultado de cada operação é uma relação, cada etapa pode servir de argumento para a seguinte.\n\nExistência: filtrar, ligar por condição e projetar. Ausência: diferença entre conjuntos de identificadores compatíveis, sempre candidatos menos os que satisfazem a condição; a diferença não é comutativa, então a ordem dos operandos decide a resposta.\n\nConferência: anote atributos e aridade após cada operador; diferença e união exigem mesma aridade e domínios compatíveis. Valide com uma instância pequena e legal: ela pode refutar uma expressão, mas não prova sua correção geral, pois equivalência se define sobre toda instância legal.",
+ "explicacao_encadeada": "Compor uma expressão começa pelo fim. A pergunta define quais atributos aparecem na resposta, e esses atributos determinam a projeção final. Em seguida, identificam-se as relações necessárias: não só as que contêm os atributos de saída, mas também as que contêm atributos usados em filtros ou na ligação. Essa ordem importa porque a projeção apaga as colunas não listadas. Se ela vier cedo demais, some um atributo de que uma condição posterior precisaria.\n\nQuando a informação está em duas relações, o produto cartesiano forma todos os pares de tuplas, sem distinguir quais pares têm vínculo no negócio. O vínculo vem da condição: a junção por condição equivale a uma seleção aplicada sobre o produto. Se o mesmo nome de atributo aparece nos dois lados, há duas saídas. Uma é qualificá-lo pelo nome da relação, como em instructor.ID e teaches.ID. A outra é renomear os atributos que precisam ser distinguidos; duas ocorrências da mesma relação também precisam de nomes de referência diferentes. Apenas dar um nome ao resultado inteiro não resolve atributos ainda homônimos dentro dele. Qualificar e renomear tornam a referência inequívoca, sem mudar os valores.\n\nFiltros locais são predicados sobre atributos de uma única relação, como o departamento de um professor. Eles podem ser aplicados antes da junção sem mudar o resultado, desde que todos os atributos do predicado pertençam à relação filtrada. Um predicado que compara atributos dos dois lados é condição de ligação e não pode descer para um só operando. Guardar cada etapa em uma variável temporária, pela atribuição, torna a consulta um programa sequencial e facilita conferir o esquema de cada passo.\n\nNa existência, uma tupla entra no resultado se há ao menos um par que satisfaz a condição. Em álgebra de conjuntos, a projeção final elimina as repetições geradas por múltiplos pares. Em multiconjuntos isso não ocorre automaticamente: as fontes registram que a reescrita por junção gera contagens de duplicatas diferentes, e que a semijunção corrige essa contagem. Na ausência, a ferramenta do capítulo 2 é a diferença entre conjuntos compatíveis. O capítulo 16 mostra ainda a antissemijunção como reescrita de NOT EXISTS. Isso não autoriza generalizar a regra para NOT IN nem para valores nulos.",
+ "exemplo_resolvido": "Hipóteses: as relações são conjuntos e não há valores nulos. Os esquemas são simplificados e hipotéticos: instructor(ID, name, dept_name, salary) e teaches(ID, course_id, year). Assume-se, como restrição do esquema e não por inspeção da amostra, que {ID} é chave de instructor. A instância hipotética é a seguinte. instructor = {(1, Ana, Physics, 95000), (2, Bruno, Physics, 80000), (3, Carla, Music, 70000), (4, Ana, Physics, 85000)}. teaches = {(1, PHY-101, 2017), (1, PHY-102, 2017), (3, MU-199, 2017), (2, PHY-101, 2018)}. Perguntas: (a) quais professores de Física lecionaram em 2017; (b) quais professores de Física não lecionaram em 2017.\n\nPasso 1, filtros locais nomeados. F ← σ dept_name='Physics'(instructor), com esquema (ID, name, dept_name, salary) e as tuplas dos IDs 1, 2 e 4. T ← σ year=2017(teaches), com esquema (ID, course_id, year) e as tuplas (1, PHY-101, 2017), (1, PHY-102, 2017) e (3, MU-199, 2017).\n\nPasso 2, ligação. J ← F ⋈ F.ID=T.ID T, com sete atributos: F.ID, name, dept_name, salary, T.ID, course_id, year. Só o ID 1 encontra par, e encontra duas vezes, gerando (1, Ana, Physics, 95000, 1, PHY-101, 2017) e (1, Ana, Physics, 95000, 1, PHY-102, 2017).\n\nPasso 3, projeção. Π F.ID, name(J) = {(1, Ana)}. As duas ocorrências de Ana se fundem porque a resposta é um conjunto.\n\nPara (b), compara-se por identificador. A ← Π ID(F) = {1, 2, 4}. B ← Π ID(T) = {1, 3}. Ambos têm aridade 1 e domínio de ID, logo a diferença é válida. A − B = {2, 4}. Para recuperar os nomes, calcula-se Π F.ID, name(F ⋈ F.ID=R.ID ρ R(ID)(A − B)) = {(2, Bruno), (4, Ana)}. Manter ID na saída evita confundir esta Ana com o professor 1.\n\nConferência da ordem: B − A = {3}, que responde outra pergunta (quem lecionou em 2017 sem ser de Física). Consequência: os professores 2 e 4 compõem a resposta, e a ordem dos operandos definiu o significado.\n\nConferência do filtro: aplicar a seleção de departamento depois da junção produziria o mesmo J, porque o predicado usa só atributos de instructor. Esta instância apenas ilustra a regra; a regra vale por suas condições, não por esta amostra.",
+ "erro_comum_e_contraexemplo": "Erro comum: responder à ausência subtraindo nomes em vez de identificadores, com Π name(F) − Π name(J). Na instância hipotética do exemplo, Π name(F) = {Ana, Bruno} e Π name(J) = {Ana}, então a diferença dá {Bruno}. O professor 4, que se chama Ana e não lecionou em 2017, desaparece da resposta. Isso acontece porque a projeção sobre name fundiu as tuplas dos professores 1 e 4 antes da diferença.\n\nCondição que muda a decisão: uma condição suficiente para preservar a identificação ao usar nomes seria {name} ser superchave de instructor, isto é, se o esquema garantisse nomes únicos em toda instância legal. Não basta a amostra não ter homônimos, porque ausência de repetição observada não prova unicidade. Mantendo na projeção um atributo que identifica a tupla, como ID sob a hipótese de chave, o colapso deixa de ser possível. Omitir a chave, por sua vez, permite o colapso, mas não o obriga.\n\nErro vizinho: subtrair operandos de esquemas diferentes, como Π ID(F) − T, que tem aridade 1 contra 3. Nesse caso a expressão nem está definida. A conferência de esquema por etapa detecta o problema antes de qualquer cálculo.",
+ "lacunas": [
+  "Consulta universal (TI14-13-08): os trechos fornecidos a esta lousa não apresentam divisão nem outro padrão algébrico para 'para todos'; o recorte não foi explicado.",
+  "Junção natural: nos trechos recebidos aparece apenas nas regras de equivalência do capítulo 16, sem definição; a lousa se limita à junção por condição.",
+  "Valores nulos: os trechos dizem só que null complica a definição de muitas operações; o efeito de nulos em seleção, diferença, NOT IN ou antissemijunção fica fora do escopo.",
+  "Semijunção e antissemijunção: aparecem como reescrita de subconsultas SQL em multiconjuntos; a antissemijunção não tem definição formal nos trechos, e não se generaliza para subconsultas escalares ou com agregação.",
+  "Os esquemas completos de teaches e section não constam do texto extraído; os esquemas do exemplo são simplificações hipotéticas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-13-01",
+   "TI14-13-02",
+   "TI14-13-03",
+   "TI14-13-04",
+   "TI14-13-05",
+   "TI14-13-06",
+   "TI14-13-07",
+   "TI14-13-08",
+   "TI14-13-09",
+   "TI14-13-10"
+  ],
+  "pre_requisitos": [
+   "TI14-06",
+   "TI14-07",
+   "TI14-11"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado de cada operação é uma relação, cada etapa pode servir de argumento para a seguinte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "a diferença não é comutativa, então a ordem dos operandos decide a resposta",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "diferença e união exigem mesma aridade e domínios compatíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "equivalência se define sobre toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "a projeção apaga as colunas não listadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "o produto cartesiano forma todos os pares de tuplas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a junção por condição equivale a uma seleção aplicada sobre o produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "Qualificar e renomear tornam a referência inequívoca, sem mudar os valores."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "(a) When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "desde que todos os atributos do predicado pertençam à relação filtrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "With the assignment operation, a query can be written as a sequential\n                 program consisting of a series of assignments followed by an expression\n […]",
+   "alegacao_sustentada": "torna a consulta um programa sequencial",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "elimina as repetições geradas por múltiplos pares"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "a reescrita por junção gera contagens de duplicatas diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 56 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.58.",
+   "evidencia_literal": "The query\n            select name\n            from instructor\n            where not exists (select *\n                            from teaches\n                  […]",
+   "alegacao_sustentada": "a antissemijunção como reescrita de NOT EXISTS",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Assume-se, como restrição do esquema e não por inspeção da amostra, que {ID} é chave de instructor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Passo 1, filtros locais nomeados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "Só o ID 1 encontra par, e encontra duas vezes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "As duas ocorrências de Ana se fundem porque a resposta é um conjunto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "r and s must have the same arity",
+   "alegacao_sustentada": "Ambos têm aridade 1 e domínio de ID, logo a diferença é válida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "que responde outra pergunta (quem lecionou em 2017 sem ser de Física)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "(a) When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "porque o predicado usa só atributos de instructor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Esta instância apenas ilustra a regra",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a projeção sobre name fundiu as tuplas dos professores 1 e 4 antes da diferença"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{name} ser superchave de instructor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "r and s must have the same arity",
+   "alegacao_sustentada": "Nesse caso a expressão nem está definida"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

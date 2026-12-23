@@ -1,0 +1,307 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-09",
+ "titulo": "Chave estrangeira e integridade referencial",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Relacionar os valores da relação referenciante aos da relação referenciada, conferir essa condição em instância hipotética com operadores da álgebra e separar o que a restrição de chave estrangeira afirma do que ela não afirma.",
+ "escopo_coberto": "Sustentado pelos trechos: a restrição de chave estrangeira (valor de uma relação deve aparecer em outra), relação referenciante e referenciada, o exemplo dept_name em instructor, superchave, chave candidata e chave primária, apresentação introdutória do nulo, sem especificar nulabilidade em SQL, instância como instantâneo e os operadores seleção, projeção, diferença, produto cartesiano e junção por condição. Instâncias, números e o procedimento por projeção e diferença são construção autoral.\n\nNão definido nos trechos usados: referência composta, reação a inserção, exclusão e alteração (só a condição sobre o estado), auto-referência, chave estrangeira com nulo em SQL, junção natural e significado de negócio. Esses pontos entram apenas como consequência lógica da formulação da restrição ou em lacunas.",
+ "sintese_para_caderno": "Chave estrangeira, nos slides: valor em uma relação deve aparecer em outra. Carrega o valor a relação referenciante; precisa contê-lo a referenciada. Exemplo: dept_name em instructor referencia department.\n\nConferência (procedimento autoral): projeção do atributo referenciante menos projeção do atributo referenciado. Vazio significa nenhum valor sem correspondente, supondo valores não nulos e domínios compatíveis. Inverter os operandos muda a pergunta.\n\nLimites: a restrição não torna a coluna referenciante única nem obriga toda tupla referenciada a ser referenciada. Chave candidata é superchave minimal; a chave primária é uma das candidatas escolhida. Composta, reações, auto-referência e nulo em SQL ficam sem sustentação aqui.",
+ "explicacao_encadeada": "Os slides formulam a restrição como condição sobre valores: o valor de um atributo em uma relação precisa aparecer em outra. Daí a relação referenciante, que carrega o valor, e a referenciada, onde ele deve ser achado. A leitura é assimétrica: cada tupla de instructor gera uma exigência sobre department, e nada gera exigência no sentido oposto.\n\nA relação referenciada importa pela identificação. Superchave é um conjunto de atributos cujos valores bastam para identificar uma tupla única; chave candidata é superchave minimal por inclusão, não necessariamente a de menor cardinalidade. Os trechos não dizem que o atributo referenciado deva ser chave; por isso, nos exemplos, dept_name identificar departamentos é hipótese declarada, que uma amostra não prova. Sem ela, um valor referenciante pode corresponder a várias tuplas.\n\nSendo condição sobre o estado, inserção, exclusão e alteração interessam pelo estado que produzem, e um estado é um instantâneo dos dados em dado momento. Inserir em instructor um dept_name ausente de department produz estado que viola a condição; excluir a última tupla de department com certo valor, ou alterá-lo sem alterar instructor, deixa valores sem correspondente. Rejeitar, propagar ou anular não consta nos trechos.\n\nA conferência usa operadores dos slides. A projeção elimina tuplas repetidas porque relações são conjuntos, então π[dept_name](instructor) lista cada valor referenciante uma vez; a diferença exige aridade e domínios compatíveis. Se π[dept_name](instructor) − π[dept_name](department) é vazio, a condição vale na instância, sem nulos: os slides dizem que o nulo complica a definição de muitas operações, e vínculo opcional em SQL não consta nos trechos. Inverter os operandos pergunta outra coisa. O procedimento é construção autoral.\n\nChave estrangeira não é junção. O produto cartesiano forma pares de tuplas de duas relações, sem inferir vínculos de negócio; a junção por condição é seleção sobre esse produto, e é a condição da consulta, como instructor.dept_name = department.dept_name, que escolhe os pares. A restrição garante só que, sem nulos, cada tupla de instructor tem ao menos um parceiro; trata de presença do valor, não de ele ser o departamento correto.",
+ "exemplo_resolvido": "Hipóteses autorais, não vindas do PDF: relações são conjuntos, a ordem das tuplas é irrelevante, nenhum valor é nulo; dept_name é chave de department(dept_name, building) e ID de instructor(ID, name, dept_name, salary), como restrições de instâncias legais, não deduzidas da amostra; instructor.dept_name referencia department.dept_name. department = {(Physics, Watson), (Music, Packard), (Biology, Painter)}; instructor = {(10, Ana, Physics, 95000), (20, Bruno, Physics, 80000), (30, Carla, Music, 70000)}.\n\nConferência: π[dept_name](instructor) tem três tuplas de origem e, como Physics se repete, devolve {Physics, Music}. π[dept_name](department) devolve {Physics, Music, Biology}. A diferença π[dept_name](instructor) − π[dept_name](department) é vazia: todo valor referenciante aparece. Invertida, dá {Biology}, departamento sem instrutor, o que não é violação.\n\nNovo estado: inclui-se (40, Davi, Chemistry, 60000) em instructor. Então π[dept_name](instructor) = {Physics, Music, Chemistry} e a diferença é {Chemistry}: Chemistry não aparece em department, logo o estado viola a condição. Corrigir exige uma decisão de negócio externa aos trechos: por exemplo, conferir se falta um departamento real, corrigir um valor informado incorretamente ou rejeitar a alteração de Davi. A condição formal não decide qual dessas situações ocorreu.\n\nConsequência na junção: no estado original, instructor × department tem 3 × 3 = 9 pares; a seleção instructor.dept_name = department.dept_name mantém 3, com esquema (ID, name, instructor.dept_name, salary, department.dept_name, building): (10, Ana, Physics, 95000, Physics, Watson), (20, Bruno, Physics, 80000, Physics, Watson), (30, Carla, Music, 70000, Music, Packard). A restrição garante ao menos um parceiro por instrutor; a chave assumida, no máximo um. Com Davi, o produto tem 4 × 3 = 12 pares e a seleção ainda mantém 3: Davi não gera par, e a álgebra não sinaliza erro.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar chave estrangeira como vínculo de mão dupla e concluir que, como instructor.dept_name referencia department, dept_name é único em instructor e todo departamento tem instrutor. A formulação dos slides exige apenas que o valor apareça na outra relação.\n\nContraexemplo, na instância do exemplo, que satisfaz a restrição: Physics ocorre em (10, Ana, Physics, 95000) e (20, Bruno, Physics, 80000). Sendo a instância legal sob as hipóteses, {dept_name} não identifica tupla única e não é superchave de instructor, ao contrário de {ID}. Biology está em department sem aparecer em instructor, e o estado segue válido.\n\nA condição que muda a decisão é a direção da verificação: com (40, Davi, Chemistry, 60000) e sem Chemistry em department, π[dept_name](instructor) − π[dept_name](department) = {Chemistry} acusa violação; a diferença inversa acusa Biology e não é violação. Exigir unicidade em instructor ou instrutor em todo departamento seria outra restrição, ausente dos trechos; e amostra sem repetição não prova unicidade, pois superchave vale em toda instância legal.",
+ "lacunas": [
+  "TI14-05-03 (referência composta): os trechos só exemplificam chave estrangeira com um atributo (dept_name); não definem correspondência entre vários atributos referenciantes e referenciados.",
+  "TI14-05-04, 05 e 06 (inserção, exclusão, alteração): os trechos dão apenas a condição 'o valor deve aparecer em outra relação'; políticas de reação (rejeição, propagação, anulação) não constam e não foram usadas.",
+  "TI14-05-02: os trechos não afirmam expressamente que o atributo referenciado deva ser chave da relação referenciada; no exemplo isso é hipótese declarada. O slide do diagrama de esquema traz só o título no texto extraído, sem as setas de referência.",
+  "TI14-05-07 (auto-referência): sem exemplo ou definição nos trechos usados.",
+  "TI14-05-08 (vínculo opcional em SQL): os trechos dizem que o nulo pertence a todo domínio, indica valor desconhecido e complica a definição de muitas operações; não descrevem sintaxe SQL nem o comportamento da restrição referencial diante de nulo.",
+  "TI14-05-09 (cardinalidade inversa): não é tema explícito nos trechos; a conclusão decorre da formulação unidirecional da restrição e das definições de superchave.",
+  "TI14-05-10 (significado): os trechos não formalizam adequação semântica do vínculo; a distinção entre presença do valor e correção do vínculo é interpretação desta lousa.",
+  "Junção natural não é definida nos trechos usados; só a junção por condição é tratada. Junções externas também ficam fora.",
+  "Álgebra pura usa conjuntos e SQL em geral preserva multiplicidade; os exemplos assumem conjuntos. O procedimento de conferência por projeção e diferença é construção autoral, não consta dos slides.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-05), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01",
+  "filhos": [
+   "BD01-09-01",
+   "BD01-09-02",
+   "BD01-09-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "valor em uma relação deve aparecer em outra"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "dept_name em instructor referencia department"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "supondo valores não nulos e domínios compatíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "projeção do atributo referenciante menos projeção do atributo referenciado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Chave candidata é superchave minimal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "One of the candidate keys is selected to be the primary key.",
+   "alegacao_sustentada": "a chave primária é uma das candidatas escolhida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "a restrição não torna a coluna referenciante única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "o valor de um atributo em uma relação precisa aparecer em outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "cada tupla de instructor gera uma exigência sobre department"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Superchave é um conjunto de atributos cujos valores bastam para identificar uma tupla única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "chave candidata é superchave minimal por inclusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "um estado é um instantâneo dos dados em dado momento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "Inserir em instructor um dept_name ausente de department produz estado que viola a condição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A projeção elimina tuplas repetidas porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "a diferença exige aridade e domínios compatíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "os slides dizem que o nulo complica a definição de muitas operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto cartesiano forma pares de tuplas de duas relações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a junção por condição é seleção sobre esse produto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "instructor.dept_name referencia department.dept_name"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "como Physics se repete, devolve {Physics, Music}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "todo valor referenciante aparece"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "Chemistry não aparece em department, logo o estado viola a condição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "a diferença é {Chemistry}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "instructor × department tem 3 × 3 = 9 pares",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a seleção instructor.dept_name = department.dept_name mantém 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "a chave assumida, no máximo um"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A formulação dos slides exige apenas que o valor apareça na outra relação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{dept_name} não identifica tupla única e não é superchave de instructor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "não é superchave de instructor, ao contrário de {ID}"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "a diferença inversa acusa Biology e não é violação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "superchave vale em toda instância legal"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "superchave vale em toda instância legal"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

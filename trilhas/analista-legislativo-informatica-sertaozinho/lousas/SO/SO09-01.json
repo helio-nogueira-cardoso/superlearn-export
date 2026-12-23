@@ -1,0 +1,316 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SO09-01",
+ "titulo": "Hardware de computadores e servidores e RAID",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Distinguir os grupos básicos de hardware, comparar HD (Hard Disk, o disco rígido) com SSD (Solid State Drive, o disco de estado sólido) e escolher o nível de RAID (Redundant Arrays of Independent Disks, conjunto redundante de discos independentes) conforme proteção, gravação e custo.",
+ "escopo_coberto": "Cobre a divisão básica do hardware, HD e SSD, os níveis RAID 0 a 6, os critérios de escolha entre os níveis 1, 5 e 6 e a diferença entre RAID por software e por hardware. A cobertura é parcial: os trechos não sustentam compatibilidade entre peças nem roteiro de diagnóstico de defeitos.",
+ "sintese_para_caderno": "Hardware é a parte física do computador. A apostila o divide em processador, memórias (principal e secundária) e periféricos (de entrada e saída). O edital cobra manutenção de hardware, montagem e atualização de computadores e de servidores.\n\nHD significa Hard Disk: é o disco rígido, memória secundária de grande capacidade. SSD significa Solid State Drive: é o disco de estado sólido. Frente ao HD eletromecânico, a apostila aponta no SSD maior resistência e menor consumo, mas custo elevado.\n\nRAID significa Redundant Arrays of Independent Disks: organiza vários discos para que sejam vistos como um só, buscando capacidade e velocidade pelo uso em paralelo e confiabilidade pela redundância.\n\nGuarde: 0 = divisão em faixas (striping) sem redundância; 1 = espelhamento; 5 = paridade distribuída em blocos; 6 = redundância P + Q, que tolera duas falhas.",
+ "explicacao_encadeada": "O RAID resolve dois problemas diferentes. Usar discos em paralelo serve para ganhar capacidade e velocidade. Gravar dados redundantes serve para recuperá-los quando há falha. Por isso, \"ter vários discos\" não significa \"estar protegido\": o RAID 0 distribui os dados em faixas, mas não tem redundância.\n\nNo RAID 1, os discos são espelhados. No RAID 2, há códigos de correção de erros no estilo de memória, chamados ECC (Error-Correcting Codes), com divisão por bits. O RAID 3 usa paridade intercalada por bits. O RAID 4 usa divisão por blocos e guarda a paridade em um disco separado. Os slides dizem que os níveis 2, 3 e 4 não são usados na prática.\n\nA confusão clássica é entre RAID 4 e RAID 5. Ambos trabalham com paridade em blocos, mas o 4 a concentra em um disco e o 5 a distribui. O porquê da preferência pelo 5: em gravações aleatórias, o disco de paridade do RAID 4 recebe carga de escrita muito maior que os outros e vira gargalo.\n\nEntre 1 e 5, pese gravação e custo. Para gravar um único bloco, o RAID 5 exige no mínimo 2 leituras e 2 gravações; o RAID 1 exige apenas 2 gravações. Logo, o RAID 1 é preferido quando há muitas atualizações pequenas e aleatórias. Em compensação, seu custo de armazenamento é maior. O RAID 5 é preferido quando as gravações são grandes e sequenciais e há muito dado a guardar.\n\nO RAID 6 protege mais que o RAID 5 porque tolera a falha de dois discos ou blocos de disco. Isso importa porque um bloco com defeito ainda não percebido (falha latente) em um disco, somado à falha de outro, pode causar perda de dados no RAID 1 e no RAID 5.\n\nQuanto à implementação, o RAID por software é feito inteiramente em programa, sem hardware especial. O RAID por hardware usa hardware especial e memória não volátil, a NV-RAM (non-volatile RAM), para registrar as gravações em andamento. O motivo: se a energia cai depois de gravar um lado do espelho e antes do outro, pode haver corrupção. Ela precisa ser detectada quando a energia volta, talvez com varredura completa do disco; a NV-RAM ajuda a localizar os blocos suspeitos.",
+ "exemplo_resolvido": "Situação fictícia: o servidor do protocolo eletrônico de uma câmara municipal faz muitas atualizações pequenas e aleatórias. A equipe compara RAID 1 e RAID 5 para 100 gravações, cada uma de um único bloco, considerando que cada uma é feita isoladamente.\n\nPasso 1, RAID 1: 100 × 2 gravações = 200 operações em blocos.\n\nPasso 2, RAID 5: 100 × 2 leituras = 200 leituras; 100 × 2 gravações = 200 gravações. Total mínimo: 200 + 200 = 400 operações em blocos.\n\nPasso 3, decisão: para essa carga, escolhe-se o RAID 1, aceitando maior custo de armazenamento. A conta compara quantidade de operações, não tempo de resposta.\n\nSe a condição mudar para um repositório grande de gravações de sessões, escritas em sequência e em muitos blocos, o RAID 5 passa a ser o preferido. Se a exigência principal for suportar duas falhas de disco, a escolha é o RAID 6.",
+ "erro_comum_e_contraexemplo": "Erro comum: \"Se o servidor usa RAID, os dados estão sempre íntegros\". Contraexemplo fictício: no espelho do servidor de correio da câmara, a energia cai depois da gravação do primeiro bloco e antes da gravação do segundo. Há RAID 1, mas os dados podem ficar corrompidos. A condição que muda a análise é a interrupção durante a gravação. Lacuna: os trechos não discutem a relação entre RAID e cópia de segurança. A apostila apenas informa que empresas que precisam criar cópias de segurança de grandes volumes normalmente utilizam fitas magnéticas; estude backup em material próprio.\n\nQUADRO DE MEMORIZAÇÃO\nRAID 0: faixas, sem redundância.\nRAID 1: espelho; 2 gravações por bloco; custo maior que o do 5.\nRAID 4: paridade em disco separado; gargalo nas gravações aleatórias.\nRAID 5: paridade distribuída; mínimo de 2 leituras + 2 gravações por bloco.\nRAID 6: P + Q; tolera duas falhas.\nNV-RAM: registra gravações em andamento no RAID por hardware.\n\nFIXAÇÃO 1. No servidor de arquivos de uma câmara, exige-se que o arranjo tolere a falha de dois discos. Entre os níveis abaixo, deve-se escolher o\n(A) RAID 0.\n(B) RAID 1.\n(C) RAID 4.\n(D) RAID 5.\n(E) RAID 6.\n\nFIXAÇÃO 2. Assinale a alternativa que explica a vantagem do RAID 5 sobre o RAID 4.\n(A) Elimina toda a paridade.\n(B) Distribui a paridade, evitando que um único disco de paridade seja o gargalo.\n(C) Espelha integralmente cada disco.\n(D) Tolera sempre duas falhas de disco.\n(E) Divide os dados bit a bit.\n\nGABARITO (responda antes de ler). 1: E. O nível 6 tolera duas falhas; o 5 é o distrator, pois tem paridade distribuída, mas não essa proteção. 2: B. No RAID 4, o disco separado de paridade concentra a carga de escrita. Próximo passo de revisão: refaça de memória (a) RAID 1 × RAID 5 em gravação e custo e (b) RAID 5 × RAID 6 em proteção (o 6 tolera duas falhas, proteção melhor que a do 5).",
+ "lacunas": [
+  "Compatibilidade entre componentes (processador, placa-mãe, memória, fonte, encaixes e interfaces) não é tratada nos trechos.",
+  "Diagnóstico de defeitos (sinais de inicialização, testes, ferramentas e sintomas) não é sustentado; há apenas a menção à substituição de HDs com problemas.",
+  "Os trechos não trazem número mínimo de discos, fórmulas de capacidade útil, níveis combinados (como 10), disco reserva ou troca a quente.",
+  "Os trechos não informam expressamente quantas falhas os níveis 1 e 5 toleram, nem comparam o custo e o desempenho de gravação do RAID 6; confirme em material específico.",
+  "Não há explicação de como a paridade é calculada, de quais blocos o RAID 5 lê e grava, nem de como os dados são reconstruídos.",
+  "Particularidades de hardware de servidor, comandos e telas de configuração de RAID no Windows Server ou no Linux não constam.",
+  "A relação entre RAID e cópia de segurança não é discutida expressamente pelas fontes; recomenda-se material específico sobre backup.",
+  "A apostila (2021) afirma que o SSD grava sem geração de calor; é uma formulação absoluta, sem outro trecho que a confirme, e não foi usada como critério.",
+  "Os trechos fornecidos do edital citam manutenção, montagem e atualização de computadores e servidores, mas não nomeiam RAID."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Como decidir o nível de RAID",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A{\"Precisa de redundância?\"}\n  A -->|\"Não\"| B[\"RAID 0: faixas\"]\n  A -->|\"Sim\"| C{\"Tolerar duas falhas?\"}\n  C -->|\"Sim\"| D[\"RAID 6: P + Q\"]\n  C -->|\"Não\"| E{\"Tipo de gravação?\"}\n  E -->|\"Pequena e aleatória\"| F[\"RAID 1: espelho\"]\n  E -->|\"Grande e sequencial\"| G[\"RAID 5: paridade distribuída\"]",
+   "como_desenhar": "Desenhe três losangos de pergunta, um abaixo do outro: redundância, duas falhas e tipo de gravação. Puxe de cada um as setas com as respostas até as caixas dos níveis. É um resumo de estudo dos critérios da lousa, não uma regra completa de projeto.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SO09",
+  "filhos": [
+   "SO09-01-01",
+   "SO09-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–1748. Numeração impressa não presumida.",
+   "evidencia_literal": "hardware: processador (CPU), memórias (principal e secundária) e periféricos",
+   "alegacao_sustentada": "A apostila o divide em processador, memórias (principal e secundária) e periféricos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 21 na extração do PDF; caracteres 6300–7773. Numeração impressa não presumida.",
+   "evidencia_literal": "Manutenção de hardware, montagem e atualização de computadores e de",
+   "alegacao_sustentada": "O edital cobra manutenção de hardware, montagem e atualização de computadores e de servidores."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 28 na extração do PDF; caracteres 1842–1898. Passagem que expande a sigla HD.",
+   "evidencia_literal": "deles é o disco rígido, ou HD (Hard Disk).",
+   "alegacao_sustentada": "HD significa Hard Disk: é o disco rígido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2258. Numeração impressa não presumida.",
+   "evidencia_literal": "por HDs do tipo SSD (Solid\nState Drive), discos de\nestado sólido.",
+   "alegacao_sustentada": "SSD significa Solid State Drive: é o disco de estado sólido."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 15 na extração do PDF; caracteres 64–464. Passagem que expande a sigla RAID.",
+   "evidencia_literal": "high capacity and high speed by using multiple disks in parallel",
+   "alegacao_sustentada": "buscando capacidade e velocidade pelo uso em paralelo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 15 na extração do PDF; caracteres 64–464. Passagem que expande a sigla RAID.",
+   "evidencia_literal": "high reliability by storing data redundantly",
+   "alegacao_sustentada": "confiabilidade pela redundância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1457. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) RAID 0: nonredundant striping",
+   "alegacao_sustentada": "0 = divisão em faixas (striping) sem redundância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "tolerate two disk (or disk block) failures",
+   "alegacao_sustentada": "6 = redundância P + Q, que tolera duas falhas."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 15 na extração do PDF; caracteres 64–464. Passagem que expande a sigla RAID.",
+   "evidencia_literal": "high capacity and high speed by using multiple disks in parallel",
+   "alegacao_sustentada": "Usar discos em paralelo serve para ganhar capacidade e velocidade."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1457. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) RAID 0: nonredundant striping",
+   "alegacao_sustentada": "o RAID 0 distribui os dados em faixas, mas não tem redundância."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–834. Numeração impressa não presumida.",
+   "evidencia_literal": "Other levels (not used in practice):",
+   "alegacao_sustentada": "Os slides dizem que os níveis 2, 3 e 4 não são usados na prática."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–834. Numeração impressa não presumida.",
+   "evidencia_literal": "RAID Level 2: Memory-Style Error-Correcting-Codes (ECC)",
+   "alegacao_sustentada": "códigos de correção de erros no estilo de memória, chamados ECC (Error-Correcting Codes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–834. Numeração impressa não presumida.",
+   "evidencia_literal": "writes, parity disk gets much higher write load than other",
+   "alegacao_sustentada": "em gravações aleatórias, o disco de paridade do RAID 4 recebe carga de escrita muito maior que os outros e vira gargalo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 5 requires at least 2 block reads and 2 block writes to write",
+   "alegacao_sustentada": "Para gravar um único bloco, o RAID 5 exige no mínimo 2 leituras e 2 gravações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 1 had higher storage cost than level 5",
+   "alegacao_sustentada": "seu custo de armazenamento é maior."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "tolerate two disk (or disk block) failures",
+   "alegacao_sustentada": "tolera a falha de dois discos ou blocos de disco."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 6 gives better data protection than RAID 5 since it can",
+   "alegacao_sustentada": "O RAID 6 protege mais que o RAID 5"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–992. Numeração impressa não presumida.",
+   "evidencia_literal": "Use non-volatile RAM to record writes that are being executed",
+   "alegacao_sustentada": "O RAID por hardware usa hardware especial e memória não volátil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–992. Numeração impressa não presumida.",
+   "evidencia_literal": "power failure during write can result in corrupted disk",
+   "alegacao_sustentada": "se a energia cai depois de gravar um lado do espelho e antes do outro, pode haver corrupção."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "RAID 1 is preferred for applications with many random/small",
+   "alegacao_sustentada": "faz muitas atualizações pequenas e aleatórias. A equipe compara RAID 1 e RAID 5"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "a single block, whereas Level 1 only requires 2 block writes",
+   "alegacao_sustentada": "RAID 1: 100 × 2 gravações = 200 operações em blocos."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 5 requires at least 2 block reads and 2 block writes to write",
+   "alegacao_sustentada": "RAID 5: 100 × 2 leituras = 200 leituras; 100 × 2 gravações = 200 gravações."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "RAID 1 is preferred for applications with many random/small",
+   "alegacao_sustentada": "para essa carga, escolhe-se o RAID 1, aceitando maior custo de armazenamento."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 5 is preferred for applications where writes are sequential",
+   "alegacao_sustentada": "escritas em sequência e em muitos blocos, o RAID 5 passa a ser o preferido."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–992. Numeração impressa não presumida.",
+   "evidencia_literal": "E.g. failure after writing one block but before writing the",
+   "alegacao_sustentada": "a energia cai depois da gravação do primeiro bloco e antes da gravação do segundo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2258. Numeração impressa não presumida.",
+   "evidencia_literal": "As empresas que precisam criar cópias de segurança\nde grandes volumes de informações normalmente utilizam fitas magnéticas",
+   "alegacao_sustentada": "empresas que precisam criar cópias de segurança de grandes volumes normalmente utilizam fitas magnéticas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–992. Numeração impressa não presumida.",
+   "evidencia_literal": "Use non-volatile RAM to record writes that are being executed",
+   "alegacao_sustentada": "NV-RAM: registra gravações em andamento no RAID por hardware."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "tolerate two disk (or disk block) failures",
+   "alegacao_sustentada": "exige-se que o arranjo tolere a falha de dois discos."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–834. Numeração impressa não presumida.",
+   "evidencia_literal": "RAID 5 is better than RAID 4, since with RAID 4 with random",
+   "alegacao_sustentada": "Assinale a alternativa que explica a vantagem do RAID 5 sobre o RAID 4."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–834. Numeração impressa não presumida.",
+   "evidencia_literal": "writes, parity disk gets much higher write load than other",
+   "alegacao_sustentada": "No RAID 4, o disco separado de paridade concentra a carga de escrita."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "tolerate two disk (or disk block) failures",
+   "alegacao_sustentada": "o 6 tolera duas falhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch12",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–1097. Numeração impressa não presumida.",
+   "evidencia_literal": "Level 6 gives better data protection than RAID 5 since it can",
+   "alegacao_sustentada": "proteção melhor que a do 5"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,374 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-04-02",
+ "titulo": "Pods e objetos de carga de trabalho",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir Pod, carga de trabalho e os objetos Deployment, StatefulSet, DaemonSet, Job e CronJob, e justificar a escolha de cada um em questões de prova.",
+ "escopo_coberto": "As fontes sustentam: o cluster e os nós, o Pod como componente de aplicação hospedado nos nós, a definição de carga de trabalho, os objetos Deployment, StatefulSet, DaemonSet, Job e CronJob, o papel do controlador, do kube-scheduler e do kubelet, e Service, label, taint, tolerância e afinidade. Não sustentam uma definição formal de Pod, de ReplicaSet nem do ciclo de vida do Pod. O fragmento sobre Pods estáticos e contêineres efêmeros está truncado e não foi usado.",
+ "sintese_para_caderno": "Cluster: conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas; os nós hospedam os Pods, componentes de uma aplicação. Carga de trabalho: uma aplicação sendo executada no Kubernetes. DaemonSet, Deployment, Job, ReplicaSet e StatefulSet são objetos que representam seus tipos ou partes. Porquê: cada objeto atende a um padrão de execução diferente. As fontes não definem o ReplicaSet.\n\nDeployment: aplicação replicada, em geral com Pods sem estado armazenado, e cada réplica é um Pod. StatefulSet: indicado para cargas que exigem estado armazenado. Porquê: ele mantém identidade fixa por Pod. Confusão: os dois partem de especificação idêntica, mas só o StatefulSet torna os Pods não intercambiáveis.\n\nDaemonSet: garante que uma cópia de um Pod esteja em execução em um conjunto de nós; o uso típico, coletores de log e agentes de monitoramento, é em todos os nós. Job: tarefa única conduzida até a conclusão, conforme o controlador de Jobs. CronJob: tarefa periódica. Porquê: a diferença está na abrangência e na frequência da execução.\n\nQuem age: o controlador é um ciclo de controle que observa o estado do cluster e aproxima o estado atual do desejado. O kube-scheduler, componente da camada de gerenciamento, escolhe o nó de Pods recém-criados ainda não atribuídos. O kubelet, agente em cada nó, garante que os contêineres de um Pod estejam em execução.\n\nPegadinha de alocação: label organiza e seleciona objetos. Taint previne a alocação de Pods em certos nós. A tolerância apenas permite (não obriga) a alocação em nós com taint coincidente. Afinidade dá dicas ao escalonador e pode ser obrigatória ou preferencial.",
+ "explicacao_encadeada": "Um cluster Kubernetes é um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas, e esses servidores hospedam os Pods, que são componentes de uma aplicação. A carga de trabalho é a aplicação em execução e é representada por objetos como DaemonSet, Deployment, Job, ReplicaSet e StatefulSet. Dois agentes aparecem desde já: o kubelet é um agente executado em cada nó que garante contêineres em execução em um Pod, e o kube-scheduler seleciona um nó para Pods recém-criados ainda não atribuídos.\n\nA escolha entre Deployment e StatefulSet depende de haver estado. O Deployment gerencia uma aplicação replicada, geralmente com Pods sem estado armazenado. Os componentes da camada de gerenciamento respondem a eventos do cluster, por exemplo iniciando um novo Pod quando o campo replicas de um Deployment não está atendido. O StatefulSet também gerencia Pods de especificação idêntica, mas mantém identidade fixa: os Pods não são intercambiáveis e a identificação persiste em qualquer reagendamento. Por isso, quando um Pod falha, o identificador persistente facilita ligar os volumes existentes ao substituto. A própria fonte exemplifica com o banco de dados em um StatefulSet e o servidor web em um Deployment.\n\nDaemonSet, Job e CronJob respondem a outras perguntas. O DaemonSet garante uma cópia de um Pod em um conjunto de nós; seu uso típico são daemons do sistema, como coletores de log e agentes de monitoramento, normalmente em todos os nós. O Job representa tarefa única: o controlador de Jobs cria Pods para executá-la até a conclusão. O CronJob gerencia tarefa periódica, com cronograma no formato cron. A distinção é de abrangência no DaemonSet e de duração, finita ou recorrente, em Job e CronJob.\n\nDefinido o objeto, entram os demais agentes. O controlador é um ciclo de controle que observa o estado do cluster e tenta aproximar o estado atual do desejado. O kube-scheduler seleciona nó para Pods recém-criados e ainda não atribuídos. O kubelet, presente em cada nó, garante que os contêineres de um Pod estejam em execução. Para expor Pods como serviço de rede, o Service usa um seletor, e as labels, pares chave/valor, organizam e selecionam subconjuntos de objetos. Na alocação, a taint previne Pods em certos nós, e a tolerância apenas permite, sem exigir, a alocação em nós com taint coincidente.",
+ "exemplo_resolvido": "Situação hipotética: um sistema de consulta processual tem servidor web, banco de dados, agente de coleta de logs que deve rodar nos nós e um relatório gerado periodicamente. O objetivo é escolher o objeto de cada parte.\n\nPasso a passo: o servidor web não guarda estado, então vai em Deployment, onde cada réplica é um Pod. O banco exige estado armazenado e identidade estável, então vai em StatefulSet. O agente de logs precisa rodar em um conjunto de nós, normalmente todos, então é DaemonSet. O relatório recorrente é CronJob. Se fosse execução única, seria Job.\n\nConsequência: se o banco fosse posto em Deployment, a fonte apenas recomenda considerar o StatefulSet para cargas que exigem estado armazenado; sem ele, o Pod substituto não conserva a identificação persistente que o StatefulSet mantém. Já o Service, cujo conjunto de Pods é geralmente determinado por seletor, acompanharia o conjunto atual de Pods web, mesmo que réplicas sejam adicionadas ou removidas.",
+ "erro_comum_e_contraexemplo": "Erro: tratar Deployment e StatefulSet como equivalentes porque ambos gerenciam Pods de especificação idêntica. Contraexemplo: um banco de dados com volumes persistentes. A condição é a exigência de estado armazenado: para essas cargas a fonte recomenda considerar um StatefulSet, que, diferente do Deployment, mantém identidade fixa e persistente por Pod.\n\nErro: ler tolerância como imposição. Contraexemplo: um Pod com tolerância pode ser alocado em nó com taint coincidente, mas não é obrigado a isso. A tolerância só permite a alocação nesse nó; para direcionar Pods a nós, usa-se afinidade, que fornece dicas ao escalonador e pode ser obrigatória ou preferencial conforme o rigor desejado na aplicação.",
+ "lacunas": [
+  "As fontes não trazem uma definição formal de Pod, só o descrevem como componente de aplicação hospedado nos nós e representado por cada réplica.",
+  "ReplicaSet é citado como objeto de carga de trabalho, mas nenhuma fonte o define.",
+  "Job é definido só indiretamente, por meio do controlador de Jobs, e não há detalhes de campos nem de políticas de reinício.",
+  "Não há trecho sobre o ciclo de vida do Pod, sondas, namespaces, atualização contínua nem estratégias de implantação do Deployment.",
+  "Para taint, tolerância e afinidade, as fontes não detalham o campo efeito nem os tipos de regra; também não detalham como a taint age além de prevenir a alocação.",
+  "O termo cron é citado (formato cron, crontab), mas as fontes não o expandem nem o definem além da comparação com uma linha de crontab."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Qual objeto de carga de trabalho escolher",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Cargas de trabalho e Pods\"))\n    n1[\"Deployment\"]\n      n2[\"Aplicação replicada\"]\n      n3[\"Pods sem estado\"]\n      n4[\"Cada réplica é um Pod\"]\n    n5[\"StatefulSet\"]\n      n6[\"Exige estado armazenado\"]\n      n7[\"Identidade fixa por Pod\"]\n      n8[\"Pods não intercambiáveis\"]\n    n9[\"DaemonSet\"]\n      n10[\"Cópia em conjunto de nós\"]\n      n11[\"Logs e monitoramento (normalmente todos os nós)\"]\n    n12[\"Job e CronJob\"]\n      n13[\"Job: tarefa única\"]\n      n14[\"CronJob: periódica\"]\n    n15[\"Quem age\"]\n      n16[\"Controlador\"]\n      n17[\"kube-scheduler\"]\n      n18[\"kubelet\"]\n    n19[\"Alocação\"]\n      n20[\"Taint previne\"]\n      n21[\"Tolerância permite\"]\n      n22[\"Afinidade: dicas\"]",
+   "como_desenhar": "Escreva 'Cargas de trabalho e Pods' no centro e trace seis ramos. Em cada ramo, anote em uma linha as ideias-chave listadas. Use cor ou sublinhado nos ramos Deployment e StatefulSet para lembrar a oposição entre sem estado e com estado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cluster Kubernetes consiste em um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas.",
+   "alegacao_sustentada": "conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma carga de trabalho é uma aplicação sendo executada no Kubernetes.",
+   "alegacao_sustentada": "uma aplicação sendo executada no Kubernetes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Vários objetos principais que representam diferentes tipos ou partes de uma carga de trabalho incluem os objetos DaemonSet, Deployment, Job, ReplicaSet, e StatefulSet.",
+   "alegacao_sustentada": "DaemonSet, Deployment, Job, ReplicaSet e StatefulSet são objetos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada réplica é representada por um Pod, e os Pods são distribuídos entre os nós de um cluster. Para cargas de trabalho que exigem o estado armazenado, considere usar um StatefulSet.",
+   "alegacao_sustentada": "cada réplica é um Pod"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "Diferente do Deployment, um StatefulSet mantém uma identidade fixa para cada um de seus Pods. Esses pods são criados da mesma especificação, mas não são intercambiáveis: cada um tem uma identificação persistente que se mantém em qualquer reagendamento.",
+   "alegacao_sustentada": "só o StatefulSet torna os Pods não intercambiáveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma cópia de um Pod esteja sendo executada em um conjunto de nós em um cluster.",
+   "alegacao_sustentada": "garante que uma cópia de um Pod esteja em execução em um conjunto de nós"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Usado para instalar daemons do sistema como coletores de log e agentes de monitoramento que normalmente devem ser executados em todos os nós.",
+   "alegacao_sustentada": "coletores de log e agentes de monitoramento, é em todos os nós"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Controlador de Jobs: observa os objetos Job, que representam tarefas únicas, e em seguida cria Pods para executar essas tarefas até a conclusão.",
+   "alegacao_sustentada": "Job: tarefa única conduzida até a conclusão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Gerencia uma tarefa que é executada periodicamente.",
+   "alegacao_sustentada": "CronJob: tarefa periódica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada controlador tenta mover o estado atual do cluster mais perto do estado desejado.",
+   "alegacao_sustentada": "ciclo de controle que observa o estado do cluster"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "escolhe o nó de Pods recém-criados ainda não atribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Um agente que é executado em cada nó no cluster. Ele garante que os contêineres estejam sendo executados em um Pod.",
+   "alegacao_sustentada": "agente em cada nó, garante que os contêineres de um Pod estejam em execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tolerância indica que o Pod está permitido (mas não requerido) a ser alocado em nós ou grupos de nós com taints coincidentes.",
+   "alegacao_sustentada": "A tolerância apenas permite (não obriga)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "No Kubernetes, afinidade é um conjunto de regras que fornecem dicas ao escalonador sobre onde alocar os Pods.",
+   "alegacao_sustentada": "Afinidade dá dicas ao escalonador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O(s) servidor(es) de processamento hospeda(m) os Pods, que são componentes de uma aplicação.",
+   "alegacao_sustentada": "esses servidores hospedam os Pods, que são componentes de uma aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Vários objetos principais que representam diferentes tipos ou partes de uma carga de trabalho incluem os objetos DaemonSet, Deployment, Job, ReplicaSet, e StatefulSet.",
+   "alegacao_sustentada": "A carga de trabalho é a aplicação em execução e é representada por objetos como DaemonSet, Deployment, Job, ReplicaSet e StatefulSet"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Um agente que é executado em cada nó no cluster. Ele garante que os contêineres estejam sendo executados em um Pod.",
+   "alegacao_sustentada": "o kubelet é um agente executado em cada nó que garante contêineres em execução em um Pod"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "o kube-scheduler seleciona um nó para Pods recém-criados ainda não atribuídos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Um objeto da API que gerencia uma aplicação replicada, geralmente executando Pods sem estado armazenado.",
+   "alegacao_sustentada": "O Deployment gerencia uma aplicação replicada, geralmente com Pods sem estado armazenado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "bem como detectam e respondem aos eventos do cluster (por exemplo, inicialização de um novo Pod quando o campo replicas de um Deployment não está atendido).",
+   "alegacao_sustentada": "respondem a eventos do cluster, por exemplo iniciando um novo Pod quando o campo replicas de um Deployment não está atendido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses pods são criados da mesma especificação, mas não são intercambiáveis: cada um tem uma identificação persistente que se mantém em qualquer reagendamento.",
+   "alegacao_sustentada": "a identificação persiste em qualquer reagendamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "Embora os Pods individuais em um StatefulSet sejam suscetíveis a falhas, os identificadores de pods persistentes facilitam a correspondência de volumes existentes com os novos pods que substituem qualquer um que tenha falhado.",
+   "alegacao_sustentada": "o identificador persistente facilita ligar os volumes existentes ao substituto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, uma carga de trabalho que tem um servidor web e um banco de dados pode rodar o banco de dados em um StatefulSet e o servidor web em um Deployment.",
+   "alegacao_sustentada": "o banco de dados em um StatefulSet e o servidor web em um Deployment"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Usado para instalar daemons do sistema como coletores de log e agentes de monitoramento que normalmente devem ser executados em todos os nós.",
+   "alegacao_sustentada": "O DaemonSet garante uma cópia de um Pod em um conjunto de nós"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Controlador de Jobs: observa os objetos Job, que representam tarefas únicas, e em seguida cria Pods para executar essas tarefas até a conclusão.",
+   "alegacao_sustentada": "o controlador de Jobs cria Pods para executá-la até a conclusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Semelhante a uma linha em um arquivo crontab, um objeto CronJob especifica um cronograma usando o formato cron.",
+   "alegacao_sustentada": "O CronJob gerencia tarefa periódica, com cronograma no formato cron"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "No Kubernetes, controladores são ciclos de controle que observam o estado do seu cluster, e então fazer ou requisitar mudanças onde necessário. Cada controlador tenta mover o estado atual do cluster mais perto do estado desejado.",
+   "alegacao_sustentada": "O controlador é um ciclo de controle que observa o estado do cluster e tenta aproximar o estado atual do desejado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Um agente que é executado em cada nó no cluster. Ele garante que os contêineres estejam sendo executados em um Pod.",
+   "alegacao_sustentada": "O kubelet, presente em cada nó, garante que os contêineres de um Pod estejam em execução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 65100–67699. Numeração impressa não presumida.",
+   "evidencia_literal": "O conjunto de Pods referenciado por um Service é (geralmente) determinado por um seletor.",
+   "alegacao_sustentada": "o Service usa um seletor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "Taints previnem a alocação de Pods em Nós ou grupos de nós.",
+   "alegacao_sustentada": "a taint previne Pods em certos nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Usado para instalar daemons do sistema como coletores de log e agentes de monitoramento que normalmente devem ser executados em todos os nós.",
+   "alegacao_sustentada": "agente de coleta de logs que deve rodar nos nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Usado para instalar daemons do sistema como coletores de log e agentes de monitoramento que normalmente devem ser executados em todos os nós.",
+   "alegacao_sustentada": "O agente de logs precisa rodar em um conjunto de nós, normalmente todos, então é DaemonSet"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Gerencia uma tarefa que é executada periodicamente.",
+   "alegacao_sustentada": "O relatório recorrente é CronJob"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Para cargas de trabalho que exigem o estado armazenado, considere usar um StatefulSet.",
+   "alegacao_sustentada": "considerar o StatefulSet para cargas que exigem estado armazenado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses pods são criados da mesma especificação, mas não são intercambiáveis: cada um tem uma identificação persistente que se mantém em qualquer reagendamento.",
+   "alegacao_sustentada": "o Pod substituto não conserva a identificação persistente que o StatefulSet mantém"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 65100–67699. Numeração impressa não presumida.",
+   "evidencia_literal": "Se mais Pods são adicionados ou removidos, o conjunto de Pods que atende ao critério do seletor será alterado.",
+   "alegacao_sustentada": "acompanharia o conjunto atual de Pods web"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Para cargas de trabalho que exigem o estado armazenado, considere usar um StatefulSet.",
+   "alegacao_sustentada": "para essas cargas a fonte recomenda considerar um StatefulSet"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "Diferente do Deployment, um StatefulSet mantém uma identidade fixa para cada um de seus Pods.",
+   "alegacao_sustentada": "diferente do Deployment, mantém identidade fixa e persistente por Pod"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tolerância indica que o Pod está permitido (mas não requerido) a ser alocado em nós ou grupos de nós com taints coincidentes.",
+   "alegacao_sustentada": "ler tolerância como imposição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As regras são definidas usando os rótulos do Kubernetes, e seletores especificados nos Pods, e eles podem ser obrigatórios ou preferenciais, dependendo de quão rigorosamente você deseja que o escalonador os aplique.",
+   "alegacao_sustentada": "pode ser obrigatória ou preferencial conforme o rigor desejado na aplicação"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

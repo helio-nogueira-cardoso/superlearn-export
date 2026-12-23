@@ -1,0 +1,501 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-04-02",
+ "titulo": "Recursos e verbos HTTP",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Reconhecer o recurso como centro do desenho de uma API Web RESTful, nomear URIs com substantivos e escolher o método HTTP conforme o alvo (coleção ou item), nos termos da fonte.",
+ "escopo_coberto": "Cobre só o que a fonte da Microsoft Learn sustenta: recurso e URI, convenção de nomes, métodos GET, POST, PUT, PATCH e DELETE em coleção e item, GET e seus códigos de status, modelo sem estado, HATEOAS e o Modelo de Maturidade Richardson. Não há normativo nem agente competente neste ponto: a fonte traz boas práticas, não regra legal.",
+ "sintese_para_caderno": "Termos: API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework; REST (Representational State Transfer) é um estilo arquitetural para sistemas hipermídia distribuídos; HTTP (Hypertext Transfer Protocol): as fontes fornecidas não trazem definição do protocolo, apenas a expansão do nome (trecho da OpenAPI Specification, OAS, que define uma descrição de interface padrão para APIs HTTP). A fonte de design diz que o protocolo HTTP define métodos de solicitação que indicam a ação sobre um recurso; URI (Uniform Resource Identifier) identifica exclusivamente o recurso, que é qualquer objeto, dado ou serviço acessível ao cliente.\n\nNomes: use substantivos, no plural para coleções (/customers, /customers/5). O porquê: GET, POST, PUT, PATCH e DELETE já implicam a ação verbal, então /orders e não /create-order.\n\nMétodo × alvo: o efeito depende de o recurso ser coleção ou item. Em /clientes, POST cria um novo cliente, GET recupera todos, PUT é atualização em massa e DELETE remove todos os clientes; em /clientes/1, GET obtém os detalhes, PUT atualiza se existir, DELETE remove o cliente 1 e POST é Erro. Em /clientes/1/pedidos, POST cria um novo pedido para o cliente 1. A API não precisa implementar todos os métodos.\n\nGET: recupera a representação do recurso no URI e deve retornar um dos códigos listados, como 200 (OK) ou 204 (Sem Conteúdo) quando a pesquisa não acha correspondência.\n\nSem estado e HATEOAS: cada solicitação é independente porque assim não há afinidade entre cliente e servidor, o que favorece a escalabilidade; a fonte ressalva que o modelo sem estado também pode limitar a escalabilidade por causa do armazenamento de back-end do serviço. HATEOAS (Hipertexto como o Mecanismo de Estado do Aplicativo) põe links na resposta para o cliente navegar.",
+ "explicacao_encadeada": "Uma API Web RESTful gira em torno de recursos: o projetista mapeia entidades de negócio em URIs e, quando possível, nomeia-os com substantivos, deixando a operação a cargo do método HTTP. A representação do recurso é o modo como ele é codificado e transportado, em formato como XML (Extensible Markup Language) ou JSON (Javascript Object Notation); o cliente pede o URI e recebe essa representação. O Documento de Referência da ePING (sigla que nenhum trecho fornecido expande) lista XML e JSON como linguagens para intercâmbio de dados, com situação A, que a legenda da tabela traz como Adotado. O W3C (World Wide Web Consortium) é uma associação de indústrias que visa promover padrões para a evolução da web. As fontes não definem XML nem JSON além dessas expansões.\n\nA hierarquia coleção/item explica as regras de método. Uma coleção é um recurso separado dos seus itens e tem URI próprio; a tabela da fonte mostra, por isso, que /clientes aceita POST para criar, enquanto /clientes/1 é alvo de GET, PUT e DELETE e recebe Erro no POST. As relações devem ficar simples: a dica é evitar URIs mais complexas do que coleção/item/coleção, pois caminhos longos são difíceis de manter e inflexíveis se as relações mudarem. Também se evita espelhar as tabelas do banco, porque isso aumenta a superfície de ataque e pode vazar dados.\n\nDois princípios completam o quadro. Pelo modelo sem estado, as solicitações HTTP são independentes e podem ocorrer em qualquer ordem, por isso não se guarda estado transitório entre elas; o estado fica nos recursos. Já o HATEOAS faz cada resposta GET trazer hiperlinks e as operações disponíveis, de modo que o cliente navega sem conhecer previamente o esquema de URI. O Modelo de Maturidade Richardson (RMM) gradua isso: o nível 1 separa URIs por recurso, o nível 2 usa métodos HTTP e o nível 3 usa hipermídia.",
+ "exemplo_resolvido": "Situação autoral: um sistema fictício de protocolo de petições propõe o endereço /criar-peticao. Raciocínio: a fonte recomenda evitar verbos em URIs; logo o recurso é a coleção /peticoes e a criação é um POST nela. Consequência: o caminho identifica a entidade e a resposta HTTP indica se a criação foi bem-sucedida.\n\nConsulta: GET em /peticoes/10 devolve a representação do item; uma busca em /peticoes sem correspondência pode responder 204 (Sem Conteúdo), indicando corpo sem conteúdo.\n\nAtualização: PUT em /peticoes/10 atualiza os detalhes da petição 10 se ela existir, e POST em /peticoes/10 é marcado como erro na tabela da fonte. Consequência: quem tenta criar petição apontando para o item erra o alvo; a criação se faz no URI da coleção.\n\nFixação: qual alternativa traz URI e método adequados para criar um pedido? A) GET /create-order; B) POST /create-order; C) POST /orders; D) PUT /order/new; E) DELETE /orders. Gabarito: C. A e B usam verbo no URI, o que a fonte manda evitar. D: /order/new está no singular e traz a ideia de ação 'new' no caminho; além disso, na tabela PUT aparece como atualização (em item) ou atualização em massa (em coleção), e a criação é do POST na coleção. E: DELETE em /orders remove todos os pedidos segundo a tabela, não cria. C é a melhor opção porque o URI da coleção, no plural, recebe o POST de criação. Próximo passo: reler a tabela coleção × item.\n\nEstudo de caso: uma API expõe cada tabela do banco como coleção. Resposta-modelo: (1) a API não deve espelhar a estrutura interna do banco; (2) riscos: maior superfície de ataque e vazamento de dados; (3) correção: tratar a API como abstração e introduzir camada de mapeamento, isolando clientes de mudanças no esquema.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que verbo em URI é sempre proibido. Contraexemplo: uma calculadora com GET /add?operand1=99&operand2=1 retornando 100 é admitida como pseudo-recurso. Condição que muda a decisão: só quando a operação não mapeia para um recurso, e mesmo assim com moderação.\n\nErro: tratar o nível 2 do RMM como API plenamente RESTful. Contraexemplo: usar métodos HTTP em URIs por recurso alinha-se ao nível 2, e muitas APIs publicadas ficam aí; só o nível 3, com hipermídia (HATEOAS), é RESTful segundo Fielding, cuja dissertação apresenta o REST. Condição que muda a decisão: a presença de links nas respostas.",
+ "lacunas": [
+  "As fontes fornecidas não definem idempotência nem segurança dos métodos, nem a diferença semântica entre PUT e PATCH.",
+  "Nenhuma fonte define HTTP, XML ou JSON além da expansão do nome; a função de HTTP vem só da fonte de design de API.",
+  "Nenhum trecho fornecido expande a sigla ePING.",
+  "Não há trecho sobre os códigos de status de POST, PUT, PATCH e DELETE; só os de GET aparecem, e o 404 consta apenas na tabela.",
+  "Versionamento e autenticação foram citados nas fontes, mas não foram aprofundados nesta lousa.",
+  "Não há norma jurídica nem agente competente aplicável: o ponto se apoia em boas práticas de projeto."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Recursos e verbos HTTP: visão geral",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Recursos e verbos HTTP\"))\n    n1[\"Recurso e URI\"]\n      n2[\"Objeto, dado ou serviço\"]\n      n3[\"URI identifica\"]\n      n4[\"Representação em XML ou JSON\"]\n    n5[\"Nomes\"]\n      n6[\"Substantivos\"]\n      n7[\"Plural para coleções\"]\n      n8[\"Evitar /create-order\"]\n    n9[\"Método × alvo\"]\n      n10[\"Coleção ou item\"]\n      n11[\"POST cria em coleção\"]\n      n12[\"PUT atualiza item se existir\"]\n      n13[\"PUT em coleção: atualização em massa\"]\n      n14[\"DELETE em coleção: remove todos\"]\n    n15[\"GET\"]\n      n16[\"Recupera representação\"]\n      n17[\"200 OK\"]\n      n18[\"204 Sem Conteúdo\"]\n    n19[\"Sem estado e HATEOAS\"]\n      n20[\"Solicitações independentes\"]\n      n21[\"Links na resposta\"]\n    n22[\"RMM\"]\n      n23[\"Nível 1: URIs por recurso\"]\n      n24[\"Nível 2: métodos HTTP\"]\n      n25[\"Nível 3: hipermídia\"]",
+   "como_desenhar": "Escreva o tema no centro e trace seis ramos. Em cada ramo, anote os filhos curtos como estão no mapa. Use cores diferentes por ramo, se quiser.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T35:rest",
+   "localizador": "Extração textual; caracteres 0–424. Passagem que expande a sigla REST.",
+   "evidencia_literal": "Representational State Transfer (REST) architectural style for distributed hypermedia systems",
+   "alegacao_sustentada": "REST (Representational State Transfer) é um estilo arquitetural para sistemas hipermídia distribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 101457–101586. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP) Authentication Scheme Registry.",
+   "alegacao_sustentada": "as fontes fornecidas não trazem definição do protocolo, apenas a expansão do nome"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The OpenAPI Specification (OAS) defines a standard, programming language-agnostic interface description for HTTP APIs",
+   "alegacao_sustentada": "OpenAPI Specification, OAS, que define uma descrição de interface padrão para APIs HTTP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O protocolo HTTP define muitos métodos de solicitação que indicam a ação que você deseja executar em um recurso.",
+   "alegacao_sustentada": "o protocolo HTTP define métodos de solicitação que indicam a ação sobre um recurso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 1928–2090. Passagem que expande a sigla URI.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "URI (Uniform Resource Identifier) identifica exclusivamente o recurso, que é qualquer objeto, dado ou serviço acessível ao cliente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "rso é representado por um URI que identifica exclusivamente esse recurso.",
+   "alegacao_sustentada": "identifica exclusivamente o recurso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "use substantivos, no plural para coleções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal.",
+   "alegacao_sustentada": "GET, POST, PUT, PATCH e DELETE já implicam a ação verbal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "É importante lembrar que o efeito de um método de solicitação específico deve depender se o recurso é uma coleção ou um item individual.",
+   "alegacao_sustentada": "o efeito depende de o recurso ser coleção ou item"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes\nCriar um novo cliente\nRecuperar todos os clientes\nAtualização em massa de clientes\nRemover todos os clientes",
+   "alegacao_sustentada": "PUT é atualização em massa e DELETE remove todos os clientes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes/1\nErro\nObter os detalhes do cliente 1\nAtualizar os detalhes do cliente 1 se ele existir\nRemover cliente 1",
+   "alegacao_sustentada": "PUT atualiza se existir, DELETE remove o cliente 1 e POST é Erro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes/1/pedidos\nCriar um novo pedido para o cliente 1",
+   "alegacao_sustentada": "POST cria um novo pedido para o cliente 1"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma API Web não precisa implementar todos os métodos de solicitação.",
+   "alegacao_sustentada": "A API não precisa implementar todos os métodos."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma solicitação GET recupera uma representação do recurso no URI especificado.",
+   "alegacao_sustentada": "GET: recupera a representação do recurso no URI"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O corpo da resposta não contém nenhum conteúdo, como quando uma solicitação de pesquisa não retorna nenhuma correspondência na resposta HTTP.",
+   "alegacao_sustentada": "204 (Sem Conteúdo) quando a pesquisa não acha correspondência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um modelo de solicitação sem estado dá suporte à alta escalabilidade porque não precisa manter nenhuma afinidade entre clientes e servidores específicos.",
+   "alegacao_sustentada": "cada solicitação é independente porque assim não há afinidade entre cliente e servidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o modelo sem estado também pode limitar a escalabilidade devido a desafios com a escalabilidade do armazenamento de back-end do serviço Web.",
+   "alegacao_sustentada": "a fonte ressalva que o modelo sem estado também pode limitar a escalabilidade por causa do armazenamento de back-end do serviço"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse conceito é conhecido como HATEOAS, ou Hipertexto como o Mecanismo de Estado do Aplicativo.",
+   "alegacao_sustentada": "HATEOAS (Hipertexto como o Mecanismo de Estado do Aplicativo)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma API Web RESTful é organizada em torno de recursos.",
+   "alegacao_sustentada": "Uma API Web RESTful gira em torno de recursos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A representação de recurso define como um recurso identificado por seu URI é codificado e transportado pelo protocolo HTTP em um formato específico, como XML […]",
+   "alegacao_sustentada": "A representação do recurso é o modo como ele é codificado e transportado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 32 na extração do PDF; caracteres 341–994. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "JSON (Javascript Object Notation) Como definido",
+   "alegacao_sustentada": "JSON (Javascript Object Notation)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 32 na extração do PDF; caracteres 341–994. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "XML (Extensible Markup Language) como definido",
+   "alegacao_sustentada": "XML (Extensible Markup Language)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Documento de Referência da ePING – Versão 2018",
+   "alegacao_sustentada": "O Documento de Referência da ePING"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A = Adotado\n                              R = Recomendado",
+   "alegacao_sustentada": "com situação A, que a legenda da tabela traz como Adotado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 41 na extração do PDF; caracteres 936–1215. Passagem que expande a sigla W3C.",
+   "evidencia_literal": "W3C – World Wide Web Consortium (Consórcio da Rede Mundial Web): associação de indústrias\nque visa promover padrões para a evolução da web",
+   "alegacao_sustentada": "O W3C (World Wide Web Consortium) é uma associação de indústrias que visa promover padrões para a evolução da web."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma coleção é um recurso separado dos itens dentro da coleção, portanto, ela deve ter seu próprio URI.",
+   "alegacao_sustentada": "Uma coleção é um recurso separado dos seus itens e tem URI próprio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes\nCriar um novo cliente\nRecuperar todos os clientes",
+   "alegacao_sustentada": "a tabela da fonte mostra, por isso, que /clientes aceita POST para criar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes/1\nErro\nObter os detalhes do cliente 1\nAtualizar os detalhes do cliente 1 se ele existir\nRemover cliente 1",
+   "alegacao_sustentada": "enquanto /clientes/1 é alvo de GET, PUT e DELETE e recebe Erro no POST"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite exigir URIs de recurso mais complexas do que coleção/item/coleção.",
+   "alegacao_sustentada": "evitar URIs mais complexas do que coleção/item/coleção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, esse nível de complexidade pode ser difícil de manter e é inflexível no caso de as relações entre os recursos mudarem no futuro.",
+   "alegacao_sustentada": "caminhos longos são difíceis de manter e inflexíveis se as relações mudarem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem aumenta a superfície de ataque e pode resultar em vazamento de dados.",
+   "alegacao_sustentada": "isso aumenta a superfície de ataque e pode vazar dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "as solicitações HTTP são independentes e podem ocorrer em qualquer ordem",
+   "alegacao_sustentada": "as solicitações HTTP são independentes e podem ocorrer em qualquer ordem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Por esse motivo, não é viável manter informações de estado transitórias entre solicitações.",
+   "alegacao_sustentada": "não se guarda estado transitório entre elas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Um dos principais motivos para usar REST é a capacidade de navegar por todo o conjunto de recursos sem conhecimento prévio do esquema de URI.",
+   "alegacao_sustentada": "o cliente navega sem conhecer previamente o esquema de URI"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em 2008, Leonard Richardson propôs o que agora é conhecido como Modelo de Maturidade Richardson (RMM) para APIs Web.",
+   "alegacao_sustentada": "O Modelo de Maturidade Richardson (RMM) gradua isso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 1: Crie URIs separadas para recursos individuais.",
+   "alegacao_sustentada": "o nível 1 separa URIs por recurso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite usar verbos em URIs para representar operações.",
+   "alegacao_sustentada": "a fonte recomenda evitar verbos em URIs"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "A resposta HTTP à solicitação indica se a criação do pedido foi bem-sucedida.",
+   "alegacao_sustentada": "a resposta HTTP indica se a criação foi bem-sucedida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma solicitação GET recupera uma representação do recurso no URI especificado.",
+   "alegacao_sustentada": "GET em /peticoes/10 devolve a representação do item"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "O corpo da resposta não contém nenhum conteúdo, como quando uma solicitação de pesquisa não retorna nenhuma correspondência na resposta HTTP.",
+   "alegacao_sustentada": "pode responder 204 (Sem Conteúdo)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Atualizar os detalhes do cliente 1 se ele existir",
+   "alegacao_sustentada": "PUT em /peticoes/10 atualiza os detalhes da petição 10 se ela existir"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes/1\nErro\nObter os detalhes do cliente 1",
+   "alegacao_sustentada": "POST em /peticoes/10 é marcado como erro na tabela da fonte"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite usar verbos em URIs para representar operações. Por exemplo, o URI a seguir não é recomendado:\nhttps://api.contoso.com/create-order // Avoid",
+   "alegacao_sustentada": "A e B usam verbo no URI, o que a fonte manda evitar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O URI para criar o recurso de pedido pode ser algo como:\nhttps://api.contoso.com/orders // Good",
+   "alegacao_sustentada": "C é a melhor opção porque o URI da coleção, no plural, recebe o POST de criação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "/order/new está no singular e traz a ideia de ação 'new' no caminho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes\nCriar um novo cliente\nRecuperar todos os clientes\nAtualização em massa de clientes\nRemover todos os clientes",
+   "alegacao_sustentada": "na tabela PUT aparece como atualização (em item) ou atualização em massa (em coleção), e a criação é do POST na coleção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "/clientes\nCriar um novo cliente\nRecuperar todos os clientes\nAtualização em massa de clientes\nRemover todos os clientes",
+   "alegacao_sustentada": "DELETE em /orders remove todos os pedidos segundo a tabela, não cria."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite criar APIs que espelham a estrutura interna de um banco de dados.",
+   "alegacao_sustentada": "a API não deve espelhar a estrutura interna do banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa camada garante que os aplicativos cliente sejam isolados das alterações no esquema de banco de dados subjacente.",
+   "alegacao_sustentada": "introduzir camada de mapeamento, isolando clientes de mudanças no esquema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Talvez não seja possível mapear todas as operações implementadas por uma API Web para um recurso específico.",
+   "alegacao_sustentada": "Condição que muda a decisão: só quando a operação não mapeia para um recurso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, você deve usar essas formas de URIs com moderação.",
+   "alegacao_sustentada": "e mesmo assim com moderação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 3: Use hipermídia (HATEOAS). Esse nível é realmente uma API RESTful, de acordo com a definição de Fielding.",
+   "alegacao_sustentada": "só o nível 3, com hipermídia (HATEOAS), é RESTful segundo Fielding"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T35:rest",
+   "localizador": "Extração textual; caracteres 0–424. Passagem que expande a sigla REST.",
+   "evidencia_literal": "Fielding Dissertation: CHAPTER 5: Representational State Transfer (REST)",
+   "alegacao_sustentada": "cuja dissertação apresenta o REST"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 2: Use métodos HTTP para definir operações em recursos. Na prática, muitas APIs Web publicadas se alinham aproximadamente a esse nível.",
+   "alegacao_sustentada": "muitas APIs publicadas ficam aí"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

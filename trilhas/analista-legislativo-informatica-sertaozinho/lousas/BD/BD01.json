@@ -1,0 +1,637 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01",
+ "titulo": "Modelos de banco de dados e modelagem",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Encadear os modelos de banco de dados (relacional e orientado a objetos, com a consistência em sistemas distribuídos) com a modelagem Entidade-Relacionamento e mostrar como o DER chega à implementação, distinguindo conceitual de lógico e identificando as confusões que a banca explora.",
+ "escopo_coberto": "As fontes sustentam: conceitos do modelo relacional; orientado a objetos e seus limites; a ideia de consistência em sistemas distribuídos; MER/DER como modelo conceitual; mapeamento para o relacional; e, como contraste, agregados e grafos em NoSQL. Não sustentam uma definição utilizável de banco de dados distribuído (os slides do CIn estão ilegíveis na extração), nem normalização, SQL em detalhe ou MER estendido além da menção de contexto.",
+ "sintese_para_caderno": "Relacional: a estrutura fundamental é a relação (tabela), com atributos (campos); cada instância do esquema (linha) é chamada de tupla (registro). O modelo relacional revelou-se o mais flexível e adequado (Takai et al.). Separadamente, o modelo relacional não tem caminhos pré-definidos para acesso aos dados, ao contrário dos modelos que o precederam; hierárquico e rede são orientados a registros. SGBD é Sistema Gerenciador de Banco de Dados; o primeiro comercial surgiu no final de 1960.\n\nOrientado a objetos: os bancos de dados orientados a objetos (BDOOs) surgiram na década de 80 como promessa de solução para a incompatibilidade de impedância, mas não se consolidaram devido a desvantagens como falta de padronização, dificuldade em expressar consultas mais complexas e produtos menos maduros que os SGBDs relacionais. A apostila de Takai cita o ODMG (Object Database Management Group) como o grupo que fez a estrutura padrão para os BDOOs; o ODMG é formado por representantes dos principais fabricantes de banco de dados orientados a objeto disponíveis comercialmente, e seus membros têm o compromisso de incorporar o padrão em seus produtos. O texto do SBC, por sua vez, aponta falta de padronização como desvantagem. A lousa não concilia os dois pontos de vista (leitura combinada). Hoje se acredita que serão usados em aplicações especializadas, enquanto os relacionais sustentam os negócios tradicionais.\n\nConsistência: SGBD × sistemas distribuídos. Em SGBD, a consistência garante que a execução das transações não viole restrições de integridade, comumente por controle de concorrência; em sistemas distribuídos, garante que cada réplica tenha a mesma visão dos dados. Confusão cobrada: o mesmo termo serve a dois contextos, e consistência de SGBD não é o mesmo que consistência entre réplicas. Lacuna: a definição de banco de dados distribuído não está legível nos trechos fornecidos.\n\nMER e DER: o Modelo Entidade-Relacionamento (MER) é um modelo conceitual, representado por diagrama entidade-relacionamento (DER); por ser conceitual, independe do SGBD. Quem levanta os requisitos: em geral, o analista de sistemas. Depois vem o projeto lógico, que mapeia o conceitual para um modelo de implementação, como o relacional.\n\nQuadro de memorização: tabela = relação; linha = tupla (razão: a estrutura fundamental do modelo relacional é a relação). MER/DER = conceitual (independe de SGBD); mapeamento = projeto lógico (escolhe o modelo de implementação); confusão: conceitual × lógico são fases distintas. ACID = Atomicidade, Consistência, Isolamento e Durabilidade (edital); bancos de grafos o implementam, enquanto os orientados a agregados garantem só atomicidade dentro de um único agregado; o agregado também é a unidade natural de replicação e fragmentação, o que facilita rodar o banco em cluster, sem que as fontes liguem isso à limitação de atomicidade; confusão: ACID × atomicidade só no agregado. Agregado = conjunto de objetos relacionados tratados como uma unidade atualizada por operações atômicas; como modelá-lo depende de como o aplicativo acessa os dados.",
+ "explicacao_encadeada": "O primeiro SGBD comercial surgiu no final de 1960 sobre sistemas de arquivos que não controlavam o acesso concorrente, e com o tempo os SGBDs passaram a usar modelos de dados para descrever a estrutura das informações. Um modelo de dados é um conjunto de conceitos para descrever a estrutura de uma base (tipos de dados, relacionamentos e restrições). Os modelos conceituais, ou de alto nível, ficam próximos da percepção dos usuários; os físicos, ou de baixo nível, descrevem como os dados são armazenados.\n\nO modelo relacional nasceu para aumentar a independência de dados, prover funções apoiadas em álgebra relacional e permitir processamento ad hoc. Os trechos dizem que o modelo tem por base a teoria dos conjuntos e a álgebra relacional, como resultado de um estudo teórico de Codd; nem a álgebra relacional nem o processamento ad hoc são definidos nos trechos fornecidos (lacuna). O modelo usa a linguagem padrão SQL (Structured Query Language). Para evitar repetição de informação, incapacidade de representar parte da informação e perda de informação, impõem-se restrições: integridade referencial, chaves e integridade de junções de relações. Lacuna: os trechos listam essas três restrições, mas não as definem; estudar a definição em fonte própria.\n\nQuando os objetos da aplicação estão aninhados, antes de salvar é preciso desaninhá-los em tabelas diferentes; essa é a incompatibilidade de impedância. Frameworks de Mapeamento Objeto-Relacional (ORM) a tornam transparente, mas o ORM adiciona uma camada extra que pode ser mais lenta. Os BDOOs foram a tentativa de eliminar o problema guardando as informações como objetos.\n\nNos bancos NoSQL (sigla que as fontes não expandem), o modelo chave-valor armazena dados em pares de chave e valor simples, e o modelo de grafos representa dados por nodos, arestas e propriedades, sem tabelas. Chave-valor, documento e colunar podem usar agregado, que os grafos não implementam. A consistência é o aspecto mais diferente: os sistemas relacionais tentam implementar consistência forte, e os sistemas NoSQL podem tolerar algum nível de inconsistência, como a consistência eventual, mas os orientados a grafos implementam consistência baseada em ACID; os orientados a agregados só suportam manipulações atômicas em um único agregado.\n\nA ponte entre modelagem e implementação é esta: o passo seguinte à modelagem é o mapeamento do DER global para um modelo de implementação (hierárquico, rede ou relacional). Os trechos afirmam que o MER modela os conceitos de forma independente de SGBD (B06:mer_imd) e que, na fase de projeto lógico, o esquema conceitual é mapeado para um modelo de implementação, como o relacional (B06:mer_ime). Logo, a escolha do modelo de implementação ocorre após o DER. Essa é uma leitura combinada das duas fontes, e não uma relação causal afirmada por nenhuma delas; a equivalência entre o mapeamento do DER da apostila e o projeto lógico do material IME também é leitura combinada.",
+ "exemplo_resolvido": "Situação autoral: um órgão fictício quer um sistema de pedidos de material, com Cliente e Pedido. Passo 1: o analista de sistemas levanta requisitos por entrevistas e identifica entidades, isto é, algo com existência distinta e separada, que pode ser identificado de forma única.\n\nPasso 2: desenha-se o DER, que independe do SGBD. Passo 3: para implementar em modelo relacional, segue-se um procedimento de mapeamento do DER para o esquema relacional, como o da Figura 6.1, derivado do DER do exemplo COMPANHIA; o mapeamento de Cliente e Pedido em tabelas é ilustração autoral, sem detalhar regras de mapeamento não fornecidas, e cada linha é uma tupla. As restrições (integridade referencial, chaves e integridade de junções) existem para evitar repetição de informação, incapacidade de representar parte da informação e perda de informação.\n\nPasso 4 e consequência: se a equipe optar por NoSQL com agregados, embutir os pedidos no cliente permite acesso rápido a todos os pedidos de um cliente, mas torna custoso o acesso a pedidos específicos, como os do último trimestre. Além disso, a atomicidade fica restrita a um agregado, e a atomicidade entre vários agregados deve ser gerenciada pelo código do aplicativo.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que todo NoSQL (sigla não expandida nas fontes) abre mão de ACID. Contraexemplo: os agregados não suportam transações ACID, mas os bancos orientados a grafos implementam uma consistência baseada em ACID. A condição que muda a decisão é o modelo adotado (agregado ou grafo), não o rótulo NoSQL.\n\nOutro erro: tratar o DER como esquema de implementação. O MER é conceitual; hierárquico, rede e relacional são os modelos de implementação para os quais o DER é traduzido. A condição que muda a decisão é a fase do projeto: conceitual (MER/DER) antes, mapeamento lógico depois.",
+ "lacunas": [
+  "Definição utilizável de banco de dados distribuído: os trechos do CIn-UFPE estão ilegíveis na extração; só se sustenta a noção de consistência entre réplicas.",
+  "A sigla NoSQL não é expandida em nenhum trecho fornecido; o nome é usado sem expansão sustentada.",
+  "A sigla UML aparece nas fontes sem expansão, por isso o diagrama de classes UML como esquema orientado a objetos não foi desenvolvido.",
+  "Processamento ad hoc e álgebra relacional não são definidos nos trechos fornecidos (só há nota de rodapé truncada); a álgebra relacional aparece apenas como base do modelo relacional.",
+  "Integridade referencial, chaves e integridade de junções são listadas como restrições do modelo relacional, mas não são definidas nos trechos; estudar a definição em fonte própria.",
+  "Normalização (1FN, 2FN, 3FN, FNBC), SQL em detalhe e MER estendido não são desenvolvidos pelos trechos deste tema.",
+  "O formato de saída pedido não comporta as questões de fixação nem a pergunta discursiva; elas devem ser produzidas à parte.",
+  "Comparação de modelos distribuídos (federado, múltiplo, homogêneo, heterogêneo) não é sustentada de forma legível.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: BD01 Modelos de banco de dados e modelagem",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"BD01 Modelos e modelagem\"))\n    n1[\"Relacional\"]\n      n2[\"Relação = tabela\"]\n      n3[\"Tupla = linha\"]\n      n4[\"Integridade referencial e chaves\"]\n      n5[\"SQL\"]\n    n6[\"Orientado a objetos\"]\n      n7[\"BDOO década de 80\"]\n      n8[\"Impedância\"]\n      n9[\"ORM\"]\n      n10[\"ODMG e aplicações especializadas\"]\n    n11[\"Consistência: SGBD × sistemas distribuídos\"]\n      n12[\"SGBD: transações respeitam integridade\"]\n      n13[\"Distribuído: réplicas com a mesma visão\"]\n      n14[\"Lacuna: definição de BD distribuído\"]\n    n15[\"MER e DER\"]\n      n16[\"Modelo conceitual\"]\n      n17[\"Independe do SGBD\"]\n      n18[\"Entidade\"]\n    n19[\"Mapeamento\"]\n      n20[\"DER para modelo de implementação\"]\n      n21[\"Projeto lógico\"]\n    n22[\"Contraste NoSQL\"]\n      n23[\"Agregado\"]\n      n24[\"Grafos\"]\n      n25[\"ACID\"]",
+   "como_desenhar": "Escreva BD01 no centro e puxe seis ramos, um por ideia. Em cada ramo anote até quatro palavras-chave, como na lista.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  },
+  {
+   "titulo": "Do requisito à implementação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Requisitos (analista)\"] --> B[\"MER/DER (conceitual)\"]\nB --> C[\"Mapeamento (projeto lógico)\"]\nC --> D[\"Relacional: relações e tuplas\"]\nC --> E[\"NoSQL: agregados ou grafos\"]\nE --> F[\"Atomicidade só no agregado\"]",
+   "como_desenhar": "Desenhe caixas em sequência vertical: requisitos, MER/DER, mapeamento. Do mapeamento saem duas setas, para o relacional e para o NoSQL. Do NoSQL desça a restrição de atomicidade por agregado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "BD01-01",
+   "BD01-02",
+   "BD01-03",
+   "BD01-04",
+   "BD01-05",
+   "BD01-06",
+   "BD01-07",
+   "BD01-08",
+   "BD01-09",
+   "BD01-10",
+   "BD01-11"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "relacional é a relação (tabela). Uma relação é constituída por um ou mais atributos (campos)",
+   "alegacao_sustentada": "a estrutura fundamental é a relação (tabela)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada instância do esquema (linha) é chamada de",
+   "alegacao_sustentada": "cada instância do esquema (linha) é chamada de tupla (registro)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "revelou-se ser o mais flexível e adequado ao solucionar os vários problemas que se colocam",
+   "alegacao_sustentada": "O modelo relacional revelou-se o mais flexível e adequado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tupla (registro). O modelo relacional não tem caminhos pré-definidos para se fazer acesso aos",
+   "alegacao_sustentada": "o modelo relacional não tem caminhos pré-definidos para acesso aos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Estes dois modelos: Hierárquico e Rede são Orientados a Registros, isto é, qualquer acesso à",
+   "alegacao_sustentada": "hierárquico e rede são orientados a registros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "o primeiro comercial surgiu no final de 1960"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados orientados a objetos (BDOOs) surgiram na década de",
+   "alegacao_sustentada": "surgiram na década de 80 como promessa de solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização, dificuldade em expressar consul-",
+   "alegacao_sustentada": "não se consolidaram devido a desvantagens"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "tas mais complexas, os produtos existentes não estão tão maduros como os SGBDs",
+   "alegacao_sustentada": "produtos menos maduros que os SGBDs relacionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "orientados a objetos foi feita pelo Object Database Management Group (ODMG). Esse grupo é",
+   "alegacao_sustentada": "como o grupo que fez a estrutura padrão para os BDOOs"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "formado por representantes dos principais fabricantes de banco de dados orientados a objeto",
+   "alegacao_sustentada": "formado por representantes dos principais fabricantes de banco de dados orientados a objeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Membros do grupo têm o compromisso de incorporar o padrão em",
+   "alegacao_sustentada": "seus membros têm o compromisso de incorporar o padrão em seus produtos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização, dificuldade em expressar consul-",
+   "alegacao_sustentada": "aponta falta de padronização como desvantagem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a",
+   "alegacao_sustentada": "serão usados em aplicações especializadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a consistência em sistemas\ndistribuídos garante que cada réplica tenha a mesma visão de dados",
+   "alegacao_sustentada": "em sistemas distribuídos, garante que cada réplica tenha a mesma visão dos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a execução das transações não viole restrições de integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para isso, comumente, os SGBDs utilizam algum método de controle de concorrên-",
+   "alegacao_sustentada": "comumente por controle de concorrência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1079. Numeração impressa não presumida.",
+   "evidencia_literal": "O Modelo Entidade-Relacionamento (MER) é um modelo conceitual a partir do",
+   "alegacao_sustentada": "o Modelo Entidade-Relacionamento (MER) é um modelo conceitual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1079. Numeração impressa não presumida.",
+   "evidencia_literal": "para modelar os conceitos do banco de dados de forma independente de SGDB",
+   "alegacao_sustentada": "por ser conceitual, independe do SGBD"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2161. Numeração impressa não presumida.",
+   "evidencia_literal": "das visões e de toda a base de dados são especificados em diagramas entidade-",
+   "alegacao_sustentada": "diagrama entidade-relacionamento (DER)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–1741. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, em geral, é função do analista de sistemas realizar o",
+   "alegacao_sustentada": "em geral, o analista de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–616. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa fase corresponde ao mapeamento do esquema conceitual para",
+   "alegacao_sustentada": "mapeia o conceitual para um modelo de implementação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "relacional é a relação (tabela). Uma relação é constituída por um ou mais atributos (campos)",
+   "alegacao_sustentada": "tabela = relação; linha = tupla"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1079. Numeração impressa não presumida.",
+   "evidencia_literal": "O Modelo Entidade-Relacionamento (MER) é um modelo conceitual a partir do",
+   "alegacao_sustentada": "MER/DER = conceitual (independe de SGBD)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–616. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa fase corresponde ao mapeamento do esquema conceitual para",
+   "alegacao_sustentada": "mapeamento = projeto lógico (escolhe o modelo de implementação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4569–4674. Passagem que expande a sigla ACID.",
+   "evidencia_literal": "Propriedades transacionais de bancos de dados ACID: Atomicidade, Consistência,",
+   "alegacao_sustentada": "ACID = Atomicidade, Consistência, Isolamento e Durabilidade (edital)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados NoSQL orientados a grafos implementam uma consis-",
+   "alegacao_sustentada": "bancos de grafos o implementam"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao invés disso, eles suportam atualizações atômicas dentro de um único",
+   "alegacao_sustentada": "garantem só atomicidade dentro de um único agregado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "que um agregado representa uma unidade natural para replicação e fragmentação",
+   "alegacao_sustentada": "o agregado também é a unidade natural de replicação e fragmentação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele facilita a execução de bancos de dados em um cluster, visto",
+   "alegacao_sustentada": "o que facilita rodar o banco em cluster"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "relacionados tratados como uma unidade que pode ser atualizada por meio de ope-",
+   "alegacao_sustentada": "tratados como uma unidade atualizada por operações atômicas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 21 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse processo deve ser feito levando em consideração como os dados devem",
+   "alegacao_sustentada": "como modelá-lo depende de como o aplicativo acessa os dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD comercial surgiu no final de 1960"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "com base nos primitivos sistemas de arquivos disponíveis na época, os quais não controlavam",
+   "alegacao_sustentada": "que não controlavam o acesso concorrente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um Modelo de Dados é um conjunto de conceitos que",
+   "alegacao_sustentada": "Um modelo de dados é um conjunto de conceitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Modelos de Dados Conceituais ou de Alto-Nível fornecem conceitos próximos à",
+   "alegacao_sustentada": "Os modelos conceituais, ou de alto nível, ficam próximos da percepção dos usuários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo relacional apareceu devido às seguintes necessidades: aumentar a independência",
+   "alegacao_sustentada": "O modelo relacional nasceu para aumentar a independência de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo relacional, tendo por base a teoria dos conjuntos e álgebra",
+   "alegacao_sustentada": "o modelo tem por base a teoria dos conjuntos e a álgebra relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "ção e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "O modelo usa a linguagem padrão SQL (Structured Query Language)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "precisaram ser impostas para evitar aspectos indesejáveis, como: Repetição de informação,",
+   "alegacao_sustentada": "Para evitar repetição de informação, incapacidade de representar parte da informação e perda de informação, impõem-se restrições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "integridade referencial, chaves e integridade de junções de relações. A Figura 1.3, abaixo, traz",
+   "alegacao_sustentada": "integridade referencial, chaves e integridade de junções de relações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "objetos estão aninhados. Antes de salvar esses objetos no banco de dados, eles devem",
+   "alegacao_sustentada": "antes de salvar é preciso desaninhá-los em tabelas diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns frameworks de Mapeamento Objeto-Relacional (ORM)",
+   "alegacao_sustentada": "Frameworks de Mapeamento Objeto-Relacional (ORM)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "o ORM adiciona uma camada extra que pode ser mais lenta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD armazenam as informações na forma de objetos, ou seja, utiliza a estrutura",
+   "alegacao_sustentada": "guardando as informações como objetos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo chave-valor armazena dados em pares de chave e valor simples.",
+   "alegacao_sustentada": "o modelo chave-valor armazena dados em pares de chave e valor simples"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 17 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "priedades. Eles não implementam tabelas. Os nodos representam as entidades, as",
+   "alegacao_sustentada": "representa dados por nodos, arestas e propriedades, sem tabelas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados NoSQL chave-valor (Seção 3.3.1), documento (Seção 3.3.2) e",
+   "alegacao_sustentada": "Chave-valor, documento e colunar podem usar agregado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas relacionais tentam implementar uma consistência forte",
+   "alegacao_sustentada": "os sistemas relacionais tentam implementar consistência forte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "rar algum nível de inconsistência, como uma consistência eventual",
+   "alegacao_sustentada": "algum nível de inconsistência, como a consistência eventual"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados NoSQL orientados a grafos implementam uma consis-",
+   "alegacao_sustentada": "os orientados a grafos implementam consistência baseada em ACID"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tam transações ACID. Esses sistemas suportam apenas manipulações atômicas em",
+   "alegacao_sustentada": "os orientados a agregados só suportam manipulações atômicas em um único agregado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2161. Numeração impressa não presumida.",
+   "evidencia_literal": "O passo seguinte à modelagem dos dados é o mapeamento do diagrama da base de dados",
+   "alegacao_sustentada": "o passo seguinte à modelagem é o mapeamento do DER global"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2161. Numeração impressa não presumida.",
+   "evidencia_literal": "de modelos de dados de implementação: hierárquico, rede e relacional. Para cada um desses",
+   "alegacao_sustentada": "modelo de implementação (hierárquico, rede ou relacional)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1079. Numeração impressa não presumida.",
+   "evidencia_literal": "para modelar os conceitos do banco de dados de forma independente de SGDB",
+   "alegacao_sustentada": "o MER modela os conceitos de forma independente de SGBD (B06:mer_imd)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F06:mer_ime",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–616. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa fase corresponde ao mapeamento do esquema conceitual para",
+   "alegacao_sustentada": "na fase de projeto lógico, o esquema conceitual é mapeado para um modelo de implementação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–1741. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, em geral, é função do analista de sistemas realizar o",
+   "alegacao_sustentada": "o analista de sistemas levanta requisitos por entrevistas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–1741. Numeração impressa não presumida.",
+   "evidencia_literal": "Entidade. Mas o que é uma Entidade? É algo que possui existência distinta e",
+   "alegacao_sustentada": "algo com existência distinta e separada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F06:mer_imd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1079. Numeração impressa não presumida.",
+   "evidencia_literal": "para modelar os conceitos do banco de dados de forma independente de SGDB",
+   "alegacao_sustentada": "desenha-se o DER, que independe do SGBD"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2161. Numeração impressa não presumida.",
+   "evidencia_literal": "que foi derivado do DER da Figura 4.11 seguindo um procedimento de mapeamento. Este",
+   "alegacao_sustentada": "segue-se um procedimento de mapeamento do DER para o esquema relacional"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada instância do esquema (linha) é chamada de",
+   "alegacao_sustentada": "cada linha é uma tupla"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "precisaram ser impostas para evitar aspectos indesejáveis, como: Repetição de informação,",
+   "alegacao_sustentada": "As restrições (integridade referencial, chaves e integridade de junções) existem para evitar repetição de informação, incapacidade de representar parte da informação e perda de informação."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "permite um acesso rápido a todos os pedidos de um cliente.",
+   "alegacao_sustentada": "permite acesso rápido a todos os pedidos de um cliente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "como em uma transação ACID, deve ser gerenciada pelo código do aplicativo. Caso",
+   "alegacao_sustentada": "deve ser gerenciada pelo código do aplicativo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tam transações ACID. Esses sistemas suportam apenas manipulações atômicas em",
+   "alegacao_sustentada": "os agregados não suportam transações ACID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados NoSQL orientados a grafos implementam uma consis-",
+   "alegacao_sustentada": "os bancos orientados a grafos implementam uma consistência baseada em ACID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2161. Numeração impressa não presumida.",
+   "evidencia_literal": "de modelos de dados de implementação: hierárquico, rede e relacional. Para cada um desses",
+   "alegacao_sustentada": "hierárquico, rede e relacional são os modelos de implementação"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

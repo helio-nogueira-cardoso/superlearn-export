@@ -1,0 +1,551 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-02-02",
+ "titulo": "SOA",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Entender a arquitetura orientada a serviços (Service Oriented Architecture, SOA) como paradigma que organiza soluções em torno de serviços, distinguindo serviço, provedor, consumidor, descrição e contexto de execução, e aplicar o padrão de isolamento bulkhead a serviços e consumidores, sem ir além do que as fontes sustentam.",
+ "escopo_coberto": "Conceito de SOA e de serviço; participantes (provedor e consumidor); visibilidade, interação e efeito no mundo real; descrição de serviço e contexto de execução; itens de conformidade listados no modelo de referência; padrão bulkhead aplicado a serviços e consumidores. Não cobre orquestração, governança de SOA, a seção 3.3.2 (Policies and Contracts), que só aparece no sumário, nem o conteúdo do edital, que não foi fornecido.",
+ "sintese_para_caderno": "• Conceito: Service Oriented Architecture (SOA, tradução livre: arquitetura orientada a serviços) é “SOA is a means of organizing solutions that promotes reuse, growth and interoperability”. Exceção: não é solução de domínio (“It is not itself a solution to domain problems”). Porque é um paradigma de organização e entrega, não fornece elementos de domínio. Quem decide: não consta nos trechos.\n\n• Serviço: “The capability to perform work for another”. Serviços são o mecanismo que reúne necessidades e capacidades (“services are the mechanism by which needs and capabilities are brought together”). Quem oferece é o provedor (service provider); quem necessita é o consumidor (service consumer).\n\n• Descrição: recomendação (SHOULD, alcance normativo não definido nos trechos): a descrição informa que o serviço existe e é alcançável, que função cumpre, sob que restrições e políticas opera, se cumpre as políticas do consumidor e como interagir. Exceção: os detalhes podem vir por referências externas, sem obrigação de incorporá-los explicitamente. Porque a descrição serve à decisão de uso. Quem decide o uso: o consumidor, segundo a fonte.\n\n• Bulkhead (anteparas; padrão de isolamento): o nome é baseado nas partições seccionadas (bulkheads) do casco de um navio; se o casco é comprometido, somente a seção danificada se enche de água. Porque o padrão impede que uma falha em uma parte do sistema seja em cascata em todo o restante. Regra: “Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando.” Quando se aplica: quando um consumidor chama vários serviços ou um serviço tem vários consumidores. Limite: não recriar, no código do aplicativo, os mecanismos de limitação e isolamento de plataforma (ver exemplo). SLA, segundo a fonte, é o contrato de nível de serviço e desempenho, e deve ser monitorado em cada partição. Quem decide a granularidade: não consta.\n\nQuestão (estilo Vunesp): segundo o modelo de referência de SOA consultado, assinale a alternativa correta. (A) SOA resolve problemas de domínio. (B) SOA exige Web services. (C) Serviços são o mecanismo que reúne necessidades e capacidades. (D) Acoplamento fraco é critério de conformidade. (E) A descrição deve incorporar explicitamente todos os detalhes no próprio documento, sem referências externas. Gabarito: C. Comentários: A) errada, a SOA não é solução de domínio, é paradigma de organização e entrega. B) errada, há outras estratégias de implementação além de Web services. C) correta, os serviços reúnem necessidades e capacidades. D) errada, esses termos foram intencionalmente não usados por serem trade-offs subjetivos. E) errada, os detalhes podem ser links para fontes externas.\n\nEstudo de caso discursivo: um consumidor que chama vários serviços satura um deles. Explique o que o padrão bulkhead oferece. Resposta-modelo: (1) a falha fica restrita ao pool do serviço afetado; (2) os demais serviços seguem disponíveis; (3) a fonte recomenda controles de plataforma, não lógica nova no aplicativo; (4) monitorar o SLA (contrato de nível de serviço e desempenho) de cada partição.",
+ "explicacao_encadeada": "Um serviço é a capacidade de realizar trabalho para outro, acrescida da especificação e da oferta desse trabalho. A SOA não cria a necessidade nem a capacidade, que existem por conta própria; ela as conecta. Consequência de prova: a alternativa que atribui à SOA a regra de negócio do domínio está errada, porque a fonte afirma que “does not provide any domain elements of a solution that do not exist without SOA”.\n\nQuem oferece a capacidade é o provedor; quem tem a necessidade é o consumidor. Provedor e consumidor, juntos, são chamados de participantes do serviço (service participants). Visibilidade é promovida pela descrição do serviço, que contém a informação necessária para interagir com ele (entradas, saídas e semântica). A descrição é o que viabiliza a escolha: “The service description allows prospective consumers to decide if the service is suitable for their current needs”. Sem que o consumidor precise conhecer a implementação, ele decide pela descrição. Mas a SOA não fica presa a uma tecnologia: a fonte diz que ela é comumente implementada com Web services, e os serviços podem existir por outras estratégias de implementação.\n\nContexto de execução e efeito. Instâncias do mesmo serviço se distinguem porque “are distinguished by virtue of the fact that their execution contexts are different”. O efeito do uso é uma mudança de estado compartilhado: “Thus the real world effect of booking the flight is the modification of this shared state”. O estado não precisa ser gravado, “although without such recording it may become difficult to audit the interaction at a subsequent time”. Distinção: efeito no mundo real não equivale a registro.\n\nO modelo espera que, em um projeto que adota a SOA, seja possível identificar serviços, visibilidade entre provedores e consumidores, mediação da interação, entendimento do efeito do uso, descrições associadas aos serviços, contexto de execução e, como sétimo item, como as políticas (policies) são tratadas e como os contratos podem ser modelados e aplicados: “we expect that any design for a system that adopts the SOA approach will”. A explicação de políticas e contratos (seção 3.3.2) não foi fornecida. Não se trata de lista de boas práticas: “It is not appropriate for this specification to identify best practices”. Conformidade não é, em geral, automatizável: “Conforming to a Reference Model is not generally an easily automatable task”.\n\nO bulkhead (padrão de isolamento, conforme a fonte da Azure Architecture Center) conecta-se a esses serviços. Particione “com base na carga de consumo e nos requisitos de disponibilidade”, e monitore o SLA (contrato de nível de serviço e desempenho) de cada partição. A fonte manda determinar o nível de granularidade das anteparas, com o exemplo de colocar cada locatário em uma partição separada ou vários locatários em uma mesma partição. Os trechos não dizem quem decide esse nível. Para particionar consumidores, a fonte cita processos, pools de threads e semáforos; para particionar serviços, cita máquinas virtuais, contêineres ou processos separados.",
+ "exemplo_resolvido": "Situação autoral: um tribunal fictício expõe o serviço de consulta de andamentos (serviço X) a um sistema de protocolo e a um portal de advogados. O portal envia rajadas de requisições e sobrecarrega X. Passo 1: identificar os participantes. X é o serviço; protocolo e portal são consumidores. Passo 2: diagnosticar o risco. “Muitas solicitações de um cliente podem esgotar os recursos disponíveis no serviço.”\n\nPasso 3, parte (a), vários consumidores sobre o serviço X: “Cada cliente é atribuído a uma instância de serviço separada. O Cliente 1 faz muitas solicitações e sobrecarrega sua instância. Como cada instância de serviço é isolada das outras, os outros clientes podem continuar fazendo chamadas.” Aplicado ao caso, portal e protocolo recebem, cada um, sua instância de X, e a rajada do portal não derruba a instância do protocolo. Passo 3, parte (b), um consumidor que chama vários serviços: sem separação, “Eventualmente, o consumidor não pode enviar solicitações para nenhum outro serviço, não apenas o serviço original sem resposta.” Com a separação, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço, e “Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.”\n\nPasso 4: limites. A fonte recomenda controles de plataforma, e não lógica nova no código: “Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.” Consequência pretendida: o padrão “Preservará alguma funcionalidade se ocorrer uma falha de serviço”. A fonte fala em alguma funcionalidade, não em toda a aplicação.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar SOA como sinônimo de Web services. Contraexemplo: a fonte diz que “SOA is commonly implemented using Web services”, mas também que “Web services are too solution specific to be part of a general reference model”. Condição que muda a decisão: se a questão pergunta sobre o modelo conceitual, Web services não é requisito; se pergunta sobre uma tecnologia concreta, os trechos não a explicam.\n\nErro comum: exigir acoplamento fraco e granularidade grossa como critérios de SOA. Contraexemplo: a fonte diz que esses termos “have intentionally not been used in the current discussion because they are subjective trade-offs and without useful metrics”. Consequência de prova: não os trate como critério de conformidade, porque a seção 4 (Conformance Guidelines) lista itens como a mediação da interação, e não acoplamento fraco.\n\nErro comum: exigir que toda a descrição esteja no próprio documento. Contraexemplo: a fonte admite que os detalhes sejam referenciados por links a fontes externas, e isso dispensa a incorporação explícita. Condição que muda: a fonte dispensa a incorporação explícita dos detalhes; ela não diz o que ocorre se o link deixar de existir, e isso não deve ser afirmado.",
+ "lacunas": [
+  "O edital 01/2026 (Vunesp) e o conteúdo programático do tema não foram fornecidos; a delimitação segue apenas o catálogo, não a prova.",
+  "Barramento de serviços, coreografia e os formatos de descrição e troca de mensagens de Web services não são definidos nem citados nos trechos; não foram tratados.",
+  "A entidade que publicou o modelo de referência consultado e a expansão do nome da organização não constam dos trechos; o documento é citado pelo título 'Reference Model for Service Oriented Architecture 1.0'.",
+  "A seção 3.3.2 (Policies and Contracts) aparece apenas no sumário; contratos e políticas não foram explicados, e a explicação do sétimo item de conformidade (políticas e contratos) não foi fornecida.",
+  "As palavras SHOULD e NOT REQUIRED aparecem em maiúsculas, mas os trechos não definem seu alcance normativo; não o presumi.",
+  "Microsserviços e o design tático controlado pelo domínio são citados sem definição nos trechos.",
+  "Termos de design de interface web (métodos de requisição e códigos de status) aparecem apenas em outra fonte e não foram explicados nesta lousa.",
+  "Os trechos não indicam quem decide o nível de granularidade das partições nem quem monitora o SLA; a lousa não atribui esses papéis."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Participantes e descrição de serviço",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Provedor de serviço\"] -->|\"oferece capacidade\"| B[\"Descrição do serviço\"]\n  B -->|\"consumidor decide se usa\"| C[\"Consumidor de serviço\"]\n  C -->|\"interação mediada\"| A\n  C -->|\"uso gera efeito\"| D[\"Estado compartilhado\"]",
+   "como_desenhar": "Desenhe quatro caixas: provedor, descrição, consumidor e estado compartilhado. Ligue provedor à descrição e descrição ao consumidor. Feche com a interação de volta ao provedor e a seta do uso para o estado. Use rótulos curtos entre aspas.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa da SOA e do isolamento",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"SOA: organizar soluções em torno de serviços\"))\n    n1[\"Conceito\"]\n      n2[\"reuso, crescimento e interoperabilidade\"]\n      n3[\"não resolve problema de domínio\"]\n    n4[\"Participantes\"]\n      n5[\"provedor oferece capacidade\"]\n      n6[\"consumidor tem necessidade\"]\n      n7[\"serviço reúne necessidade e capacidade\"]\n    n8[\"Descrição e contexto\"]\n      n9[\"informação para decidir o uso\"]\n      n10[\"contexto de execução distingue instâncias\"]\n      n11[\"efeito no estado compartilhado\"]\n    n12[\"Conformidade\"]\n      n13[\"identificar serviços, visibilidade, mediação e efeito\"]\n      n14[\"descrições e contexto de execução\"]\n      n15[\"políticas tratadas e contratos modelados e aplicados\"]\n    n16[\"Isolamento (bulkhead)\"]\n      n17[\"pool por serviço\"]\n      n18[\"partição por carga\"]\n      n19[\"monitorar o SLA de cada partição\"]",
+   "como_desenhar": "Escreva a raiz no centro e cinco ramos: conceito, participantes, descrição e contexto, conformidade e isolamento. Em cada ramo, liste até três filhos curtos, na ordem da explicação.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "SOA is a means of organizing solutions that promotes reuse, growth and interoperability. It is not itself a solution to domain problems",
+   "alegacao_sustentada": "SOA is a means of organizing solutions that promotes reuse, growth and interoperability"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not itself a solution to domain problems but rather an organizing and delivery paradigm",
+   "alegacao_sustentada": "It is not itself a solution to domain problems"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "The capability to perform work for another",
+   "alegacao_sustentada": "The capability to perform work for another"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "in SOA, services are the mechanism by which needs and capabilities are brought together",
+   "alegacao_sustentada": "services are the mechanism by which needs and capabilities are brought together"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, entities (people and organizations) offer capabilities and act as service providers.",
+   "alegacao_sustentada": "Quem oferece é o provedor (service provider)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "While each of these items SHOULD be represented in any service description, the details can be included through references (links) to external sources and are […]",
+   "alegacao_sustentada": "a descrição informa que o serviço existe e é alcançável, que função cumpre, sob que restrições e políticas opera, se cumpre as políticas do consumidor e como interagir",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "the details can be included through references (links) to external sources and are NOT REQUIRED to be incorporated explicitly.",
+   "alegacao_sustentada": "os detalhes podem vir por referências externas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "The service description allows prospective consumers to decide if the service is suitable for their current needs",
+   "alegacao_sustentada": "Quem decide o uso: o consumidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O nome desse padrão é baseado nas partições seccionadas (bulkheads) do casco de um navio. Se o casco de um navio for comprometido, somente a seção danificada se encherá de água, impedindo que o navio afunde.",
+   "alegacao_sustentada": "baseado nas partições seccionadas (bulkheads) do casco de um navio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "torna um aplicativo tolerante à falha e impede que uma falha em uma parte do sistema seja em cascata em todo o restante.",
+   "alegacao_sustentada": "impede que uma falha em uma parte do sistema seja em cascata em todo o restante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando.",
+   "alegacao_sustentada": "Isole os elementos de um aplicativo em pools para que, se um elemento falhar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.",
+   "alegacao_sustentada": "não recriar, no código do aplicativo, os mecanismos de limitação e isolamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Monitore o SLA (contrato de nível de serviço e desempenho) de cada partição.",
+   "alegacao_sustentada": "SLA, segundo a fonte, é o contrato de nível de serviço e desempenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not itself a solution to domain problems but rather an organizing and delivery paradigm",
+   "alegacao_sustentada": "(A) SOA resolve problemas de domínio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Note that although SOA is commonly implemented using Web services, services can be made visible, support interaction, and generate effects through other […]",
+   "alegacao_sustentada": "(B) SOA exige Web services",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "in SOA, services are the mechanism by which needs and capabilities are brought together",
+   "alegacao_sustentada": "(C) Serviços são o mecanismo que reúne necessidades e capacidades"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "these terms have intentionally not been used in the current discussion because they are subjective trade-offs and without useful metrics",
+   "alegacao_sustentada": "D) errada, esses termos foram intencionalmente não usados por serem trade-offs subjetivos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "the details can be included through references (links) to external sources and are NOT REQUIRED to be incorporated explicitly.",
+   "alegacao_sustentada": "E) errada, os detalhes podem ser links para fontes externas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.",
+   "alegacao_sustentada": "a falha fica restrita ao pool do serviço afetado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "As cargas de trabalho que usam o Serviço B e C não são afetadas e podem continuar funcionando sem interrupção.",
+   "alegacao_sustentada": "os demais serviços seguem disponíveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.",
+   "alegacao_sustentada": "a fonte recomenda controles de plataforma, não lógica nova no aplicativo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Monitore o SLA (contrato de nível de serviço e desempenho) de cada partição.",
+   "alegacao_sustentada": "monitorar o SLA (contrato de nível de serviço e desempenho) de cada partição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "The specification of the work offered for another",
+   "alegacao_sustentada": "acrescida da especificação e da oferta desse trabalho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "While both needs and capabilities exist independently of SOA",
+   "alegacao_sustentada": "A SOA não cria a necessidade nem a capacidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "SOA does not provide any domain elements of a solution that do not exist without SOA.",
+   "alegacao_sustentada": "does not provide any domain elements of a solution that do not exist without SOA"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, entities (people and organizations) offer capabilities and act as service providers.",
+   "alegacao_sustentada": "Quem oferece a capacidade é o provedor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "(Note, service providers and service consumers are sometimes referred to jointly as service participants.)",
+   "alegacao_sustentada": "Provedor e consumidor, juntos, são chamados de participantes do serviço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Visibility is promoted through the service description which contains the information necessary to interact with the service and describes this in such terms […]",
+   "alegacao_sustentada": "Visibilidade é promovida pela descrição do serviço, que contém a informação necessária para interagir com ele (entradas, saídas e semântica)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "The service description allows prospective consumers to decide if the service is suitable for their current needs",
+   "alegacao_sustentada": "The service description allows prospective consumers to decide if the service is suitable"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "While the concept of a SOA supports use of a service without the service consumer needing to know the details of the service implementation",
+   "alegacao_sustentada": "Sem que o consumidor precise conhecer a implementação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Note that although SOA is commonly implemented using Web services, services can be made visible, support interaction, and generate effects through other […]",
+   "alegacao_sustentada": "Mas a SOA não fica presa a uma tecnologia",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "are distinguished by virtue of the fact that their execution contexts are different.",
+   "alegacao_sustentada": "are distinguished by virtue of the fact that their execution contexts are different"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus the real world effect of booking the flight is the modification of this shared state",
+   "alegacao_sustentada": "Thus the real world effect of booking the flight is the modification of this shared state"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "In particular, it is not required that the state be recorded; although without such recording it may become difficult to audit the interaction at a subsequent […]",
+   "alegacao_sustentada": "O estado não precisa ser gravado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "In particular, it is not required that the state be recorded; although without such recording it may become difficult to audit the interaction at a subsequent […]",
+   "alegacao_sustentada": "although without such recording it may become difficult to audit the interaction at a subsequent time",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "As such, we expect that any design for a system that adopts the SOA approach will",
+   "alegacao_sustentada": "we expect that any design for a system that adopts the SOA approach will"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "It will be possible to identify how policies are handled and how contracts may be modeled and enforced.",
+   "alegacao_sustentada": "como as políticas (policies) são tratadas e como os contratos podem ser modelados e aplicados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not appropriate for this specification to identify best practices with respect to building SOA-based systems.",
+   "alegacao_sustentada": "It is not appropriate for this specification to identify best practices"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "Conforming to a Reference Model is not generally an easily automatable task",
+   "alegacao_sustentada": "Conforming to a Reference Model is not generally an easily automatable task"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Particione instâncias de serviço em grupos diferentes com base na carga de consumo e nos requisitos de disponibilidade.",
+   "alegacao_sustentada": "com base na carga de consumo e nos requisitos de disponibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Monitore o SLA (contrato de nível de serviço e desempenho) de cada partição.",
+   "alegacao_sustentada": "monitore o SLA (contrato de nível de serviço e desempenho) de cada partição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Determine o nível de granularidade das anteparas. Por exemplo, se você quiser distribuir locatários entre partições, poderá colocar cada locatário em uma partição separada ou colocar vários locatários em uma partição.",
+   "alegacao_sustentada": "A fonte manda determinar o nível de granularidade das anteparas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você particionar consumidores em bulkheads, considere usar processos, pools de threads e semáforos.",
+   "alegacao_sustentada": "processos, pools de threads e semáforos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao particionar serviços em bulkheads, considere implantá-los em máquinas virtuais, contêineres ou processos separados.",
+   "alegacao_sustentada": "máquinas virtuais, contêineres ou processos separados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Muitas solicitações de um cliente podem esgotar os recursos disponíveis no serviço.",
+   "alegacao_sustentada": "Muitas solicitações de um cliente podem esgotar os recursos disponíveis no serviço"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada cliente é atribuído a uma instância de serviço separada. O Cliente 1 faz muitas solicitações e sobrecarrega sua instância. Como cada instância de serviço é isolada das outras, os outros clientes podem continuar fazendo chamadas.",
+   "alegacao_sustentada": "Cada cliente é atribuído a uma instância de serviço separada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Eventualmente, o consumidor não pode enviar solicitações para nenhum outro serviço, não apenas o serviço original sem resposta.",
+   "alegacao_sustentada": "Eventualmente, o consumidor não pode enviar solicitações para nenhum outro serviço"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço.",
+   "alegacao_sustentada": "um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço.",
+   "alegacao_sustentada": "Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.",
+   "alegacao_sustentada": "A fonte recomenda controles de plataforma"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.",
+   "alegacao_sustentada": "Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Preservará alguma funcionalidade se ocorrer uma falha de serviço.",
+   "alegacao_sustentada": "Preservará alguma funcionalidade se ocorrer uma falha de serviço"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Note that although SOA is commonly implemented using Web services, services can be made visible, support interaction, and generate effects through other […]",
+   "alegacao_sustentada": "tratar SOA como sinônimo de Web services",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Web services are too solution specific to be part of a general reference model.",
+   "alegacao_sustentada": "Web services are too solution specific to be part of a general reference model"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "these terms have intentionally not been used in the current discussion because they are subjective trade-offs and without useful metrics",
+   "alegacao_sustentada": "have intentionally not been used in the current discussion because they are subjective trade-offs and without useful metrics"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "Be able to identify how interaction is mediated;",
+   "alegacao_sustentada": "lista itens como a mediação da interação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "the details can be included through references (links) to external sources and are NOT REQUIRED to be incorporated explicitly.",
+   "alegacao_sustentada": "a fonte admite que os detalhes sejam referenciados por links a fontes externas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,353 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-11",
+ "titulo": "Junção por condição e junção natural",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Derivar r ⋈θ s a partir de σθ(r × s); prever quantas tuplas saem com uma, várias ou nenhuma correspondência; decidir o que projetar depois da junção; e conferir se empurrar uma seleção para um lado da junção é permitido pelos atributos de θ.",
+ "escopo_coberto": "As fontes sustentam: r ⋈θ s = σθ(r × s), com θ predicado sobre atributos de R ∪ S; produto cartesiano como todos os pares e qualificação de atributos homônimos pelo nome da relação; seleção com comparações e conectivos; projeção que elimina repetidas; composição e renomeação; equivalência em toda instância legal; regras do capítulo 16 sobre seleção e junção por condição.\n\nFora do escopo: a definição de junção natural, citada apenas como comutativa e associativa (regras 5 e 6a). Por isso nomes comuns, ausência de homônimos e fragilidade diante de evolução do esquema não recebem explicação própria. Também ficam fora outer joins, valores nulos em condições e SQL com multiplicidade. As instâncias dos exemplos são hipóteses autorais, não conteúdo do PDF.",
+ "sintese_para_caderno": "Junção por condição: r ⋈θ s = σθ(r × s). Primeiro formam-se todos os pares (uma tupla de r, uma de s); depois sobrevivem só os pares em que θ é verdadeiro. O resultado reúne os atributos dos dois lados, e atributos de mesmo nome são distinguidos pelo prefixo da relação, como docente.ID e leciona.ID.\n\nContagem: o resultado nunca passa de |r|·|s| tuplas. Uma tupla de r com k correspondências em s gera k tuplas; sem correspondência, não gera nenhuma. Na álgebra pura as repetições desaparecem, porque relações são conjuntos; no tratamento geral de SQL com multiconjuntos, também importa a multiplicidade de cada tupla.\n\nProjeção depois da junção: escolhe atributos e elimina repetidas. Manter uma superchave da relação de origem impede que tuplas distintas dela se fundam; omiti-la permite a fusão, sem obrigá-la.\n\nReescrita: dois lados só são equivalentes se coincidirem em toda instância legal; uma amostra não prova. Empurrar seleção para um lado da junção exige que o predicado envolva só atributos daquele lado, e a regra não se estende por analogia a outer joins.",
+ "explicacao_encadeada": "O ponto de partida é o produto cartesiano: ele forma um par para cada combinação de uma tupla de r com uma de s, sem inferir vínculo de negócio. Sozinho, só justapõe; o predicado θ define o que é correspondência. A junção por condição empacota as duas etapas, r ⋈θ s = σθ(r × s), e a seleção devolve tuplas completas do produto. Atributos homônimos precisam ser qualificados pela relação de origem dentro de θ.\n\nO predicado θ incide sobre atributos de R ∪ S, e a seleção aceita comparações, conectivos e comparação entre dois atributos. O caso exibido nas fontes é a igualdade entre atributos dos dois lados (instructor.id = teaches.id); o termo equijunção não aparece nos trechos. Pela definição σθ(r × s), nada restringe θ à igualdade: docente.salario > teto.valor (relação hipotética) também seleciona pares; isso é leitura da definição, não afirmação explícita das fontes. Logo o tamanho do resultado depende de θ e da instância, não de uma suposta chave.\n\nDessa filtragem decorrem as contagens. Se uma tupla de r satisfaz θ com k tuplas de s, aparecem k tuplas no resultado; com nenhuma, ela desaparece, pois nenhum par que a contém sobreviveu à seleção. A projeção escolhe atributos e, como relações são conjuntos, elimina repetidas: projetar só atributos de r reduz as k cópias a uma, e atributos que não distinguem tuplas diferentes de r podem fundi-las. Manter uma superchave de r evita esse segundo colapso; omiti-la permite, mas não obriga, a redução.\n\nComo cada operação devolve uma relação, a projeção pode receber uma junção no lugar de um nome. Isso permite reescrever, e duas expressões são equivalentes quando geram o mesmo conjunto de tuplas em toda instância legal; um caso isolado não prova a identidade. Para junções por condição, o capítulo 16 autoriza empurrar uma seleção para um lado quando seu predicado envolve só atributos daquele lado; predicado que mistura os dois lados não é coberto pela regra. Várias equivalências de junção não valem para outerjoin, então não as estenda a ele.\n\nNa autojunção, a mesma relação entra pelos dois lados e os nomes qualificados colidiriam; a renomeação ρx(E), que devolve o resultado de E sob o nome x, dá papéis distintos a cada lado. As fontes não trazem exemplo de autojunção; o procedimento é inferido da renomeação e da qualificação por nome.",
+ "exemplo_resolvido": "Hipóteses autorais, fora do PDF: relações são conjuntos; nenhum valor é nulo; em docente(ID, nome, salario) supõe-se ID como chave; em leciona(ID, curso, ano) supõe-se que leciona.ID referencia docente.ID sem ser único. A amostra não prova essas restrições, apenas as pressupomos. Instância: docente = {(1,Ana,9000), (2,Bruno,7000), (3,Ana,8000), (4,Carla,6000)}; leciona = {(1,BD,2025), (1,SO,2025), (2,BD,2025), (3,BD,2026)}. Pedido: docente ⋈θ leciona, com θ: docente.ID = leciona.ID, e depois π nome.\n\nPasso 1, produto: 4 × 4 = 16 pares, com esquema (docente.ID, nome, salario, leciona.ID, curso, ano). Passo 2, aplicar θ: o docente 1 casa com duas tuplas de leciona, o 2 com uma, o 3 com uma e o 4 com nenhuma. Resultado: {(1,Ana,9000,1,BD,2025), (1,Ana,9000,1,SO,2025), (2,Bruno,7000,2,BD,2025), (3,Ana,8000,3,BD,2026)}: 4 tuplas completas; Carla some.\n\nPasso 3, π nome: os nomes são Ana, Ana, Bruno, Ana; como relações são conjuntos, restam {Ana, Bruno}, 2 tuplas, e o docente 3, homônimo do 1, foi fundido a ele por não mantermos ID. Com π docente.ID, nome o resultado é {(1,Ana), (2,Bruno), (3,Ana)}: 3 tuplas. As duas linhas do docente 1 viram uma, como esperado, mas Ana(1) e Ana(3) continuam distintas porque {ID} foi mantido. Consequência: a lista de nomes não conta docentes; a de (ID, nome) conta 3 docentes que lecionam.\n\nVerificação por empurrar seleção: σ salario > 7500 (docente ⋈θ leciona). O predicado usa só salario, atributo de docente, atendendo a condição da regra; a forma equivalente é (σ salario > 7500 (docente)) ⋈θ leciona. Na instância, o σ deixa Ana(1,9000) e Ana(3,8000) e a junção dá 3 tuplas; filtrar as 4 tuplas do resultado original por salario > 7500 também deixa 3, as mesmas. A coincidência apenas ilustra; quem sustenta a regra é a condição sobre os atributos.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, por leciona.ID ser chave estrangeira para docente.ID, cada docente aparece uma só vez na junção, como se a coluna referenciante fosse única.\n\nContraexemplo: na instância do exemplo, leciona.ID assume 1, 1, 2, 3. O docente 1 casa com duas tuplas e aparece duas vezes no resultado, e Carla aparece zero vezes. A restrição de chave estrangeira diz que um valor de uma relação deve aparecer em outra; não diz que ele seja único na relação referenciante.\n\nCondição que muda a decisão: se {leciona.ID} for superchave de leciona, isto é, se identificar uma tupla em toda instância legal, cada docente casará com no máximo uma tupla. Uma amostra sem repetição de IDs não prova isso; é preciso a restrição declarada. Sem ela, contar tuplas do resultado como se fossem docentes distintos pode gerar contagem errada.",
+ "lacunas": [
+  "Junção natural: os trechos só a mencionam nas regras de equivalência 5 e 6(a) (comutativa e associativa); sua definição e o tratamento de atributos de mesmo nome não constam nos trechos fornecidos. TI14-11-04, TI14-11-05 e TI14-11-10 ficam sem explicação própria.",
+  "Equijunção: o termo não é nomeado nos trechos; só aparece o exemplo de igualdade instructor.id = teaches.id. A possibilidade de θ não igualitário é leitura da definição σθ(r × s), não afirmação explícita.",
+  "Junção externa: os trechos citam outerjoin em equivalências sem definir os operadores; TI14-11-07 foi tratado apenas para a junção por condição, em que tuplas sem correspondência não aparecem.",
+  "Autojunção: não há exemplo nos trechos; usou-se apenas a renomeação e a qualificação de atributos por nome.",
+  "Valores nulos: as fontes dizem só que null complica a definição de muitas operações; seu efeito em θ ou em subconsultas não foi explicado.",
+  "SQL e multiplicidade: o capítulo 16 fornecido também trata contagens e semijunção; esta lousa não desenvolve essa tradução e mantém seus exemplos na álgebra de conjuntos.",
+  "Instâncias: as tabelas dos slides não estão no texto extraído; todos os dados dos exemplos são autorais e hipotéticos."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-11-01",
+   "TI14-11-02",
+   "TI14-11-03",
+   "TI14-11-04",
+   "TI14-11-05",
+   "TI14-11-06",
+   "TI14-11-07",
+   "TI14-11-08",
+   "TI14-11-09",
+   "TI14-11-10"
+  ],
+  "pre_requisitos": [
+   "TI14-06",
+   "TI14-10"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "depois sobrevivem só os pares em que θ é verdadeiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "atributos de mesmo nome são distinguidos pelo prefixo da relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Uma tupla de r com k correspondências em s gera k tuplas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as repetições desaparecem, porque relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no tratamento geral de SQL com multiconjuntos, também importa a multiplicidade de cada tupla"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "escolhe atributos e elimina repetidas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Manter uma superchave da relação de origem impede que tuplas distintas dela se fundam"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "dois lados só são equivalentes se coincidirem em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "Empurrar seleção para um lado da junção exige que o predicado envolva só atributos daquele lado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 17 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.17.",
+   "evidencia_literal": "Note that several equivalences that hold for joins do not hold for outerjoins",
+   "alegacao_sustentada": "a regra não se estende por analogia a outer joins"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "ele forma um par para cada combinação de uma tupla de r com uma de s",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A junção por condição empacota as duas etapas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "Atributos homônimos precisam ser qualificados pela relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "a seleção aceita comparações, conectivos e comparação entre dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "a seleção aceita comparações, conectivos e comparação entre dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 18 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.20.",
+   "evidencia_literal": "The table corresponding to:\n                       s instructor.id = teaches.id (instructor x teaches))",
+   "alegacao_sustentada": "O caso exibido nas fontes é a igualdade entre atributos dos dois lados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "Let “theta” be a predicate on attributes in the schema R “union” S. The\n                 join operation r ⋈! s is defined as follows:\n                          […]",
+   "alegacao_sustentada": "O predicado θ incide sobre atributos de R ∪ S",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Se uma tupla de r satisfaz θ com k tuplas de s, aparecem k tuplas no resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "como relações são conjuntos, elimina repetidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Manter uma superchave de r evita esse segundo colapso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "a projeção pode receber uma junção no lugar de um nome"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "duas expressões são equivalentes quando geram o mesmo conjunto de tuplas em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "empurrar uma seleção para um lado quando seu predicado envolve só atributos daquele lado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 17 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.17.",
+   "evidencia_literal": "Note that several equivalences that hold for joins do not hold for outerjoins",
+   "alegacao_sustentada": "Várias equivalências de junção não valem para outerjoin"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "a renomeação ρx(E), que devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "o procedimento é inferido da renomeação e da qualificação por nome",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "supõe-se que leciona.ID referencia docente.ID sem ser único"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "em docente(ID, nome, salario) supõe-se ID como chave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "Passo 1, produto: 4 × 4 = 16 pares",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Passo 2, aplicar θ: o docente 1 casa com duas tuplas de leciona"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "como relações são conjuntos, restam {Ana, Bruno}, 2 tuplas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "mas Ana(1) e Ana(3) continuam distintas porque {ID} foi mantido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.12.",
+   "evidencia_literal": "When all the attributes in θ0 involve only the attributes of one",
+   "alegacao_sustentada": "O predicado usa só salario, atributo de docente, atendendo a condição da regra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "A coincidência apenas ilustra; quem sustenta a regra é a condição sobre os atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "por leciona.ID ser chave estrangeira para docente.ID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A restrição de chave estrangeira diz que um valor de uma relação deve aparecer em outra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "se {leciona.ID} for superchave de leciona"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,489 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-01",
+ "titulo": "OAuth 2.0",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir os quatro papéis do OAuth 2.0, os quatro grants (authorization code, implicit, resource owner password credentials e client credentials), o access token e o refresh token, e situar a autenticação multifator (MFA) com base nas fontes fornecidas.",
+ "escopo_coberto": "As fontes sustentam: os papéis e as definições de grant, access token e refresh token da RFC 6749; regras de segurança sobre tokens e authorization codes (seção sobre considerações de segurança); a definição de MFA em um glossário de segurança da informação; e a recomendação de MFA na categoria A07:2021 do Open Web Application Security Project (OWASP). Não sustentam: passos detalhados do fluxo authorization code, a integração do MFA com o OAuth, nem critérios específicos da banca.",
+ "sintese_para_caderno": "Papéis do RFC 6749 (RFC = request for comments, documento formal de padrões da Internet Engineering Task Force, IETF): resource owner é a entidade capaz de conceder acesso a um recurso protegido; resource server hospeda o recurso e aceita access tokens; client é a aplicação que requisita em nome do dono e com sua autorização; authorization server emite access tokens após autenticar o dono e obter autorização. Por quê: separar quem autoriza, quem hospeda e quem usa. Pegadinha: authorization server e resource server podem ser o mesmo servidor ou entidades distintas.\n\nTokens: access token é a credencial usada para acessar recursos protegidos; refresh token é a credencial usada para obter access tokens, e sua emissão é opcional, a critério do authorization server. Por quê: o access token substitui construtos como usuário e senha por um único token compreendido pelo resource server. Pegadinha: o refresh token não acessa o recurso, apenas obtém novos access tokens.\n\nGrants (tipos de concessão): authorization code, implicit, resource owner password credentials e client credentials, mais um mecanismo de extensão. Authorization code: as credenciais do dono nunca são compartilhadas com o client. Implicit: o access token é emitido direto e o authorization server não autentica o client. Password: só com alto grau de confiança e sem outro grant disponível. Client credentials: o client age em nome próprio ou conforme autorização previamente combinada.\n\nMFA (autenticação multifator): utilização de dois ou mais fatores de autenticação para conceder acesso a um sistema; autenticação de dois fatores é o caso em que o usuário fornece dois meios de identificação. Por quê: segundo o Open Web Application Security Project (OWASP), na categoria A07:2021 (Identification and Authentication Failures), MFA ausente ou ineficaz é fraqueza, e implementá-la, quando possível, previne credential stuffing (atacante com lista de usuários e senhas válidos), força bruta e reuso de credenciais roubadas. Pegadinha: MFA é dois ou mais fatores; dois fatores é o caso de dois meios de identificação.\n\nQuadro de memorização: access token acessa o recurso; refresh token obtém novos access tokens. Authorization code permite autenticar o client; implicit não autentica o client. Password entrega a senha ao client (exceção); client credentials é o client agindo por si. Quem decide: o authorization server emite os tokens e pode optar por não emitir refresh token.",
+ "explicacao_encadeada": "O fluxo preferido para o client obter um authorization grant usa o authorization server como intermediário. O client não pede a autorização diretamente ao dono: encaminha o dono, pelo user-agent, ao authorization server, que autentica o dono, obtém a autorização e o devolve ao client com o authorization code. Como o dono se autentica só no authorization server, suas credenciais nunca chegam ao client, e o código permite autenticar o client e entregar o access token diretamente a ele, sem passar pelo user-agent, onde poderia ser exposto.\n\nO implicit é a variante simplificada do authorization code, otimizada para clients em navegador que usam linguagem de script, como JavaScript. Em vez de um código intermediário, o client recebe o access token diretamente, o que reduz idas e voltas e dá mais agilidade. O custo é de segurança: o authorization server não autentica o client, o token pode ficar exposto ao dono ou a outras aplicações com acesso ao user-agent e, segundo a seção sobre access tokens, trafega no fragmento do endereço de redirecionamento. A própria especificação manda pesar a conveniência contra esses riscos, sobretudo quando o authorization code está disponível.\n\nO resource owner password credentials usa usuário e senha diretamente como grant. Só cabe quando há alto grau de confiança entre dono e client (por exemplo, client que faz parte do sistema operacional) e quando outros grants não estão disponíveis. Ele troca a senha, usada em uma única requisição, por um access token ou refresh token de longa duração, evitando que o client guarde a senha. Mesmo assim carrega risco maior que os demais, porque mantém o anti-padrão de senha que o protocolo quer evitar e o dono perde o controle do processo. O client credentials segue outra lógica: serve quando o escopo se limita a recursos sob controle do próprio client ou previamente combinados com o authorization server.\n\nA proteção dos tokens decorre de regras com verbos de força diferente. Access tokens, refresh tokens, senhas do dono e credenciais do client não podem ser transmitidos em claro (MUST NOT), enquanto para authorization codes a regra é mais branda (SHOULD NOT); ainda assim, os codes devem ter vida curta e uso único (MUST). O refresh token é confidencial e o authorization server deve manter o vínculo entre ele e o client a quem foi emitido. O access token só deve trafegar por Transport Layer Security (TLS), cuja versão adequada, segundo a RFC, varia com o tempo.\n\nA autenticação do dono ocorre no authorization server, e é nesse ponto que o MFA se encaixa, como aplicação nossa e não como regra das fontes: a RFC 6749 não trata de MFA, e a OWASP o recomenda onde possível para conter credential stuffing e reuso de credenciais.",
+ "exemplo_resolvido": "Situação autoral: um sistema interno de relatórios (client) precisa consultar dados de processos hospedados em um serviço do tribunal (resource server). Quem concede o acesso é o servidor público usuário (resource owner), e a emissão do access token cabe ao serviço de identidade (authorization server). Raciocínio, passo 1: nomear os quatro papéis, pois a escolha do grant depende de quem concede a autorização.\n\nPasso 2: se o servidor usa o sistema pelo navegador, o fluxo preferido é o authorization code: ele é redirecionado ao authorization server, autentica-se lá e o sistema recebe só o código, trocado depois por access token; a senha nunca passa pelo client. Passo 3: uma rotina noturna que consolida estatísticas do próprio sistema, sem dono humano delegando, enquadra-se em client credentials, pois o client age em nome próprio. Passo 4: se alguém propuser que o sistema colete a senha do servidor, a exceção do password só se sustenta com alto grau de confiança e ausência de outro grant. Consequência: a escolha determina se há senha exposta ao client e se o client é autenticado.\n\nEstudo de caso discursivo: um fornecedor pede ao servidor sua senha do tribunal para ler sua agenda em nome dele. Avalie o pedido à luz do OAuth 2.0. Resposta-modelo: (a) o pedido corresponde ao grant de password, que é exceção; (b) só se admite com alto grau de confiança e sem outro grant disponível; (c) risco: o client pode abusar ou vazar a senha em logs, e o dono perde o controle do processo; (d) alternativa: authorization code, em que a senha fica só no authorization server; (e) reforço, como aplicação: MFA no authorization server, conforme a recomendação da OWASP.\n\nQuestão de fixação: segundo a RFC 6749, o refresh token é: A) credencial usada para acessar diretamente o recurso protegido; B) credencial usada para obter access tokens, com emissão opcional a critério do authorization server; C) código intermediário emitido no fluxo implicit; D) senha do resource owner trocada com o client; E) credencial emitida pelo resource server ao client. Gabarito: B, pois o refresh token obtém novos access tokens e é emitido pelo authorization server de forma opcional.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que o implicit é mais seguro por não usar código intermediário, ou que é a melhor escolha para qualquer aplicação em navegador. Contraexemplo: no implicit o access token é entregue direto, o authorization server não autentica o client e o token pode ficar exposto; no authorization code, o token vai direto ao client sem passar pelo user-agent. A condição que muda a decisão é a disponibilidade do authorization code: a especificação manda pesar a conveniência do implicit contra os riscos, especialmente quando ele está disponível.\n\nErro: tratar o client credentials como variante do password, pois ambos \"usam credenciais\". Contraexemplo: no password, o dono entrega usuário e senha ao client; no client credentials, o client usa a própria autenticação quando o escopo se limita a recursos sob seu controle ou previamente combinados, tipicamente agindo em nome próprio. A condição que muda a decisão é a origem da autorização: no password e no authorization code, o dono delega ao client; no client credentials, o client age em nome próprio (sendo também o dono) ou acessa recursos cuja autorização foi previamente combinada com o authorization server.",
+ "lacunas": [
+  "Nenhum trecho expande a sigla OAuth; só consta o título 'The OAuth 2.0 Authorization Framework'.",
+  "Os trechos não detalham os passos nem as mensagens do fluxo authorization code, nem o fluxo client credentials.",
+  "Nenhum trecho liga MFA a um fluxo OAuth; a relação foi apresentada como aplicação, não como regra das fontes.",
+  "Os trechos não indicam como a Vunesp cobra o tema nem trazem questões de banca.",
+  "Foi incluída só uma questão de fixação de cinco alternativas; o quadro cobre as principais confusões."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Escolha do grant no OAuth 2.0",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Client precisa de access token\"] --> B{\"Qual situação?\"}\nB -->|\"Dono delega (fluxo preferido)\"| C[\"Authorization code\"]\nB -->|\"Client em navegador com script (conveniência a ser ponderada contra os riscos, sobretudo se o authorization code estiver disponível)\"| F[\"Implicit (token exposto)\"]\nB -->|\"Client age em nome próprio ou autorização previamente combinada\"| D[\"Client credentials\"]\nB -->|\"Alta confiança e sem outro grant\"| E[\"Password (risco maior)\"]\nC --> G[\"Client autenticável; senha não vai ao client\"]\nF --> H[\"Client não autenticado\"]",
+   "como_desenhar": "Desenhe uma caixa no topo com a necessidade do client, um losango 'Qual situação?' abaixo e quatro setas rotuladas: 'Dono delega (fluxo preferido)' para Authorization code; 'Client em navegador com script (conveniência a ser ponderada contra os riscos, sobretudo se o authorization code estiver disponível)' para Implicit (token exposto); 'Client age em nome próprio ou autorização previamente combinada' para Client credentials; 'Alta confiança e sem outro grant' para Password (risco maior). Anote ao lado do authorization code que o client é autenticável e a senha não chega a ele, e ao lado do implicit que o client não é autenticado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03",
+  "filhos": [
+   "IS03-01-01",
+   "IS03-01-02",
+   "IS03-01-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 14631–15950. Numeração impressa não presumida.",
+   "evidencia_literal": "An entity capable of granting access to a protected resource.",
+   "alegacao_sustentada": "resource owner é a entidade capaz de conceder acesso a um recurso protegido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 14631–15950. Numeração impressa não presumida.",
+   "evidencia_literal": "may be the same server as the resource server or a separate entity.",
+   "alegacao_sustentada": "podem ser o mesmo servidor ou entidades distintas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 27712–27911. Passagem que expande a sigla RFC.",
+   "evidencia_literal": "A Request For Comments is a formal standards-track document developed in working groups within the Internet Engineering Task Force (IETF).",
+   "alegacao_sustentada": "RFC = request for comments, documento formal de padrões da Internet Engineering Task Force, IETF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Access tokens are credentials used to access protected resources.",
+   "alegacao_sustentada": "access token é a credencial usada para acessar recursos protegidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Issuing a refresh token is optional at the discretion of the",
+   "alegacao_sustentada": "sua emissão é opcional, a critério do authorization server"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Refresh tokens are credentials used to obtain access tokens.",
+   "alegacao_sustentada": "refresh token é a credencial usada para obter access tokens"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "The access token provides an abstraction layer, replacing different",
+   "alegacao_sustentada": "o access token substitui construtos como usuário e senha por um único token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "owner's credentials are never shared with the client.",
+   "alegacao_sustentada": "as credenciais do dono nunca são compartilhadas com o client"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization server does not authenticate the client.",
+   "alegacao_sustentada": "o authorization server não autentica o client"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "grant types -- authorization code, implicit, resource owner password",
+   "alegacao_sustentada": "mais um mecanismo de extensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "The credentials should only be used when there is a high",
+   "alegacao_sustentada": "só com alto grau de confiança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "typically when the client is acting on its own behalf (the client is",
+   "alegacao_sustentada": "o client age em nome próprio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 17000–17389. Passagem que expande a sigla MFA.",
+   "evidencia_literal": "AUTENTICAÇÃO DE MULTIFATORES (MFA) - utilização de dois ou mais fatores de autenticação para concessão de acesso a um sistema.",
+   "alegacao_sustentada": "utilização de dois ou mais fatores de autenticação para conceder acesso a um sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 17000–17389. Passagem que expande a sigla MFA.",
+   "evidencia_literal": "AUTENTICAÇÃO DE DOIS FATORES (2 FACTOR AUTHENTICATION) - processo de segurança que exige que os usuários forneçam dois meios de identificação antes de acessarem suas contas;",
+   "alegacao_sustentada": "autenticação de dois fatores é o caso em que o usuário fornece dois meios de identificação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 56 na extração do PDF; caracteres 2289–2335. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "OWASP – Open Web Application Security Project.",
+   "alegacao_sustentada": "Open Web Application Security Project (OWASP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Has missing or ineffective multi-factor authentication.",
+   "alegacao_sustentada": "MFA ausente ou ineficaz é fraqueza"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "attacker has a list of valid usernames and passwords.",
+   "alegacao_sustentada": "credential stuffing (atacante com lista de usuários e senhas válidos)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Where possible, implement multi-factor authentication to prevent",
+   "alegacao_sustentada": "implementá-la, quando possível, previne credential stuffing"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Refresh tokens are credentials used to obtain access tokens.",
+   "alegacao_sustentada": "refresh token obtém novos access tokens"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization server does not authenticate the client.",
+   "alegacao_sustentada": "implicit não autentica o client"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "such as the ability to authenticate the client, as well as the",
+   "alegacao_sustentada": "Authorization code permite autenticar o client"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2457. Numeração impressa não presumida.",
+   "evidencia_literal": "The preferred method for the client to obtain an authorization grant",
+   "alegacao_sustentada": "usa o authorization server como intermediário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "resource owner back to the client with the authorization code.",
+   "alegacao_sustentada": "o devolve ao client com o authorization code"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "owner's credentials are never shared with the client.",
+   "alegacao_sustentada": "suas credenciais nunca chegam ao client"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "transmission of the access token directly to the client without",
+   "alegacao_sustentada": "entregar o access token diretamente a ele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "The implicit grant is a simplified authorization code flow optimized",
+   "alegacao_sustentada": "otimizada para clients em navegador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "be exposed to the resource owner or other applications with access to",
+   "alegacao_sustentada": "o token pode ficar exposto ao dono ou a outras aplicações com acesso ao user-agent"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "in the URI fragment, which can expose it to unauthorized parties.",
+   "alegacao_sustentada": "trafega no fragmento do endereço de redirecionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "The credentials should only be used when there is a high",
+   "alegacao_sustentada": "Só cabe quando há alto grau de confiança entre dono e client"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "This\n   grant type can eliminate the need for the client to store the",
+   "alegacao_sustentada": "evitando que o client guarde a senha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "it maintains the password anti-pattern this protocol seeks to avoid.",
+   "alegacao_sustentada": "mantém o anti-padrão de senha que o protocolo quer evitar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "or to protected resources previously arranged with the authorization",
+   "alegacao_sustentada": "previamente combinados com o authorization server"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 58 na extração do PDF; caracteres 0–2409. Numeração impressa não presumida.",
+   "evidencia_literal": "credentials MUST NOT be transmitted in the clear.",
+   "alegacao_sustentada": "não podem ser transmitidos em claro (MUST NOT)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 58 na extração do PDF; caracteres 0–2409. Numeração impressa não presumida.",
+   "evidencia_literal": "codes SHOULD NOT be transmitted in the clear.",
+   "alegacao_sustentada": "a regra é mais branda (SHOULD NOT)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Authorization codes MUST be short lived and single-use.",
+   "alegacao_sustentada": "vida curta e uso único (MUST)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–2453. Numeração impressa não presumida.",
+   "evidencia_literal": "the binding between a refresh token and the client to whom it was",
+   "alegacao_sustentada": "manter o vínculo entre ele e o client"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 12 na extração do PDF; caracteres 658–874. Passagem que expande a sigla TLS.",
+   "evidencia_literal": "Whenever Transport Layer Security (TLS) is used by this",
+   "alegacao_sustentada": "Transport Layer Security (TLS)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 14631–15950. Numeração impressa não presumida.",
+   "evidencia_literal": "authenticating the resource owner and obtaining authorization.",
+   "alegacao_sustentada": "A autenticação do dono ocorre no authorization server"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Where possible, implement multi-factor authentication to prevent",
+   "alegacao_sustentada": "a OWASP o recomenda onde possível para conter credential stuffing"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 14631–15950. Numeração impressa não presumida.",
+   "evidencia_literal": "An application making protected resource requests on behalf of the",
+   "alegacao_sustentada": "nomear os quatro papéis"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2457. Numeração impressa não presumida.",
+   "evidencia_literal": "The preferred method for the client to obtain an authorization grant",
+   "alegacao_sustentada": "o fluxo preferido é o authorization code"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "owner's credentials are never shared with the client.",
+   "alegacao_sustentada": "a senha nunca passa pelo client"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "typically when the client is acting on its own behalf (the client is",
+   "alegacao_sustentada": "enquadra-se em client credentials"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "The credentials should only be used when there is a high",
+   "alegacao_sustentada": "a exceção do password só se sustenta com alto grau de confiança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "unintentionally be disclosed to an attacker (e.g., via log files or",
+   "alegacao_sustentada": "o client pode abusar ou vazar a senha em logs"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Additionally, because the resource owner does not have control over",
+   "alegacao_sustentada": "o dono perde o controle do processo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Where possible, implement multi-factor authentication to prevent",
+   "alegacao_sustentada": "MFA no authorization server, conforme a recomendação da OWASP"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Refresh tokens are credentials used to obtain access tokens.",
+   "alegacao_sustentada": "Gabarito: B, pois o refresh token obtém novos access tokens"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2575. Numeração impressa não presumida.",
+   "evidencia_literal": "Issuing a refresh token is optional at the discretion of the",
+   "alegacao_sustentada": "é emitido pelo authorization server de forma opcional"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 18746–21326. Numeração impressa não presumida.",
+   "evidencia_literal": "authorization server does not authenticate the client.",
+   "alegacao_sustentada": "o authorization server não autentica o client e o token pode ficar exposto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "However, this convenience should be weighed against",
+   "alegacao_sustentada": "a especificação manda pesar a conveniência do implicit contra os riscos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1973. Numeração impressa não presumida.",
+   "evidencia_literal": "The resource owner provides the client with its username and",
+   "alegacao_sustentada": "no password, o dono entrega usuário e senha ao client"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "The client credentials (or other forms of client authentication) can",
+   "alegacao_sustentada": "no client credentials, o client usa a própria autenticação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Extração textual; caracteres 21327–23452. Numeração impressa não presumida.",
+   "evidencia_literal": "also the resource owner) or is requesting access to protected",
+   "alegacao_sustentada": "o client age em nome próprio (sendo também o dono)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

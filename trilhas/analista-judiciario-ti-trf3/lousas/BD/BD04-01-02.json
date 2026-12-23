@@ -1,0 +1,378 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-01-02",
+ "titulo": "Tecnologias e arquiteturas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as arquiteturas de SGBD (centralizada, computador pessoal, cliente-servidor, distribuída) e situar as tecnologias de dados em larga escala (Big Data, NoSQL, ETL (Extrair, transformar e carregar) e ELT (extração, carregamento e transformação), MapReduce, Lambda × Kappa, OLTP × OLAP) com o vocabulário que a prova cobra.",
+ "escopo_coberto": "As fontes sustentam: o resumo das quatro arquiteturas de SGBD da apostila da USP; a evolução do mainframe ao cliente-servidor; a definição de Big Data, de NoSQL, de ETL (Extrair, transformar e carregar) × ELT (extração, carregamento e transformação) e de MapReduce; a caracterização de Lambda × Kappa (dois caminhos × caminho único); a descrição de data warehouse; e a separação entre sistemas OLTP e servidor OLAP. A lousa traz ainda quadro de memorização, duas questões de fixação e um estudo de caso discursivo. As fontes não sustentam consultas SQL, modelagem, arquitetura web em três camadas, nem escolha de produto para um caso real.",
+ "sintese_para_caderno": "SGBD (Sistema Gerenciador de Banco de Dados): a apostila situa o primeiro SGBD comercial no final de 1960. DBMS (Database Management System) é a sigla inglesa de sistema de gerenciamento de banco de dados.\n\nCentralizada: um computador de grande capacidade hospeda o SGBD. Vantagem: muitos usuários manipulam grande volume de dados. Desvantagem: alto custo, pois exige ambiente especial para mainframes.\n\nComputador pessoal (PC): trabalha em sistema stand-alone, ou seja, faz o processamento sozinho. Vantagem: simplicidade, pois há um único aplicativo na máquina.\n\nCliente-servidor: o cliente (front_end) fornece a interface; o servidor (back_end) executa as consultas. Vantagem: divisão do processamento, o que reduz o tráfego de dados na rede.\n\nDistribuída (N camadas): informação em vários servidores; os aplicativos consultam qualquer servidor indistintamente e o sistema obtém o dado de forma transparente. Não confundir com cliente-servidor simples: aqui há vários servidores.\n\nBig Data: arquitetura para dados muito grandes ou complexos para bancos tradicionais. NoSQL (abreviação de \"não apenas SQL\"; SQL é a Structured Query Language) designa bancos não relacionais, com dados sem esquema, execução em clusters e tolerância à inconsistência.\n\nData warehouse: repositório que recebe dados provenientes dos sistemas operacionais, já selecionados, transformados e limpos, e já consistentes.\n\nOLTP (OnLine Transaction Processing): sistemas transacionais que capturam eventos individuais. OLAP (processamento analítico online): servidor que apresenta informações multidimensionais do data warehouse às ferramentas de análise. Quadro de confusão: OLTP registra o evento; OLAP serve a análise.\n\nQuadro de memorização (arquitetura × vantagem × desvantagem):\nCentralizada × muitos usuários manipulam grande volume de dados × alto custo, pois exige ambiente especial para mainframes.\nPC stand-alone × simplicidade, pois há um único aplicativo na máquina × a apostila só registra que, no começo, o processamento era bastante limitado.\nCliente-servidor × divisão do processamento entre dois sistemas, o que reduz o tráfego de dados na rede × exige soluções sofisticadas de software.\nDistribuída (N camadas) × consulta a qualquer servidor, com obtenção transparente do dado × o trecho não enumera desvantagem.\n\nConfusões que a banca explora: a simplicidade é do PC e a redução do tráfego na rede é do cliente-servidor; ETL (Extrair, transformar e carregar) × ELT (extração, carregamento e transformação): o ELT difere do ETL somente no local em que ocorre a transformação, que no ELT é o repositório de destino; Lambda (dois caminhos) × Kappa (caminho único); OLTP (registra o evento) × OLAP (serve a análise).",
+ "explicacao_encadeada": "As primeiras arquiteturas usavam mainframes, com usuários em terminais que só visualizavam. Com a queda do preço do hardware, PCs e estações substituíram os terminais, mas de início o SGBD seguiu centralizado. Depois, os SGBDs passaram a explorar a disponibilidade do poder de processamento no lado do usuário, o que levou à arquitetura cliente-servidor. A distribuída (N camadas) é outra arquitetura do resumo da apostila, sem relação de sucessão afirmada.\n\nA divisão cliente-servidor tem custo técnico: exige soluções sofisticadas de software para transações, commits, rollbacks, stored procedures e triggers. A pegadinha clássica é trocar vantagens: a simplicidade é a vantagem do PC stand-alone, e reduzir o tráfego na rede é a do cliente-servidor.\n\nQuando volume ou variedade excedem o banco tradicional, entra o Big Data. Nele, ETL (Extrair, transformar e carregar) e ELT (extração, carregamento e transformação) diferem somente no local da transformação: no ELT ela ocorre no repositório de destino. No ETL, a transformação usa um mecanismo separado, e o ELT remove esse motor de transformação do pipeline. Já o MapReduce processa grandes volumes de dados em paralelo, em duas etapas: Map divide e transforma blocos; a fase Reduce agrega os dados.\n\nDentro do Big Data, a arquitetura Lambda tem caminho frio e caminho quente (o texto cita as camadas de lote e de velocidade) e mantém a lógica de processamento em dois locais, os caminhos frios e quentes, o que a complica. A arquitetura Kappa é uma alternativa: todos os dados fluem por um único caminho de processamento de fluxo.",
+ "exemplo_resolvido": "Situação autoral: um tribunal tem um SGBD em um servidor e 400 estações. Cada estação exibe telas e trata entrada e saída; o servidor executa as consultas. Raciocínio: quem fornece a interface é o cliente, e quem executa as consultas é o servidor; logo, a arquitetura é cliente-servidor, e a vantagem a citar é a divisão do processamento, não a simplicidade.\n\nEvolução: o tribunal passa a manter bases em vários servidores e quer que o aplicativo consulte qualquer um sem saber onde o dado está. Raciocínio: se a informação está em outro servidor, o sistema deve buscá-la de maneira transparente para o aplicativo. Consequência: a arquitetura passa a ser distribuída (N camadas), e não mais cliente-servidor simples.\n\nAnálise histórica: os relatórios vêm de um data warehouse alimentado por sistemas operacionais. Raciocínio: wrappers ou monitores selecionam, transformam e limpam os dados antes do warehouse. Consequência: o analista consulta dados já consistentes, via servidor OLAP, e não os eventos brutos do sistema transacional.\n\nQuestão 1 (estilo Vunesp). Sobre as arquiteturas de SGBD, assinale a alternativa correta.\nA) A principal desvantagem da arquitetura centralizada é a simplicidade.\nB) No PC stand-alone, a principal vantagem é a divisão do processamento entre dois sistemas.\nC) No cliente-servidor, a principal vantagem é a divisão do processamento entre dois sistemas, o que reduz o tráfego de dados na rede.\nD) Na arquitetura cliente-servidor, o servidor (front_end) fornece a interface do usuário.\nE) Na arquitetura distribuída, cada aplicativo só consulta o servidor que guarda a informação.\nGabarito: C. Você acertou se marcou C: a divisão do processamento reduz o tráfego na rede. A está errada porque a desvantagem da centralizada é o alto custo; B troca a vantagem do PC (simplicidade); D inverte os papéis, pois o front_end é o cliente; E contraria a consulta a qualquer servidor indistintamente. Próximo passo: refazer o quadro de memorização sem consulta.\n\nQuestão 2 (estilo Vunesp). Sobre arquiteturas de Big Data, assinale a alternativa correta.\nA) Na Lambda, todos os dados fluem por um único caminho de processamento de fluxo.\nB) A Kappa mantém a lógica de processamento em dois locais, os caminhos frio e quente.\nC) A Kappa é uma alternativa à Lambda: todos os dados fluem por meio de um único caminho de processamento de fluxo.\nD) O ELT difere do ETL por usar um mecanismo de transformação separado do repositório de destino.\nE) O MapReduce executa em uma única etapa, sem fase de agregação.\nGabarito: C. Você acertou se marcou C: a Kappa tem caminho único. A e B trocam Lambda e Kappa; D inverte, pois no ELT a transformação ocorre no repositório de destino; E esquece que há as etapas Map e Reduce. Próximo passo: reler a diferença Lambda × Kappa e ETL × ELT.\n\nEstudo de caso (discursivo curto). Situação autoral: um tribunal quer relatórios históricos consolidados a partir de vários sistemas operacionais. Explique como a arquitetura de data warehouse atende a esse pedido.\nResposta-modelo em tópicos:\n- Os sistemas OLTP capturam os eventos de forma individual; o warehouse recebe dados dos sistemas operacionais.\n- Wrappers ou monitores selecionam, transformam e limpam os dados.\n- Os dados, já consistentes, são propagados para o warehouse.\n- O servidor OLAP apresenta as informações multidimensionais às ferramentas de acesso, análise e relatórios.",
+ "erro_comum_e_contraexemplo": "Erro: tratar ELT como \"ETL melhor\" em qualquer caso. Contraexemplo: o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência. Condição que muda a decisão: a capacidade do repositório de destino; se ela for limitada, a transformação em motor separado (ETL) continua indicada.\n\nErro: dizer que a arquitetura Kappa mantém dois caminhos de processamento. Contraexemplo: os dois caminhos, frio e quente, são da Lambda. Condição: se todos os dados passam por um único sistema de processamento de fluxo, a arquitetura é Kappa.",
+ "lacunas": [
+  "As fontes não expandem MOLAP nem ROLAP; só descrevem: MOLAP usa modelos relacionais com buscas multidimensionais em cubos pré-construídos, e ROLAP usa gerenciadores relacionais com índices bitmap e listas invertidas.",
+  "A apostila trata 'Banco de Dados Distribuídos (N camadas)' em um parágrafo; não há detalhamento de camadas de aplicação, de web nem de replicação.",
+  "Não há fonte para comparar produtos NoSQL por tipo (chave-valor, documento, coluna, grafo); só são citados nomes como exemplos.",
+  "Os trechos não trazem definição formal de Lambda além da caracterização por dois caminhos (frio e quente); a correspondência exata entre esses caminhos e as camadas de lote e de velocidade não é afirmada nos trechos.",
+  "Não há fonte sobre consultas SQL ou modelos ER/relacional neste recorte; o objetivo de escrever SQL fica fora do escopo."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Evolução do SGBD centralizado ao cliente-servidor e a arquitetura distribuída",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Mainframe com terminais (centralizada)\"] --> B[\"PCs e estações no lugar dos terminais, SGBD ainda centralizado\"]\nB --> C[\"Cliente-servidor (usa o poder de processamento do lado do usuário)\"]\nC -.-|\"outra arquitetura do resumo da apostila, sem relação de sucessão afirmada\"| D[\"Distribuída (N camadas)\"]",
+   "como_desenhar": "Desenhe três caixas em fila, da esquerda para a direita, ligadas por setas: mainframe com terminais (centralizada); PCs e estações no lugar dos terminais, com SGBD ainda centralizado; cliente-servidor, que usa o poder de processamento do lado do usuário. Coloque a distribuída (N camadas) em caixa separada, ligada ao cliente-servidor por linha tracejada com o rótulo 'outra arquitetura do resumo da apostila, sem relação de sucessão afirmada'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "o primeiro SGBD comercial no final de 1960"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 8273–8307. Passagem que expande a sigla DBMS.",
+   "evidencia_literal": "DBMS — Database Management System.",
+   "alegacao_sustentada": "DBMS (Database Management System) é a sigla inglesa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "está no seu alto custo, pois exige ambiente especial para mainframes e soluções",
+   "alegacao_sustentada": "alto custo, pois exige ambiente especial para mainframes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sistema stand-alone, ou seja, fazem seus processamentos sozinhos.",
+   "alegacao_sustentada": "sistema stand-alone, ou seja,"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dois sistemas, o que reduz o tráfego de dados na rede.",
+   "alegacao_sustentada": "o que reduz o tráfego de dados na rede"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicativos são feitas para qualquer servidor indistintamente. Caso a informação",
+   "alegacao_sustentada": "consultam qualquer servidor indistintamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma arquitetura de Big Data gerencia a ingestão, o processamento e a análise de dados muito grandes ou complexos para sistemas de banco de dados tradicionais.",
+   "alegacao_sustentada": "arquitetura para dados muito grandes ou complexos para bancos tradicionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dados sem esquema, execução em clusters e tolerância à inconsistência.",
+   "alegacao_sustentada": "dados sem esquema, execução em clusters e tolerância à inconsistência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "O modelo relacional utiliza uma linguagem padrão para definição, manipula-\nção e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "SQL é a Structured Query Language"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "dados são provenientes dos sistemas operacionais. Estas fontes são conectadas a wrappers",
+   "alegacao_sustentada": "dados provenientes dos sistemas operacionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "ou monitores que efetuam o processo de seleção, transformação e limpeza dos dados. Além",
+   "alegacao_sustentada": "já selecionados, transformados e limpos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 3390–3629. Passagem que expande a sigla OLTP.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "OLTP (OnLine Transaction Processing)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "O warehouse pode ser acessado através de um servidor OLAP, que tem como objetivo,",
+   "alegacao_sustentada": "servidor que apresenta informações multidimensionais do data warehouse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "T72:ms_dw",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "incluindo sistemas de processamento analítico online (OLAP) e cargas de trabalho NoSQL.",
+   "alegacao_sustentada": "OLAP (processamento analítico online)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "está no seu alto custo, pois exige ambiente especial para mainframes e soluções",
+   "alegacao_sustentada": "alto custo, pois exige ambiente especial para mainframes."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dois sistemas, o que reduz o tráfego de dados na rede.",
+   "alegacao_sustentada": "o que reduz o tráfego de dados na rede"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "possuem um único aplicativo a ser executado na máquina. A principal vantagem desta",
+   "alegacao_sustentada": "há um único aplicativo na máquina"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "o ELT difere do ETL somente no local em que ocorre a transformação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "ELT (extração, carregamento e transformação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "que no ELT é o repositório de destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T72:ms_dw",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Extrair, transformar e carregar (ETL)",
+   "alegacao_sustentada": "ETL (Extrair, transformar e carregar)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "hardware foram decrescendo, muitos usuários trocaram seus terminais por computadores",
+   "alegacao_sustentada": "Com a queda do preço do hardware, PCs e estações substituíram os terminais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "disponibilidade do poder de processamento no lado do usuário, o que levou à arquitetura",
+   "alegacao_sustentada": "o que levou à arquitetura cliente-servidor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "popular, são necessárias soluções sofisticadas de software que possibilitem: o",
+   "alegacao_sustentada": "exige soluções sofisticadas de software"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "possuem um único aplicativo a ser executado na máquina. A principal vantagem desta",
+   "alegacao_sustentada": "a simplicidade é a vantagem do PC stand-alone"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "diferem somente no local da transformação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso simplifica a arquitetura ao remover o motor de transformação do pipeline.",
+   "alegacao_sustentada": "No ETL, a transformação usa um mecanismo separado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_dw",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Extrair, transformar e carregar (ETL)",
+   "alegacao_sustentada": "ETL (Extrair, transformar e carregar)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 34 na extração do PDF; caracteres 0–2494. Numeração impressa não presumida.",
+   "evidencia_literal": "grandes volumes de dados em paralelo. A grande vantagem desse modelo é remover",
+   "alegacao_sustentada": "MapReduce processa grandes volumes de dados em paralelo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 34 na extração do PDF; caracteres 0–2494. Numeração impressa não presumida.",
+   "evidencia_literal": "a fase Reduce (redução) agrega os dados",
+   "alegacao_sustentada": "a fase Reduce agrega os dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A lógica de processamento aparece em dois locais diferentes, os caminhos frios e quentes, por meio de estruturas diferentes.",
+   "alegacao_sustentada": "os caminhos frios e quentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Semelhante à camada de lote da arquitetura Lambda, os dados do evento são imutáveis",
+   "alegacao_sustentada": "o texto cita as camadas de lote e de velocidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura Kappa é uma alternativa à arquitetura Lambda.",
+   "alegacao_sustentada": "A arquitetura Kappa é uma alternativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "processamento de entrada e saída). O servidor (back_end) executa as consultas no",
+   "alegacao_sustentada": "a arquitetura é cliente-servidor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "obter a informação necessária, de maneira transparente para o aplicativo, que passa a",
+   "alegacao_sustentada": "de maneira transparente para o aplicativo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "ou monitores que efetuam o processo de seleção, transformação e limpeza dos dados. Além",
+   "alegacao_sustentada": "wrappers ou monitores selecionam, transformam e limpam os dados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dois sistemas, o que reduz o tráfego de dados na rede.",
+   "alegacao_sustentada": "a divisão do processamento entre dois sistemas, o que reduz o tráfego de dados na rede"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura Kappa é uma alternativa à arquitetura Lambda.",
+   "alegacao_sustentada": "A Kappa é uma alternativa à Lambda"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 3390–3629. Passagem que expande a sigla OLTP.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "Os sistemas OLTP capturam os eventos de forma individual"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "o ELT só funciona bem quando o sistema de destino é poderoso o suficiente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele tem as mesmas metas básicas que a arquitetura lambda, mas todos os dados fluem por meio de um único caminho por meio de um sistema de processamento de […]",
+   "alegacao_sustentada": "único sistema de processamento de fluxo",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

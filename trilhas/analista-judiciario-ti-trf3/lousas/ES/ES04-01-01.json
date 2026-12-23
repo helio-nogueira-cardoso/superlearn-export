@@ -1,0 +1,367 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES04-01-01",
+ "titulo": "Nomes e funções",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir, em nomes e funções, o que as fontes sustentam: padronização de nomes no código, nomes de recursos em URIs, função coesa e função aberta/fechada, e nomenclatura de funções na contagem de pontos de função.",
+ "escopo_coberto": "As fontes sustentam quatro recortes: (1) padronização de nomes de variáveis como integridade conceitual; (2) nomes de recursos em URIs de API Web RESTful; (3) função coesa e Princípio Aberto/Fechado; (4) nomenclatura de funções identificadas na Análise de Pontos de Função. Não há fonte para convenções de nomes de classes e métodos, nem para nomenclatura em banco de dados.",
+ "sintese_para_caderno": "Nomes de variáveis: um único padrão no sistema todo. Misturar camel case (notaTotal) e snake case (nota_total) é falta de integridade conceitual, porque dificulta alocar um desenvolvedor de uma parte do sistema para outra.\n\nNomes em URIs: substantivo para recurso e plural para coleção; a ação verbal já vem do método HTTP (sigla expandida só em referência bibliográfica da fonte; as fontes não definem o protocolo). URI (Uniform Resource Identifier): nas APIs REST, o desenho gira em torno de recursos, isto é, qualquer objeto, dado ou serviço que o cliente pode acessar; a fonte não define a URI além disso, nem expande REST. Certo: /orders; evitar: /create-order.\n\nFunções: uma tarefa por função. sin_or_cos faz duas coisas e deve ser separada em duas funções (coesão); calcTotalBolsas, com instanceof por tipo de aluno, não está fechada, pois exige alteração a cada nova subclasse. Confusão da banca: coesão trata de responsabilidade única; Aberto/Fechado trata de estender sem modificar o código. A fonte formula o princípio para classes (uma classe deve estar fechada para modificações e aberta para extensões) e o aplica ao exemplo da função calcTotalBolsas; quem decide é o projetista, que antecipa os pontos de extensão (herança, funções de mais alta ordem, padrões de projeto). Razão: manter o código-fonte intacto ao atender novos requisitos.\n\nFunções na contagem: na Análise de Pontos de Função (APF), a função de dados leva o nome da entidade do modelo de dados e a transacional, o nome da funcionalidade. Arquivo Lógico Interno (ALI) é grupo lógico de dados, não arquivo físico: em pontos de função, arquivo é agrupamento lógico de dados relacionados.",
+ "explicacao_encadeada": "Nomes e funções são decisões de projeto cujo custo aparece na manutenção. Quando uma parte do sistema nomeia variáveis de um jeito e outra parte de outro, o sistema perde integridade conceitual, e os afetados são os desenvolvedores, que levam mais tempo para entender, manter e evoluir o código. Padronizar nomes, portanto, é critério de projeto e não estética.\n\nEm API, o nome é o do recurso, não o da operação. O recurso é substantivo, e a operação é expressa pelo método HTTP. Uma coleção é um recurso separado dos itens, por isso tem URI própria: /customers é a coleção e /customers/5 é o cliente de ID 5. A fonte trata de API Web RESTful, mas não expande a sigla REST.\n\nPara funções, a pergunta é quantos motivos existem para mudá-las. A coesão vale para classes e também para métodos e funções. O Princípio Aberto/Fechado é outra questão: exige que o projetista antecipe pontos de extensão, por herança, funções de mais alta ordem ou padrões de projeto. Nenhuma classe acomoda todas as extensões possíveis, só aquelas para as quais há ponto de extensão.\n\nNa contagem de pontos de função, \"função\" não é sub-rotina de código (oposição que é inferência didática, não frase literal da fonte): a APF mede o que o software faz, sob a visão do usuário. Por isso nomes padronizados apoiam a revisão, e a contagem precisa ser auditável. \"Arquivo\" também muda de sentido: é agrupamento lógico, não armazenamento físico.",
+ "exemplo_resolvido": "Suponha que a equipe de um sistema de consulta de processos defina a rota POST /criar-processo. Isso é verbo na URI. A regra do material é basear a URI em substantivos, e o método HTTP já indica a criação. O desenho correto usa a coleção no plural, /processos, com POST.\n\nNo mesmo sistema, um módulo usa numProcesso e outro, num_processo, e a função calcula(op) devolve prazo ou custo conforme op. Passo 1: padronizar o nome, para preservar a integridade conceitual. Passo 2: separar a função em duas, como o material recomenda para sin_or_cos (a fonte trata sin_or_cos; calcula(op) é aplicação por analogia). Consequência: a separação facilita implementação, entendimento, manutenção, reúso e teste, vantagens que a fonte atribui à coesão; e a padronização reduz a dificuldade de realocar desenvolvedores.\n\nFixação: uma função que calcula seno ou cosseno conforme o parâmetro op viola principalmente (A) acoplamento; (B) coesão; (C) Aberto/Fechado; (D) ocultamento de informação; (E) integridade conceitual. Gabarito: B, porque a função faz duas coisas. Distratores: C, Aberto/Fechado trata de estender sem modificar o código; E, integridade conceitual trata de falta de padronização; A e D, acoplamento e ocultamento de informação não são definidos nos trechos fornecidos (só listados como propriedades), então descartá-los é inferência, já que o enunciado descreve uma função com duas tarefas, critério de coesão. Quadro de memorização: coesão = um único motivo para modificar; Aberto/Fechado = fechada para modificações e aberta para extensões. Caso discursivo: por que calcTotalBolsas não segue Aberto/Fechado? Modelo: usa instanceof por subclasse; AlunoDoutorado exigiria alterar o código; logo não está aberta nem fechada; solução: oferecer ponto de extensão. Retorno: se marcou B, você acertou, pois o critério é coesão; se errou, revise a diferença entre coesão e Aberto/Fechado. Próximo passo: refazer a separação de sin_or_cos sem olhar a lousa.",
+ "erro_comum_e_contraexemplo": "Erro: achar que /create-order é aceitável porque a operação \"cria um pedido\", ou que a regra é absoluta. Contraexemplo: /orders com POST, em que o método carrega o verbo. A condição é que a fonte diz \"quando possível\": é recomendação de design, e o foco está em nomear o recurso, não a operação.\n\nErro (a): tratar \"arquivo\" da contagem de pontos de função como arquivo físico. Contraexemplo: um arquivo de saída com vários relatórios conta como várias Saídas Externas (SE), uma para cada requisito funcional distinto do usuário. O que decide é o requisito lógico do usuário, e não o armazenamento físico. Saída Externa (SE) aparece nas fontes apenas como tipo funcional listado; as fontes fornecidas não a definem além disso.\n\nErro (b): tratar \"função\" da contagem como método ou sub-rotina do código. Base da fonte: a APF tem como objetivo medir o que o software faz. A oposição a sub-rotina é inferência didática, não frase literal da fonte.",
+ "lacunas": [
+  "As fontes não expandem a sigla REST; só aparece a expressão API Web RESTful.",
+  "A sigla HTTP é expandida apenas em uma referência bibliográfica da especificação OpenAPI, sem definição do protocolo.",
+  "As fontes não definem URI além de associá-la a recursos; nem definem Saída Externa (SE) além de listá-la como tipo funcional.",
+  "Acoplamento e ocultamento de informação aparecem nos trechos só como propriedades listadas, sem definição ancorada.",
+  "Nenhuma fonte trata de convenções de nomes de classes, métodos ou tabelas de banco de dados.",
+  "O título 'Nomes e funções' é ambíguo; a lousa cobre só os recortes sustentados pelos trechos.",
+  "Não há fonte sobre o que a Vunesp cobra nesse ponto; as pegadinhas listadas derivam só dos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Nomes e funções: o que cada regra protege",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Nomes e funções\"))\n    n1[\"Nomes no código\"]\n      n2[\"Um padrão só\"]\n      n3[\"camel case × snake case\"]\n      n4[\"Integridade conceitual\"]\n    n5[\"Nomes em URIs\"]\n      n6[\"Substantivo no recurso\"]\n      n7[\"Plural na coleção\"]\n      n8[\"Verbo vem do método HTTP\"]\n    n9[\"Função coesa\"]\n      n10[\"Uma tarefa só\"]\n      n11[\"sin_or_cos: separar\"]\n    n12[\"Aberto/Fechado\"]\n      n13[\"Estender sem alterar\"]\n      n14[\"calcTotalBolsas falha\"]\n    n15[\"Função na contagem\"]\n      n16[\"Nome da entidade ou funcionalidade\"]\n      n17[\"Arquivo lógico, não físico\"]",
+   "como_desenhar": "Escreva 'Nomes e funções' no centro e trace cinco ramos. Em cada ramo, anote os filhos curtos, na ordem da lousa.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES04-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando uma parte do sistema usa um padrão de nomes para variáveis (por exemplo, camel case, como em notaTotal), enquanto em outra parte usa-se um outro padrão […]",
+   "alegacao_sustentada": "Misturar camel case (notaTotal) e snake case (nota_total) é falta de integridade conceitual",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles são um problema porque tornam mais difícil um desenvolvedor acostumado a manter uma parte do sistema ser alocado para manter uma outra parte.",
+   "alegacao_sustentada": "dificulta alocar um desenvolvedor de uma parte do sistema para outra"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal.",
+   "alegacao_sustentada": "a ação verbal já vem do método HTTP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "substantivo para recurso e plural para coleção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 101457–101586. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP) Authentication Scheme Registry.",
+   "alegacao_sustentada": "sigla expandida só em referência bibliográfica da fonte; as fontes não definem o protocolo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 1928–2090. Passagem que expande a sigla URI.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "nas APIs REST, o desenho gira em torno de recursos, isto é, qualquer objeto, dado ou serviço que o cliente pode acessar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "apresenta um problema sério de coesão, pois ela faz duas coisas: calcula o seno ou o cosseno de seu argumento. O recomendável seria criar funções separadas […]",
+   "alegacao_sustentada": "sin_or_cos faz duas coisas e deve ser separada em duas funções (coesão)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se amanhã tivermos que criar mais uma subclasse de Aluno, por exemplo, AlunoDoutorado, o código de calcTotalBolsas terá que ser adaptado.",
+   "alegacao_sustentada": "exige alteração a cada nova subclasse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe deve estar fechada para modificações e aberta para extensões.",
+   "alegacao_sustentada": "Aberto/Fechado trata de estender sem modificar o código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Em resumo, o Princípio Aberto/Fechado tem como objetivo a construção de classes flexíveis e extensíveis, capazes de se adaptarem a diversos cenários de uso, […]",
+   "alegacao_sustentada": "Razão: manter o código-fonte intacto ao atender novos requisitos.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "quem decide é o projetista, que antecipa os pontos de extensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 88 na extração do PDF; caracteres 0–2560. Numeração impressa não presumida.",
+   "evidencia_literal": "utilizar o nome das entidades do modelo de dados",
+   "alegacao_sustentada": "a função de dados leva o nome da entidade do modelo de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 88 na extração do PDF; caracteres 0–2560. Numeração impressa não presumida.",
+   "evidencia_literal": "nome da funcionalidade considerando o documento de requisitos utilizado na contagem.",
+   "alegacao_sustentada": "a transacional, o nome da funcionalidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Arquivo Lógico Interno (ALI): é um grupo de dados, logicamente relacionados,",
+   "alegacao_sustentada": "Arquivo Lógico Interno (ALI) é grupo lógico de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–1817. Numeração impressa não presumida.",
+   "evidencia_literal": "em pontos de função refere-se a um agrupamento lógico de dados relacionados",
+   "alegacao_sustentada": "em pontos de função, arquivo é agrupamento lógico de dados relacionados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "A Análise de Pontos de Função (APF) é um método padrão para a medição",
+   "alegacao_sustentada": "Análise de Pontos de Função (APF)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "os afetados são os desenvolvedores, que terão mais dificuldade para entender, manter e evoluir o sistema.",
+   "alegacao_sustentada": "os afetados são os desenvolvedores, que levam mais tempo para entender, manter e evoluir o código"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma coleção é um recurso separado dos itens dentro da coleção, portanto, ela deve ter seu próprio URI.",
+   "alegacao_sustentada": "Uma coleção é um recurso separado dos itens, por isso tem URI própria"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "/customers é o caminho para a coleção do cliente e /customers/5 é o caminho para o cliente com uma ID igual a 5.",
+   "alegacao_sustentada": "/customers é a coleção e /customers/5 é o cliente de ID 5"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o conceito se adapta também a métodos ou funções.",
+   "alegacao_sustentada": "A coesão vale para classes e também para métodos e funções."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "exige que o projetista antecipe pontos de extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "como objetivo medir o que o software faz, por meio de uma avaliação padronizada dos",
+   "alegacao_sustentada": "a APF mede o que o software faz, sob a visão do usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 88 na extração do PDF; caracteres 0–2560. Numeração impressa não presumida.",
+   "evidencia_literal": "pontos de função devem ser auditáveis.",
+   "alegacao_sustentada": "a contagem precisa ser auditável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite usar verbos em URIs para representar operações.",
+   "alegacao_sustentada": "Isso é verbo na URI."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses exemplos revelam uma falta de padronização e, logo, de integridade conceitual.",
+   "alegacao_sustentada": "padronizar o nome, para preservar a integridade conceitual"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "O recomendável seria criar funções separadas para cada uma dessas tarefas.",
+   "alegacao_sustentada": "Passo 2: separar a função em duas, como o material recomenda para sin_or_cos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Facilita a implementação de uma classe, bem como o seu entendimento e manutenção.",
+   "alegacao_sustentada": "a separação facilita implementação, entendimento, manutenção, reúso e teste"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "tornam mais difícil um desenvolvedor acostumado a manter uma parte do sistema ser alocado para manter uma outra parte.",
+   "alegacao_sustentada": "a padronização reduz a dificuldade de realocar desenvolvedores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "apresenta um problema sério de coesão, pois ela faz duas coisas: calcula o seno ou o cosseno de seu argumento.",
+   "alegacao_sustentada": "Gabarito: B, porque a função faz duas coisas."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe deve estar fechada para modificações e aberta para extensões.",
+   "alegacao_sustentada": "Aberto/Fechado trata de estender sem modificar o código"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses exemplos revelam uma falta de padronização e, logo, de integridade conceitual.",
+   "alegacao_sustentada": "integridade conceitual trata de falta de padronização"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou, ainda, afirmando que deve existir um único motivo para modificar uma classe.",
+   "alegacao_sustentada": "coesão = um único motivo para modificar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "a função não está preparada para acomodar extensões (isto é, ela não está aberta), nem imune a alterações no seu código (isto é, ela também não está fechada).",
+   "alegacao_sustentada": "AlunoDoutorado exigiria alterar o código; logo não está aberta nem fechada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando possível, baseie URIs de recurso em substantivos (o recurso) e não em verbos (as operações no recurso).",
+   "alegacao_sustentada": "a fonte diz \"quando possível\""
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–1817. Numeração impressa não presumida.",
+   "evidencia_literal": "Em PF isto seria contado com várias Saídas Externas (uma para cada",
+   "alegacao_sustentada": "um arquivo de saída com vários relatórios conta como várias Saídas Externas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 47 na extração do PDF; caracteres 0–1817. Numeração impressa não presumida.",
+   "evidencia_literal": "um dos requisitos funcionais distintos do usuário). Para os usuários, não",
+   "alegacao_sustentada": "uma para cada requisito funcional distinto do usuário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Entrada Externa (EE), Consulta Externa (CE) e Saída Externa (SE) (Figura 3)",
+   "alegacao_sustentada": "Saída Externa (SE) aparece nas fontes apenas como tipo funcional listado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "como objetivo medir o que o software faz, por meio de uma avaliação padronizada dos",
+   "alegacao_sustentada": "a APF tem como objetivo medir o que o software faz"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

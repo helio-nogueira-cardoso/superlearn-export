@@ -1,0 +1,590 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-02",
+ "titulo": "Transações, consultas e dados analíticos",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver o núcleo de um caso de transações e dados analíticos: identificar o problema (concorrência, falha parcial ou consulta analítica), propor a solução (transação ACID com controle de erro, ou data warehouse alimentado por carga) e justificar escolhas e riscos, usando só o que as fontes sustentam.",
+ "escopo_coberto": "As fontes sustentam: transação como operação tudo-ou-nada, propriedades ACID (Atomicidade, Consistência, Isolamento e Durabilidade), BEGIN, COMMIT, ROLLBACK e SAVEPOINT no PostgreSQL, bloqueios (lock/unlock) e log com a técnica WAL (write-ahead logging) na recuperação, distinção OLTP × data warehouse, aplicações OLAP × servidor OLAP, modelo dimensional (fatos e dimensões) e o processo de carga do data warehouse. Não sustentam: sintaxe e uso de junções (JOIN) e de funções de janela, níveis de isolamento, a definição das siglas ETL e ELT e a diferença entre elas, nem a expansão das siglas MOLAP e ROLAP.",
+ "sintese_para_caderno": "Transação: reúne vários passos em uma operação tudo-ou-nada, e os estados intermediários não aparecem para outras transações concorrentes. Por quê: sem isso, uma falha no meio poderia debitar uma conta sem creditar a outra. Quem garante: o SGBD (Sistema Gerenciador de Banco de Dados), que registra as atualizações em armazenamento permanente antes de reportar a transação como completa.\n\nACID: Atomicidade, Consistência, Isolamento e Durabilidade, propriedades transacionais que constam do edital e que os SGBDs relacionais usam para garantir a consistência dos dados. Atomicidade: a transação é tudo ou nada; ou todas as operações acontecem ou nenhuma. Isolamento: os estados intermediários de uma transação aberta ficam invisíveis às demais transações concorrentes. Durabilidade: as atualizações são gravadas em armazenamento permanente antes de a transação ser reportada como completa. Consistência: no contexto de bancos de dados, a consistência garante que a execução das transações não viole restrições de integridade; a fonte do ACID diz que a execução isolada de uma transação não deve violar a consistência do sistema. Confusão cobrada: em sistemas distribuídos, consistência significa que cada réplica tem a mesma visão dos dados, e a fonte trata esse sentido como um contexto distinto do anterior.\n\nControle no PostgreSQL: BEGIN abre e COMMIT confirma; ROLLBACK cancela; SAVEPOINT permite descartar só parte da transação. Exceção: após erro, a transação fica em estado abortado e só COMMIT e ROLLBACK são aceitos. Pegadinha: voltar a um savepoint libera os savepoints definidos depois dele.\n\nConcorrência e falha: o SGBD insere lock/unlock e escalona as transações sem ação do usuário; o log desfaz ou refaz transações. Quem decide: o SGBD, automaticamente; o DBA (Database Administrator, administrador de banco de dados) age quando falha o meio de armazenamento.\n\nData warehouse × OLTP: o data warehouse (depósito de dados integrados) responde a perguntas do negócio como um todo, e o OLTP (OnLine Transaction Processing, processamento transacional online) captura eventos individuais. Os dados do data warehouse são separados do OLTP, integrados, temporais e não voláteis. Confusão: modelo dimensional (fatos e dimensões) não é o modelo entidade-relacionamento normalizado.\n\nCarga: dados são selecionados, padronizados e limpos, transferidos e carregados; a frequência normalmente não é menor que 24 horas. Lacuna: as fontes não expandem ETL nem ELT.",
+ "explicacao_encadeada": "A transação existe porque uma operação aparentemente simples, como transferir valor entre duas contas, exige várias atualizações separadas. Se o sistema falhar no meio, uma conta poderia ser debitada sem que a outra fosse creditada. Agrupar as atualizações em uma transação dá a garantia de que ou todas acontecem ou nenhuma. A documentação do PostgreSQL acrescenta a durabilidade: as atualizações são gravadas em armazenamento permanente antes de a transação ser considerada concluída. Acrescenta também a visibilidade: o que uma transação aberta fez fica invisível às demais até o término, quando tudo aparece de uma vez.\n\nNa documentação do PostgreSQL, usada aqui como fonte do SGBD (Sistema Gerenciador de Banco de Dados), a transação é delimitada com BEGIN e COMMIT. Sem BEGIN, cada comando recebe um BEGIN e um COMMIT implícitos. Se ocorre erro dentro do bloco, a transação não termina: entra em estado abortado, e só COMMIT e ROLLBACK são aceitos. Nesse estado, COMMIT e ROLLBACK se comportam de forma idêntica: revertem e encerram a transação falha. Os savepoints dão controle mais fino, porque descartam só parte da transação e confirmam o resto. Segundo a documentação, ROLLBACK TO (a um savepoint já definido) é a única forma de retomar o controle de um bloco abortado, exceto desfazendo tudo e recomeçando. Voltar ou liberar um savepoint libera automaticamente os definidos depois dele. A SQL (Structured Query Language) é a linguagem declarativa dos comandos usados nesses blocos.\n\nQuando várias transações correm ao mesmo tempo, o SGBD cuida da concorrência. Ele insere automaticamente lock/unlock e escalona as ações, de modo que o resultado equivale a executar as transações uma depois da outra. Para falhas, usa o log, e a ação depende do tipo de falha: falha do cliente ou da transação leva a desfazer; falha da plataforma do SGBD leva a refazer o que já deu commit mas tinha escritas pendentes. Se falha o meio de armazenamento, o DBA (Database Administrator) refaz o banco a partir da última cópia de segurança e reaplica o log. A técnica de write-ahead logging (WAL) é usada para desfazer as ações das transações abortadas e trazer o sistema a um estado consistente depois de uma queda; nesse estado só aparecem os efeitos das transações efetivadas (commited).\n\nPara análise gerencial, a lógica é outra. Segundo a apostila, o data warehouse sumaria dados organizados em dimensões e os disponibiliza para consultas e análises por aplicações OLAP (On-Line Analytical Processing, processamento analítico online) e sistemas de suporte à decisão. Ele integra dados de fontes distribuídas, autônomas e possivelmente heterogêneas. Atenção à distinção que a banca explora: as aplicações OLAP consultam, enquanto o servidor OLAP apresenta informações multidimensionais às ferramentas de acesso e interpreta as consultas dos usuários, convertendo-as em instruções adequadas ao acesso ao data warehouse. A apostila cita duas soluções de acesso: MOLAP (modelos relacionais associados a buscas multidimensionais em cubos pré-construídos) e ROLAP (gerenciadores relacionais com índices bitmap e listas invertidas); a fonte usa essas siglas sem expandi-las, e isso fica registrado como lacuna. Isso contrasta com os sistemas OLTP (OnLine Transaction Processing, processamento transacional online), que registram eventos individuais. Como a pergunta analítica trata do processo inteiro, o desenho segue o modelo dimensional: fatos ou métricas vistos por dimensões. Os dados são carregados do ambiente operacional depois de selecionados, padronizados e limpos. Após a primeira carga, o data warehouse recebe cargas incrementais que refletem o ambiente operacional. O porquê da ausência de atualização: os dados armazenados são \"uma longa série de visões do banco de dados, tiradas ao longo do tempo\", ou seja, histórico; por isso eles não mais sofrem atualizações (ambiente apenas de carga e acesso), e a carga é o único meio de entrada. Quem decide o processo: a fonte diz que a frequência da carga depende de fatores do modelo de negócios da empresa, sem apontar um agente específico.",
+ "exemplo_resolvido": "Cenário autoral: um sistema de depósitos de um tribunal precisa transferir R$ 100,00 de uma conta A para uma conta B. Ao mesmo tempo, uma rotina soma os saldos de todas as unidades. O problema central é a concorrência: sem isolamento, a soma poderia incluir o débito de A e ainda não o crédito de B. A fonte descreve exatamente esse risco: if one transaction is busy totalling all the branch balances, it would not do for it to include the debit from Alice's branch but not the credit to Bob's branch, nor vice versa.\n\nSolução passo a passo. Abre-se o bloco com BEGIN e debita-se A. Define-se um SAVEPOINT e credita-se B. Percebe-se então que o destino correto era uma conta C. Executa-se ROLLBACK TO no savepoint, o que descarta só o crédito em B e mantém o débito anterior. Credita-se C e confirma-se com COMMIT. A documentação mostra esse padrão: BEGIN; UPDATE accounts SET balance = balance - 100.00 WHERE name = 'Alice'; SAVEPOINT my_savepoint; seguido de ROLLBACK TO e de um novo crédito. Consequência: para as outras transações, a operação aparece inteira, em um único instante, sem o crédito errado em B.\n\nSegundo problema: a diretoria quer um painel mensal de arrecadação por unidade. Rodar essa consulta sobre o sistema transacional misturaria dois propósitos. Solução: um data warehouse, cujos dados são separados dos sistemas transacionais e populados a partir deles. O fato (valor arrecadado) é visto pelas dimensões (mês, unidade). Consequência e risco: como a carga costuma ter frequência normalmente não menor que 24 horas, o painel mostra o último fechamento carregado, não o instante atual.\n\nPergunta discursiva curta: explique por que a transferência deve ser transacional e por que o painel deve usar um data warehouse. Resposta-modelo em tópicos: (1) a transferência tem várias atualizações e precisa ser tudo-ou-nada, garantindo atomicidade; (2) o isolamento impede que outras transações vejam o estado intermediário; (3) a durabilidade exige gravar no log antes de confirmar; (4) o SGBD resolve a concorrência com lock/unlock; (5) o painel responde a perguntas do negócio como um todo, o que o OLTP não foi desenhado para fazer; (6) o data warehouse integra e padroniza os dados por carga periódica; (7) risco: defasagem de até a periodicidade da carga.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar o data warehouse como mais um banco transacional e corrigir seus dados por atualizações, como no OLTP. Contraexemplo: a apostila diz que, uma vez carregado, o dado não deve mais sofrer alterações (não volatilidade), e que o ambiente passa a receber cargas incrementais. A condição que muda a decisão é o local do dado: no sistema operacional ele pode ser alterado por transações; no data warehouse ele entra por carga.\n\nSegundo erro: supor que toda atualização atômica equivale a transação ACID em qualquer SGBD. Contraexemplo: nos SGBDs NoSQL orientados a agregados, a atomicidade vale dentro de um único agregado. Já os SGBDs relacionais permitem modificar múltiplos registros em uma transação com garantias ACID. A condição é o modelo de dados: se a operação envolve cliente e pedidos em agregados distintos, não há atomicidade entre eles e a aplicação deve gerenciar a consistência.\n\nQuestão de fixação: em um bloco de transação do PostgreSQL, ocorre um erro depois de definido um SAVEPOINT anterior a esse erro. Qual alternativa descreve corretamente a situação? (A) A transação é encerrada e confirmada automaticamente. (B) A transação entra em estado abortado, só COMMIT e ROLLBACK são aceitos, e ROLLBACK TO permite retomar o controle do bloco. (C) Todos os comandos continuam sendo aceitos normalmente. (D) Os dados parciais ficam visíveis às demais sessões. (E) Só ROLLBACK é aceito; COMMIT é rejeitado. Gabarito: B. Se você marcou B, acertou: o estado abortado rejeita tudo, exceto COMMIT e ROLLBACK, e ROLLBACK TO é o caminho para retomar o bloco sem refazê-lo por inteiro. As demais contradizem a fonte: A e C ignoram o estado abortado, D contraria a invisibilidade até o fim da transação e E contradiz a fonte, pois COMMIT e ROLLBACK se comportam de forma idêntica. Próximo passo: refazer à mão o exemplo de Alice, Bob e Wally e depois listar as seis características do data warehouse.\n\nQuadro de memorização: transação = tudo-ou-nada, com COMMIT, ROLLBACK e SAVEPOINT. Erro leva ao estado abortado. Concorrência é tratada pelo SGBD com lock/unlock. OLTP registra eventos e o data warehouse responde ao negócio. Fato é a métrica e dimensão é o parâmetro. Carga é periódica e depois incremental.",
+ "lacunas": [
+  "As fontes não definem nem expandem ETL e ELT; o processo de carga é descrito (selecionar, padronizar e limpar, transferir, carregar), mas sem esses rótulos nem a distinção entre eles.",
+  "A apostila usa as siglas MOLAP e ROLAP e descreve cada solução, mas não as expande por extenso; a expansão não está sustentada.",
+  "O trecho do PostgreSQL sobre funções de janela traz apenas a indicação de navegação (3.5. Window Functions), sem conteúdo; a sintaxe e o uso não estão sustentados.",
+  "Não há trecho com sintaxe de junções (INNER, LEFT etc.); só se afirma que junções em consultas com relacionamentos podem ser muito custosas.",
+  "Níveis de isolamento e anomalias de concorrência (leitura suja, não repetível, fantasma) não aparecem nas fontes; só lock/unlock e a equivalência a execução serial.",
+  "Não há trecho que expanda a sigla NoSQL nem que defina ELT; a fonte também não detalha esquema em estrela aplicado ao caso.",
+  "Não há norma jurídica nesta lousa; o estudo de caso se apoia apenas em documentação técnica e apostilas."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Ciclo de uma transação no PostgreSQL",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"BEGIN\"] --> B[\"Comandos SQL\"]\nB --> C{\"Erro?\"}\nC -->|\"não\"| D[\"COMMIT: tudo visível de uma vez\"]\nC -->|\"sim\"| E[\"Estado abortado\"]\nE --> F[\"ROLLBACK: desfaz tudo\"]\nE --> H[\"COMMIT: comporta-se como ROLLBACK (idêntico)\"]\nE -->|\"retoma o bloco sem desfazer tudo (savepoint definido antes)\"| G[\"ROLLBACK TO savepoint: retoma o bloco\"]",
+   "como_desenhar": "Desenhe uma caixa BEGIN, seguida de Comandos SQL e de um losango Erro?. Do losango, o ramo não leva a COMMIT (tudo visível de uma vez); o ramo sim leva a Estado abortado, que se divide em três saídas: ROLLBACK (desfaz tudo), COMMIT (comporta-se como ROLLBACK, idêntico) e ROLLBACK TO savepoint, esta última rotulada 'retoma o bloco sem desfazer tudo (savepoint definido antes)'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Do sistema transacional ao painel analítico",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Sistemas OLTP (fontes)\"] --> B[\"Selecionar\"]\nB --> C[\"Padronizar e limpar\"]\nC --> D[\"Transferir\"]\nD --> E[\"Carregar no data warehouse\"]\nE --> F[\"Cargas incrementais\"]\nE --> G[\"Consulta OLAP (fatos por dimensões)\"]",
+   "como_desenhar": "Desenhe uma linha da esquerda para a direita: fontes OLTP, selecionar, padronizar e limpar, transferir e carregar no data warehouse. Do data warehouse, parta duas setas: uma para cargas incrementais e outra para a consulta OLAP, que mostra fatos vistos por dimensões.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05",
+  "filhos": [
+   "BD05-02-01",
+   "BD05-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.",
+   "alegacao_sustentada": "Transação: reúne vários passos em uma operação tudo-ou-nada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "Quem garante: o SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "registra as atualizações em armazenamento permanente antes de reportar a transação como completa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4569–4674. Passagem que expande a sigla ACID.",
+   "evidencia_literal": "Propriedades transacionais de bancos de dados ACID: Atomicidade, Consistência,",
+   "alegacao_sustentada": "ACID: Atomicidade, Consistência, Isolamento e Durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os SGBDs relacionais utilizam o modelo ACID para garantir consistência dos",
+   "alegacao_sustentada": "os SGBDs relacionais usam para garantir a consistência dos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A transaction is said to be atomic: from the point of view of other transactions, it either happens completely or not at all.",
+   "alegacao_sustentada": "Atomicidade: a transação é tudo ou nada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes",
+   "alegacao_sustentada": "os estados intermediários de uma transação aberta ficam invisíveis às demais transações concorrentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "as atualizações são gravadas em armazenamento permanente antes de a transação ser reportada como completa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a consistência garante que a execução das transações não viole restrições de integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "exige que a execução isolada de uma transação não viole a consistência do sistema.",
+   "alegacao_sustentada": "a fonte do ACID diz que a execução isolada de uma transação não deve violar a consistência do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "garante que cada réplica tenha a mesma visão de dados",
+   "alegacao_sustentada": "em sistemas distribuídos, consistência significa que cada réplica tem a mesma visão dos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Keep in mind that either releasing or rolling back to a savepoint will automatically release all savepoints that were defined after it.",
+   "alegacao_sustentada": "voltar a um savepoint libera os savepoints definidos depois dele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O sistema automaticamente insere comandos lock/unlock e",
+   "alegacao_sustentada": "o SGBD insere lock/unlock e escalona as transações sem ação do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 3390–3629. Passagem que expande a sigla OLTP.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "o OLTP (OnLine Transaction Processing, processamento transacional online) captura eventos individuais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "Os dados do data warehouse são separados do OLTP, integrados, temporais e não voláteis."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamados de fatos ou métricas e os parâmetros, chamados dimensões, através dos quais",
+   "alegacao_sustentada": "modelo dimensional (fatos e dimensões)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "empresa e, normalmente, não é menor que 24 horas. Desta forma, podemos dizer que os",
+   "alegacao_sustentada": "a frequência normalmente não é menor que 24 horas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Grouping the updates into a transaction gives us this guarantee. A transaction is said to be atomic",
+   "alegacao_sustentada": "Agrupar as atualizações em uma transação dá a garantia de que ou todas acontecem ou nenhuma."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "A documentação do PostgreSQL acrescenta a durabilidade: as atualizações são gravadas em armazenamento permanente antes de a transação ser considerada concluída."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "o que uma transação aberta fez fica invisível às demais até o término, quando tudo aparece de uma vez."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If you do not issue a BEGIN command, then each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it.",
+   "alegacao_sustentada": "Sem BEGIN, cada comando recebe um BEGIN e um COMMIT implícitos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction",
+   "alegacao_sustentada": "COMMIT e ROLLBACK se comportam de forma idêntica: revertem e encerram a transação falha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Savepoints allow you to selectively discard parts of the transaction, while committing the rest.",
+   "alegacao_sustentada": "Os savepoints dão controle mais fino, porque descartam só parte da transação e confirmam o resto."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "Moreover, ROLLBACK TO is the only way to regain control of a transaction block that was put in aborted state by the system due to an error, short of rolling it back completely and starting again.",
+   "alegacao_sustentada": "ROLLBACK TO (a um savepoint já definido) é a única forma de retomar o controle de um bloco abortado, exceto desfazendo tudo e recomeçando"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ção e consulta de dados, a SQL (Structured Query Language). SQL é uma linguagem",
+   "alegacao_sustentada": "A SQL (Structured Query Language) é a linguagem declarativa dos comandos usados nesses blocos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O sistema automaticamente insere comandos lock/unlock e",
+   "alegacao_sustentada": "Ele insere automaticamente lock/unlock e escalona as ações, de modo que o resultado equivale a executar as transações uma depois da outra."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O SGBD usa o log para refazer as transações que já deram commit",
+   "alegacao_sustentada": "falha da plataforma do SGBD leva a refazer o que já deu commit mas tinha escritas pendentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "Refazer o banco de dados a partir da última cópia de segurança.",
+   "alegacao_sustentada": "o DBA (Database Administrator) refaz o banco a partir da última cópia de segurança e reaplica o log"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "A técnica de write-ahead logging (WAL) é usada para",
+   "alegacao_sustentada": "A técnica de write-ahead logging (WAL) é usada para"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "Estado consistente: Só aparecem os efeitos das transações",
+   "alegacao_sustentada": "nesse estado só aparecem os efeitos das transações efetivadas (commited)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um data warehouse sumaria os dados que são organizados em dimensões, disponibilizando-os",
+   "alegacao_sustentada": "o data warehouse sumaria dados organizados em dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "para consultas e análises através de aplicações OLAP (On-Line Analytical Processing) e",
+   "alegacao_sustentada": "aplicações OLAP (On-Line Analytical Processing, processamento analítico online)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de fontes distribuídas, autônomas e, possivelmente, heterogêneas.",
+   "alegacao_sustentada": "Ele integra dados de fontes distribuídas, autônomas e possivelmente heterogêneas."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "apresentar as informações multidimensionais para as ferramentas de acesso, análise,",
+   "alegacao_sustentada": "o servidor OLAP apresenta informações multidimensionais às ferramentas de acesso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "Basicamente, o servidor OLAP interpreta as consultas dos usuários convertendo-as em",
+   "alegacao_sustentada": "interpreta as consultas dos usuários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "multidimensionais em cubos pré-construídos (MOLAP). Outra, é a utilização de gerenciadores",
+   "alegacao_sustentada": "MOLAP (modelos relacionais associados a buscas multidimensionais em cubos pré-construídos)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 92 na extração do PDF; caracteres 0–1956. Numeração impressa não presumida.",
+   "evidencia_literal": "relacionais incrementados com tecnologias de índices bitmap e recuperação de dados com",
+   "alegacao_sustentada": "ROLAP (gerenciadores relacionais com índices bitmap e listas invertidas)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 3390–3629. Passagem que expande a sigla OLTP.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "Isso contrasta com os sistemas OLTP (OnLine Transaction Processing, processamento transacional online), que registram eventos individuais."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamados de fatos ou métricas e os parâmetros, chamados dimensões, através dos quais",
+   "alegacao_sustentada": "o desenho segue o modelo dimensional: fatos ou métricas vistos por dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "devem ser selecionados, trabalhados com o objetivo de padronização e limpeza,",
+   "alegacao_sustentada": "Os dados são carregados do ambiente operacional depois de selecionados, padronizados e limpos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "incrementais que devem refletir o ambiente operacional ao longo do tempo tornando-o um",
+   "alegacao_sustentada": "o data warehouse recebe cargas incrementais que refletem o ambiente operacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "série de visões do banco de dados, tiradas ao longo do tempo. Uma vez que os dados são",
+   "alegacao_sustentada": "uma longa série de visões do banco de dados, tiradas ao longo do tempo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenados no data warehouse, eles não mais sofrem atualizações, sendo, portanto, um",
+   "alegacao_sustentada": "eles não mais sofrem atualizações (ambiente apenas de carga e acesso)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sua freqüência depende de vários fatores relacionados ao modelo de negócios utilizado pela",
+   "alegacao_sustentada": "a frequência da carga depende de fatores do modelo de negócios da empresa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "if one transaction is busy totalling all the branch balances, it would not do for it to include the debit from Alice's branch but not the credit to Bob's branch, nor vice versa.",
+   "alegacao_sustentada": "if one transaction is busy totalling all the branch balances, it would not do for it to include the debit from Alice's branch but not the credit to Bob's branch, nor vice versa."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "BEGIN; UPDATE accounts SET balance = balance - 100.00 WHERE name = 'Alice'; SAVEPOINT my_savepoint;",
+   "alegacao_sustentada": "BEGIN; UPDATE accounts SET balance = balance - 100.00 WHERE name = 'Alice'; SAVEPOINT my_savepoint;"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "After defining a savepoint with SAVEPOINT, you can if needed roll back to the savepoint with ROLLBACK TO.",
+   "alegacao_sustentada": "Executa-se ROLLBACK TO no savepoint, o que descarta só o crédito em B"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "mantém o débito anterior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "para as outras transações, a operação aparece inteira, em um único instante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "cujos dados são separados dos sistemas transacionais e populados a partir deles"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "empresa e, normalmente, não é menor que 24 horas. Desta forma, podemos dizer que os",
+   "alegacao_sustentada": "a carga costuma ter frequência normalmente não menor que 24 horas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "o painel responde a perguntas do negócio como um todo, o que o OLTP não foi desenhado para fazer"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O sistema automaticamente insere comandos lock/unlock e",
+   "alegacao_sustentada": "o SGBD resolve a concorrência com lock/unlock"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "a durabilidade exige gravar no log antes de confirmar"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Além destas características, podemos citar sua não-volatilidade, ou seja, uma vez que o dado",
+   "alegacao_sustentada": "a apostila diz que, uma vez carregado, o dado não deve mais sofrer alterações (não volatilidade)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Após sua criação e primeira carga, o data warehouse passa a sofrer cargas",
+   "alegacao_sustentada": "o ambiente passa a receber cargas incrementais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ções ACID. Ao invés disso, eles suportam atualizações atômicas dentro de um único",
+   "alegacao_sustentada": "a atomicidade vale dentro de um único agregado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "do que em SGBDs NoSQL. SGBDs relacionais permitem que múltiplos registros",
+   "alegacao_sustentada": "Já os SGBDs relacionais permitem modificar múltiplos registros em uma transação com garantias ACID."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "gerenciada pelas aplicações. Por exemplo, a aplicação que precisar atualizar múlti-",
+   "alegacao_sustentada": "a aplicação deve gerenciar a consistência"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "Moreover, ROLLBACK TO is the only way to regain control of a transaction block that was put in aborted state by the system due to an error, short of rolling it back completely and starting again.",
+   "alegacao_sustentada": "ROLLBACK TO permite retomar o controle do bloco"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes",
+   "alegacao_sustentada": "D contraria a invisibilidade até o fim da transação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "both those commands will behave identically — they roll back and close the failed transaction",
+   "alegacao_sustentada": "E contradiz a fonte, pois COMMIT e ROLLBACK se comportam de forma idêntica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamados de fatos ou métricas e os parâmetros, chamados dimensões, através dos quais",
+   "alegacao_sustentada": "Fato é a métrica e dimensão é o parâmetro."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.",
+   "alegacao_sustentada": "transação = tudo-ou-nada, com COMMIT, ROLLBACK e SAVEPOINT."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

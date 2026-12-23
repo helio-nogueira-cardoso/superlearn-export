@@ -1,0 +1,572 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-02-01",
+ "titulo": "ID Token e UserInfo",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir ID Token e UserInfo no OpenID Connect Core 1.0, aplicar a regra de verificação do sub e justificar cada alternativa de questões sobre o ponto, com quadro de memorização, questão de fixação e estudo de caso discursivo.",
+ "escopo_coberto": "Cobre apenas o OpenID Connect Core 1.0 nos recortes: visão geral dos passos, definição do ID Token, UserInfo Endpoint (requisição, resposta, erro, validação), pedido de Claims por scope e pelo parâmetro claims. Os trechos de SAML, OWASP, Portaria CNJ 162/2021 e demais fontes não sustentam este ponto e não foram usados, salvo para expandir siglas (HTTP e URL). A questão de fixação e o estudo de caso são autorais, elaborados a partir dos trechos, e não reproduzem prova anterior.",
+ "sintese_para_caderno": "ID Token: é um security token em formato JSON Web Token (JWT), com Claims sobre a autenticação do End-User, e é a extensão primária do OpenID Connect sobre o OAuth 2.0. Razão: é ele que permite autenticar o usuário. O OpenID Connect é um protocolo que, em abstrato, segue passos entre o RP e o OP; o RP (Relying Party) é a aplicação OAuth 2.0 Client que exige autenticação do End-User e Claims de um OpenID Provider, e o OP (OpenID Provider) é quem autentica o usuário.\n\nUserInfo Endpoint: recurso protegido do OAuth 2.0 que devolve Claims do End-User autenticado, consultado com o Access Token. Exigências: comunicação com TLS (Transport Layer Security) obrigatória; suporte a GET e POST do HTTP (HyperText Transfer Protocol); aceitar o Access Token como Bearer Token. O GET com o token no cabeçalho Authorization é apenas recomendado. Razão: o Access Token obtido na autenticação é a credencial do pedido. Sobre as siglas: o HTTP é o protocolo de comunicação em que o computador cliente envia solicitações ao servidor; para o TLS as fontes trazem só a expansão, sem definição (ver lacunas).\n\nValidação do sub: o sub do UserInfo deve ser exatamente igual ao sub do ID Token; se divergir, os valores do UserInfo não podem ser usados. Razão: há possibilidade de ataques de substituição de token. Quem executa: o texto da seção 5.3.2 diz que o sub deve ser verificado, em voz passiva e sem sujeito explícito; que o RP/Client faça a verificação é inferência. Já a validação da seção 5.3.4 é atribuída expressamente ao Client: certificado TLS, decriptação e assinatura.\n\nConfusão cobrada: o ID Token traz Claims sobre a autenticação; o UserInfo devolve Claims sobre o usuário, pedidas por scope (profile, email, address, phone) ou pelo parâmetro claims. Exceção: por privacidade o OP pode não devolver uma Claim, e isso não é erro; o sub, porém, deve sempre ser devolvido.\n\nQuadro de memorização (regra; razão; quem; confusão):\n- sub do UserInfo igual ao sub do ID Token (MUST); razão: possível substituição de token; verificação prevista na seção 5.3.2, sem sujeito explícito (RP/Client por inferência); confusão: não é item da lista da seção 5.3.4.\n- TLS no UserInfo Endpoint (MUST) e assinatura da resposta assinada (SHOULD); razão: confirmar que respondeu o OP pretendido; quem valida: o Client (seção 5.3.4); confusão: MUST × SHOULD.\n- Claim solicitada e não devolvida: não é condição de erro; razão: privacidade; quem decide: o OP, que MAY omitir; o nome da Claim SHOULD ser omitido do objeto JSON, não vir nulo ou vazio.\n- Assinar e criptografar: assina-se primeiro e depois criptografa-se (MUST), resultando em Nested JWT.",
+ "explicacao_encadeada": "O OpenID Connect descreve um fluxo curto: o RP envia o pedido de autenticação ao OP, o OP autentica o usuário e obtém autorização, devolve o ID Token e, em geral, um Access Token, e o RP pode então chamar o UserInfo Endpoint com esse Access Token. Logo, o ID Token nasce da autenticação e o UserInfo é uma consulta posterior, que depende do Access Token.\n\nNo UserInfo, a resposta comum é um objeto JSON (JavaScript Object Notation), cuja definição as fontes não trazem (ver lacunas), com content-type application/json. Se o cliente pediu resposta assinada ou criptografada, as Claims vão em um JWT; quando há as duas proteções, assina-se primeiro e criptografa-se depois. Se a resposta for assinada, deve conter iss, igual ao Issuer Identifier URL do OP, e aud, que deve ser ou incluir o Client ID do RP. Nesse trecho, URL é a sigla de Uniform Resource Locator.\n\nA validação do cliente (seção 5.3.4) verifica que respondeu o OP pretendido, por checagem do certificado TLS; decripta a resposta se houve userinfo_encrypted_response_alg no registro; e, se a resposta foi assinada, o Client SHOULD validar a assinatura. Além disso, a seção 5.3.2 exige verificar que o sub do UserInfo é exatamente igual ao sub do ID Token (MUST), porque a resposta do UserInfo não tem garantia de tratar do mesmo usuário. Observe os verbos: MUST para a comparação do sub e SHOULD para a assinatura.\n\nO que o cliente pede define o que volta. Scopes como profile, email, address e phone solicitam conjuntos de Claims, tratadas como Voluntary Claims, isto é, úteis mas não essenciais. O parâmetro claims, com membros userinfo e id_token, pede Claims individuais e é o único modo de pedir combinações que os scopes não permitem; usar userinfo exige response_type que resulte em Access Token.",
+ "exemplo_resolvido": "Situação autoral: um portal de consulta (RP) recebe do OP um ID Token com sub igual a A1 e um Access Token. Precisa de nome e e-mail. O portal pede os scopes profile e email e envia um GET ao UserInfo Endpoint, com o token como Bearer Token no cabeçalho Authorization.\n\nPasso 1: a resposta chega com sub igual a B7. Passo 2: o portal compara com A1 e vê divergência. Passo 3: como o texto diz que os valores 'MUST NOT be used', o portal descarta nome e e-mail, mesmo com Access Token aceito e TLS válido. Consequência: esses dados não alimentam a identidade do usuário.\n\nVariante: sub igual a A1, mas sem e-mail. Não é falha do OP nem erro do protocolo: por privacidade ele pode omitir a Claim, e o nome da Claim deveria sumir do objeto, em vez de vir nulo ou vazio. O portal usa o que veio e trata o e-mail como ausente.\n\nQuestão de fixação (autoral, no formato da banca): De acordo com o OpenID Connect Core 1.0, sobre a resposta do UserInfo Endpoint, assinale a alternativa correta.\n(A) Se o OP não devolver uma Claim solicitada, o Client deve tratar a ausência como erro e rejeitar a resposta.\n(B) Se o sub divergir do sub do ID Token, o Client pode usar os valores, desde que a assinatura seja válida.\n(C) A validação da assinatura de uma resposta assinada é SHOULD, ao passo que a comparação do sub é MUST.\n(D) Uma Claim não devolvida deve constar no objeto JSON com valor nulo ou string vazia.\n(E) O uso de TLS na comunicação com o UserInfo Endpoint é apenas recomendado.\n\nGabarito e justificativas: C. Se você marcou C, acertou: o texto usa SHOULD para validar a assinatura (seção 5.3.4) e MUST para a comparação do sub (seção 5.3.2). A está errada porque não retornar uma Claim solicitada não é condição de erro; o OP MAY omitir por privacidade. B está errada porque, se os sub não coincidem, os valores do UserInfo MUST NOT ser usados, e o trecho não traz ressalva para assinatura válida. D está errada porque a Claim ausente SHOULD ser omitida do objeto, não vir nula ou vazia. E está errada porque a comunicação com o UserInfo Endpoint MUST utilizar TLS. Próximo passo de revisão: reler as seções 5.3.2 e 5.3.4 e refazer a comparação MUST × SHOULD.",
+ "erro_comum_e_contraexemplo": "Erro: supor que um Access Token aceito basta para confiar nos dados do UserInfo. Contraexemplo: o endpoint responde com sub diferente do ID Token. A condição que muda a decisão é a igualdade exata do sub: sem ela os valores do UserInfo não podem ser usados (MUST NOT). Com ela, o Client ainda deve aplicar a validação da seção 5.3.4.\n\nErro: tratar Claim ausente como falha, ou esperar null. Contraexemplo: o OP omite o e-mail por privacidade. Limite: o sub é exceção, pois deve ser sempre devolvido.\n\nEstudo de caso discursivo: um sistema (RP) recebe um ID Token com sub A1 e, do UserInfo, uma resposta com sub B7 e sem a Claim email. Descreva a conduta correta. Resposta-modelo em tópicos:\n- Verificar se o sub do UserInfo é exatamente igual ao sub do ID Token (seção 5.3.2, MUST).\n- Como divergem, não usar os valores do UserInfo (MUST NOT); razão: possibilidade de ataques de substituição de token.\n- Aplicar também a validação da seção 5.3.4: certificado TLS do OP pretendido, decriptação se houve registro de userinfo_encrypted_response_alg e, se assinada, validação da assinatura (SHOULD).\n- A falta do e-mail, isoladamente, não seria erro: o OP MAY omitir Claims por privacidade.\n- Quem verifica: o Client/RP, por inferência, pois o texto usa voz passiva.",
+ "lacunas": [
+  "Nenhum trecho define o que é TLS; só a expansão Transport Layer Security aparece (título da RFC 6125).",
+  "Nenhum trecho define o que é JSON; só a expansão JavaScript Object Notation aparece (título da RFC 8259).",
+  "Nenhum trecho define formalmente 'Access Token' nem 'Claim' como termos isolados; a lousa só os usa como aparecem nas descrições do ID Token, do UserInfo e dos scopes.",
+  "Os trechos recebidos não definem isoladamente 'OAuth 2.0', 'End-User', 'Client' (além de o RP ser descrito como um OAuth 2.0 Client), 'Bearer Token' e 'Issuer Identifier URL'; a lousa os usa como aparecem no texto da especificação.",
+  "Os trechos não dizem quem mantém o OpenID Connect Core 1.0; a lousa não afirma isso.",
+  "Os trechos não trazem a lista de Claims obrigatórias do ID Token nem a validação detalhada do ID Token (iss, aud, expiração); ela não foi explicada.",
+  "Os trechos não trazem o texto do edital nem questões anteriores da Vunesp; as pegadinhas indicadas derivam apenas dos verbos MUST/SHOULD e das exceções do texto.",
+  "O texto da seção 5.3.2 usa voz passiva para a verificação do sub; a atribuição ao RP/Client é inferência declarada na lousa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo RP, OP e UserInfo",
+   "tipo": "mermaid",
+   "mermaid": "sequenceDiagram\n participant RP\n participant OP\n RP->>OP: 1 pedido de autenticacao\n OP->>RP: 2 ID Token e Access Token\n RP->>OP: 3 UserInfo Request com Bearer Token\n OP->>RP: 4 UserInfo Response com Claims\n Note over RP: 5 sub do UserInfo igual ao sub do ID Token? Se nao, descartar",
+   "como_desenhar": "Desenhe duas colunas, RP e OP. Trace quatro setas na ordem: pedido, ID Token com Access Token, UserInfo Request, UserInfo Response. Ao pé do RP, anote a checagem do sub: se divergir, descartar.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The ID Token is a security token that contains Claims about the",
+   "alegacao_sustentada": "é um security token em formato JSON Web Token (JWT), com Claims sobre a autenticação do End-User"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary extension that OpenID Connect makes to OAuth 2.0",
+   "alegacao_sustentada": "a extensão primária do OpenID Connect sobre o OAuth 2.0"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The OpenID Connect protocol, in abstract, follows the following",
+   "alegacao_sustentada": "O OpenID Connect é um protocolo que, em abstrato, segue passos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 17884–18004. Passagem que expande a sigla RP.",
+   "evidencia_literal": "OAuth 2.0 Client application requiring End-User Authentication",
+   "alegacao_sustentada": "a aplicação OAuth 2.0 Client que exige autenticação do End-User e Claims de um OpenID Provider"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The OP authenticates the End-User and obtains authorization.",
+   "alegacao_sustentada": "o OP (OpenID Provider) é quem autentica o usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The RP (Client) sends a request to the OpenID Provider (OP).",
+   "alegacao_sustentada": "o OP (OpenID Provider) é quem autentica o usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "The UserInfo Endpoint is an OAuth 2.0 Protected Resource that",
+   "alegacao_sustentada": "recurso protegido do OAuth 2.0 que devolve Claims do End-User autenticado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication with the UserInfo Endpoint MUST utilize TLS.",
+   "alegacao_sustentada": "comunicação com TLS (Transport Layer Security) obrigatória"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Certificates in the Context of Transport Layer Security (TLS)",
+   "alegacao_sustentada": "TLS (Transport Layer Security)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "The UserInfo Endpoint MUST accept Access Tokens as",
+   "alegacao_sustentada": "aceitar o Access Token como Bearer Token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is RECOMMENDED that the request use the",
+   "alegacao_sustentada": "O GET com o token no cabeçalho Authorization é apenas recomendado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 12 na extração do PDF; caracteres 757–952. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "protocolo de comunicação chamado de HTTP",
+   "alegacao_sustentada": "o HTTP é o protocolo de comunicação em que o computador cliente envia solicitações ao servidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "o sub do UserInfo deve ser exatamente igual ao sub do ID Token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "se divergir, os valores do UserInfo não podem ser usados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "Due to the possibility of token substitution attacks",
+   "alegacao_sustentada": "há possibilidade de ataques de substituição de token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "o texto da seção 5.3.2 diz que o sub deve ser verificado, em voz passiva e sem sujeito explícito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "The Client MUST validate the UserInfo Response as follows:",
+   "alegacao_sustentada": "é atribuída expressamente ao Client"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect defines the following scope values",
+   "alegacao_sustentada": "pedidas por scope (profile, email, address, phone)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 117600–120199. Numeração impressa não presumida.",
+   "evidencia_literal": "Requests that the listed individual Claims be returned",
+   "alegacao_sustentada": "ou pelo parâmetro claims"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "For privacy reasons, OpenID Providers MAY elect to not return",
+   "alegacao_sustentada": "o OP pode não devolver uma Claim, e isso não é erro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST always be returned in the UserInfo Response.",
+   "alegacao_sustentada": "o sub, porém, deve sempre ser devolvido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "sub do UserInfo igual ao sub do ID Token (MUST)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Verify that the OP that responded was the intended OP",
+   "alegacao_sustentada": "confirmar que respondeu o OP pretendido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "If the response was signed, the Client SHOULD validate the",
+   "alegacao_sustentada": "assinatura da resposta assinada (SHOULD)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not an error condition to not return a requested Claim.",
+   "alegacao_sustentada": "Claim solicitada e não devolvida: não é condição de erro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "SHOULD NOT be present with a null or empty string value.",
+   "alegacao_sustentada": "o nome da Claim SHOULD ser omitido do objeto JSON, não vir nulo ou vazio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 111300–113900. Numeração impressa não presumida.",
+   "evidencia_literal": "with the result being a Nested JWT, as defined in [JWT]",
+   "alegacao_sustentada": "assina-se primeiro e depois criptografa-se (MUST), resultando em Nested JWT"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The OP responds with an ID Token and usually an Access Token.",
+   "alegacao_sustentada": "devolve o ID Token e, em geral, um Access Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The RP can send a request with the Access Token to the UserInfo Endpoint.",
+   "alegacao_sustentada": "o RP pode então chamar o UserInfo Endpoint com esse Access Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "The content-type of the HTTP response MUST be application/json if the response body is a text",
+   "alegacao_sustentada": "com content-type application/json"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 22957–23083. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "The JavaScript Object Notation (JSON) Data Interchange Format",
+   "alegacao_sustentada": "JSON (JavaScript Object Notation)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 111300–113900. Numeração impressa não presumida.",
+   "evidencia_literal": "the response MUST be signed then encrypted,",
+   "alegacao_sustentada": "assina-se primeiro e criptografa-se depois"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 111300–113900. Numeração impressa não presumida.",
+   "evidencia_literal": "The iss value MUST be the OP's Issuer Identifier URL.",
+   "alegacao_sustentada": "iss, igual ao Issuer Identifier URL do OP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 111300–113900. Numeração impressa não presumida.",
+   "evidencia_literal": "The aud value MUST be or include the RP's Client ID value.",
+   "alegacao_sustentada": "aud, que deve ser ou incluir o Client ID do RP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 35869–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "URL é a sigla de Uniform Resource Locator"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Verify that the OP that responded was the intended OP",
+   "alegacao_sustentada": "verifica que respondeu o OP pretendido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "parameter during Registration, decrypt the UserInfo Response",
+   "alegacao_sustentada": "decripta a resposta se houve userinfo_encrypted_response_alg no registro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "If the response was signed, the Client SHOULD validate the",
+   "alegacao_sustentada": "o Client SHOULD validar a assinatura"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "exige verificar que o sub do UserInfo é exatamente igual ao sub do ID Token (MUST)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "the UserInfo Response is not guaranteed to be about the",
+   "alegacao_sustentada": "a resposta do UserInfo não tem garantia de tratar do mesmo usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Claims requested by the following scopes are treated by Authorization Servers",
+   "alegacao_sustentada": "tratadas como Voluntary Claims"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "Claim specified by the Client as being useful but not Essential",
+   "alegacao_sustentada": "úteis mas não essenciais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 117600–120199. Numeração impressa não presumida.",
+   "evidencia_literal": "is the only way to request specific combinations of",
+   "alegacao_sustentada": "é o único modo de pedir combinações que os scopes não permitem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 117600–120199. Numeração impressa não presumida.",
+   "evidencia_literal": "the request MUST also use a response_type",
+   "alegacao_sustentada": "usar userinfo exige response_type que resulte em Access Token"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Multiple scope values MAY be used by creating a space-delimited,",
+   "alegacao_sustentada": "pede os scopes profile e email"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "o portal descarta nome e e-mail, mesmo com Access Token aceito e TLS válido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not an error condition to not return a requested Claim.",
+   "alegacao_sustentada": "Não é falha do OP nem erro do protocolo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "SHOULD NOT be present with a null or empty string value.",
+   "alegacao_sustentada": "em vez de vir nulo ou vazio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "If the response was signed, the Client SHOULD validate the",
+   "alegacao_sustentada": "A validação da assinatura de uma resposta assinada é SHOULD, ao passo que a comparação do sub é MUST."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "If the response was signed, the Client SHOULD validate the",
+   "alegacao_sustentada": "o texto usa SHOULD para validar a assinatura (seção 5.3.4)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "MUST para a comparação do sub (seção 5.3.2)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not an error condition to not return a requested Claim.",
+   "alegacao_sustentada": "não retornar uma Claim solicitada não é condição de erro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "For privacy reasons, OpenID Providers MAY elect to not return",
+   "alegacao_sustentada": "o OP MAY omitir por privacidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "os valores do UserInfo MUST NOT ser usados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "SHOULD NOT be present with a null or empty string value.",
+   "alegacao_sustentada": "a Claim ausente SHOULD ser omitida do objeto, não vir nula ou vazia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication with the UserInfo Endpoint MUST utilize TLS.",
+   "alegacao_sustentada": "a comunicação com o UserInfo Endpoint MUST utilizar TLS"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "A condição que muda a decisão é a igualdade exata do sub"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "The Client MUST validate the UserInfo Response as follows:",
+   "alegacao_sustentada": "Com ela, o Client ainda deve aplicar a validação da seção 5.3.4."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "For privacy reasons, OpenID Providers MAY elect to not return",
+   "alegacao_sustentada": "o OP omite o e-mail por privacidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST always be returned in the UserInfo Response.",
+   "alegacao_sustentada": "o sub é exceção, pois deve ser sempre devolvido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST be verified to exactly match the",
+   "alegacao_sustentada": "Verificar se o sub do UserInfo é exatamente igual ao sub do ID Token (seção 5.3.2, MUST)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "não usar os valores do UserInfo (MUST NOT)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "Due to the possibility of token substitution attacks",
+   "alegacao_sustentada": "possibilidade de ataques de substituição de token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113400–116000. Numeração impressa não presumida.",
+   "evidencia_literal": "Verify that the OP that responded was the intended OP",
+   "alegacao_sustentada": "certificado TLS do OP pretendido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "For privacy reasons, OpenID Providers MAY elect to not return",
+   "alegacao_sustentada": "A falta do e-mail, isoladamente, não seria erro: o OP MAY omitir Claims por privacidade"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

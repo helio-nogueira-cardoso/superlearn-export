@@ -1,0 +1,170 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-03-01",
+ "titulo": "Independência da ordem das tuplas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir a relação, entendida como conjunto de tuplas, da sua apresentação em linhas ordenadas, e usar esse critério para comparar instâncias e resultados de consultas sem atribuir significado à posição das tuplas.",
+ "escopo_coberto": "As fontes sustentam quatro pontos:\n\n1. A ordem das tuplas é irrelevante e as tuplas podem ser armazenadas em ordem arbitrária.\n2. Uma instância é um retrato dos dados em um dado instante, distinto do esquema.\n3. Relações são conjuntos; por isso a projeção remove linhas repetidas.\n4. Consultas equivalentes dão o mesmo resultado em qualquer banco de dados.\n\nAs fontes não tratam da ordenação de saída em SQL, de semântica de multiconjuntos em SQL, da organização física de armazenamento nem de uma regra geral sobre a ordem das colunas. Esses pontos ficam fora desta lousa.",
+ "sintese_para_caderno": "Uma relação não guarda informação na posição de suas tuplas. Duas listagens com exatamente as mesmas tuplas, em ordens diferentes, representam a mesma relação. A ordem em que as tuplas aparecem ou são armazenadas é arbitrária e não integra o significado dos dados.\n\nCritério para comparar duas apresentações (inferência por pertencimento, porque relações são conjuntos): A e B denotam a mesma relação quando têm o mesmo esquema, cada tupla de A pertence a B e cada tupla de B pertence a A. Se uma sequência importa para o problema, ela precisa existir como valor de atributo.",
+ "explicacao_encadeada": "O ponto de partida é separar esquema e instância. O esquema fixa a estrutura lógica, como instructor (ID, name, dept_name, salary). A instância é o conjunto de tuplas presente num dado momento. A tabela impressa, com linhas de cima para baixo, é apenas um modo de exibir essa instância: o desenho exige alguma sequência, mas a relação não. Por isso as tuplas podem ser armazenadas em qualquer ordem sem que a instância mude.\n\nEssa independência explica como as operações são definidas. A seleção decide, tupla a tupla, se o predicado é satisfeito, e o critério olha valores de atributos, nunca a posição da tupla. A projeção apaga as colunas não listadas e remove linhas repetidas, justamente porque o resultado também é um conjunto. Todo resultado de operação herda, assim, a mesma propriedade: a “terceira linha” de uma seleção ou de uma projeção não é informação do resultado.\n\nA consequência prática aparece na equivalência de consultas. Duas expressões são equivalentes quando dão o mesmo resultado em qualquer banco de dados. “Mesmo resultado” significa o mesmo conjunto de tuplas, ainda que as linhas sejam exibidas em sequências diferentes. O argumento vale nos dois sentidos: ordens diferentes não refutam a equivalência, e uma única instância com resultados iguais também não a prova, pois a exigência vale para qualquer banco.\n\nO limite do recorte é importante: a irrelevância declarada nas fontes refere-se à ordem das tuplas. Ela não autoriza concluir que a posição das colunas seja sempre indiferente. Para a união, por exemplo, exige-se a mesma aridade e domínios compatíveis coluna a coluna (a 2ª coluna de r com a 2ª de s). Comparar conjuntos também não resolve, por si só, a multiplicidade ou uma exigência de ordenação da saída. Em um multiconjunto, descartar repetições perderia informação sobre suas contagens; isso é uma questão diferente de posição. Comandos SQL de ordenação não são desenvolvidos aqui.",
+ "exemplo_resolvido": "Hipóteses e dados: esquema instructor (ID, name, dept_name, salary); relações tratadas como conjuntos; valores não nulos; ID assumido como chave pelo enunciado, não deduzido da amostra.\n\n- Apresentação A (ordenada por ID): (10, Ana, Physics, 95000), (20, Bruno, Music, 70000), (30, Carla, Physics, 88000).\n- Apresentação B (ordenada por nome, decrescente): (30, Carla, Physics, 88000), (20, Bruno, Music, 70000), (10, Ana, Physics, 95000).\n\nPasso 1: os esquemas coincidem. Passo 2: verifico o pertencimento nos dois sentidos. A tupla de ID 10 de A está em B com os mesmos quatro valores, e o mesmo vale para 20 e 30. No sentido inverso, as três tuplas de B estão em A. Nenhuma sobra de nenhum lado, logo A e B são a mesma instância; só a disposição visual mudou.\n\nPasso 3: aplico Π name(σ dept_name='Physics'(instructor)). A seleção mantém as tuplas completas de Ana e Carla; Bruno falha no predicado. A projeção deixa só name. Uma apresentação possível do resultado é Ana, Carla; outra é Carla, Ana. A álgebra não garante que a ordem de exibição acompanhe a das entradas A ou B. Ambos são o conjunto {Ana, Carla}. Consequência: um teste que compare saídas linha a linha acusaria uma divergência falsa; o teste correto compara conjuntos.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar a posição como dado. Por exemplo, afirmar que o primeiro instrutor listado é o contratado há mais tempo, ou declarar que duas consultas divergem porque devolveram linhas em sequências distintas. Contraexemplo: em A, Ana aparece primeiro; em B, Carla aparece primeiro, e ambas as listagens são a mesma relação. Se “primeiro” fosse informação, uma mesma relação afirmaria duas coisas incompatíveis.\n\nCondição que muda a decisão: se os conjuntos de tuplas distintas diferem (por exemplo, um salário alterado ou uma tupla nova), já não são a mesma relação, independentemente da ordem. Repetir na listagem uma linha idêntica já existente não cria uma tupla distinta na interpretação como conjunto. Se a antiguidade importa, ela deve virar atributo. Num esquema hipotético ampliado com admission_year, a pergunta passa a ser uma seleção ou comparação sobre valores, e não uma leitura de posição. Por exemplo, σ admission_year < 2010 (instructor) responde quem ingressou antes de 2010; isso sozinho não identifica quem tem maior antiguidade nem resolve empates.",
+ "lacunas": [
+  "As figuras dos slides com as instâncias de instructor (incluindo o exemplo de tuplas desordenadas) não aparecem no texto extraído; os dados do exemplo são hipotéticos e autorais.",
+  "Os trechos não tratam da ordenação explícita de saída em SQL nem de como um SGBD escolhe a ordem física de armazenamento.",
+  "Os trechos não explicam a semântica de multiconjuntos de SQL em relação à ordem; só mencionam multiconjuntos de valores nas funções de agregação.",
+  "Os trechos não estabelecem uma regra geral sobre a irrelevância da ordem das colunas; só a compatibilidade posicional exigida pelas operações de conjunto.",
+  "Os trechos apenas mencionam que null complica a definição de operações; os efeitos de nulos sobre a comparação de tuplas ficam fora do escopo."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem em que as tuplas aparecem ou são armazenadas é arbitrária"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "A instância é o conjunto de tuplas presente num dado momento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "as tuplas podem ser armazenadas em qualquer ordem sem que a instância mude"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção decide, tupla a tupla, se o predicado é satisfeito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "remove linhas repetidas, justamente porque o resultado também é um conjunto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "Duas expressões são equivalentes quando dão o mesmo resultado em qualquer banco de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "exige-se a mesma aridade e domínios compatíveis coluna a coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a 2ª coluna de r com a 2ª de s",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "esquema instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "ID assumido como chave pelo enunciado, não deduzido da amostra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "logo A e B são a mesma instância; só a disposição visual mudou"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção mantém as tuplas completas de Ana e Carla"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Ambos são o conjunto {Ana, Carla}"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "ambas as listagens são a mesma relação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a pergunta passa a ser uma seleção ou comparação sobre valores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Apresentação B (ordenada por nome, decrescente)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

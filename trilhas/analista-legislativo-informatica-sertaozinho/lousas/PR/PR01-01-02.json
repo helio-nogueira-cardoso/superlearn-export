@@ -1,0 +1,388 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR01-01-02",
+ "titulo": "Include, extend e generalização",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir include e extend entre casos de uso na Unified Modeling Language (UML) 2.5.1, pela direção da relação, pela condição e pela ordem de execução, e reconhecer o que os trechos não sustentam sobre generalização. A UML 2.5.1 é a especificação consultada; os trechos não dizem quem a mantém nem a definem de forma geral (lacuna). Caso de uso, segundo a especificação: um caso de uso especifica um conjunto de ações executadas por seus sujeitos, com resultado observável de valor para um ou mais atores ou outras partes interessadas.",
+ "escopo_coberto": "Include (reuso de comportamento comum), extend (extensão em pontos de extensão, com condição quando houver), restrições de inclusão cíclica e de pontos de extensão, e os exemplos das Figuras 18.3 e 18.4 da UML 2.5.1. Não coberto: generalização entre casos de uso (ver lacunas).",
+ "sintese_para_caderno": "INCLUDE. Regra: o caso base (includingCase) incorpora o comportamento de outro caso de uso (addition), executado em um único local antes de o base retomar.\nQuando se aplica: partes comuns de dois ou mais casos de uso, extraídas para um caso separado.\nExceção: a dependência vai só do base para a adição, nunca o inverso.\nAgente: os trechos não indicam quem decide a escolha.\n\nEXTEND. Regra: o caso estendedor (extension) insere fragmentos de comportamento no caso estendido (extendedCase), nos pontos de extensão.\nQuando se aplica: o comportamento do caso estendedor pode ser inserido no estendido em pontos de extensão definidos; a condição, se houver, define quando isso ocorre.\nExceção: sem condição associada, a extensão é incondicional; com condição falsa, nenhum fragmento executa.\nAgente: a condição é avaliada quando o primeiro ponto de extensão é alcançado.\n\nLIMITES. Um caso de uso não pode incluir, direta ou indiretamente, casos que o incluam; o Extend só referencia pontos de extensão do caso estendido.\nLacuna: generalização entre casos de uso não é tratada nos trechos.",
+ "explicacao_encadeada": "O Include nasce de um problema de reuso. A especificação prevê essa relação quando há partes comuns ao comportamento de dois ou mais casos de uso: a parte comum é extraída para um caso separado e incluída por todos os casos base que a possuem. Por isso, o caso base costuma ficar incompleto por si só, dependendo da parte incluída para ter sentido. A consequência é a direção da relação: o base depende da adição, e não o contrário. Como a adição é executada em um único local do caso incluído antes de o base retomar, o fluxo do base só se completa com a parte incluída, que precisa estar disponível para que o comportamento do base seja descrito por inteiro.\n\nO Extend tem lógica diferente. Ele parte de um caso estendedor e aponta para um caso estendido, e especifica como e quando o comportamento do estendedor pode ser inserido no comportamento do estendido. A inserção ocorre em pontos de extensão, que identificam, no comportamento do caso estendido, onde a extensão pode ocorrer. A relação pode ter uma condição, que deve valer quando o primeiro ponto é alcançado; sem condição, a extensão é incondicional. Essa estrutura permite que o caso estendido seja definido sem depender do estendedor, como a fonte registra no exemplo da Figura 18.3.\n\nA ordem de execução também separa as relações. No Include, a parte incluída roda de uma vez, em um único local, antes de o base prosseguir. No Extend, cada fragmento roda quando o ponto correspondente é alcançado e, apesar de haver vários casos de uso, a execução do comportamento é única. Para composições mais complexas, a especificação define o fecho transitivo allIncludedUseCases, que reúne todos os casos incluídos direta ou indiretamente, e admite que um caso estendedor seja, por sua vez, estendido.",
+ "exemplo_resolvido": "Considere dois diagramas distintos da UML 2.5.1, apresentados separadamente na fonte. Diagrama A (Figura 18.4): o caso de uso Sacar (Withdraw) inclui Identificação do cartão (Card Identification), que é definido à parte e reutilizável. Diagrama B (Figura 18.3): o caso de uso da transação do cliente tem o ponto de extensão 'selection', e a ajuda online (On-Line Help) o estende quando o cliente aciona a tecla HELP nesse ponto.\n\nPasso 1: no Diagrama A, a identificação é um caso definido à parte, reutilizável, e o comportamento de Sacar só fica completo com ela; a relação é Include, com Sacar como includingCase e a identificação como addition. Passo 2: no Diagrama B, a ajuda só ocorre em um ponto específico e sob condição; a relação é Extend, com a ajuda como extensão (extension), o caso da transação como caso estendido (extendedCase) e o ponto 'selection' como local de inserção. Passo 3: a condição é {customer selected HELP}, ou seja, o cliente precisa acionar a ajuda. A fonte não afirma que Sacar seja o caso estendido: o Sacar do Diagrama A é o caso base de um Include.\n\nSe o cliente não acionar a ajuda, a condição é falsa e nenhum fragmento da ajuda executa. Modelar a identificação como Extend inverteria a leitura de dependência: Sacar, que precisa da identificação para se completar, passaria a ser tratado como caso estendido, definido sem depender dela. A fonte descreve o Include como a relação para partes comuns, de que o caso base depende. A escolha é de modelagem, e os trechos não indicam agente competente para decidi-la.",
+ "erro_comum_e_contraexemplo": "Erro comum: inverter a seta do Include e dizer que a adição depende do caso base. Contraexemplo: desenhar Identificação do cartão como dependente de Sacar contraria a fonte. Outro erro é achar que Extend sempre exige condição: sem condição associada, a extensão é incondicional. O que distingue Extend de Include é a direção (o estendedor aponta para o estendido), a inserção em pontos de extensão do caso estendido e o fato de, no exemplo da Figura 18.3, o caso estendido ser definido independentemente do estendedor.\n\nCondição que muda a decisão: Se o comportamento é parte comum a dois ou mais casos, a relação é Include. Se ele ocorre apenas em um ponto e sob condição, a relação é Extend, e o caso estendido é definido independentemente da extensão. Se a extensão apontar para um ponto que não pertence ao caso estendido, o modelo viola a restrição extension_points.\n\nQUADRO DE MEMORIZAÇÃO\nInclude: base → adição; comportamento comum; base depende da adição.\nExtend: estendedor → estendido; pontos de extensão; condição, se houver (ausente = incondicional).\nOrdem: Include executa a adição em um local; Extend executa fragmentos ao alcançar cada ponto.\nRestrições: inclusão cíclica vedada; Extend referencia só pontos do caso estendido.\nLacuna: generalização entre casos de uso não tratada nos trechos.\n\nQUESTÕES DE FIXAÇÃO\n1. Segundo a UML 2.5.1, em uma relação de inclusão entre dois casos de uso, assinale a alternativa correta.\nA) O caso de uso incluído depende do caso de uso base, mas não o contrário.\nB) O caso de uso base depende do caso de uso incluído, mas não o contrário.\nC) Os dois casos de uso dependem mutuamente, pois compartilham comportamento.\nD) A inclusão só ocorre quando a condição associada à relação é verdadeira.\nE) O caso incluído é executado em cada ponto de extensão do caso base.\nGabarito: B.\n2. Sobre a relação extend na UML 2.5.1, assinale a alternativa correta.\nA) Sem condição associada à relação Extend, a extensão é incondicional.\nB) O caso estendido só pode ser definido se depender do caso estendedor.\nC) Um caso de uso que já estende outro não pode, por sua vez, ser estendido.\nD) O Extend pode referenciar pontos de extensão pertencentes ao caso estendedor.\nE) Com condição falsa, os fragmentos são executados ao final do caso estendido.\nGabarito: A.\n\nESTUDO DE CASO (discursiva, resposta-modelo): Em um sistema de atendimento, Registrar chamado sempre inclui Autenticar usuário e pode ser estendido por Anexar arquivo quando o usuário aciona anexar. Explique as relações, a direção e a ordem de execução, e diga o que os trechos não permitem concluir.\nResposta-modelo:\n- Registrar chamado → Autenticar usuário: Include; o base depende da adição, executada em um único local antes de o base retomar.\n- Anexar arquivo → Registrar chamado: Extend; a origem é o estendedor; o ponto de extensão pertence a Registrar chamado; a condição é o acionamento de anexar.\n- Sem acionamento, a condição é falsa e o anexo não executa.\n- Restrições: sem inclusão cíclica; ponto de extensão do caso estendido.\n- Não concluível: a generalização entre casos de uso, que os trechos não tratam.\nPróximo passo: refazer o estudo sem consultar o quadro e comparar com a resposta-modelo.",
+ "lacunas": [
+  "Definição geral da UML (o que é, para que serve e quem a mantém): os trechos trazem apenas o título e a versão 2.5.1, sem definição.",
+  "Generalização entre casos de uso: os trechos não a definem. Os itens 'Generalizations' (18.2.4.3 e 18.2.5.3) trazem apenas metaelementos generalizados, como DirectedRelationship e NamedElement, sem explicar a relação entre casos de uso.",
+  "Notação gráfica do «include»: os trechos descrevem a notação do «extend» na Figura 18.3, mas não trazem a notação correspondente ao include.",
+  "Termo inicial do título da fonte, anterior ao nome 'Unified Modeling Language': nenhum trecho o expande ou define; por isso não é usado na lousa.",
+  "O nome do caso base do exemplo da Figura 18.3 contém sigla não expandida nos trechos; a lousa usa a Figura 18.4 e não reproduz esse nome.",
+  "Agente competente para escolher entre Include e Extend: os trechos não atribuem essa decisão a ninguém.",
+  "Herança de classes (capítulo de Princípios de Projeto) não é generalização de casos de uso; não foi usada para preencher a lacuna.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (ES05-01-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Include × Extend: direção e papéis",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Caso base (includingCase)\"] -->|\"include\"| B[\"Caso incluído (addition)\"]\n  C[\"Caso estendedor (extension)\"] -->|\"extend [condição, se houver]\"| D[\"Caso estendido (extendedCase)\"]\n  D --> E[\"Ponto de extensão\"]",
+   "como_desenhar": "Desenhe dois pares de caixas. Em Include, a seta sai do caso base e vai ao caso incluído. Em Extend, a seta sai do caso estendedor e vai ao caso estendido; o ponto de extensão fica no caso estendido, e a condição, se houver, é anotada na seta extend.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Extend: decisão no ponto de extensão",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Caso estendido alcança o primeiro ponto de extensão\"] --> B[\"Condição ausente ou verdadeira?\"]\n  B -->|\"sim\"| C[\"Fragmentos executam conforme cada ponto é alcançado\"]\n  B -->|\"não\"| D[\"Fragmentos não executam\"]",
+   "como_desenhar": "Comece com o caso estendido alcançando o primeiro ponto de extensão. Desenhe um losango com a pergunta sobre a condição e ramifique em sim e não, como na figura.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR01-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "The Include relationship is intended to be used when there are common parts of the behavior of two or more UseCases.",
+   "alegacao_sustentada": "Quando se aplica: partes comuns de dois ou mais casos de uso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "indicating that the base UseCase depends on the addition but not vice versa.",
+   "alegacao_sustentada": "Exceção: a dependência vai só do base para a adição"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "the extending UseCase can be inserted into the behavior defined in the extended UseCase.",
+   "alegacao_sustentada": "o comportamento do caso estendedor pode ser inserido no estendido em pontos de extensão definidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "sem condição associada, a extensão é incondicional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the condition is false, this does not happen.",
+   "alegacao_sustentada": "com condição falsa, nenhum fragmento executa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the condition of the Extend is missing or evaluates to true at the time the first ExtensionPoint is reached during the",
+   "alegacao_sustentada": "a condição é avaliada quando o primeiro ponto de extensão é alcançado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase cannot include UseCases that directly or indirectly include it.",
+   "alegacao_sustentada": "Um caso de uso não pode incluir, direta ou indiretamente, casos que o incluam"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The ExtensionPoints referenced by the Extend relationship must belong to the UseCase that is being extended.",
+   "alegacao_sustentada": "o Extend só referencia pontos de extensão do caso estendido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "The Include relationship is intended to be used when there are common parts of the behavior of two or more UseCases.",
+   "alegacao_sustentada": "A especificação prevê essa relação quando há partes comuns ao comportamento de dois ou mais casos de uso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "indicating that the base UseCase depends on the addition but not vice versa.",
+   "alegacao_sustentada": "o base depende da adição, e não o contrário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "A relationship from an extending UseCase to an extended UseCase that specifies how and when the behavior defined in",
+   "alegacao_sustentada": "especifica como e quando o comportamento do estendedor pode ser inserido no comportamento do estendido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "An ExtensionPoint identifies a point in the behavior of a UseCase where that behavior can be extended by the behavior",
+   "alegacao_sustentada": "A inserção ocorre em pontos de extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "sem condição, a extensão é incondicional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "is executed at a single location in the included UseCase before execution of",
+   "alegacao_sustentada": "No Include, a parte incluída roda de uma vez, em um único local, antes de o base prosseguir."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The individual fragments are executed as the corresponding",
+   "alegacao_sustentada": "cada fragmento roda quando o ponto correspondente é alcançado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "The query allIncludedUseCases() returns the transitive closure of all UseCases (directly or indirectly) included",
+   "alegacao_sustentada": "que reúne todos os casos incluídos direta ou indiretamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "NOTE. The same extending UseCase can extend more than one UseCase. Furthermore, an extending UseCase may",
+   "alegacao_sustentada": "admite que um caso estendedor seja, por sua vez, estendido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "In Figure 18.4 below a UseCase “Withdraw” includes an independently defined UseCase “Card Identification.”",
+   "alegacao_sustentada": "inclui Identificação do cartão (Card Identification), que é definido à parte e reutilizável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "and the customer selects the HELP key.",
+   "alegacao_sustentada": "a ajuda online (On-Line Help) o estende quando o cliente aciona a tecla HELP nesse ponto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "The included UseCase must be available for the behavior of",
+   "alegacao_sustentada": "o comportamento de Sacar só fica completo com ela"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "and the customer selects the HELP key.",
+   "alegacao_sustentada": "a ajuda só ocorre em um ponto específico e sob condição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "condition: {customer selected HELP}",
+   "alegacao_sustentada": "a condição é {customer selected HELP}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the condition is false, this does not happen.",
+   "alegacao_sustentada": "Se o cliente não acionar a ajuda, a condição é falsa e nenhum fragmento da ajuda executa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "The Include relationship is intended to be used when there are common parts of the behavior of two or more UseCases.",
+   "alegacao_sustentada": "A fonte descreve o Include como a relação para partes comuns, de que o caso base depende"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "indicating that the base UseCase depends on the addition but not vice versa.",
+   "alegacao_sustentada": "Contraexemplo: desenhar Identificação do cartão como dependente de Sacar contraria a fonte"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "sem condição associada, a extensão é incondicional"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is a kind of DirectedRelationship, such that the source is the extending UseCase and the target is the",
+   "alegacao_sustentada": "o estendedor aponta para o estendido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "is defined independently of the",
+   "alegacao_sustentada": "o caso estendido ser definido independentemente do estendedor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "The Include relationship is intended to be used when there are common parts of the behavior of two or more UseCases.",
+   "alegacao_sustentada": "Se o comportamento é parte comum a dois ou mais casos, a relação é Include"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The ExtensionPoints referenced by the Extend relationship must belong to the UseCase that is being extended.",
+   "alegacao_sustentada": "Se a extensão apontar para um ponto que não pertence ao caso estendido, o modelo viola a restrição extension_points."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "is defined independently of the",
+   "alegacao_sustentada": "o caso estendido é definido independentemente da extensão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is a kind of DirectedRelationship, such that the source is the extending UseCase and the target is the",
+   "alegacao_sustentada": "Extend: estendedor → estendido; pontos de extensão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "condição, se houver (ausente = incondicional)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "indicating that the base UseCase depends on the addition but not vice versa.",
+   "alegacao_sustentada": "O caso de uso base depende do caso de uso incluído, mas não o contrário."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "Sem condição associada à relação Extend, a extensão é incondicional."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 2100–4638. Numeração impressa não presumida.",
+   "evidencia_literal": "indicating that the base UseCase depends on the addition but not vice versa.",
+   "alegacao_sustentada": "Registrar chamado → Autenticar usuário: Include; o base depende da adição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is a kind of DirectedRelationship, such that the source is the extending UseCase and the target is the",
+   "alegacao_sustentada": "Anexar arquivo → Registrar chamado: Extend; a origem é o estendedor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 681 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the condition is false, this does not happen.",
+   "alegacao_sustentada": "Sem acionamento, a condição é falsa e o anexo não executa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "G09:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase cannot include UseCases that directly or indirectly include it.",
+   "alegacao_sustentada": "Restrições: sem inclusão cíclica; ponto de extensão do caso estendido."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

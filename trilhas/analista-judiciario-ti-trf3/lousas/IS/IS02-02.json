@@ -1,0 +1,529 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02-02",
+ "titulo": "Criptografia",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir criptografia simétrica, assimétrica, hash e assinatura digital: o que cada uma garante, quando se aplica, qual chave usa e como se combinam.",
+ "escopo_coberto": "Cobre apenas o que os trechos sustentam: a definição de chave simétrica e assimétrica (Cartilha e Glossário do Gabinete de Segurança Institucional), o uso combinado das duas, a função de resumo (hash), a assinatura digital e o uso de hash com salt para senhas (OWASP). Não cobre certificado digital, tamanhos de chave, modos de operação nem comparação entre algoritmos específicos.",
+ "sintese_para_caderno": "Simétrica. Regra: uma mesma chave codifica e decodifica, com finalidade principal de confidencialidade. Quando se aplica: grandes volumes de dados, porque o processamento é mais rápido. Limite: exige canal seguro para combinar a chave e complica o gerenciamento de muitas chaves. Confusão: é também chamada de criptografia de chave secreta ou única.\n\nAssimétrica. Regra: duas chaves distintas, uma pública, que pode ser divulgada, e uma privada, que deve ficar em segredo com o dono. Vantagem: facilita o gerenciamento e dispensa canal seguro para compartilhar chaves. Limite: processamento mais lento. Uso combinado: a simétrica codifica a informação e a assimétrica compartilha a chave de sessão.\n\nHash. Regra: função de resumo que, para qualquer tamanho de entrada, gera um resultado único e de tamanho fixo. Para que serve: verificar integridade e gerar assinaturas digitais. Limite: o hash não tem processamento inverso, logo não devolve a informação original. Confusão: cifrar é reversível por quem tem a chave de decifragem; resumir não é.\n\nAssinatura digital. Regra: comprova autenticidade e integridade; o dono codifica com a chave privada e a verificação é feita com a chave pública, que pode ser livremente divulgada. Procedimento: codifica-se o hash, e não o conteúdo, porque é mais rápido. Vantagem citada pelo glossário do Gabinete de Segurança Institucional (GSI): o não repúdio, princípio em que não há dúvidas quanto ao remetente. Confusão: para confidencialidade usa-se a chave pública na cifragem; para assinar, a chave privada.",
+ "explicacao_encadeada": "A distinção central parte do tipo de chave. O Glossário do Gabinete de Segurança Institucional (GSI) define criptografia como a transformação da informação em texto cifrado e esclarece que “a chave de decifragem pode ser igual (criptografia simétrica) ou diferente (criptografia assimétrica) da chave de cifragem”. A Cartilha de Segurança para Internet trata a chave como elemento secreto, “similar a uma senha”, e informa que seu tamanho é medido em bits. Entre os métodos de chave simétrica, a Cartilha lista o AES. O AES (Advanced Encryption Standard) é, segundo o Glossário do GSI, padrão criado pelo NIST (National Institute of Standards and Technology, Instituto Nacional de Padrões e Tecnologia), que cifra dados em blocos de 128 bits com chaves de 128, 192 ou 256 bits. As fontes fornecidas não descrevem o que é o NIST além dessa expansão e da autoria do AES; isso fica como lacuna. Classificar um método exige perguntar se quem cifra e quem decifra usam a mesma chave.\n\nO encadeamento seguinte é uma troca de custos. Segundo a Cartilha, a simétrica é a mais indicada para grandes volumes porque é mais rápida, mas, no compartilhamento entre partes diferentes, se torna complexa e pouco escalável: a chave precisa ser combinada antes por canal seguro e é preciso manter uma chave secreta com cada interlocutor. A assimétrica elimina esses dois problemas, porém é mais lenta. Daí a conclusão da fonte: “o ideal é o uso combinado de ambos”, com a simétrica codificando a informação e a assimétrica compartilhando a chave de sessão. Esse uso combinado é o que navegadores e leitores de e-mail utilizam, e a Cartilha cita o SSL (Secure Sockets Layer), junto com o TLS (Transport Layer Security), como protocolos para assegurar confidencialidade e integridade.\n\nHash e assinatura se encaixam por causa da lentidão da assimétrica. A assinatura digital baseia-se no fato de que apenas o dono conhece a chave privada; se ela codificou a informação, só o dono poderia tê-lo feito, e a verificação usa a chave pública correspondente. Como codificar tudo seria lento, codifica-se apenas o hash, de tamanho fixo e reduzido. O hash, por sua vez, produz resultado distinto diante de qualquer alteração, o que sustenta a integridade; a chave privada sustenta a autoria. O glossário reforça a ligação ao afirmar que a assinatura digital se baseia em criptografia assimétrica e que é necessário possuir certificado digital para assinar.\n\nPara senhas, a regra muda: a fonte da OWASP (Open Web Application Security Project) manda usar hash, e não cifra. Segundo o Password Storage Cheat Sheet, “Passwords should never be stored in plain text”; devem ser protegidas por algoritmos de hash fortes e lentos, com um salt único por senha. O motivo é que o hash é uma função de mão única, adequada à validação, enquanto a cifra é de duas vias e permite recuperar o texto original. A cifra de senhas só se justifica em casos de borda, quando a aplicação precisa obter a senha original. O salt, string única e aleatória acrescentada a cada senha, obriga o atacante a quebrar hashes um a um.",
+ "exemplo_resolvido": "Situação: o setor de tecnologia da informação (TI) de um órgão precisa enviar a outra unidade, que nunca trocou chaves com ele, um backup volumoso e sigiloso. Raciocínio: como o volume é grande, usa-se a chave simétrica para codificar os dados, pois o processamento é mais rápido. Como as unidades não têm canal seguro para combinar essa chave, ela é compartilhada por meio da criptografia assimétrica: é encriptada com a chave pública da unidade receptora, e somente o portador da chave privada correspondente consegue decriptá-la. Consequência: o sigilo do backup depende de a chave privada permanecer em segredo, e não de um canal prévio.\n\nNa chegada, a unidade confere se o arquivo não sofreu dano, porque o site de origem publicou o hash correspondente. Raciocínio: calcula-se o hash do arquivo recebido e compara-se com o publicado. Hashes iguais permitem concluir que o arquivo não foi alterado; hashes diferentes são um forte indício de corrupção ou modificação. Consequência: o hash comparado atesta que o conteúdo não mudou; a Cartilha atribui a comprovação de autenticidade (quem gerou) à assinatura digital.\n\nDepois, a unidade emissora quer assinar um ofício digital. Raciocínio: calcula o hash do ofício, codifica esse hash com sua chave privada e envia o resultado com o documento; o receptor verifica com a chave pública. Se o ofício for alterado, o hash será distinto e a verificação deixará de corresponder. Consequência: o receptor obtém autenticidade e integridade; a assinatura exige certificado digital, cujo conceito as fontes fornecidas não detalham.\n\nPor fim, o sistema de intranet do órgão guarda senhas de usuários. Raciocínio: a aplicação só precisa validar a senha digitada, nunca exibi-la; logo, armazena o hash lento com salt único, e não a senha em texto ou cifrada. Consequência: se a base vazar, o atacante tem de adivinhar candidatos e recalcular hashes um a um, enquanto hashes sem salt ou simples podem ser expostos por tabelas pré-calculadas, como no cenário descrito no OWASP Top 10:2021.",
+ "erro_comum_e_contraexemplo": "Erro: achar que assinar é cifrar com a chave pública do destinatário. Contraexemplo: um ofício assinado é codificado (no hash) com a chave privada de quem assina e verificado com a chave pública; já o sigilo exige cifrar com a chave pública do destinatário, pois só o portador da chave privada decifra. A condição que muda a decisão é o objetivo: a Cartilha diz que a escolha da chave depende da proteção que se deseja, confidencialidade ou autenticação, integridade e não-repúdio.\n\nErro: tratar o hash como cifra, supondo que a chave certa devolve o conteúdo. Contraexemplo: o hash não admite processamento inverso; por isso o endereço de um usuário, que o perfil precisa exibir em texto, não pode ser guardado só como hash, pois resultaria, segundo o OWASP, em “a garbled mess”. A condição é a necessidade de recuperar o original: se precisa recuperar, cifra; se só precisa validar, hash.\n\nErro: concluir que usar hash basta para senhas. Contraexemplo: o Password Storage Cheat Sheet afirma que as senhas devem ser protegidas com algoritmos de hash fortes e lentos e exige salt único em cada uma. A condição é a finalidade: a Cartilha usa a comparação de hashes para verificar a integridade de um arquivo; para guardar senha, exige-se hash forte, lento e com salt.",
+ "lacunas": [
+  "As siglas e nomes RSA, DSA, ECC, Diffie-Hellman, Blowfish, RC4, 3DES, IDEA, SHA-1, SHA-256, MD5, PGP e S/MIME aparecem nas fontes apenas como exemplos, sem expansão nem definição; por isso não são explicados aqui.",
+  "Certificado digital: o glossário só afirma que é necessário para assinar digitalmente; não há trecho que defina o conceito nem a autoridade certificadora.",
+  "Não há trecho sobre algoritmo ou tamanho de chave exigido por norma brasileira para tribunais, nem sobre o que o edital cobra exatamente.",
+  "O formato de saída pedido não comporta quadro de memorização, questões de fixação nem estudo de caso discursivo com resposta-modelo; esses itens ficam para etapa própria.",
+  "As fontes não expandem a sigla PR do nome do glossário (GSI/PR); usa-se aqui apenas a expressão Gabinete de Segurança Institucional (GSI).",
+  "NIST: os trechos fornecidos apenas expandem a sigla (National Institute of Standards and Technology) e o indicam como criador do AES; não há trecho que explique o que é a instituição nem quem a mantém."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Qual mecanismo para qual objetivo",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Objetivo da proteção\"] --> B[\"Sigilo de muitos dados: chave simétrica\"]\nA --> C[\"Compartilhar a chave: assimétrica, chave de sessão\"]\nA --> D[\"Integridade: hash\"]\nA --> E[\"Autoria e integridade: assinatura\"]\nD --> E\nE --> F[\"Codifica o hash com a chave privada\"]\nF --> G[\"Verifica com a chave pública\"]",
+   "como_desenhar": "Escreva o objetivo no topo e ligue-o a quatro caixas: simétrica, assimétrica, hash e assinatura. Desenhe uma seta do hash para a assinatura e, depois, as duas caixas finais em sequência: codificar o hash com a chave privada e verificar com a chave pública.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS02",
+  "filhos": [
+   "IS02-02-01",
+   "IS02-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma mesma chave tanto para codificar como para decodificar informações, sendo usada",
+   "alegacao_sustentada": "uma mesma chave codifica e decodifica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "indicada para garantir a confidencialidade de grandes volumes de dados, pois seu processamento é",
+   "alegacao_sustentada": "grandes volumes de dados, porque o processamento é mais rápido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "necessidade de um canal de comunicação seguro para promover o compartilhamento da chave",
+   "alegacao_sustentada": "exige canal seguro para combinar a chave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "também chamada de criptografia de chave secreta ou única",
+   "alegacao_sustentada": "criptografia de chave secreta ou única"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "duas chaves distintas: uma pública, que pode ser livremente divulgada, e uma privada, que",
+   "alegacao_sustentada": "duas chaves distintas, uma pública, que pode ser divulgada, e uma privada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "mantenha uma chave secreta com cada um que desejar se comunicar) e dispensa a necessidade de um",
+   "alegacao_sustentada": "facilita o gerenciamento e dispensa canal seguro para compartilhar chaves"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A criptografia de chaves assimétricas, apesar de possuir um processamento mais lento que a de",
+   "alegacao_sustentada": "Limite: processamento mais lento."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "onde a criptografia de chave simétrica é usada para a codificação da informação e a criptografia",
+   "alegacao_sustentada": "a simétrica codifica a informação e a assimétrica compartilha a chave de sessão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "independente do tamanho que ela tenha, gera um resultado único e de tamanho fixo",
+   "alegacao_sustentada": "gera um resultado único e de tamanho fixo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "gerar assinaturas digitais, como descrito na Seção 9.3.",
+   "alegacao_sustentada": "verificar integridade e gerar assinaturas digitais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "realizar o processamento inverso para se obter a informação original",
+   "alegacao_sustentada": "o hash não tem processamento inverso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "a fim de que somente o(s) possuidor(es) da chave de decifragem possa(m) reverter o texto criptografado de volta ao original",
+   "alegacao_sustentada": "cifrar é reversível por quem tem a chave de decifragem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "permite comprovar a autenticidade e a integridade de uma informação, ou",
+   "alegacao_sustentada": "comprova autenticidade e integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital baseia-se no fato de que apenas o dono conhece a chave privada e que, se ela",
+   "alegacao_sustentada": "o dono codifica com a chave privada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "da assinatura é feita com o uso da chave pública, pois se o texto foi codificado com a chave privada,",
+   "alegacao_sustentada": "a verificação é feita com a chave pública"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "duas chaves distintas: uma pública, que pode ser livremente divulgada, e uma privada, que",
+   "alegacao_sustentada": "que pode ser livremente divulgada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "é feita sobre o hash e não sobre o conteúdo em si, pois é mais rápido codificar o hash (que possui",
+   "alegacao_sustentada": "codifica-se o hash, e não o conteúdo, porque é mais rápido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "estão o não repúdio, princípio em que não há dúvidas quanto ao remetente",
+   "alegacao_sustentada": "o não repúdio, princípio em que não há dúvidas quanto ao remetente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "encriptação, em que apenas o portador da chave privada aparelhada pode decriptar a mensagem encriptada com a chave pública",
+   "alegacao_sustentada": "para confidencialidade usa-se a chave pública na cifragem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A chave de decifragem pode ser igual (criptografia simétrica) ou diferente (criptografia assimétrica) da chave de cifragem",
+   "alegacao_sustentada": "a chave de decifragem pode ser igual (criptografia simétrica) ou diferente (criptografia assimétrica) da chave de cifragem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Seu tamanho é geralmente medido em quantidade de bits",
+   "alegacao_sustentada": "seu tamanho é medido em bits"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "ADVANCED ENCRYPTION STANDARD(AES) - criado pelo Instituto Nacional de Padrões e Tecnologia (NIST), tornou-se o padrão efetivo do governo federal americano em 2002",
+   "alegacao_sustentada": "O AES (Advanced Encryption Standard) é, segundo o Glossário do GSI, padrão criado pelo NIST"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada uma dessas criptografa e decriptografa os dados em pedaços de 128 bits, usando chaves criptográficas de 128, 192 ou 256 bits.",
+   "alegacao_sustentada": "cifra dados em blocos de 128 bits com chaves de 128, 192 ou 256 bits"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S09:nist_sp800_46r2",
+   "localizador": "Posição 4 na extração do PDF; caracteres 667–885. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "The Information Technology Laboratory (ITL) at the National Institute of Standards and Technology",
+   "alegacao_sustentada": "National Institute of Standards and Technology"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "indicada para garantir a confidencialidade de grandes volumes de dados, pois seu processamento é",
+   "alegacao_sustentada": "a simétrica é a mais indicada para grandes volumes porque é mais rápida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "Todavia, quando usada para o compartilhamento de informações, se torna complexa e",
+   "alegacao_sustentada": "se torna complexa e pouco escalável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para aproveitar as vantagens de cada um destes métodos, o ideal é o uso combinado de ambos,",
+   "alegacao_sustentada": "“o ideal é o uso combinado de ambos”"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Este uso combinado é o que é utilizado pelos navegadores Web e",
+   "alegacao_sustentada": "Esse uso combinado é o que navegadores e leitores de e-mail utilizam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 94 na extração do PDF; caracteres 2668–2869. Passagem que expande a sigla TLS.",
+   "evidencia_literal": "protocolos, como o SSL (Secure Sockets Layer) e o TLS (Transport Layer Security), para assegurar",
+   "alegacao_sustentada": "o SSL (Secure Sockets Layer), junto com o TLS (Transport Layer Security), como protocolos para assegurar confidencialidade e integridade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital baseia-se no fato de que apenas o dono conhece a chave privada e que, se ela",
+   "alegacao_sustentada": "A assinatura digital baseia-se no fato de que apenas o dono conhece a chave privada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "e que qualquer alteração na informação original produzirá um hash distinto.",
+   "alegacao_sustentada": "O hash, por sua vez, produz resultado distinto diante de qualquer alteração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "É necessário possuir um certificado digital para assinar digitalmente um documento.",
+   "alegacao_sustentada": "é necessário possuir certificado digital para assinar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 56 na extração do PDF; caracteres 2289–2335. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "OWASP – Open Web Application Security Project.",
+   "alegacao_sustentada": "a fonte da OWASP (Open Web Application Security Project)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Passwords should never be stored in plain text. Instead, they must be protected using strong, slow hashing algorithms such as Argon2id, bcrypt, or PBKDF2.",
+   "alegacao_sustentada": "Passwords should never be stored in plain text"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Because hashing is a one-way function",
+   "alegacao_sustentada": "o hash é uma função de mão única, adequada à validação, enquanto a cifra é de duas vias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The only time encryption should be used in passwords is in edge cases where it is necessary to obtain the original plaintext password.",
+   "alegacao_sustentada": "A cifra de senhas só se justifica em casos de borda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A salt is a unique, randomly generated string that is added to each password as part of the hashing process.",
+   "alegacao_sustentada": "O salt, string única e aleatória acrescentada a cada senha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As the salt is unique for every user, an attacker has to crack hashes one at a time using the respective salt",
+   "alegacao_sustentada": "obriga o atacante a quebrar hashes um a um"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 3 na extração do PDF; caracteres 141–355. Passagem que expande a sigla TI.",
+   "evidencia_literal": "equipamentos de tecnologia da informação (TI).",
+   "alegacao_sustentada": "o setor de tecnologia da informação (TI)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "indicada para garantir a confidencialidade de grandes volumes de dados, pois seu processamento é",
+   "alegacao_sustentada": "usa-se a chave simétrica para codificar os dados, pois o processamento é mais rápido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de chaves assimétricas é utilizada para o compartilhamento da chave secreta (neste caso, também",
+   "alegacao_sustentada": "ela é compartilhada por meio da criptografia assimétrica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "encriptação, em que apenas o portador da chave privada aparelhada pode decriptar a mensagem encriptada com a chave pública",
+   "alegacao_sustentada": "é encriptada com a chave pública da unidade receptora, e somente o portador da chave privada correspondente consegue decriptá-la"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar a integridade de um arquivo obtido da Internet (alguns sites, além do arquivo em si,",
+   "alegacao_sustentada": "o site de origem publicou o hash correspondente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se os dois hashes forem iguais então você pode concluir",
+   "alegacao_sustentada": "Hashes iguais permitem concluir que o arquivo não foi alterado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "seja, que ela foi realmente gerada por quem diz ter feito isto e que ela não foi alterada.",
+   "alegacao_sustentada": "a Cartilha atribui a comprovação de autenticidade (quem gerou) à assinatura digital"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "da assinatura é feita com o uso da chave pública, pois se o texto foi codificado com a chave privada,",
+   "alegacao_sustentada": "o receptor verifica com a chave pública"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "e que qualquer alteração na informação original produzirá um hash distinto.",
+   "alegacao_sustentada": "Se o ofício for alterado, o hash será distinto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As the salt is unique for every user, an attacker has to crack hashes one at a time using the respective salt",
+   "alegacao_sustentada": "o atacante tem de adivinhar candidatos e recalcular hashes um a um"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A unique salt must be added to each password to prevent attackers from using precomputed lookup tables like rainbow tables.",
+   "alegacao_sustentada": "armazena o hash lento com salt único"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The password database uses unsalted or simple hashes to",
+   "alegacao_sustentada": "hashes sem salt ou simples podem ser expostos por tabelas pré-calculadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "encriptação, em que apenas o portador da chave privada aparelhada pode decriptar a mensagem encriptada com a chave pública",
+   "alegacao_sustentada": "o sigilo exige cifrar com a chave pública do destinatário, pois só o portador da chave privada decifra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "da assinatura é feita com o uso da chave pública, pois se o texto foi codificado com a chave privada,",
+   "alegacao_sustentada": "codificado (no hash) com a chave privada de quem assina e verificado com a chave pública"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "Qual chave usar para codificar depende da proteção que se deseja, se",
+   "alegacao_sustentada": "a escolha da chave depende da proteção que se deseja"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 2100–3272. Numeração impressa não presumida.",
+   "evidencia_literal": "realizar o processamento inverso para se obter a informação original",
+   "alegacao_sustentada": "o hash não admite processamento inverso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "It can be used to store data such as a user's address since this data is displayed in plaintext on the user's profile.",
+   "alegacao_sustentada": "o endereço de um usuário, que o perfil precisa exibir em texto, não pode ser guardado só como hash"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hashing their address would result in a garbled mess.",
+   "alegacao_sustentada": "resultaria, segundo o OWASP, em “a garbled mess”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A unique salt must be added to each password to prevent attackers from using precomputed lookup tables like rainbow tables.",
+   "alegacao_sustentada": "as senhas devem ser protegidas com algoritmos de hash fortes e lentos e exige salt único em cada uma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar a integridade de um arquivo armazenado em seu computador ou em seus backups;",
+   "alegacao_sustentada": "a Cartilha usa a comparação de hashes para verificar a integridade de um arquivo"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,217 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-09",
+ "titulo": "Interseção por diferenças",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Verificar, numa instância pequena e hipotética, que r − (r − s) devolve o mesmo conjunto de tuplas que r ∩ s. Entender também por que essa igualdade vale em geral, sob a condição de compatibilidade, e por que a ordem dos operandos de cada diferença não pode ser trocada.",
+ "escopo_coberto": "As fontes sustentam os seguintes pontos: a definição de interseção e de diferença de conjuntos; a exigência de mesma aridade e de domínios compatíveis; a lista dos seis operadores básicos; a composição de expressões e a atribuição a variáveis temporárias; a noção de equivalência sobre toda instância legal; a comutatividade da interseção e a não comutatividade da diferença; a distinção entre álgebra de conjuntos e de multiconjuntos (SQL). A identidade r ∩ s = r − (r − s) não aparece escrita nos trechos. Ela é apresentada aqui como dedução elementar por pertencimento, sob estas hipóteses: relações tratadas como conjuntos e valores não nulos.",
+ "sintese_para_caderno": "Regra de caderno: r ∩ s = r − (r − s). Leitura: de r, retiro o que só está em r; sobra o que também está em s. Pré-requisito nos dois lados: r e s com a mesma aridade e domínios compatíveis posição a posição.\n\nPor que importa: a interseção não figura entre os seis operadores básicos, e a diferença figura. Portanto, a interseção pode ser escrita só com diferença; isso é uma inferência a partir da identidade. A posição dos operandos é decisiva, porque a diferença não é comutativa: r − (s − r) não expressa a interseção em geral; a coincidência quando r ⊆ s é explicada no contraexemplo.",
+ "explicacao_encadeada": "A interseção devolve as tuplas que estão nas duas relações de entrada. A diferença r − s devolve as tuplas que estão em r e não estão em s. Ambas só se aplicam a relações compatíveis, isto é, de mesma aridade e com domínios compatíveis em cada posição. Como o resultado de uma operação é outra relação, é possível compor diferenças: o resultado de r − s pode servir de operando direito de uma nova diferença com r.\n\nDemonstração por pertencimento (inferência, não citação): uma tupla t está em r − (r − s) se e só se t está em r e t não está em r − s. Não estar em r − s significa que t não está em r ou que t está em s. Como t está em r, a primeira alternativa é impossível, e resta t em s. Logo, t está em r e em s, que é exatamente a definição de r ∩ s. O raciocínio vale para qualquer tupla. Por isso, os dois lados geram o mesmo conjunto de tuplas em toda instância legal, e não apenas numa amostra.\n\nA reescrita não cria nem remove condição de validade. A diferença interna r − s já exige a mesma compatibilidade que a interseção exige. Inverter os papéis de r e s na expressão inteira também preserva o resultado: s − (s − r) devolve s ∩ r, e a interseção é comutativa. O que não é seguro é trocar os operandos de uma das diferenças isoladamente. A atribuição a variáveis temporárias deixa o passo intermediário visível, por exemplo SoR ← r − s e, em seguida, r − SoR.\n\nLimites: o raciocínio pressupõe relações como conjuntos e valores não nulos. As fontes registram que, no tratamento geral de SQL, a multiplicidade também faz parte do resultado e que o valor nulo complica a definição de muitas operações. O comportamento da identidade nesses cenários não é tratado pelos trechos e fica pendente.",
+ "exemplo_resolvido": "Situação autoral, com dados hipotéticos: uma coordenação quer saber quais disciplinas foram oferecidas tanto no Fall 2017 quanto no Spring 2018. Hipóteses: relações como conjuntos, valores não nulos e esquema unário (course_id). Suponha A = Π course_id(σ semester=“Fall” ∧ year=2017(section)) = {(BD-101), (IA-202), (RD-303)} e B = Π course_id(σ semester=“Spring” ∧ year=2018(section)) = {(IA-202), (RD-303), (SO-404)}.\n\nPasso 1: conferir a compatibilidade. A e B são unárias e provêm da mesma coluna course_id de section, mantendo o mesmo domínio; portanto as diferenças são válidas. Ter apenas o mesmo nome de coluna, em fontes diferentes, não bastaria para estabelecer compatibilidade. Passo 2: calcular A − B, isto é, as tuplas de A ausentes de B, o que dá {(BD-101)}. Passo 3: calcular A − (A − B) = A − {(BD-101)} = {(IA-202), (RD-303)}.\n\nConferência direta: IA-202 e RD-303 aparecem nas duas relações, logo A ∩ B = {(IA-202), (RD-303)}. Os conjuntos coincidem, e a ordem em que as tuplas são listadas é irrelevante. Consequência: a consulta pode ser escrita apenas com diferença sem mudar a resposta. Esta instância apenas ilustra o resultado; a garantia geral vem da demonstração por pertencimento.",
+ "erro_comum_e_contraexemplo": "Erro comum: escrever A − (B − A) por uma suposta simetria com A − (A − B). Contraexemplo na mesma instância: B − A = {(SO-404)}, e A − {(SO-404)} = {(BD-101), (IA-202), (RD-303)}. O resultado contém BD-101, que não está em B, portanto difere de A ∩ B.\n\nCondição que muda a decisão: B − A nunca contém tuplas de A, de modo que A − (B − A) devolve sempre A (inferência). Esse resultado só coincide com A ∩ B quando A ⊆ B. Se BD-101 também tivesse sido oferecida no Spring 2018, com B' = {(BD-101), (IA-202), (RD-303), (SO-404)}, as duas expressões dariam A. Isso seria coincidência da instância, não equivalência.\n\nSegundo erro: aplicar a reescrita a operandos incompatíveis, como uma relação unária e outra com (course_id, year). Nesse caso, nenhum dos dois lados é uma expressão válida, e a identidade não chega a ser aplicável.",
+ "lacunas": [
+  "A identidade r ∩ s = r − (r − s) não está escrita nos trechos; foi deduzida por pertencimento a partir das definições de interseção e diferença.",
+  "O comportamento da identidade em multiconjuntos (SQL), incluindo a contagem de duplicatas, não é tratado pelas fontes.",
+  "O efeito de valores nulos sobre interseção e diferença não é definido nos trechos; eles apenas afirmam que nulos complicam muitas operações.",
+  "As fontes não discutem custo nem preferência do otimizador entre escrever ∩ diretamente ou via diferenças."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "Assume:\n               • r, s have the same arity\n               • attributes of r and s are compatible",
+   "alegacao_sustentada": "r e s com a mesma aridade e domínios compatíveis posição a posição"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "retiro o que só está em r; sobra o que também está em s"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.11.",
+   "evidencia_literal": "Six basic operators\n               • select: s\n               • project: Õ\n               • union: È\n               • set difference: –\n               • […]",
+   "alegacao_sustentada": "a interseção não figura entre os seis operadores básicos, e a diferença figura",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "porque a diferença não é comutativa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "A interseção devolve as tuplas que estão nas duas relações de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.\n               • r and s must have the same arity\n               • attribute domains of r and s […]",
+   "alegacao_sustentada": "Ambas só se aplicam a relações compatíveis, isto é, de mesma aridade e com domínios compatíveis em cada posição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado de uma operação é outra relação, é possível compor diferenças",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "os dois lados geram o mesmo conjunto de tuplas em toda instância legal, e não apenas numa amostra",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "s − (s − r) devolve s ∩ r, e a interseção é comutativa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "A atribuição a variáveis temporárias deixa o passo intermediário visível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no tratamento geral de SQL, a multiplicidade também faz parte do resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o valor nulo complica a definição de muitas operações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "Example: Find the set of all courses taught in both the Fall 2017 and the\n                 Spring 2018 semesters.\n                      Õcourse_id (s […]",
+   "alegacao_sustentada": "quais disciplinas foram oferecidas tanto no Fall 2017 quanto no Spring 2018",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Hipóteses: relações como conjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "calcular A − B, isto é, as tuplas de A ausentes de B"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.\n               • r and s must have the same arity\n               • attribute domains of r and s […]",
+   "alegacao_sustentada": "A e B são unárias e provêm da mesma coluna course_id de section, mantendo o mesmo domínio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem em que as tuplas são listadas é irrelevante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "IA-202 e RD-303 aparecem nas duas relações"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "escrever A − (B − A) por uma suposta simetria com A − (A − B)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Isso seria coincidência da instância, não equivalência.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "Assume:\n               • r, s have the same arity\n               • attributes of r and s are compatible",
+   "alegacao_sustentada": "nenhum dos dois lados é uma expressão válida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.\n               • r and s must have the same arity",
+   "alegacao_sustentada": "aplicar a reescrita a operandos incompatíveis"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

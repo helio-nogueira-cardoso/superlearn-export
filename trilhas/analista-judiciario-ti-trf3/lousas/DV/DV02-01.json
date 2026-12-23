@@ -1,0 +1,466 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-01",
+ "titulo": "Gerência de configuração e Git",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir VCS centralizado de DVCS (como o Git), decidir entre multirepos e monorepos e relacionar o controle de versão à gerência de configuração e à infraestrutura como código, sabendo o que as fontes não sustentam (git config).",
+ "escopo_coberto": "Sustentado pelas fontes: função do VCS, contraste entre VCS centralizado e DVCS, Git como DVCS, commit, pull e push (apenas de forma geral), multirepos × monorepos, gerência de configuração (CM) no contexto de testes e IaC com controle de versão. Não sustentado: comandos e escopos do git config, definição completa de push, branches, merge, rebase e clone (só aparecem como títulos no índice de um livro de Git), e qualquer trecho do edital da especialidade Análise de Sistemas sobre Git.",
+ "sintese_para_caderno": "VCS (Sistema de Controle de Versões; sigla em inglês, conforme a fonte): oferece um repositório para armazenar a versão mais recente do código fonte de um sistema e permite recuperar versões mais antigas de qualquer arquivo. Porquê: os desenvolvedores precisam colaborar e os operadores precisam saber precisamente qual versão do sistema deve ser colocada em produção.\n\nCentralizado × distribuído: no VCS centralizado existe um único servidor, que armazena o repositório; no DVCS (Sistema de Controle de Versões Distribuído) a arquitetura é peer-to-peer e cada desenvolvedor tem um servidor completo na própria máquina. O Git foi criado como um DVCS.\n\nCommit e sincronização: no DVCS o desenvolvedor trabalha de forma independente, até offline, e faz commits no seu repositório; de tempos em tempos sincroniza com o central por pull e push. Pull atualiza o repositório local com novos commits do repositório central (trecho truncado); a definição de push não consta nas fontes, não a presuma. Confusão cobrada: no VCS centralizado, o commit atualiza o arquivo no servidor e o torna visível para outros desenvolvedores.\n\nRepositórios: multirepos = um VCS gerencia vários repositórios, normalmente um por projeto ou sistema; monorepos = um único repositório, com projetos como diretórios. Vantagem citada para monorepos: não há dúvida sobre qual repositório possui a versão mais atualizada de um arquivo.\n\ngit config (lacuna): nenhum trecho traz comandos, escopos ou chaves de configuração; as fontes apenas listam, no índice do livro de Git, os itens \"1.6 Configuração inicial do Git\" e \"8.1 Configuração do Git\". Não memorize sintaxe a partir desta lousa.\n\nCM (Configuration Management, gerenciamento de configuração), nos testes: disciplina para identificar, controlar e rastrear produtos de trabalho como itens de configuração. Exemplos de itens de configuração nos testes: planos, casos, scripts, resultados e relatórios de teste (seção 5.4 do syllabus Certified Tester Foundation Level). A baseline (linha de base) é o item aprovado para teste e só pode ser alterada por processo formal de controle de alterações; é possível reverter para uma baseline anterior. Não confundir: CM é a disciplina; Git é um DVCS (contraste didático, inferência nossa; não é texto da fonte).\n\nIaC (Infraestrutura como código, Infrastructure as Code): abordagem automatizada para gerenciar e provisionar a infraestrutura de TI; trata os arquivos de configuração como arquivos de código-fonte e pode ser mantida sob controle de origem. Se uma atualização gerar erro, volta-se aos últimos arquivos de configuração estáveis conhecidos. Quem decide: a fonte não nomeia um agente; recomenda apenas definir com clareza funções, responsabilidades e fluxos de aprovação.\n\nQuadro de memorização: VCS = guarda e recupera versões; DVCS = cada máquina tem um servidor completo; multirepos = um repositório por projeto; monorepos = um repositório com projetos em diretórios; CM = identificar, controlar e rastrear itens; IaC = configuração tratada como código-fonte.",
+ "explicacao_encadeada": "Parta do problema que o VCS resolve. Como software é desenvolvido em equipe, precisamos de um servidor para armazenar o código fonte do sistema, e é útil manter o histórico das versões. Isso permite uma espécie de undo no tempo: recuperar o código de um arquivo como ele estava há anos. Por isso o VCS tem duas funções cobráveis: repositório da versão mais recente e recuperação de versões antigas.\n\nA arquitetura muda o que o commit significa. Os sistemas mais antigos eram centralizados e cliente/servidor; no início dos anos 2000 começaram a surgir os Sistemas de Controle de Versões Distribuídos (DVCS), entre eles o git, lançado em 2005. No DVCS cada máquina tem um servidor completo, então o desenvolvedor registra commits localmente e depois sincroniza com pull e push. A pegadinha é o contraste entre teoria e prática: em teoria os peers são funcionalmente equivalentes, mas na prática costuma existir uma máquina principal com a versão de referência.\n\nRepositório é decisão organizacional: a organização precisa decidir os repositórios que vai criar em seu VCS. A escolha tradicional é um repositório por projeto (multirepos); a alternativa de repositório único (monorepos) vem sendo adotada principalmente por grandes empresas. A consequência prática dos monorepos é a ausência de dúvida sobre onde está a versão mais atualizada; a fonte não enumera desvantagens, o que fica como lacuna.\n\nGerência de configuração, controle de versão e IaC: analogia, não equivalência. O CM (nos testes) permite reverter a uma baseline anterior; de modo análogo, a fonte de IaC recomenda o controle de versão, que rastreia alterações e facilita rollbacks para estados estáveis anteriores. As fontes não afirmam que Git seja a ferramenta de CM; essa ligação é apenas uma analogia de estudo. O limite: nenhuma fonte descreve git config, então não há base para ensinar a configuração do Git em si.",
+ "exemplo_resolvido": "Situação: um órgão fictício mantém três sistemas (protocolo, pauta e relatórios) e precisa decidir como organizá-los no VCS. Passo 1: com multirepos, haveria um repositório por sistema; se optar por monorepos, terá um único repositório com os subdiretórios protocolo, pauta e relatórios. Passo 2: o critério que a fonte oferece é a clareza sobre onde está a versão mais atualizada de um arquivo, que favorece o repositório único. Consequência: a decisão é da organização e, com as fontes dadas, o critério é parcial.\n\nPasso 3: uma analista viaja, fica offline e registra três commits no repositório local. Ao voltar, sincroniza com o repositório central por pull e push. Raciocínio: como em um DVCS cada máquina tem um servidor completo, o trabalho local não depende do central; o que muda para a equipe só aparece na sincronização.\n\nPasso 4: o arquivo de infraestrutura versionado é alterado e a atualização gera erro no ambiente. Como a IaC trata arquivos de configuração como código-fonte sob controle de origem, a equipe pode voltar a base de código aos últimos arquivos de configuração estáveis conhecidos. Consequência: segundo a fonte, é possível corrigir rapidamente a situação; as práticas recomendadas incluem revisões de código entre pares e mensagens de commit descritivas.\n\nQuestão de fixação. Em um sistema de controle de versões distribuído (DVCS), é correto afirmar que: (A) existe um único servidor, que armazena o repositório, e os clientes apenas o acessam; (B) a arquitetura é peer-to-peer e cada desenvolvedor possui em sua máquina um servidor completo de controle de versões; (C) o commit atualiza obrigatoriamente o servidor central; (D) monorepos exige um repositório por projeto; (E) o GitHub é o sistema de controle de versões que substitui o Git. Gabarito: B. Retorno: se marcou B, você acertou ao reconhecer a arquitetura peer-to-peer do DVCS. A descreve o VCS centralizado, no qual, segundo a fonte, \"existe um único servidor, que armazena o repositório e o sistema de controle de versões\"; C descreve o commit do modelo centralizado, em que os clientes \"atualizam o arquivo no servidor, realizando uma operação chamada commit\", ao passo que no DVCS o desenvolvedor trabalha \"realizando commits no seu repositório\"; D está errada porque monorepos = único repositório, e o repositório por projeto é multirepos; E inverte a relação: o GitHub é um serviço de hospedagem de código que, nas palavras da fonte, \"usa o sistema Git\" e, portanto, não o substitui. Próximo passo: refaça o quadro de memorização sem consultar a lousa.\n\nEstudo de caso discursivo: uma equipe passa a manter em repositório Git os arquivos de configuração da infraestrutura. Explique ganhos e cuidados. Resposta-modelo: (i) a IaC trata arquivos de configuração como código-fonte, sob controle de origem; (ii) o controle de versão rastreia alterações e facilita rollbacks para estados estáveis anteriores; (iii) convém usar revisões de código entre pares e mensagens de commit descritivas; (iv) definir funções, responsabilidades e fluxos de aprovação; (v) limite: as fontes não detalham comandos do Git.",
+ "erro_comum_e_contraexemplo": "Erro: tratar Git e GitHub como sinônimos. Contraexemplo: o Git é o DVCS; o GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões, e existem serviços semelhantes de outras empresas. A condição que muda a decisão é quem mantém o repositório: em vez de manter internamente um DVCS, a empresa pode alugar o serviço de hospedagem.\n\nErro: achar que, no DVCS, o commit já torna a alteração visível a todos, ou que os peers não têm hierarquia alguma. Contraexemplo: no VCS centralizado o commit atualiza o servidor e torna o arquivo visível para outros desenvolvedores; no DVCS o commit é feito no repositório local e a sincronização usa pull e push. Condição: ler 'em teoria' × 'na prática': em teoria os clientes são funcionalmente equivalentes, mas na prática costuma existir uma máquina principal.",
+ "lacunas": [
+  "git config: nenhum trecho traz comandos, níveis de escopo (local, global, sistema) ou chaves como user.name; só há títulos no índice de um livro de Git.",
+  "A definição de push está truncada nos trechos; só pull aparece parcialmente.",
+  "Branch, merge, rebase, clone, fork, stash e tags aparecem apenas como títulos de índice ou menção, sem definição.",
+  "Desvantagens de monorepos e critérios completos de escolha entre multirepos e monorepos não constam nas fontes.",
+  "O trecho do edital fornecido refere-se a outra especialidade (Suporte em Tecnologia da Informação); não há trecho do edital de Análise de Sistemas de Informação sustentando o item Git.",
+  "A gerência de configuração (CM) vem de um material sobre testes de software; não há fonte sobre gerência de configuração de software em sentido geral.",
+  "Nenhuma fonte liga o Git à gerência de configuração (CM) dos testes; a relação apresentada é só analogia de estudo."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de trabalho em um DVCS",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Edita arquivos\"] --> B[\"commit no repositório local\"]\nB --> C[\"Sincroniza: pull e push\"]\nC --> D[\"Repositório central\"]",
+   "como_desenhar": "Desenhe quatro caixas em linha, da esquerda para a direita, ligadas por setas: editar arquivos, commit no repositório local, sincronizar com pull e push, repositório central. Anote embaixo: 'em teoria os peers são equivalentes; na prática há uma máquina principal'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02",
+  "filhos": [
+   "DV02-01-01",
+   "DV02-01-02",
+   "DV02-01-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, ele oferece um repositório para armazenar a versão mais recente do código fonte de um sistema, bem como de arquivos relacionados, como arquivos de documentação, configuração, páginas Web, manuais, etc.",
+   "alegacao_sustentada": "oferece um repositório para armazenar a versão mais recente do código fonte de um sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A existência desse servidor é fundamental para que esses desenvolvedores possam colaborar e para que os operadores saibam precisamente qual versão do sistema deve ser colocada em produção.",
+   "alegacao_sustentada": "os operadores precisam saber precisamente qual versão do sistema deve ser colocada em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa arquitetura, existe um único servidor, que armazena o repositório e o sistema de controle de versões.",
+   "alegacao_sustentada": "existe um único servidor, que armazena o repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de uma arquitetura cliente/servidor, um DVCS adota uma arquitetura peer-to-peer. Na prática, isso significa que cada desenvolvedor possui em sua máquina um servidor completo de controle de versões",
+   "alegacao_sustentada": "a arquitetura é peer-to-peer"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "decidiram então iniciar a implementação de um DVCS próprio, ao qual deram o nome de Git.",
+   "alegacao_sustentada": "O Git foi criado como um DVCS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório.",
+   "alegacao_sustentada": "faz commits no seu repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pull atualiza o repositório local com novos commits disponíveis no repositório",
+   "alegacao_sustentada": "Pull atualiza o repositório local com novos commits do repositório central"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Por fim, eles atualizam o arquivo no servidor, realizando uma operação chamada commit, que torna o arquivo visível para outros desenvolvedores.",
+   "alegacao_sustentada": "o commit atualiza o arquivo no servidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Multirepos: um VCS gerencia vários repositórios. Normalmente, um repositório por projeto ou sistema.",
+   "alegacao_sustentada": "multirepos = um VCS gerencia vários repositórios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Monorepos: VCS gerencia um único repositório. Projetos são diretórios desse repositório.",
+   "alegacao_sustentada": "monorepos = um único repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Como existe um único repositório, não há dúvida sobre qual repositório possui a versão mais atualizada de um arquivo.",
+   "alegacao_sustentada": "não há dúvida sobre qual repositório possui a versão mais atualizada de um arquivo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "1.6 Configuração inicial do Git",
+   "alegacao_sustentada": "nenhum trecho traz comandos, escopos ou chaves de configuração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos testes, o gerenciamento de configuração (CM - Configuration Management) oferece uma disciplina para",
+   "alegacao_sustentada": "CM (Configuration Management, gerenciamento de configuração), nos testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "identificar, controlar e rastrear produtos de trabalho, como planos de teste, estratégias de teste, condições de",
+   "alegacao_sustentada": "disciplina para identificar, controlar e rastrear produtos de trabalho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "identificar, controlar e rastrear produtos de trabalho, como planos de teste, estratégias de teste, condições de",
+   "alegacao_sustentada": "Exemplos de itens de configuração nos testes: planos, casos, scripts, resultados e relatórios de teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "base e só poderá ser alterado por meio de um processo formal de controle de alterações.",
+   "alegacao_sustentada": "só pode ser alterada por processo formal de controle de alterações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "É possível reverter para uma baseline anterior para reproduzir resultados de testes anteriores.",
+   "alegacao_sustentada": "é possível reverter para uma baseline anterior"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Infrastructure as Code (IaC) é uma abordagem automatizada para gerenciar e provisionar a infraestrutura de TI.",
+   "alegacao_sustentada": "abordagem automatizada para gerenciar e provisionar a infraestrutura de TI"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC controla os recursos virtualizados tratando os arquivos de configuração como arquivos de código-fonte.",
+   "alegacao_sustentada": "trata os arquivos de configuração como arquivos de código-fonte"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se houver erros devido às atualizações do código da IaC, você pode corrigir rapidamente a situação transferindo a base de código para os últimos arquivos de […]",
+   "alegacao_sustentada": "últimos arquivos de configuração estáveis conhecidos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "E você pode mantê-la sob controle de origem com confirmações em cada alteração de código.",
+   "alegacao_sustentada": "pode ser mantida sob controle de origem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Definir com clareza funções, responsabilidades e fluxos de trabalho de aprovação. Saiba quem é responsável pelas alterações na IaC.",
+   "alegacao_sustentada": "recomenda apenas definir com clareza funções, responsabilidades e fluxos de aprovação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de uma arquitetura cliente/servidor, um DVCS adota uma arquitetura peer-to-peer. Na prática, isso significa que cada desenvolvedor possui em sua máquina um servidor completo de controle de versões",
+   "alegacao_sustentada": "DVCS = cada máquina tem um servidor completo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Multirepos: um VCS gerencia vários repositórios. Normalmente, um repositório por projeto ou sistema.",
+   "alegacao_sustentada": "multirepos = um repositório por projeto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, precisamos de um servidor para armazenar o código fonte do sistema que está sendo implementado por um grupo de desenvolvedores.",
+   "alegacao_sustentada": "precisamos de um servidor para armazenar o código fonte do sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso permite, se necessário, realizar uma espécie de undo no tempo, isto é, recuperar o código de um arquivo como ele estava há anos atrás, por exemplo.",
+   "alegacao_sustentada": "uma espécie de undo no tempo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "No início dos anos 2000, começaram a surgir Sistemas de Controle de Versões Distribuídos (DVCS).",
+   "alegacao_sustentada": "Sistemas de Controle de Versões Distribuídos (DVCS)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "e os sistemas Mercurial e git, ambos lançados em 2005.",
+   "alegacao_sustentada": "o git, lançado em 2005"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em teoria, quando se usa um DVCS, os clientes (ou peers) são funcionalmente equivalentes. Porém, na prática, costuma existir uma máquina principal, que armazena a versão de referência do código fonte.",
+   "alegacao_sustentada": "em teoria os peers são funcionalmente equivalentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, uma organização precisa decidir os repositórios que vai criar em seu VCS.",
+   "alegacao_sustentada": "a organização precisa decidir os repositórios que vai criar em seu VCS"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, soluções baseadas em um único repositório estão sendo adotadas com mais frequência, principalmente por grandes empresas, como Google, Facebook e Microsoft.",
+   "alegacao_sustentada": "principalmente por grandes empresas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "É possível reverter para uma baseline anterior para reproduzir resultados de testes anteriores.",
+   "alegacao_sustentada": "permite reverter a uma baseline anterior"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar o controle de versão para tudo. Isso viabiliza o desenvolvimento colaborativo, rastreia alterações e facilita rollbacks para estados estáveis anteriores.",
+   "alegacao_sustentada": "facilita rollbacks para estados estáveis anteriores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Se optar por monorepos, ela terá um único repositório — digamos, aserg-ufmg/aserg-ufmg. No diretório raiz desse repositório, teremos os subdiretórios sistema1, sistema2, sistema3, etc.",
+   "alegacao_sustentada": "terá um único repositório com os subdiretórios protocolo, pauta e relatórios"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Como existe um único repositório, não há dúvida sobre qual repositório possui a versão mais atualizada de um arquivo.",
+   "alegacao_sustentada": "a clareza sobre onde está a versão mais atualizada de um arquivo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório. De tempos em tempos, ele deve sincronizar esse repositório com o central, por meio de duas operações: pull e push.",
+   "alegacao_sustentada": "registra três commits no repositório local"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de uma arquitetura cliente/servidor, um DVCS adota uma arquitetura peer-to-peer. Na prática, isso significa que cada desenvolvedor possui em sua máquina um servidor completo de controle de versões",
+   "alegacao_sustentada": "cada máquina tem um servidor completo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se houver erros devido às atualizações do código da IaC, você pode corrigir rapidamente a situação transferindo a base de código para os últimos arquivos de […]",
+   "alegacao_sustentada": "a equipe pode voltar a base de código aos últimos arquivos de configuração estáveis conhecidos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "No controle de versão, o ideal é usar estratégias de branching (como feature branching), revisões de código entre pares (com pull requests) e mensagens de […]",
+   "alegacao_sustentada": "revisões de código entre pares e mensagens de commit descritivas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de uma arquitetura cliente/servidor, um DVCS adota uma arquitetura peer-to-peer. Na prática, isso significa que cada desenvolvedor possui em sua máquina um servidor completo de controle de versões",
+   "alegacao_sustentada": "a arquitetura é peer-to-peer e cada desenvolvedor possui em sua máquina um servidor completo de controle de versões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa arquitetura, existe um único servidor, que armazena o repositório e o sistema de controle de versões.",
+   "alegacao_sustentada": "existe um único servidor, que armazena o repositório e o sistema de controle de versões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Por fim, eles atualizam o arquivo no servidor, realizando uma operação chamada commit, que torna o arquivo visível para outros desenvolvedores.",
+   "alegacao_sustentada": "atualizam o arquivo no servidor, realizando uma operação chamada commit"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório.",
+   "alegacao_sustentada": "realizando commits no seu repositório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "serviço de hospedagem de código que, nas palavras da fonte, \"usa o sistema Git\""
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Monorepos: VCS gerencia um único repositório. Projetos são diretórios desse repositório.",
+   "alegacao_sustentada": "monorepos = único repositório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar o controle de versão para tudo. Isso viabiliza o desenvolvimento colaborativo, rastreia alterações e facilita rollbacks para estados estáveis anteriores.",
+   "alegacao_sustentada": "facilita rollbacks para estados estáveis anteriores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "E você pode mantê-la sob controle de origem com confirmações em cada alteração de código.",
+   "alegacao_sustentada": "sob controle de origem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "um serviço de hospedagem de código que usa o sistema Git para prover controle de versões"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, em vez de manter internamente um DVCS, uma empresa desenvolvedora de software pode alugar esse serviço do GitHub.",
+   "alegacao_sustentada": "em vez de manter internamente um DVCS, a empresa pode alugar o serviço de hospedagem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Por fim, eles atualizam o arquivo no servidor, realizando uma operação chamada commit, que torna o arquivo visível para outros desenvolvedores.",
+   "alegacao_sustentada": "o commit atualiza o servidor e torna o arquivo visível para outros desenvolvedores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em teoria, quando se usa um DVCS, os clientes (ou peers) são funcionalmente equivalentes. Porém, na prática, costuma existir uma máquina principal, que armazena a versão de referência do código fonte.",
+   "alegacao_sustentada": "na prática costuma existir uma máquina principal"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

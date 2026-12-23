@@ -1,0 +1,635 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02",
+ "titulo": "Padrões arquiteturais e interoperabilidade",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Encadear SOLID, padrões de projeto, SOA/microsserviços, APIs RESTful e interoperabilidade (ePING e PDPJ-Br) e aplicar a um caso, no que as fontes sustentam.",
+ "escopo_coberto": "Sustentado pelas fontes: sigla SOLID e Responsabilidade Única; padrões de projeto (definição, três categorias, custo e uso exagerado); API RESTful, níveis do modelo de Richardson, OpenAPI e contrato-primeiro; ePING (escopo, padrões abertos, Comissão de Coordenação); PDPJ-Br (microsserviços modulares, padrões do CNJ, exceção, legados). Não sustentado: definição de SOA (só a sigla é expandida), de Clean Architecture e de microsserviços, de HTTP e de serviços estruturantes, detalhes dos demais princípios SOLID e dos padrões individuais.",
+ "sintese_para_caderno": "Edital: lista como padrões arquiteturais SOLID, SOA (Service Oriented Architecture, arquitetura orientada a serviços), Clean Architecture e Microsserviços; em frase seguinte, cobra interoperabilidade e desenvolvimento orientado a APIs RESTful e, em outra, padrões de projeto (Design Patterns). Por quê: define o vocabulário cobrado. Lacuna: das fontes, só a expansão da sigla SOA está ancorada; nenhum trecho fornecido define o conceito. Confusão: princípio de projeto (SOLID) não é padrão de projeto (Fábrica, Strategy).\n\nSOLID: sigla cunhada por Robert Martin e Michael Feathers, formada pelas iniciais, em inglês, de Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion. A fonte estuda sete princípios de projeto; cinco formam o SOLID. Prefira Composição a Herança e Demeter não fazem parte da sigla. Responsabilidade Única: um único motivo para modificar a classe. Por quê: a manutenção tende a ficar mais lenta, custosa e arriscada.\n\nAPI (application programming interface): conjunto de assinaturas exportadas aos usuários de uma biblioteca ou framework. API Web RESTful: aplica princípios REST (Representational State Transfer) e resulta em interface sem estado e livremente acoplada. OAS (OpenAPI Specification): descreve de forma padronizada APIs HTTP (Hypertext Transfer Protocol; a fonte só expande a sigla, ver lacunas) e prioriza o contrato. Confusão: usar HTTP não basta; no Modelo de Maturidade Richardson (RMM), só o nível 3 é realmente RESTful.\n\nePING (Padrões de Interoperabilidade de Governo Eletrônico): a adoção é obrigatória para os órgãos do governo federal, Poder Executivo; os demais Poderes participam por adesão voluntária. A obrigatoriedade vale para novos sistemas, para legados que sofram implementações de serviços de governo eletrônico ou de interação entre sistemas, e para aquisição ou atualização de equipamentos de TIC (Tecnologia de Informação e Comunicação). O legado em si fica fora do escopo, mas, ao ser mantido ou atualizado, o órgão deve seguir os padrões da ePING. Regra: padrões abertos, preferencialmente; padrões proprietários só no legado, de forma transitória, ou quando não há padrão aberto. Ressalva: sem prejuízo dessas metas, serão respeitadas as situações em que haja necessidade de considerar requisitos de segurança e integridade de informações. Quem decide: a Comissão de Coordenação da ePING define as diretrizes.\n\nPDPJ-Br (Plataforma Digital do Poder Judiciário Brasileiro), tratada no guia do Conselho Nacional de Justiça (CNJ): produzir microsserviços modulares compatíveis com a arquitetura orientada a serviços, nos padrões tecnológicos definidos pelo CNJ, para assegurar universalidade e compatibilidade. Exceção: excepcionalmente, e quando justificado pelas características do projeto ou do ambiente organizacional do tribunal, admite-se padrão diverso mediante avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ, observados os limites definidos para o caso concreto; solução fora do padrão não entra no repositório de serviços.\n\nPadrão de projeto: descreve objetos e classes que resolvem um problema genérico em contexto particular; categorias criacionais, estruturais e comportamentais. Por quê: dar flexibilidade a mudanças. Confusão: mais padrões não significa sistema melhor; o uso precisa ser justificado.",
+ "explicacao_encadeada": "Os subtemas formam uma cadeia do código ao ecossistema: SOLID e padrões de projeto orientam o desenho interno das classes; SOA e microsserviços, cobrados no edital, tratam da organização em serviços (as fontes não os definem); APIs RESTful e contratos tornam esses serviços consumíveis por outros sistemas. O fio comum é a mudança: os princípios de projeto não visam apenas resolver um problema, mas garantir que a solução possa ser mantida e evoluída no futuro, porque requisitos e tecnologias mudam com frequência.\n\nNo nível das classes, padrões de projeto são soluções para problemas recorrentes. Cada um se entende por problema, contexto e solução, e se divide em criacionais (criação de objetos), estruturais (composição de classes e objetos) ou comportamentais (interação e divisão de responsabilidades). A fonte alerta para o custo: uma fábrica exige ao menos mais uma classe, e o uso exagerado tem nome, paternite. Por isso a pergunta antes de adotar é se há necessidade real; sem ela, o operador new basta.\n\nNo nível da integração, a API RESTful é a face pública do serviço. A fonte exige acoplamento flexível: cliente e serviço evoluem de forma independente, com protocolos padrão e acordo sobre o formato dos dados. Os recursos são identificados por URI (Uniform Resource Identifier). O RMM gradua a aderência a REST: o nível 0 usa um URI e só POST; o nível 1 separa URIs por recurso; o nível 2 usa métodos HTTP; o nível 3 usa hipermídia. A API também não deve espelhar tabelas do banco, pois isso amplia a superfície de ataque e pode vazar dados; uma camada de mapeamento isola o cliente do esquema. A OpenAPI soma a abordagem contrato-primeiro: projeta-se a interface antes do código.\n\nNo Judiciário e no governo, a interoperabilidade é imposta por padrões institucionais. Na PDPJ-Br, o guia do Conselho Nacional de Justiça (CNJ) manda produzir microsserviços modulares compatíveis com a arquitetura orientada a serviços, nos padrões do CNJ, para assegurar universalidade e compatibilidade. Enquanto não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br, os sistemas legados deverão integrar-se à PDPJ-Br implementando a totalidade dos serviços estruturantes e assegurar interoperabilidade pelo modelo nacional de interoperabilidade. Na ePING, interoperabilidade é a capacidade de sistemas e organizações trabalharem em conjunto, trocando informações de modo eficaz e eficiente; a adoção é obrigatória só para o Poder Executivo federal, e os demais Poderes aderem voluntariamente.",
+ "exemplo_resolvido": "Cenário autoral: um tribunal hipotético precisa expor a outro tribunal a consulta de pedidos de uma rotina sua. Passo 1, modelar: o pedido é um recurso identificado por URI, e as operações usam métodos HTTP (nível 2 do RMM). Passo 2, proteger: em vez de publicar cada tabela como coleção, cria-se uma camada de mapeamento, porque expor o esquema aumenta a superfície de ataque.\n\nPasso 3, documentar: o contrato é desenhado primeiro, em OpenAPI, e só depois se escreve o código. Passo 4, enquadrar: como o serviço se destina à PDPJ-Br, adota-se o padrão tecnológico do CNJ. Excepcionalmente, e se justificado pelas características do projeto ou do ambiente do tribunal, o Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ pode admitir o desenvolvimento com padrão tecnológico diverso, mediante avaliação autorizativa. Ainda assim, a solução fora do padrão arquitetural estabelecido não será incorporada ao repositório de serviços.\n\nEstudo de caso discursivo: um tribunal quer publicar uma API que reflita suas tabelas e aplicar um padrão de projeto em cada classe; avalie. Resposta-modelo: (a) não espelhar o banco, pois a API modela entidades de negócio e a camada de mapeamento isola o esquema; (b) padrão só se justificado, pois nem todo problema exige padrão; (c) para a PDPJ-Br, seguir os padrões do CNJ; só excepcionalmente, e se justificado pelas características do projeto ou do ambiente organizacional do tribunal, admite-se padrão diverso, mediante avaliação autorizativa do DTI, e ainda assim a solução fora do padrão não é incorporada ao repositório de serviços.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que todo problema deve ser resolvido com padrão de projeto. Contraexemplo: se o sistema não precisa criar objetos de tipos diferentes, a fonte indica criá-los com o operador new, solução nativa em Java. A condição que muda a decisão é a necessidade real de variar tipos, que justifica a Fábrica.\n\nErro: afirmar que toda API Web que usa HTTP é RESTful. Contraexemplo: no RMM, o nível 1 ainda não é RESTful, e muitas APIs publicadas se alinham aproximadamente ao nível 2, dos métodos HTTP. A condição que muda a classificação é o uso de hipermídia, no nível 3.\n\nQuestão de fixação: segundo o material da UFMG, é padrão criacional: A) Proxy; B) Adapter; C) Singleton; D) Decorator; E) Strategy. Gabarito: C, pois Singleton consta da lista de criacionais; Proxy, Adapter e Decorator são estruturais e Strategy é comportamental. Próximo passo de revisão: refazer de memória a classificação nas três categorias.",
+ "lacunas": [
+  "SOA: as fontes expandem a sigla, mas nenhum trecho fornecido define o conceito.",
+  "Clean Architecture: nenhuma fonte fornecida a define; só o edital a cita.",
+  "Microsserviços: as fontes mostram seu uso na PDPJ-Br, mas não trazem definição conceitual nem as vantagens e desvantagens.",
+  "SOLID: as fontes expandem a sigla e detalham só a Responsabilidade Única; os demais quatro princípios não foram explicados.",
+  "Padrões de projeto: apenas classificação, definição e custo; o funcionamento de cada padrão não foi coberto.",
+  "HTTP: nenhuma fonte fornecida define o protocolo; o único trecho ancorado apenas expande a sigla (Hypertext Transfer Protocol).",
+  "HATEOAS (sigla do nível 3 do RMM, ligada à hipermídia): não é expandida nem definida em nenhuma fonte fornecida; por isso a lousa não a usa como conhecida.",
+  "Serviços estruturantes da PDPJ-Br: o guia os exige dos sistemas legados, mas nenhum trecho fornecido os define.",
+  "Componentes do ecossistema PDPJ-Br citados no edital (registro de serviços, API Gateway, circuit breaker) não são explicados nas fontes.",
+  "Apenas uma questão de fixação foi elaborada, por limite de base e de extensão."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: padrões arquiteturais e interoperabilidade",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Padrões arquiteturais e interoperabilidade\"))\n    n1[\"SOLID\"]\n      n2[\"Cinco princípios (sigla)\"]\n      n3[\"Responsabilidade Única\"]\n      n4[\"Foco em manutenção\"]\n    n5[\"Padrões de projeto\"]\n      n6[\"Criacionais\"]\n      n7[\"Estruturais\"]\n      n8[\"Comportamentais\"]\n      n9[\"Usar só se justificado\"]\n    n10[\"SOA e microsserviços\"]\n      n11[\"SOA: só a sigla está ancorada (lacuna)\"]\n      n12[\"Microsserviços modulares na PDPJ-Br\"]\n    n13[\"Clean Architecture\"]\n      n14[\"Cobrada no edital\"]\n      n15[\"Sem fonte (lacuna)\"]\n    n16[\"APIs RESTful\"]\n      n17[\"Sem estado, acoplamento flexível\"]\n      n18[\"Níveis de Richardson\"]\n      n19[\"OpenAPI: contrato primeiro\"]\n    n20[\"Interoperabilidade governamental\"]\n      n21[\"ePING: padrões abertos\"]\n      n22[\"PDPJ-Br: padrões do CNJ\"]\n      n23[\"Exceção: excepcional, justificada, com avaliação do DTI\"]",
+   "como_desenhar": "Escreva o tema no centro e trace seis ramos, um por subtema ou grande ideia. Em cada ramo, anote os filhos curtos. Marque Clean Architecture e a definição de SOA como lacunas das fontes.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  },
+  {
+   "titulo": "Níveis do Modelo de Maturidade Richardson (RMM)",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n N0[\"Nível 0: um URI, tudo POST\"] --> N1[\"Nível 1: URIs por recurso\"]\n N1 --> N2[\"Nível 2: métodos HTTP\"]\n N2 --> N3[\"Nível 3: hipermídia\"]",
+   "como_desenhar": "Desenhe quatro caixas em coluna, do nível 0 ao 3, ligadas por setas para baixo. Escreva ao lado da última caixa: realmente RESTful.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "ES02-01",
+   "ES02-02",
+   "ES02-03",
+   "ES02-04",
+   "ES02-05"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 52 na extração do PDF; caracteres 4200–5615. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões arquiteturais: SOLID, SOA, Clean Architecture e Microsserviços.",
+   "alegacao_sustentada": "Edital: lista como padrões arquiteturais SOLID, SOA"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 52 na extração do PDF; caracteres 4200–5615. Numeração impressa não presumida.",
+   "evidencia_literal": "Interoperabilidade de sistemas e desenvolvimento orientado a APIs RESTful. Padrões de projeto (Design Patterns).",
+   "alegacao_sustentada": "em frase seguinte, cobra interoperabilidade e desenvolvimento orientado a APIs RESTful"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E07:oasis_soa",
+   "localizador": "Extração textual; caracteres 8527–8683. Passagem que expande a sigla SOA.",
+   "evidencia_literal": "The notion of Service Oriented Architecture (SOA) has received significant attention within the software design and development community.",
+   "alegacao_sustentada": "SOA (Service Oriented Architecture, arquitetura orientada a serviços)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link).",
+   "alegacao_sustentada": "sigla cunhada por Robert Martin e Michael Feathers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesta seção, iremos estudar os sete princípios de projeto listados na próxima tabela.",
+   "alegacao_sustentada": "A fonte estuda sete princípios de projeto; cinco formam o SOLID."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID",
+   "alegacao_sustentada": "Prefira Composição a Herança e Demeter não fazem parte da sigla."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele propõe o seguinte: toda classe deve ter uma única responsabilidade. Mais ainda, responsabilidade, no contexto do princípio, significa motivo para modificar […]",
+   "alegacao_sustentada": "Responsabilidade Única: um único motivo para modificar a classe.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, existe uma tendência de que essa manutenção fique gradativamente mais lenta, custosa e arriscada.",
+   "alegacao_sustentada": "a manutenção tende a ficar mais lenta, custosa e arriscada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the",
+   "alegacao_sustentada": "API (application programming interface)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma implementação de API Web RESTful é uma API Web que emprega princípios arquitetônicos REST (Transferência de Estado Representacional) para alcançar uma […]",
+   "alegacao_sustentada": "API Web RESTful: aplica princípios REST",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T35:rest",
+   "localizador": "Extração textual; caracteres 0–424. Passagem que expande a sigla REST.",
+   "evidencia_literal": "This chapter introduces and elaborates the Representational State Transfer (REST) architectural style for distributed hypermedia systems",
+   "alegacao_sustentada": "REST (Representational State Transfer)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 897–1351. Passagem que expande a sigla OAS.",
+   "evidencia_literal": "The OpenAPI Specification (OAS) defines a standard, programming language-agnostic interface description for HTTP APIs",
+   "alegacao_sustentada": "OAS (OpenAPI Specification)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E02:openapi",
+   "localizador": "Extração textual; caracteres 101457–101586. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP) Authentication Scheme Registry.",
+   "alegacao_sustentada": "HTTP (Hypertext Transfer Protocol; a fonte só expande a sigla, ver lacunas)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 3: Use hipermídia (HATEOAS). Esse nível é realmente uma API RESTful, de acordo com a definição de Fielding.",
+   "alegacao_sustentada": "Modelo de Maturidade Richardson (RMM), só o nível 3 é realmente RESTful"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contidos na ePING é obrigatória (Portaria SLTI/MP nº 92, de 24 de dezembro de 2014).",
+   "alegacao_sustentada": "a adoção é obrigatória para os órgãos do governo federal, Poder Executivo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ao governo federal – Poder Executivo, não restringindo a participação, por adesão voluntária, de",
+   "alegacao_sustentada": "os demais Poderes participam por adesão voluntária"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistemas de informação legados que sejam objeto de implementações que envolvam",
+   "alegacao_sustentada": "para legados que sofram implementações de serviços de governo eletrônico ou de interação entre sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Aquisição ou atualização de equipamentos de TIC.",
+   "alegacao_sustentada": "e para aquisição ou atualização de equipamentos de TIC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "Tecnologia de Informação e Comunicação (TIC) na interoperabilidade de serviços de governo",
+   "alegacao_sustentada": "equipamentos de TIC (Tecnologia de Informação e Comunicação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "atinge o legado, mas no caso de manutenção/atualização de qualquer solução de",
+   "alegacao_sustentada": "O legado em si fica fora do escopo, mas, ao ser mantido ou atualizado, o órgão deve seguir os padrões da ePING."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ePING define que serão adotados, preferencialmente, padrões abertos nas",
+   "alegacao_sustentada": "padrões abertos, preferencialmente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "De forma transitória, em soluções de TIC do legado. O escopo da ePING não",
+   "alegacao_sustentada": "padrões proprietários só no legado, de forma transitória"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando da inexistência de padrão aberto, na qual poderão ser adotados padrões",
+   "alegacao_sustentada": "ou quando não há padrão aberto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sem prejuízo dessas metas, serão respeitadas as situações em que haja necessidade",
+   "alegacao_sustentada": "sem prejuízo dessas metas, serão respeitadas as situações em que haja necessidade de considerar requisitos de segurança e integridade de informações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Definir as diretrizes da ePING, deliberar sobre as políticas e especificações técnicas, bem",
+   "alegacao_sustentada": "a Comissão de Coordenação da ePING define as diretrizes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "A arquitetura ePING – Padrões de Interoperabilidade de Governo Eletrônico – define um conjunto",
+   "alegacao_sustentada": "ePING (Padrões de Interoperabilidade de Governo Eletrônico)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "Conselho Nacional de Justiça (CNJ) na Portaria da Presidência n.",
+   "alegacao_sustentada": "tratada no guia do Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "ma Digital do Poder Judiciário Brasileiro (PDPJ-Br) foi instituído pelo",
+   "alegacao_sustentada": "PDPJ-Br (Plataforma Digital do Poder Judiciário Brasileiro)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A fim de assegurar a universalidade e compatibilidade das solu-",
+   "alegacao_sustentada": "para assegurar universalidade e compatibilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "admite-se padrão diverso mediante avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "quando justificado pelas características do projeto ou do ambiente organizacional do tribunal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Tribunal proponente, observados os limites e as contingências defi-",
+   "alegacao_sustentada": "observados os limites definidos para o caso concreto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "solução fora do padrão não entra no repositório de serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular.",
+   "alegacao_sustentada": "descreve objetos e classes que resolvem um problema genérico em contexto particular"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos.",
+   "alegacao_sustentada": "categorias criacionais, estruturais e comportamentais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso de padrões de projeto não necessariamente melhora o projeto de um sistema de software; isso só acontece se esse uso for justificado.",
+   "alegacao_sustentada": "o uso precisa ser justificado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "eles não visam apenas resolver um problema, mas também assegurar que a solução encontrada possa ser mantida e evoluída com sucesso, no futuro.",
+   "alegacao_sustentada": "os princípios de projeto não visam apenas resolver um problema, mas garantir que a solução possa ser mantida e evoluída no futuro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos.",
+   "alegacao_sustentada": "estruturais (composição de classes e objetos)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos.",
+   "alegacao_sustentada": "comportamentais (interação e divisão de responsabilidades)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Existe até um termo para se referir a essa situação: paternite, isto é, uma inflamação associada ao uso precipitado de padrões de projeto.",
+   "alegacao_sustentada": "o uso exagerado tem nome, paternite"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso contrário, é melhor criar os objetos usando o operador new, que é a solução nativa para criação de objetos em linguagens como Java.",
+   "alegacao_sustentada": "sem ela, o operador new basta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento flexível, o que significa que o cliente e o serviço Web podem evoluir de forma independente.",
+   "alegacao_sustentada": "cliente e serviço evoluem de forma independente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "URI (Uniform Resource Identifier)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 0: Defina um URI e todas as operações são solicitações POST para esse URI.",
+   "alegacao_sustentada": "o nível 0 usa um URI e só POST"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "O OpenAPI promove uma abordagem que prioriza o contrato, e não a implementação.",
+   "alegacao_sustentada": "A OpenAPI soma a abordagem contrato-primeiro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem aumenta a superfície de ataque e pode resultar em vazamento de dados.",
+   "alegacao_sustentada": "isso amplia a superfície de ataque e pode vazar dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa camada garante que os aplicativos cliente sejam isolados das alterações no esquema de banco de dados subjacente.",
+   "alegacao_sustentada": "uma camada de mapeamento isola o cliente do esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "uma arquitetura orientada a serviços, capaz de proporcionar integrações",
+   "alegacao_sustentada": "compatíveis com a arquitetura orientada a serviços"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A fim de assegurar a universalidade e compatibilidade das solu-",
+   "alegacao_sustentada": "para assegurar universalidade e compatibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas legados, enquanto não evoluírem suas arquiteturas por",
+   "alegacao_sustentada": "Enquanto não evoluírem suas arquiteturas por completo para microsserviços modulares depositados na PDPJ-Br"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "mentação da totalidade dos serviços estruturantes e assegurar intero-",
+   "alegacao_sustentada": "implementando a totalidade dos serviços estruturantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1333. Numeração impressa não presumida.",
+   "evidencia_literal": "A interoperabilidade pode ser entendida como uma característica que se refere à capacidade de",
+   "alegacao_sustentada": "interoperabilidade é a capacidade de sistemas e organizações trabalharem em conjunto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contidos na ePING é obrigatória (Portaria SLTI/MP nº 92, de 24 de dezembro de 2014).",
+   "alegacao_sustentada": "a adoção é obrigatória só para o Poder Executivo federal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 2: Use métodos HTTP para definir operações em recursos.",
+   "alegacao_sustentada": "as operações usam métodos HTTP (nível 2 do RMM)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem aumenta a superfície de ataque e pode resultar em vazamento de dados.",
+   "alegacao_sustentada": "expor o esquema aumenta a superfície de ataque"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "O OpenAPI promove uma abordagem que prioriza o contrato, e não a implementação.",
+   "alegacao_sustentada": "o contrato é desenhado primeiro, em OpenAPI"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "pode admitir o desenvolvimento com padrão tecnológico diverso, mediante avaliação autorizativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "se justificado pelas características do projeto ou do ambiente do tribunal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "a solução fora do padrão arquitetural estabelecido não será incorporada ao repositório de serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "A finalidade do REST é modelar entidades de negócios e as operações que um aplicativo pode executar nessas entidades.",
+   "alegacao_sustentada": "Resposta-modelo: (a) não espelhar o banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Nem todo problema precisa ser resolvido por meio dos padrões de projeto",
+   "alegacao_sustentada": "padrão só se justificado, pois nem todo problema exige padrão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "só excepcionalmente, e se justificado pelas características do projeto ou do ambiente organizacional do tribunal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "a solução fora do padrão não é incorporada ao repositório de serviços"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso contrário, é melhor criar os objetos usando o operador new, que é a solução nativa para criação de objetos em linguagens como Java.",
+   "alegacao_sustentada": "a fonte indica criá-los com o operador new, solução nativa em Java"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 48300–50900. Numeração impressa não presumida.",
+   "evidencia_literal": "Antes de usar uma fábrica, devemos fazer (e responder) a seguinte pergunta: vamos mesmo precisar criar objetos de tipos diferentes no nosso sistema?",
+   "alegacao_sustentada": "a necessidade real de variar tipos, que justifica a Fábrica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível 1: Crie URIs separadas para recursos individuais. Esse nível ainda não é RESTful, mas começa a se alinhar com o design RESTful.",
+   "alegacao_sustentada": "o nível 1 ainda não é RESTful"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Na prática, muitas APIs Web publicadas se alinham aproximadamente a esse nível.",
+   "alegacao_sustentada": "muitas APIs publicadas se alinham aproximadamente ao nível 2"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) e Prototype.",
+   "alegacao_sustentada": "Singleton consta da lista de criacionais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), Bridge, Composite e Flyweight.",
+   "alegacao_sustentada": "Proxy, Adapter e Decorator são estruturais e Strategy é comportamental"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

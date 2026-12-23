@@ -1,0 +1,486 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-03",
+ "titulo": "SAML 2.0",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Reconhecer, a partir do texto do OASIS SAML V2.0 Core, o que é uma asserção SAML, quais são os três tipos de declaração, como se separam os papéis de asserting party (identity provider) e relying party (service provider), como se organizam os esquemas de asserção e de protocolo e quais regras de dados (MUST/MUST NOT) aparecem em pegadinhas de prova. O objetivo é responder às questões do item \"Federação de Identidade\" do edital do TRF3.",
+ "escopo_coberto": "As fontes sustentam o seguinte: a introdução do SAML V2.0 Core (o que a especificação define, a codificação em XML, o papel das especificações de bindings e profiles e as palavras-chave da RFC 2119), a organização dos esquemas e namespaces (saml:, samlp:, ds:, xenc:), os tipos comuns de dados (strings, URIs, tempo e identificadores) e a seção 2, sobre asserções: o conceito, os papéis, o Subject opcional, os três tipos de declaração e as extensões. Também há um exemplo da RFC 6749 em que uma asserção SAML 2.0 serve de grant type no OAuth 2.0, e o trecho do edital que inclui SAML no conteúdo programático. O SSO federado só pode ser tratado no plano conceitual: no cenário típico descrito no Core, vários service providers são relying parties de um identity provider. O fluxo concreto de SSO, os bindings e os profiles não estão nas fontes.",
+ "sintese_para_caderno": "SAML 2.0: conceito (seção 1 do Core)\n- Regra: o SAML define a sintaxe e a semântica de processamento de asserções feitas sobre um sujeito por uma entidade de sistema.\n- Quando se aplica: o edital cobra o SAML junto com OAuth2 e OIDC, no item de Federação de Identidade.\n- Quem decide: a autoridade SAML (asserting party) emite a asserção, e quem usa a asserção recebida é a relying party. No cenário típico descrito no Core, vários service providers usam asserções sobre um mesmo sujeito e se tornam relying parties de uma asserting party chamada identity provider.\n\nTrês tipos de declaração (seção 2)\n- Authentication: o sujeito foi autenticado por certo meio em certo momento.\n- Attribute: o sujeito está associado aos atributos fornecidos.\n- Authorization Decision: um pedido de acesso do sujeito a um recurso foi concedido ou negado.\n- Exceção: na estrutura geral da asserção, o elemento Subject é opcional. Extensões permitem criar novos tipos de asserção e de declaração.\n\nFormato e transporte\n- Asserções e mensagens de protocolo são codificadas em XML, com namespaces.\n- saml: = asserção; samlp: = protocolo request-response.\n- ds: = XML Signature, importado nos dois esquemas; xenc: = XML Encryption (importado só no esquema de asserção).\n- Transporte: especificação de bindings. Casos de uso: especificação de profiles.\n- Se o esquema e a listagem do texto divergirem, prevalece o documento de esquema.\n\nRegras de dados (MUST / MUST NOT)\n- Strings: ao menos um caractere que não seja espaço e comparação binária exata, salvo indicação em contrário. É proibido depender de comparação sem distinção de maiúsculas ou de remoção de espaços.\n- Codificações diferentes: o resultado deve ser o mesmo de converter ambos para Unicode (Normalization Form C) e comparar de forma binária exata.\n- URIs: salvo indicação em contrário na especificação, ao menos um caractere que não seja espaço; devem ser absolutas (REQUIRED).\n- Tempo: xs:dateTime em UTC, sem componente de fuso.\n- IDs: tipo xs:ID. Referências a IDs usam xs:NCName, e não xs:IDREF.\n\nQuadro de memorização\n- Asserting party = autoridade SAML = quem emite | Relying party = quem usa.\n- Requester/responder = vocabulário do protocolo, não da asserção.\n- 3 statements: Authentication, Attribute, Authorization Decision.\n- saml: asserção | samlp: protocolo | ds: assinatura | xenc: cifração.\n- Note = comentário não normativo.\n- MUST, SHOULD e MAY = sentido da RFC 2119.",
+ "explicacao_encadeada": "O edital do TRF3 põe o SAML ao lado de OAuth2 e OIDC no tópico de Federação de Identidade. A ideia de federação está no próprio Core: em geral, vários service providers podem usar asserções sobre um mesmo sujeito e, por isso, todos eles se tornam relying parties de uma mesma asserting party, o identity provider. Segundo o Core, esses SPs usam as asserções emitidas pelo identity provider para controlar o acesso e oferecer serviço personalizado. O fluxo concreto de SSO está na especificação de profiles, que não consta das fontes.\n\nA especificação separa duas coisas. A asserção é um pacote de informação com zero ou mais declarações (statements), feitas por uma autoridade SAML. Os protocolos são as mensagens request-response que as entidades trocam sobre uma asserção ou sobre o sujeito dela. Essa separação aparece no vocabulário: asserting party e relying party são termos da emissão e do uso de asserções, enquanto requester e responder ficam reservados à troca de mensagens de protocolo. Ela também aparece nos esquemas: o de asserção (prefixo saml:) é importado pelo de protocolo (samlp:), ou seja, o protocolo reaproveita as estruturas de asserção.\n\nO Core não é a especificação inteira. Ele define a estrutura das asserções, um conjunto de protocolos e as regras de processamento. O transporte fica com a especificação de bindings: as mensagens costumam viajar dentro de requisições HTTP POST ou de mensagens SOAP. A combinação de recursos para um caso de uso específico fica com a especificação de profiles, que não está nas fontes desta lousa. A asserção também pode ser usada fora do SAML: a RFC 6749 mostra um cliente OAuth 2.0 que pede um access token apresentando uma asserção SAML 2.0 como grant type. A criptografia entra pelos esquemas importados: XML Signature nos dois esquemas e XML Encryption no de asserção.\n\nAs regras de tipos de dados garantem que sistemas diferentes interpretem os valores da mesma forma. Salvo indicação em contrário na especificação ou em profiles, strings são comparadas de forma binária exata. Se os valores estiverem em codificações de caracteres diferentes, a comparação deve dar o mesmo resultado que converter ambos para Unicode, Normalization Form C, e então comparar de forma binária exata. A implementação não pode contar com comparação sem distinção de maiúsculas nem com remoção de espaços. Salvo indicação em contrário, URIs devem ser absolutas; quando usadas como identificadores (códigos de status, formatos, nomes de atributos e de entidades), devem ser únicas e consistentes, e a mesma URI nunca deve representar informações diferentes em momentos diferentes. Horários vão em UTC, sem fuso. Quando um gerador pseudoaleatório é usado para criar identificadores, ele deve ser semeado com material único (\"MUST be seeded with unique material\"), para garantir a unicidade entre sistemas diferentes; a codificação deve seguir as regras do tipo xs:ID. Referências a IDs usam xs:NCName, e não xs:IDREF, porque o elemento referenciado pode estar em outro documento XML, e o xs:IDREF exige que o ID esteja no mesmo documento.",
+ "exemplo_resolvido": "Situação: um tribunal fictício integra seu sistema de diárias (service provider) a um provedor central de identidade. O provedor emite uma asserção com uma declaração de autenticação e outra de atributos, entre eles lotacao = \"SecretariaTI\". A equipe do sistema de diárias faz duas propostas: (a) comparar a lotação sem distinguir maiúsculas de minúsculas; (b) aceitar horários com o fuso de Brasília (-03:00).\n\nPasso 1, papéis: o provedor central é a asserting party (identity provider) e o sistema de diárias é a relying party. Passo 2, declarações: a de autenticação informa por qual meio e em que momento o sujeito foi autenticado; a de atributos associa o sujeito à lotação. Nenhuma das duas é uma decisão de acesso. Se o sistema quisesse receber \"acesso concedido\" ou \"acesso negado\", o tipo seria Authorization Decision.\n\nPasso 3, proposta (a): a regra geral exige comparação binária exata e proíbe depender de comparação sem distinção de maiúsculas. Só uma ressalva expressa na especificação ou em um profile poderia mudar isso. Proposta rejeitada. Passo 4, proposta (b): os valores de tempo devem estar em UTC, sem componente de fuso. Proposta rejeitada. Consequência: o SP passa a validar \"SecretariaTI\" exatamente como recebido, e o IdP emite os horários em UTC. Uma asserção com \"secretariaTI\" não satisfaria a regra de lotação.",
+ "erro_comum_e_contraexemplo": "Erro 1: chamar o identity provider de \"responder\" quando o assunto é a asserção. Requester e responder são termos reservados à troca de mensagens de protocolo. Contraexemplo: a alternativa \"na emissão e no uso de asserções, o identity provider é o responder e o service provider é o requester\" está errada, porque, para asserções, o Core usa os termos asserting party e relying party. A decisão muda com o contexto: se o enunciado trata de mensagens de protocolo, o par requester/responder é o vocabulário correto.\n\nErro 2: afirmar que toda asserção SAML contém obrigatoriamente o elemento Subject. As asserções costumam tratar de um sujeito, e as três declarações definidas no Core se associam a um sujeito. Mesmo assim, o elemento Subject é opcional na estrutura: outras especificações e profiles podem usar a asserção sem sujeito ou indicá-lo de outro modo. A condição que muda a decisão é o recorte: se a questão se limita às declarações definidas no Core, dizer que elas estão associadas a um sujeito está correto.\n\nErro 3 (pegadinha do \"salvo\"): tratar como absoluta a regra das strings. Ela vale \"Unless otherwise noted in this specification or particular profiles\", isto é, salvo indicação em contrário na especificação ou em profiles específicos. Outra armadilha: as Notes são comentário não normativo. A nota sobre xml:id anuncia uma intenção do comitê, não uma regra em vigor.\n\nQuestões de fixação (como no edital, as questões objetivas têm cinco alternativas). Questão 1. Segundo o SAML V2.0 Core, a declaração que informa que o sujeito foi autenticado por um meio específico em um momento específico é do tipo\n(A) Attribute.\n(B) Authorization Decision.\n(C) Authentication.\n(D) Session.\n(E) Protocol Response.\n\nQuestão 2. No SAML V2.0 Core, o esquema de XML Encryption é importado\n(A) somente no esquema de protocolo.\n(B) somente no esquema de asserção.\n(C) nos esquemas de asserção e de protocolo.\n(D) em nenhum esquema, sendo opcional.\n(E) apenas na especificação de bindings.\n\nGabarito comentado: Q1 – C (Authentication). A alternativa A associa atributos ao sujeito e a B trata de acesso concedido ou negado. Q2 – B. XML Encryption é importado no esquema de asserção, enquanto XML Signature é importado nos dois esquemas. A alternativa C é a pegadinha que troca um pelo outro. Próximo passo: revisar as especificações de bindings e profiles, que ainda não estão nas fontes desta lousa.\n\nEstudo de caso discursivo: o tribunal quer que três sistemas internos aceitem a autenticação feita por um provedor central com SAML 2.0. Explique os papéis envolvidos, o tipo de declaração adequado para repassar a lotação do servidor e duas regras de dados que os sistemas devem observar ao validar a asserção.\nResposta-modelo:\n- Provedor central = asserting party / identity provider; os três sistemas = relying parties (service providers).\n- Lotação: declaração Attribute, que associa o sujeito aos atributos fornecidos.\n- Strings comparadas de forma binária exata, sem depender de comparação sem distinção de maiúsculas.\n- Horários em UTC, sem fuso; URIs absolutas, salvo indicação em contrário.\n- O transporte e o fluxo concreto ficam a cargo das especificações de bindings e profiles.",
+ "lacunas": [
+  "Fluxo concreto do SSO federado (por exemplo, perfis de SSO via navegador): a especificação de profiles é apenas citada no Core, sem conteúdo nas fontes.",
+  "Bindings específicos (redirecionamento, POST, artifact e outros): só há a menção genérica a HTTP POST e SOAP como meios de transporte.",
+  "Elementos das mensagens de protocolo (requisição de autenticação, resposta, status) e Single Logout: não constam dos trechos.",
+  "Metadados, estabelecimento de confiança entre IdP e SP, certificados e o uso prático da assinatura e da cifração XML: as fontes só mostram a importação dos esquemas ds: e xenc:.",
+  "Condições de validade temporal da asserção: o trecho sobre tempo termina truncado em 'SHOULD N...'.",
+  "Regra completa de geração de identificadores: o trecho começa truncado em '160 bits in length', sem o início da exigência.",
+  "Comparação entre SAML, OAuth2 e OIDC: as fontes só mostram uma asserção SAML usada como grant type no OAuth 2.0; não há trecho sobre OIDC.",
+  "Seção 7 (extensões) e Seção 4.2 (versionamento de namespaces): apenas citadas, sem conteúdo.",
+  "Histórico de questões da Vunesp sobre SAML: não há fonte; as pegadinhas indicadas aqui derivam apenas do texto da especificação."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Papéis e declarações da asserção SAML",
+   "mermaid": "flowchart TD\n A[\"Identity provider (asserting party)\"] -->|\"emite\"| B[\"Asserção SAML\"]\n B --> C[\"Authentication\"]\n B --> D[\"Attribute\"]\n B --> E[\"Authorization Decision\"]\n B -->|\"usada por\"| F[\"Service providers (relying parties)\"]",
+   "como_desenhar": "Desenhe no topo o identity provider (asserting party) e, abaixo, a asserção SAML, ligada por uma seta rotulada \"emite\". Da asserção, saia com três setas para as declarações: Authentication, Attribute e Authorization Decision. Faça outra seta da asserção, rotulada \"usada por\", até os service providers (relying parties). Anote ao lado que Subject é opcional.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Esquemas e namespaces do SAML Core",
+   "mermaid": "flowchart LR\n A[\"saml: esquema de asserção\"] -->|\"importado por\"| B[\"samlp: esquema de protocolo\"]\n C[\"ds: XML Signature\"] -->|\"importado em\"| A\n C -->|\"importado em\"| B\n D[\"xenc: XML Encryption\"] -->|\"importado só em\"| A",
+   "como_desenhar": "Desenhe dois retângulos: saml: (asserção) e samlp: (protocolo), com seta do primeiro para o segundo rotulada \"importado por\". Desenhe ds: (XML Signature) com setas para os dois retângulos. Desenhe xenc: (XML Encryption) com uma única seta, apontando só para saml:.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03",
+  "filhos": [
+   "IS03-03-01",
+   "IS03-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) defines the syntax and processing semantics of",
+   "alegacao_sustentada": "o SAML define a sintaxe e a semântica de processamento de asserções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Federação de Identidade: OAuth2, OIDC e SAML.",
+   "alegacao_sustentada": "o edital cobra o SAML junto com OAuth2 e OIDC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "generation and exchange, and system entities that use received assertions are known as relying parties.",
+   "alegacao_sustentada": "quem usa a asserção recebida é a relying party"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "relying parties of an asserting party called an identity provider.",
+   "alegacao_sustentada": "se tornam relying parties de uma asserting party chamada identity provider"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Authentication: The assertion subject was authenticated by a particular means at a particular time.",
+   "alegacao_sustentada": "Authentication: o sujeito foi autenticado por certo meio em certo momento."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "element is optional, and other specifications and profiles may utilize the SAML assertion",
+   "alegacao_sustentada": "na estrutura geral da asserção, o elemento Subject é opcional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "the schema documents take precedence. Note that in some cases the normative text of this specification",
+   "alegacao_sustentada": "prevalece o documento de esquema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "Finally, the schema for XML Encryption [XMLEnc] is imported into the assertion schema and is associated",
+   "alegacao_sustentada": "xenc: = XML Encryption (importado só no esquema de asserção)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "have the XML Schema xs:string type, or a type derived from that, MUST be compared using an exact",
+   "alegacao_sustentada": "comparação binária exata, salvo indicação em contrário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "implementation MUST use a comparison method that returns the same result as converting both values to",
+   "alegacao_sustentada": "o resultado deve ser o mesmo de converter ambos para Unicode (Normalization Form C)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Unless otherwise indicated in this specification, all URI reference values used within SAML-defined",
+   "alegacao_sustentada": "URIs: salvo indicação em contrário na especificação, ao menos um caractere que não seja espaço"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "specification [Schema2], and MUST be expressed in UTC form, with no time zone component.",
+   "alegacao_sustentada": "Tempo: xs:dateTime em UTC, sem componente de fuso."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "(Note that these terms are different from requester and responder, which are reserved for discussions of",
+   "alegacao_sustentada": "Requester/responder = vocabulário do protocolo, não da asserção."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Note: Notes like this are sometimes used to highlight non-normative commentary.",
+   "alegacao_sustentada": "Note = comentário não normativo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Typically there are a number of service providers that can make use of assertions about a",
+   "alegacao_sustentada": "todos eles se tornam relying parties de uma mesma asserting party, o identity provider"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "subject in order to control access and provide customized service, and accordingly they become the",
+   "alegacao_sustentada": "para controlar o acesso e oferecer serviço personalizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Federação de Identidade: OAuth2, OIDC e SAML.",
+   "alegacao_sustentada": "O edital do TRF3 põe o SAML ao lado de OAuth2 e OIDC"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "An assertion is a package of information that supplies zero or more statements made by a SAML",
+   "alegacao_sustentada": "A asserção é um pacote de informação com zero ou mais declarações (statements)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2591. Numeração impressa não presumida.",
+   "evidencia_literal": "The assertion schema is imported into the protocol schema. See Section 4.2 for information on SAML",
+   "alegacao_sustentada": "o de asserção (prefixo saml:) é importado pelo de protocolo (samlp:)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The SAML bindings specification [SAMLBind] provides frameworks for",
+   "alegacao_sustentada": "O transporte fica com a especificação de bindings"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "They are typically embedded in other structures for transport, such as HTTP POST requests or",
+   "alegacao_sustentada": "as mensagens costumam viajar dentro de requisições HTTP POST ou de mensagens SOAP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T23:rfc6749",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2207. Numeração impressa não presumida.",
+   "evidencia_literal": "Markup Language (SAML) 2.0 assertion grant type as defined by",
+   "alegacao_sustentada": "apresentando uma asserção SAML 2.0 como grant type"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2591. Numeração impressa não presumida.",
+   "evidencia_literal": "Also imported into both schemas is the schema for XML Signature [XMLSig], which is associated with the",
+   "alegacao_sustentada": "XML Signature nos dois esquemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "Unless otherwise noted in this specification or particular profiles, all elements in SAML documents that",
+   "alegacao_sustentada": "Salvo indicação em contrário na especificação ou em profiles, strings são comparadas de forma binária exata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "implementation MUST use a comparison method that returns the same result as converting both values to",
+   "alegacao_sustentada": "a comparação deve dar o mesmo resultado que converter ambos para Unicode, Normalization Form C"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "binary comparison. In particular, SAML implementations and deployments MUST NOT depend on case-",
+   "alegacao_sustentada": "A implementação não pode contar com comparação sem distinção de maiúsculas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Unless otherwise indicated in this specification, all URI reference values used within SAML-defined",
+   "alegacao_sustentada": "Salvo indicação em contrário, URIs devem ser absolutas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "be both unique and consistent, such that the same URI is never used at different times to represent",
+   "alegacao_sustentada": "a mesma URI nunca deve representar informações diferentes em momentos diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1367. Numeração impressa não presumida.",
+   "evidencia_literal": "generator MUST be seeded with unique material in order to ensure the desired uniqueness properties",
+   "alegacao_sustentada": "Quando um gerador pseudoaleatório é usado para criar identificadores, ele deve ser semeado com material único"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1367. Numeração impressa não presumida.",
+   "evidencia_literal": "The encoding must conform to the rules defining the xs:ID datatype.",
+   "alegacao_sustentada": "a codificação deve seguir as regras do tipo xs:ID"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1367. Numeração impressa não presumida.",
+   "evidencia_literal": "The xs:NCName simple type is used in SAML to reference identifiers of type xs:ID since xs:IDREF",
+   "alegacao_sustentada": "Referências a IDs usam xs:NCName, e não xs:IDREF"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1367. Numeração impressa não presumida.",
+   "evidencia_literal": "actually be defined in a document separate from that in which the identifier reference is used.",
+   "alegacao_sustentada": "o elemento referenciado pode estar em outro documento XML"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Attribute: The assertion subject is associated with the supplied attributes.",
+   "alegacao_sustentada": "O provedor emite uma asserção com uma declaração de autenticação e outra de atributos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Authorization Decision: A request to allow the assertion subject to access the specified resource",
+   "alegacao_sustentada": "o tipo seria Authorization Decision"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "relying parties of an asserting party called an identity provider.",
+   "alegacao_sustentada": "o provedor central é a asserting party (identity provider)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "binary comparison. In particular, SAML implementations and deployments MUST NOT depend on case-",
+   "alegacao_sustentada": "a regra geral exige comparação binária exata e proíbe depender de comparação sem distinção de maiúsculas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "specification [Schema2], and MUST be expressed in UTC form, with no time zone component.",
+   "alegacao_sustentada": "os valores de tempo devem estar em UTC, sem componente de fuso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "(Note that these terms are different from requester and responder, which are reserved for discussions of",
+   "alegacao_sustentada": "Requester e responder são termos reservados à troca de mensagens de protocolo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "authorities are sometimes referred to as asserting parties in discussions of assertion",
+   "alegacao_sustentada": "para asserções, o Core usa os termos asserting party e relying party"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "element is optional, and other specifications and profiles may utilize the SAML assertion",
+   "alegacao_sustentada": "o elemento Subject é opcional na estrutura"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "All SAML-defined statements are associated with a subject.",
+   "alegacao_sustentada": "as três declarações definidas no Core se associam a um sujeito"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "Unless otherwise noted in this specification or particular profiles, all strings in",
+   "alegacao_sustentada": "salvo indicação em contrário na especificação ou em profiles específicos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1367. Numeração impressa não presumida.",
+   "evidencia_literal": "Technical Committee plans to move away from SAML-specific ID attributes to this style of",
+   "alegacao_sustentada": "A nota sobre xml:id anuncia uma intenção do comitê, não uma regra em vigor."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Authentication: The assertion subject was authenticated by a particular means at a particular time.",
+   "alegacao_sustentada": "a declaração que informa que o sujeito foi autenticado por um meio específico"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 21 na extração do PDF; caracteres 0–2548. Numeração impressa não presumida.",
+   "evidencia_literal": "questões objetivas de múltipla escolha (com cinco alternativas cada questão)",
+   "alegacao_sustentada": "as questões objetivas têm cinco alternativas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–3540. Numeração impressa não presumida.",
+   "evidencia_literal": "Finally, the schema for XML Encryption [XMLEnc] is imported into the assertion schema and is associated",
+   "alegacao_sustentada": "o esquema de XML Encryption é importado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2591. Numeração impressa não presumida.",
+   "evidencia_literal": "Also imported into both schemas is the schema for XML Signature [XMLSig], which is associated with the",
+   "alegacao_sustentada": "XML Signature é importado nos dois esquemas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "Attribute: The assertion subject is associated with the supplied attributes.",
+   "alegacao_sustentada": "Lotação: declaração Attribute, que associa o sujeito aos atributos fornecidos."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T25:saml",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Unless otherwise indicated in this specification, all URI reference values used within SAML-defined",
+   "alegacao_sustentada": "URIs absolutas, salvo indicação em contrário."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A prova discursiva – estudo de caso terá caráter eliminatório e classificatório",
+   "alegacao_sustentada": "Estudo de caso discursivo"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

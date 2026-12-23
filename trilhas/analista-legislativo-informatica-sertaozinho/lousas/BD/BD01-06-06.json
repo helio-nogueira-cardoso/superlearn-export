@@ -1,0 +1,162 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-06-06",
+ "titulo": "Representação tabular e modelo",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir o que pertence ao conteúdo relacional (atributos, domínios, tuplas, esquema e instância) do que é apenas desenho da tabela, como a posição das linhas, e aplicar essa distinção a projeção e renomeação.",
+ "escopo_coberto": "Os trechos sustentam: colunas como atributos e linhas como tuplas; domínio e atomicidade dos valores; o valor null apenas como existente; ordem das tuplas irrelevante; esquema versus instância; superchave; projeção com remoção de duplicatas; renomeação.\n\nNão sustentam, e portanto ficam fora desta lousa: critério operacional de atomicidade, tratamento de null nas operações, ordem das colunas, definição formal de relação como subconjunto de produto de domínios, e comportamento de SQL com multiconjuntos. As tabelas ilustradas nos slides são imagens e não estão no texto extraído.",
+ "sintese_para_caderno": "Uma tabela representa visualmente uma instância relacional. Colunas correspondem a atributos e linhas a tuplas, e a posição das linhas não faz parte do conteúdo: fixado o mesmo esquema, comparamos as mesmas associações de atributos e valores.\n\nEsquema é a estrutura lógica; instância é o retrato dos dados em um instante. Duas figuras diferentes podem mostrar a mesma instância do mesmo esquema.\n\nComo relações são conjuntos, a projeção não repete linhas iguais; a forma ρx(E) muda só o nome pelo qual se refere ao resultado, preservando os atributos.",
+ "explicacao_encadeada": "O ponto de partida é separar o que a tabela mostra do que o modelo define. O esquema, como instructor (ID, name, dept_name, salary), fixa a estrutura lógica; a instância é o conjunto de tuplas presente em um dado instante. A tabela desenhada é uma forma de exibir uma instância. A posição visual das linhas é um detalhe de apresentação: a fonte afirma explicitamente que a ordem das tuplas é irrelevante. Isso não autoriza ignorar nomes de atributos ou trocar valores de coluna.\n\nCada coluna é um atributo e tem um domínio, o conjunto de valores permitidos. Os valores são, normalmente, exigidos atômicos, isto é, indivisíveis. Decidir se um valor é indivisível depende da interpretação do domínio; os trechos não dão critério operacional, então uma cadeia com vírgulas não prova, por si, falta de atomicidade. Na apresentação introdutória do slide, o valor null pertence a todo domínio e complica a definição de várias operações; isso não especifica a permissibilidade de nulos em colunas SQL, que fica fora desta lousa.\n\nA ordem das tuplas é irrelevante: elas podem ser armazenadas em ordem arbitrária. A consequência é que duas tabelas sob o mesmo esquema, com as mesmas associações atributo–valor em sequências distintas de linhas, representam a mesma relação. Comparar relações exige comparar conjuntos de tuplas, não a sequência de linhas. O slide da projeção repete a ideia ao anotar que a ordem do resultado é irrelevante.\n\nA projeção mostra por que a tabela não deve ser lida como lista de linhas. Ela devolve a relação sem certos atributos, e as linhas repetidas que surgem são removidas, porque relações são conjuntos. Assim, o número de linhas pode diminuir ao apagar colunas. Preservar uma superchave evita o colapso, pois ela basta para identificar uma tupla única. Se nenhuma superchave for preservada, a redução é possível, não obrigatória: duas tuplas distintas só viram uma se coincidirem em todos os atributos mantidos (dedução elementar por pertencimento).\n\nA forma de renomeação ρx(E) também não altera valores nem nomes de atributos. Ela devolve o resultado da expressão E sob o nome x, só para que se possa referir a ele. Rótulos diferentes, portanto, não criam unicidade nem mudam o conteúdo das tuplas.",
+ "exemplo_resolvido": "Hipóteses: relações como conjuntos; valores não nulos; nenhuma chave assumida além do que for dito. Esquema instructor (ID, name, dept_name, salary). Representação A da instância, na ordem visual: (10, Ana, Física, 9000), (20, Bruno, Música, 7000), (30, Carla, Física, 8000). Representação B, desenhada em ordem inversa: (30, Carla, Física, 8000), (20, Bruno, Música, 7000), (10, Ana, Física, 9000).\n\nPasso 1 (inferência por pertencimento): toda tupla de A está em B e toda tupla de B está em A, logo os conjuntos são iguais; só a sequência de exibição mudou. Passo 2: projetar em dept_name. Ao percorrer ilustrativamente cada desenho, lemos Física, Música, Física; isso descreve a leitura visual, não uma ordem garantida para a saída da projeção. Como o resultado é conjunto, as repetições de Física são removidas e sobra {Física, Música}, duas tuplas, nos dois casos.\n\nConsequência: a pergunta «A e B são a mesma relação?» tem resposta sim, e o resultado da projeção é o mesmo. Se projetássemos ID, name e salary, a instância ainda teria 3 tuplas, mas isso é fato desta amostra e não prova que ID seja chave.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar a figura como parte do modelo, concluindo que a tabela com linhas invertidas é outra relação. Contraexemplo: a instância C = {(10, Ana, Física, 9000), (20, Bruno, Música, 7000), (30, Carla, Física, 8500)} difere de A, mas por valor (salário de Carla), não por posição. A condição que decide é o conjunto de tuplas: mudar a posição preserva a relação; mudar o valor de um atributo gera outra tupla.\n\nSegundo erro: supor que apagar colunas mantém o número de linhas. Na instância A, a projeção em dept_name dá 2 tuplas, não 3, pois Ana e Carla coincidem em Física. A condição que muda a decisão é se os atributos mantidos ainda distinguem as tuplas. Garantir que nada colapse em toda instância legal exigiria preservar uma superchave, o que depende das restrições declaradas, não de uma amostra.",
+ "lacunas": [
+  "Critério operacional de atomicidade: os trechos dizem apenas que os valores são normalmente atômicos.",
+  "Tratamento de null nas operações: o slide só afirma que ele complica a definição de várias operações.",
+  "Ordem das colunas: os trechos afirmam a irrelevância da ordem das tuplas, não a das colunas.",
+  "Definição formal de relação (por exemplo, subconjunto de produto de domínios) não consta nos trechos.",
+  "As tabelas dos slides são imagens e não aparecem no texto extraído; os exemplos desta lousa são hipotéticos.",
+  "Comportamento de SQL com multiconjuntos não é desenvolvido; o trecho de agregação apenas cita multiconjunto.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-01-10), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a posição das linhas não faz parte do conteúdo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "instância é o retrato dos dados em um instante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a projeção não repete linhas iguais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "muda só o nome pelo qual se refere ao resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "O esquema, como instructor (ID, name, dept_name, salary), fixa a estrutura lógica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "Os valores são, normalmente, exigidos atômicos, isto é, indivisíveis."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem das tuplas é irrelevante: elas podem ser armazenadas em ordem arbitrária."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as linhas repetidas que surgem são removidas, porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Preservar uma superchave evita o colapso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "Ela devolve o resultado da expressão E sob o nome x"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "Esquema instructor (ID, name, dept_name, salary)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "as repetições de Física são removidas e sobra {Física, Música}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a pergunta «A e B são a mesma relação?» tem resposta sim"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A condição que decide é o conjunto de tuplas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Segundo erro: supor que apagar colunas mantém o número de linhas."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "exigiria preservar uma superchave"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

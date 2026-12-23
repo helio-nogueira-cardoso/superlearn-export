@@ -1,0 +1,471 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-03-01",
+ "titulo": "ETL x ELT",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir extração, transformação e carregamento (ETL) de extração, carregamento e transformação (ELT) pelo local da transformação, aplicar a condição de capacidade do destino e reconhecer os limites de afirmações absolutas sobre cada processo.",
+ "escopo_coberto": "Definições de ETL (extração, transformação e carregamento) e ELT (extração, carregamento e transformação), operações típicas de transformação, tabelas de staging, condições para o ELT funcionar bem e o data warehouse como destino populado a partir de sistemas transacionais (Takai, Italiano e Ferreira). Não cobre ferramentas, consultas nem o conteúdo programático do ponto no edital; ver lacunas.",
+ "sintese_para_caderno": "ETL (extração, transformação e carregamento) é um processo de integração de dados que consolida dados de diversas fontes em um armazenamento de dados unificado. Na fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado. Isso geralmente envolve tabelas de staging, que armazenam temporariamente os dados à medida que são processados.\n\nELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação, que é o repositório de dados de destino. O ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.\n\nQuadro de memorização:\n- Regra: no ETL, a transformação ocorre em mecanismo especializado, na fase do meio do nome do processo (extração, transformação, carregamento); no ELT, a transformação ocorre no repositório de dados de destino.\n- Por quê: o ELT remove o motor de transformação do pipeline (pipeline: termo sem definição nos trechos; lacuna), o que simplifica a arquitetura.\n- Benefício: o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho do ELT.\n- Quando: os casos típicos de uso do ELT se enquadram no âmbito do Big Data (termo sem definição nos trechos; lacuna); o destino precisa ser poderoso o suficiente.\n- Ressalva do ELT: o ELT nem sempre implica transformações puramente virtualizadas, pois algumas cargas materializam tabelas ou exibições transformadas.\n- Ressalva do ETL: a fonte diz que as três fases de ETL são executadas em paralelo para economizar tempo.\n- Confusão: “somente no local em que ocorre a transformação” indica a diferença declarada; não significa que o ELT seja sempre virtual.\n- Quem decide: os trechos não dizem (lacuna).",
+ "explicacao_encadeada": "No ETL, a transformação ocorre em um mecanismo especializado, e os dados são modificados de acordo com as regras de negócios. Segundo a fonte, a transformação geralmente envolve diversas operações, como filtragem, classificação, agregação, junção de dados, limpeza de dados, eliminação de duplicação e validação de dados. Isso geralmente envolve tabelas de staging, que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final. A fonte também diz que as três fases de ETL são executadas em paralelo para economizar tempo: enquanto os dados estão sendo extraídos, um processo de transformação pode funcionar em dados já recebidos.\n\nNo ELT, a transformação ocorre no repositório de dados de destino, usando as funcionalidades de processamento desse armazenamento em vez de um mecanismo de transformação separado. Com isso, a arquitetura perde o motor de transformação separado, e o desempenho acompanha o dimensionamento do destino. No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.\n\nNo caso típico de Big Data descrito na fonte (dados de origem em arquivos no armazenamento escalável), o ELT usa o mesmo repositório para transformar e consumir os dados; ele lê diretamente do armazenamento escalável, em vez de carregar os dados em um armazenamento separado próprio. Essa abordagem ignora as etapas de cópia de dados presentes no ETL, que geralmente podem ser demoradas para grandes conjuntos de dados. Big Data é termo usado pela fonte sem definição nos trechos (lacuna). A relação entre ELT e data warehouse não é tratada nos trechos (lacuna).\n\nSegundo Takai, Italiano e Ferreira, um data warehouse corporativo pode ser definido em termos de seis características básicas. Entre elas, os dados de um data warehouse são separados dos sistemas transacionais da empresa e populados a partir destes; são integrados para ser uma base única e padrão para o modelo da empresa; são orientados por assunto, ou seja, organizado para descrever o desempenho do negócio; e são associados à informação temporal e a períodos de tempo definidos. Sistemas transacionais não são definidos nos trechos (lacuna).",
+ "exemplo_resolvido": "Cenário autoral e ilustrativo: uma rede de varejo quer levar vendas de um sistema de origem a um data warehouse (conceito definido na explicação encadeada). Passo 1: verificar a capacidade do destino. Se o destino não for poderoso o suficiente para transformar com eficiência, o trecho não sustenta o uso do ELT para essa carga.\n\nPasso 2: se o destino tem capacidade suficiente, a equipe carrega as vendas sem transformá-las antes; a transformação ocorre no repositório de dados de destino, em vez de um mecanismo de transformação separado. Consequência: a arquitetura fica mais simples, e o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho. A decisão depende da condição verificada no passo 1.",
+ "erro_comum_e_contraexemplo": "Erro comum: atribuir ao ELT uma exigência de “nunca” materializar tabelas e, ao ETL, a obrigação de “sempre” usar staging. Os trechos dizem outra coisa: o ELT difere do ETL somente no local em que ocorre a transformação, e o ETL geralmente envolve tabelas de staging.\n\nContraexemplo: uma carga ELT que materializa uma tabela transformada para melhorar o desempenho da consulta continua sendo ELT, porque o trecho admite materialização sem exigir transformação puramente virtual. A condição que muda a decisão é a capacidade do destino: sem poder suficiente para transformar com eficiência, o trecho não sustenta o uso do ELT. Quanto ao ETL, “geralmente” não equivale a “sempre”, então staging não é obrigação do ETL.\n\nQuestão de fixação (formato de alternativas da banca, elaboração autoral): em um processo ELT, segundo as fontes, qual afirmação está correta?\nA) a transformação ocorre em mecanismo separado, antes da carga.\nB) a transformação ocorre no repositório de dados de destino.\nC) a transformação é sempre puramente virtual.\nD) o desempenho independe da capacidade do destino.\nE) tabelas de staging são obrigatórias.\nGabarito: B, porque a fonte afirma que a transformação ocorre no repositório de dados de destino. Por que as demais estão erradas: A descreve o ETL, não o ELT, pois o ELT não usa mecanismo de transformação separado; C é refutada, pois o ELT nem sempre implica transformações puramente virtualizadas; D é falsa, pois o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho; E é falsa, pois o ETL geralmente envolve tabelas de staging, e isso não é uma obrigação do ELT.\n\nEstudo de caso discursivo (caso autoral): uma organização quer carregar vendas de vários sistemas em um data warehouse (conceito definido na explicação encadeada). Pergunta: como decidir entre ETL e ELT para essa carga? Resposta-modelo:\n- Diferença: no ETL, a transformação ocorre em mecanismo especializado; no ELT, a transformação ocorre no destino.\n- Critério: o ELT só funciona bem quando o sistema de destino é poderoso o suficiente; se não for, o trecho não sustenta o uso do ELT.\n- Ressalva: o ELT pode materializar tabelas transformadas.\n- Limite: os trechos não dizem quem decide a escolha; o critério apresentado nos trechos é a capacidade do destino.",
+ "lacunas": [
+  "Edital: os trechos do edital fornecidos não trazem o conteúdo programático do ponto BD04-03-01; não é possível afirmar o que a banca cobra sobre ETL e ELT além do que as fontes sustentam.",
+  "Agente competente: nenhum trecho diz quem decide entre ETL e ELT em um projeto; o item 'quem decide' fica sem base nas fontes.",
+  "Ferramentas e tecnologias citadas pela fonte de ELT (Spark, Hive, PolyBase e Data Factory no Microsoft Fabric) não têm definição nos trechos fornecidos; não foram explicadas nesta lousa.",
+  "Armazenamento de arquivos distribuído e formato de repositório Parquet, citados pela fonte de ELT, não foram explicados nesta lousa: o trecho que os cita está truncado e não os define por completo.",
+  "Relação entre ELT e a não-volatilidade do data warehouse (Takai, Italiano e Ferreira) não é tratada nos trechos.",
+  "Relação entre ELT e data warehouse como destino não é tratada nos trechos; a lousa não afirma que o destino de ELT seja um data warehouse.",
+  "Big Data e pipeline aparecem nas fontes sem definição nos trechos fornecidos; a lousa os usa apenas como termos da fonte, com a lacuna declarada no ponto de uso.",
+  "Sistemas transacionais aparecem na definição de data warehouse, mas nenhum trecho os define.",
+  "Nenhum trecho traz exemplo de consulta ou de código para ETL ou ELT; a parte de consulta do objetivo não foi coberta.",
+  "'Staging' é descrito apenas como tabelas que armazenam temporariamente os dados durante o processamento; não há procedimento detalhado de implementação nos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "ETL × ELT: onde fica a transformação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  subgraph ETL\n    E1[Extração] --> T1[Transformação em mecanismo especializado] --> C1[Carga] --> D1[(Destino)]\n  end\n  subgraph ELT\n    E2[Extração] --> C2[Carga] --> T2[Transformação no próprio destino]\n  end",
+   "como_desenhar": "Duas linhas paralelas. No ETL, a transformação ocorre em mecanismo especializado, na fase do meio do nome do processo. No ELT, a carga vem antes e a transformação ocorre dentro do repositório de destino, sem mecanismo de transformação separado.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Extrair, transformar, carregar (ETL) é um processo de integração de dados que consolida dados de diversas fontes em um armazenamento de dados unificado.",
+   "alegacao_sustentada": "ETL (extração, transformação e carregamento) é um processo de integração de dados que consolida dados de diversas fontes em um armazenamento de dados unificado."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado.",
+   "alegacao_sustentada": "Na fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente envolve tabelas de staging que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final.",
+   "alegacao_sustentada": "Isso geralmente envolve tabelas de staging, que armazenam temporariamente os dados à medida que são processados."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "difere do ETL somente no local em que ocorre a transformação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "que é o repositório de dados de destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "O ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado.",
+   "alegacao_sustentada": "no ETL, a transformação ocorre em mecanismo especializado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Geralmente, as três fases de ETL são executadas em paralelo para economizar tempo.",
+   "alegacao_sustentada": "as três fases de ETL são executadas em paralelo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso simplifica a arquitetura ao remover o motor de transformação do pipeline.",
+   "alegacao_sustentada": "o ELT remove o motor de transformação do pipeline"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro benefício dessa abordagem é que o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho do pipeline ELT.",
+   "alegacao_sustentada": "o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os casos típicos de uso do ELT se enquadram no âmbito do Big Data.",
+   "alegacao_sustentada": "os casos típicos de uso do ELT se enquadram no âmbito do Big Data"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT nem sempre implica transformações puramente virtualizadas.",
+   "alegacao_sustentada": "o ELT nem sempre implica transformações puramente virtualizadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "somente no local em que ocorre a transformação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "a transformação ocorre no repositório de dados de destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado.",
+   "alegacao_sustentada": "No ETL, a transformação ocorre em um mecanismo especializado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A transformação de dados ocorrida geralmente envolve diversas operações, como filtragem, classificação, agregação, junção de dados, limpeza de dados, […]",
+   "alegacao_sustentada": "geralmente envolve diversas operações, como filtragem, classificação, agregação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente envolve tabelas de staging que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final.",
+   "alegacao_sustentada": "por fim, carregados no destino final"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Geralmente, as três fases de ETL são executadas em paralelo para economizar tempo.",
+   "alegacao_sustentada": "as três fases de ETL são executadas em paralelo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "enquanto os dados estão sendo extraídos, um processo de transformação pode funcionar em dados já recebidos",
+   "alegacao_sustentada": "um processo de transformação pode funcionar em dados já recebidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "a transformação ocorre no repositório de dados de destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar um mecanismo de transformação separado, as funcionalidades de processamento do armazenamento de dados de destino são usadas para transformar os […]",
+   "alegacao_sustentada": "em vez de um mecanismo de transformação separado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso simplifica a arquitetura ao remover o motor de transformação do pipeline.",
+   "alegacao_sustentada": "Com isso, a arquitetura perde o motor de transformação separado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro benefício dessa abordagem é que o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho do pipeline ELT.",
+   "alegacao_sustentada": "o desempenho acompanha o dimensionamento do destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ponto-chave do ELT é que o armazenamento de dados usado para executar a transformação é o mesmo armazenamento de dados no qual os dados são, em última […]",
+   "alegacao_sustentada": "o ELT usa o mesmo repositório para transformar e consumir os dados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse repositório de dados lê diretamente do armazenamento escalável, em vez de carregar os dados em um armazenamento separado próprio.",
+   "alegacao_sustentada": "ele lê diretamente do armazenamento escalável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem ignora as etapas de cópia de dados presentes no ETL, que geralmente podem ser demoradas para grandes conjuntos de dados.",
+   "alegacao_sustentada": "Essa abordagem ignora as etapas de cópia de dados presentes no ETL"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os casos típicos de uso do ELT se enquadram no âmbito do Big Data.",
+   "alegacao_sustentada": "No caso típico de Big Data descrito na fonte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "separados dos sistemas transacionais da empresa e populados a partir destes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integrados para ser uma base única e padrão para o modelo da empresa;",
+   "alegacao_sustentada": "são integrados para ser uma base única e padrão para o modelo da empresa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Orientados por assunto, ou seja, organizado para descrever o desempenho do",
+   "alegacao_sustentada": "orientados por assunto, ou seja, organizado para descrever o desempenho do negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Associados à informação temporal e a períodos de tempo definidos, como",
+   "alegacao_sustentada": "associados à informação temporal e a períodos de tempo definidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "Se o destino não for poderoso o suficiente para transformar com eficiência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "o trecho não sustenta o uso do ELT para essa carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "a transformação ocorre no repositório de dados de destino"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar um mecanismo de transformação separado, as funcionalidades de processamento do armazenamento de dados de destino são usadas para transformar os […]",
+   "alegacao_sustentada": "em vez de um mecanismo de transformação separado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro benefício dessa abordagem é que o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho do pipeline ELT.",
+   "alegacao_sustentada": "o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT (extração, carregamento e transformação) difere do ETL somente no local em que ocorre a transformação.",
+   "alegacao_sustentada": "difere do ETL somente no local em que ocorre a transformação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente envolve tabelas de staging que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final.",
+   "alegacao_sustentada": "o ETL geralmente envolve tabelas de staging"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Algumas cargas de trabalho materializam tabelas ou exibições transformadas para melhorar o desempenho da consulta",
+   "alegacao_sustentada": "o trecho admite materialização sem exigir transformação puramente virtual"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "o trecho não sustenta o uso do ELT"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente envolve tabelas de staging que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final.",
+   "alegacao_sustentada": "staging não é obrigação do ETL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "a transformação ocorre no repositório de dados de destino"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar um mecanismo de transformação separado, as funcionalidades de processamento do armazenamento de dados de destino são usadas para transformar os […]",
+   "alegacao_sustentada": "pois o ELT não usa mecanismo de transformação separado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT nem sempre implica transformações puramente virtualizadas.",
+   "alegacao_sustentada": "o ELT nem sempre implica transformações puramente virtualizadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro benefício dessa abordagem é que o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho do pipeline ELT.",
+   "alegacao_sustentada": "o dimensionamento do armazenamento de dados de destino também dimensiona o desempenho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente envolve tabelas de staging que armazenam temporariamente os dados à medida que são processados e, por fim, carregados no destino final.",
+   "alegacao_sustentada": "o ETL geralmente envolve tabelas de staging"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No pipeline de ELT, a transformação ocorre no repositório de dados de destino.",
+   "alegacao_sustentada": "no ELT, a transformação ocorre no destino"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o ELT só funciona bem quando o sistema de destino é poderoso o suficiente para transformar os dados com eficiência.",
+   "alegacao_sustentada": "o ELT só funciona bem quando o sistema de destino é poderoso o suficiente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Algumas cargas de trabalho materializam tabelas ou exibições transformadas para melhorar o desempenho da consulta",
+   "alegacao_sustentada": "o ELT pode materializar tabelas transformadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Durante a fase de transformação, os dados são modificados de acordo com as regras de negócios usando um mecanismo especializado.",
+   "alegacao_sustentada": "no ETL, a transformação ocorre em mecanismo especializado"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

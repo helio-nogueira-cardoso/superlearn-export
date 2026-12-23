@@ -1,0 +1,376 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-03",
+ "titulo": "Pipelines ETL e ELT",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir ETL de ELT pela ordem entre transformação e carga, escolher entre eles conforme requisitos e relacionar qualidade e ordenação de tarefas ao projeto de um pipeline.",
+ "escopo_coberto": "As fontes sustentam: definição de pipeline de dados e seus componentes (fonte, transformações, dependências, destino); pipelines em lote e em fluxo; diferença entre ETL e ELT e critérios de escolha; fluxo de controle versus fluxo de dados; qualidade de dados em termos gerais (definição e dimensões). Não sustentam: definição de orquestração como disciplina, ferramentas específicas de orquestração, carga incremental, idempotência, reprocessamento, monitoramento de pipelines e o que a Vunesp já cobrou. O edital apenas cita \"pipelines de ETL/ELT\".",
+ "sintese_para_caderno": "Pipeline de dados: série de etapas de processamento que prepara dados corporativos para análise. Por quê: dado bruto só serve depois de ser movido, filtrado e reformatado, em especial para business intelligence (BI), ou inteligência de negócios. O edital cobra o tema como pipelines de ETL/ELT: ETL é extração, transformação e carregamento; ELT é extração, carregamento e transformação.\n\nETL: extrai, guarda na área de preparação, transforma ali e só depois carrega no destino. ELT: carrega primeiro e transforma depois, já no destino. Confusão que a banca explora: ETL é um tipo especial de pipeline, não sinônimo de pipeline de dados; há pipelines sem transformação e há os que seguem ELT.\n\nEscolha ETL quando: o destino tem recursos limitados, as regras de negócio são complexas ou a conformidade exige homologação antes do carregamento. Escolha ELT quando: o destino é um data warehouse moderno ou lakehouse com escalabilidade elástica, é preciso preservar o dado bruto ou a transformação aproveita recursos nativos do destino. Quem decide: os requisitos do projeto, pois a escolha \"depende de seus requisitos\".\n\nQualidade: dado é de alta qualidade quando atende às expectativas e necessidades dos consumidores de dados; por isso a qualidade depende do contexto. Dimensões mensuráveis citadas: completude, exclusividade, oportunidade, validade, precisão e consistência.\n\nOrdenação de tarefas: o fluxo de controle impõe a ordem por restrições de precedência (a tarefa seguinte só inicia depois que a anterior termina com êxito, falha ou conclusão). Dentro de um fluxo de dados não se adicionam restrições entre tarefas. Não confundir um com o outro.\n\nQuadro de memorização: ETL = transformar antes de carregar; ELT = carregar antes de transformar; lote = grandes volumes, execução pouco frequente, muito poder de computação por pouco tempo; fluxo = execução contínua, baixa latência, baixo poder de computação.",
+ "explicacao_encadeada": "Todo pipeline tem quatro peças. A fonte pode ser uma aplicação, um dispositivo ou outro banco de dados. As transformações são operações que alteram os dados, como classificação, reformatação, desduplicação, verificação e validação. As dependências são pontos em que o fluxo espera algo: dependência técnica quando a espera é, por exemplo, uma fila central a preencher, e dependência de negócios quando a espera é a verificação por outra unidade. O destino pode ser um data warehouse, um data lake ou uma aplicação de análise, às vezes chamado de coletor de dados.\n\nA distinção ETL × ELT está na ordem. No ETL, as ferramentas copiam dados brutos de várias fontes para uma área de preparação, transformam ali e carregam o resultado. No ELT, extrai-se e carrega-se direto no destino e as alterações vêm depois, no destino. A consequência prática é onde ocorre o esforço de transformação: fora do destino (ETL) ou dentro dele (ELT). Por isso a fonte recomenda ETL quando o destino tem recursos limitados e ELT quando ele escala de forma elástica. No ELT, a fase final costuma reorganizar os dados para as consultas esperadas, inclusive com formatos como o Parquet, formato de repositório colunar. Lacuna: a fonte afirma que \"O ELT nem sempre implica transformações puramente virtualizadas\", mas o trecho disponível está truncado e não define \"virtualizadas\"; memorize só a frase literal e que não se deve tratar o ELT como transformação sempre virtual.\n\nA qualidade entra por meio das transformações. O pipeline padroniza formatos, como datas e telefones, e verifica erros de entrada. Para saber se isso bastou, é preciso medir. A fonte da Escola Nacional de Administração Pública (ENAP), no módulo sobre gerenciamento de metadados e da qualidade de dados, define dimensão de qualidade como característica mensurável e traz, por exemplo, validade: dado válido está em conformidade com a sintaxe (formato, tipo, intervalo) de sua definição. Como a saída de um processo é entrada de outro, os requisitos de qualidade devem ser definidos ao longo de toda a cadeia de dados, e não só no destino.\n\nPor fim, a ordenação. O fluxo de controle garante o processamento ordenado das tarefas por restrições de precedência, e os fluxos de controle executam fluxos de dados como uma tarefa. Em lote, o pipeline executa com pouca frequência, em geral fora do horário de pico; em fluxo, executa continuamente e precisa de conexões de rede confiáveis e de baixa latência. A escolha entre lote e fluxo muda o dimensionamento do ambiente, enquanto a escolha entre ETL e ELT muda o local da transformação.",
+ "exemplo_resolvido": "Situação autoral: um órgão hipotético precisa consolidar, para análise, dados de um sistema transacional e de arquivos enviados por outra unidade. O destino analítico é um data warehouse, cujos dados são separados dos sistemas transacionais e populados a partir deles. A equipe deve decidir entre ETL e ELT.\n\nRaciocínio. Passo 1: verificar se há exigência de conformidade. Se a auditoria exigir homologação rigorosamente definida antes do carregamento, aplica-se o critério de ETL, porque a validação ocorre na área de preparação, antes da carga. Passo 2: se não houver essa exigência, o destino for elástico e o órgão quiser preservar o dado bruto para análise exploratória ou mudança futura do esquema, aplica-se o critério de ELT. Passo 3: consequência. No primeiro caso, só dados já transformados chegam ao destino. No segundo, o bruto fica disponível no destino e a transformação usa os recursos dele.\n\nQuestão de fixação. Segundo o material estudado, em um pipeline ELT: (A) os dados são transformados na área de preparação antes de qualquer carga; (B) os dados são extraídos e carregados no destino, e as alterações ocorrem depois; (C) não há transformação em nenhuma etapa; (D) a transformação é sempre puramente virtualizada; (E) a homologação antes do carregamento é requisito obrigatório. Gabarito: B. A descreve o ETL (transformação na área de preparação antes da carga). E está errada porque a homologação prévia não é requisito obrigatório de nenhum dos dois modelos; é apenas um dos critérios que levam a escolher ETL quando há exigência de conformidade. C descreve pipelines sem transformação, que são outra coisa. D está errada pela negação literal da fonte, que diz \"O ELT nem sempre implica transformações puramente virtualizadas\"; o trecho não define o termo, então a justificativa se limita a essa negação. Próximo passo: refaça a tabela de critérios de escolha de memória.\n\nEstudo de caso discursivo: \"Um tribunal quer carregar dados de vários sistemas em um destino com escalabilidade elástica e preservar o dado bruto. Qual abordagem e como tratar a qualidade?\" Resposta-modelo: (1) ELT, porque o destino é elástico e o bruto deve ser preservado; (2) carregar o bruto e transformar no destino, aproveitando seus recursos nativos; (3) definir regras de qualidade mensuráveis, como validade e completude; (4) definir requisitos ao longo de toda a cadeia de dados; (5) justificar a escolha pelos requisitos do projeto, pois a escolha entre as abordagens depende deles.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar \"pipeline de dados\" e \"ETL\" como sinônimos, supondo que todo pipeline extrai, transforma e carrega nessa ordem. Contraexemplo: a fonte afirma que alguns pipelines extraem os dados de uma fonte e os carregam em outro lugar sem transformações, e outros seguem ELT. A condição que muda a decisão é a existência de transformação e a sua posição em relação à carga: antes dela, é ETL; depois dela, é ELT; ausente, não é nenhum dos dois.\n\nErro comum: concluir que ELT é sempre melhor por ser mais moderno. Contraexemplo: se requisitos regulatórios ou de conformidade exigirem auditorias de homologação criteriosamente definidas antes do carregamento, a fonte indica ETL; se o destino tiver recursos limitados, a fonte também indica ETL. A condição decisiva é o requisito: destino elástico e necessidade de dado bruto favorecem ELT; destino limitado ou homologação prévia favorecem ETL.",
+ "lacunas": [
+  "As fontes não definem 'orquestração' como disciplina nem citam ferramentas de orquestração; só tratam de fluxo de controle e restrições de precedência.",
+  "Data lake e lakehouse são usados nas fontes sem definição própria; a lousa não os define.",
+  "Não há trecho sobre carga incremental, idempotência, reprocessamento ou monitoramento de pipelines.",
+  "A fonte menciona o formato Parquet, mas não informa quem o mantém.",
+  "O edital apenas cita 'pipelines de ETL/ELT'; as fontes não mostram como a Vunesp cobra o tema.",
+  "A fonte de qualidade (ENAP) trata de dados em geral, sem ligá-los especificamente a pipelines ETL/ELT.",
+  "O trecho da fonte que contém a frase 'O ELT nem sempre implica transformações puramente virtualizadas' está truncado e não define 'virtualizadas'; a lousa só reproduz a frase literal e não a interpreta."
+ ],
+ "diagramas": [
+  {
+   "titulo": "ETL x ELT: ordem das etapas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA1[\"ETL: extrair\"] --> A2[\"Transformar na área de preparação\"]\nA2 --> A3[\"Carregar no destino\"]\nB1[\"ELT: extrair\"] --> B2[\"Carregar o bruto no destino\"]\nB2 --> B3[\"Transformar no destino\"]",
+   "como_desenhar": "Desenhe duas linhas horizontais paralelas, uma sob a outra. Na de cima, escreva ETL: extrair, transformar na área de preparação, carregar. Na de baixo, ELT: extrair, carregar o bruto, transformar no destino. Circule a etapa 'transformar' em cada linha para destacar a diferença de posição.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04",
+  "filhos": [
+   "BD04-03-01",
+   "BD04-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pipeline de dados é uma série de etapas de processamento para preparar dados corporativos para análise.",
+   "alegacao_sustentada": "série de etapas de processamento que prepara dados corporativos para análise"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Conceitos de Big Data, Data Warehouse, modelagem dimensional e pipelines de ETL/ELT.",
+   "alegacao_sustentada": "O edital cobra o tema como pipelines de ETL/ELT"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 6322–6420. Passagem que expande a sigla BI.",
+   "evidencia_literal": "A maioria das soluções tradicionais de BI (business intelligence) usa esse tipo de data warehouse.",
+   "alegacao_sustentada": "business intelligence (BI), ou inteligência de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Outros pipelines de dados seguem uma sequência de extração, carregamento e transformação (ELT), onde extraem e carregam dados não estruturados diretamente em […]",
+   "alegacao_sustentada": "ELT é extração, carregamento e transformação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pipeline de extração, transformação e carregamento (ETL) é um tipo especial de pipeline de dados.",
+   "alegacao_sustentada": "ETL é um tipo especial de pipeline, não sinônimo de pipeline de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Elas transformam os dados na área de preparação e os carregam em data lakes ou armazéns.",
+   "alegacao_sustentada": "extrai, guarda na área de preparação, transforma ali e só depois carrega no destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre essas abordagens depende de seus requisitos.",
+   "alegacao_sustentada": "depende de seus requisitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Requisitos regulatórios ou de conformidade exigem auditorias de homologação criteriosamente definidas antes do carregamento",
+   "alegacao_sustentada": "a conformidade exige homologação antes do carregamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Seu sistema de destino é um data warehouse moderno ou um lakehouse com escalabilidade elástica de processamento",
+   "alegacao_sustentada": "o destino é um data warehouse moderno ou lakehouse com escalabilidade elástica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os dados são de alta qualidade, na medida em que atendem às expectativas e necessidades dos\nconsumidores de dados.",
+   "alegacao_sustentada": "dado é de alta qualidade quando atende às expectativas e necessidades dos consumidores de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Completude: a proporção de dados armazenados contra o potencial de 100%.",
+   "alegacao_sustentada": "completude, exclusividade, oportunidade, validade, precisão e consistência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "No contexto dos pipelines de dados, o fluxo de controle garante o processamento ordenado de um conjunto de tarefas.",
+   "alegacao_sustentada": "o fluxo de controle impõe a ordem por restrições de precedência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao contrário dos fluxos de controle, você não pode adicionar restrições entre tarefas em um fluxo de dados.",
+   "alegacao_sustentada": "Dentro de um fluxo de dados não se adicionam restrições entre tarefas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Os pipelines de processamento em lote são executados com pouca frequência e geralmente fora dos horários de pico.",
+   "alegacao_sustentada": "lote = grandes volumes, execução pouco frequente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, os pipelines de processamento de fluxo são executados continuamente, mas exigem baixo poder de computação.",
+   "alegacao_sustentada": "fluxo = execução contínua, baixa latência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Transformações são operações (como classificação, reformatação, desduplicação, verificação e validação) que alteram dados.",
+   "alegacao_sustentada": "As transformações são operações que alteram os dados, como classificação, reformatação, desduplicação, verificação e validação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "O endpoint de seu pipeline de dados pode ser um data warehouse, data lake ou outra aplicação de análise de dados ou business intelligence.",
+   "alegacao_sustentada": "O destino pode ser um data warehouse, um data lake ou uma aplicação de análise"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "se o pipeline tiver que esperar que uma fila central seja preenchida antes de prosseguir, é uma dependência técnica",
+   "alegacao_sustentada": "dependência técnica quando a espera é, por exemplo, uma fila central a preencher"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles realizam alterações depois de mover as informações para data warehouses na nuvem.",
+   "alegacao_sustentada": "as alterações vêm depois, no destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "A fase final do pipeline ELT normalmente transforma os dados de origem em um formato mais eficiente para os tipos de consultas que precisam ter suporte.",
+   "alegacao_sustentada": "a fase final costuma reorganizar os dados para as consultas esperadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT também pode usar formatos de repositório otimizados, como o Parquet, que é um formato de repositório colunar que organiza os dados por coluna para […]",
+   "alegacao_sustentada": "formato de repositório colunar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT nem sempre implica transformações puramente virtualizadas.",
+   "alegacao_sustentada": "O ELT nem sempre implica transformações puramente virtualizadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles padronizam formatos para campos como datas e números de telefone enquanto verificam erros de entrada.",
+   "alegacao_sustentada": "O pipeline padroniza formatos, como datas e telefones, e verifica erros de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Enap Fundação Escola Nacional de Administração Pública",
+   "alegacao_sustentada": "Escola Nacional de Administração Pública (ENAP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Validade: os dados são válidos se estiverem em conformidade com a sintaxe\n          (formato, tipo, intervalo) de sua definição.",
+   "alegacao_sustentada": "validade: dado válido está em conformidade com a sintaxe (formato, tipo, intervalo) de sua definição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2349. Numeração impressa não presumida.",
+   "evidencia_literal": "Como as saídas de um processo se tornam entradas para\noutros processos, os requisitos devem ser definidos ao longo de toda a cadeia de dados.",
+   "alegacao_sustentada": "os requisitos de qualidade devem ser definidos ao longo de toda a cadeia de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Os fluxos de controle executam fluxos de dados como uma tarefa.",
+   "alegacao_sustentada": "os fluxos de controle executam fluxos de dados como uma tarefa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez disso, eles precisam de conexões de rede confiáveis e de baixa latência.",
+   "alegacao_sustentada": "precisa de conexões de rede confiáveis e de baixa latência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "cujos dados são separados dos sistemas transacionais e populados a partir deles"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Requisitos regulatórios ou de conformidade exigem auditorias de homologação criteriosamente definidas antes do carregamento",
+   "alegacao_sustentada": "Se a auditoria exigir homologação rigorosamente definida antes do carregamento, aplica-se o critério de ETL"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Você precisa preservar dados brutos para análise exploratória ou evolução futura do esquema",
+   "alegacao_sustentada": "quiser preservar o dado bruto para análise exploratória ou mudança futura do esquema, aplica-se o critério de ELT"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles realizam alterações depois de mover as informações para data warehouses na nuvem.",
+   "alegacao_sustentada": "os dados são extraídos e carregados no destino, e as alterações ocorrem depois"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Elas transformam os dados na área de preparação e os carregam em data lakes ou armazéns.",
+   "alegacao_sustentada": "A descreve o ETL (transformação na área de preparação antes da carga)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Requisitos regulatórios ou de conformidade exigem auditorias de homologação criteriosamente definidas antes do carregamento",
+   "alegacao_sustentada": "é apenas um dos critérios que levam a escolher ETL quando há exigência de conformidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O ELT nem sempre implica transformações puramente virtualizadas.",
+   "alegacao_sustentada": "O ELT nem sempre implica transformações puramente virtualizadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Seu sistema de destino é um data warehouse moderno ou um lakehouse com escalabilidade elástica de processamento",
+   "alegacao_sustentada": "ELT, porque o destino é elástico e o bruto deve ser preservado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2349. Numeração impressa não presumida.",
+   "evidencia_literal": "Como as saídas de um processo se tornam entradas para\noutros processos, os requisitos devem ser definidos ao longo de toda a cadeia de dados.",
+   "alegacao_sustentada": "definir requisitos ao longo de toda a cadeia de dados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B15:aws_pipeline",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns podem extrair os dados de uma fonte e carregá-los em outro lugar sem transformações.",
+   "alegacao_sustentada": "alguns pipelines extraem os dados de uma fonte e os carregam em outro lugar sem transformações"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Requisitos regulatórios ou de conformidade exigem auditorias de homologação criteriosamente definidas antes do carregamento",
+   "alegacao_sustentada": "se requisitos regulatórios ou de conformidade exigirem auditorias de homologação criteriosamente definidas antes do carregamento, a fonte indica ETL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Você precisa transferir as transformações pesadas para fora de um sistema de destino com recursos limitados",
+   "alegacao_sustentada": "se o destino tiver recursos limitados, a fonte também indica ETL"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

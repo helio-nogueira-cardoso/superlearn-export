@@ -1,0 +1,169 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-06",
+ "titulo": "Relação vazia como operando",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular união, interseção, diferença nas duas ordens e produto cartesiano quando um dos operandos é uma relação vazia, justificando cada resultado pela definição da operação e não por memorização.",
+ "escopo_coberto": "Os slides do capítulo 2 definem seleção, projeção, união, interseção, diferença, produto cartesiano, renomeação, atribuição e junção por condição. Também exigem mesma aridade e domínios compatíveis nas operações de conjuntos. Os trechos não tratam explicitamente da relação vazia. Por isso, todo resultado com operando vazio desta lousa é uma inferência por pertencimento feita a partir dessas definições, na álgebra relacional sobre conjuntos e sem nulos.",
+ "sintese_para_caderno": "Relação vazia é uma relação com esquema definido e nenhuma tupla. Sejam E vazia e r compatível com ela. Por inferência a partir das definições, valem estes resultados: r ∪ E = r; r − E = r; E − r = E (vazia); r ∩ E é vazia; r × E é vazia; r ⋈θ E é vazia.\n\nSer vazia não dispensa a compatibilidade. Em ∪, ∩ e −, os dois operandos ainda precisam da mesma aridade e de domínios compatíveis. No produto, o esquema do resultado reúne os atributos dos dois lados, mesmo sem nenhuma tupla.",
+ "explicacao_encadeada": "Uma relação vazia pode aparecer como resultado de uma subexpressão. Uma seleção cujo predicado nenhuma tupla satisfaz devolve uma relação sem tuplas, mas com o esquema da relação de entrada. Como o resultado de toda operação é uma relação, esse resultado vazio pode virar operando de uma união, de uma diferença ou de um produto. A pergunta da lousa é, portanto, prática: o que acontece com a consulta inteira quando uma parte dela não encontra dados?\n\nA resposta vem do teste de pertencimento de uma tupla t, que é uma inferência elementar de conjuntos. Na união, t pertence a r ∪ E se pertence a r ou a E. Como nunca pertence a E, a condição se reduz a t ∈ r, e o resultado é r. Na diferença r − E, exige-se t ∈ r e t ∉ E. A segunda exigência é sempre verdadeira, logo sobra r. Em E − r, exige-se t ∈ E, o que é impossível, logo o resultado é vazio. Quando r não é vazia, esse caso dá resultados diferentes e refuta a comutatividade geral da diferença. Se ambos os operandos forem vazios, as duas ordens coincidem. Pela mesma razão, a interseção com E é vazia.\n\nO produto cartesiano segue outra lógica: cada tupla do resultado nasce de um par, com uma tupla de cada lado. Se um dos lados não tem tuplas, não existe par. O resultado é vazio qualquer que seja o tamanho do outro operando. A junção por condição herda esse efeito, porque é definida como uma seleção aplicada ao produto, e selecionar sobre uma relação vazia devolve uma relação vazia. A projeção de uma relação vazia também é vazia, pois não há linha da qual apagar colunas.\n\nO limite desta conclusão está nas definições usadas: valem para a álgebra sobre conjuntos, sem nulos e para a junção por condição. As junções externas não estão nestes trechos, e o resultado delas com operando vazio fica pendente.",
+ "exemplo_resolvido": "Hipóteses: relações como conjuntos, valores não nulos e uma instância hipotética de section. Para o cálculo, adotamos o esquema mínimo autoral section(course_id, semester, year) e a instância {(BIO-101, Fall, 2017), (CS-101, Fall, 2017)}. As duas seções são do outono de 2017, e não há nenhuma na primavera de 2018; isso não pretende reproduzir todo o esquema do livro. Defino F ← Π course_id(σ semester=\"Fall\" ∧ year=2017 (section)) = {(BIO-101), (CS-101)}. Defino também S ← Π course_id(σ semester=\"Spring\" ∧ year=2018 (section)) = ∅. Ambas têm o esquema (course_id).\n\nPasso 1, união. F e S têm aridade 1 e o mesmo atributo de origem, então a união é válida. Nenhuma tupla vem de S, logo F ∪ S = {(BIO-101), (CS-101)}. Os cursos oferecidos em pelo menos um dos dois semestres são exatamente os do outono.\n\nPasso 2, diferença nas duas ordens. F − S = {(BIO-101), (CS-101)}: nenhuma tupla de F é removida, porque S não contém nada. Assim, os dois cursos aparecem como dados no outono de 2017 e não na primavera de 2018. Já S − F = ∅, pois não há tupla em S que pudesse sobrar. Também F ∩ S = ∅: nenhuma tupla pode pertencer aos dois lados quando S não tem elementos.\n\nPasso 3, produto. Renomeio os operandos como X e Y para distinguir os dois atributos course_id. O resultado de ρX(F) × ρY(S) tem esquema (X.course_id, Y.course_id) e zero tuplas, porque nenhuma tupla de X tem com quem formar par. Consequência: qualquer seleção ou junção por condição montada sobre esse produto também sai vazia. O relatório vazio, nesse caso, reflete os dados e não indica um erro de escrita da consulta.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar o vazio como neutro em toda operação, supondo que r × ∅ = r (\"não há o que combinar, então r se mantém\") ou que a ordem da diferença não importa. Contraexemplo, com F e S do exemplo: F × S não tem nenhuma tupla, embora F tenha duas. Além disso, F − S = F, enquanto S − F = ∅.\n\nA condição que muda a decisão é a operação e o lado em que está o vazio. Na união e no lado direito da diferença, o vazio preserva o outro operando. No produto, na junção por condição, na interseção e no lado esquerdo da diferença, o vazio anula o resultado. Se S tivesse ao menos uma tupla, F × S passaria a ter pares, e F − S poderia perder cursos. Uma última ressalva: o vazio não torna válida uma união entre relações de aridades diferentes.",
+ "lacunas": [
+  "Os trechos não definem nem nomeiam a relação vazia; todas as identidades com operando vazio são inferências por pertencimento a partir das definições.",
+  "Os trechos não dizem explicitamente que uma instância legal pode ter zero tuplas; o exemplo assume isso como hipótese.",
+  "Junções externas não aparecem nestes trechos; o comportamento delas com operando vazio fica pendente.",
+  "Os trechos não informam o resultado de funções de agregação (avg, count etc.) sobre entrada vazia.",
+  "Nulos: os slides apenas dizem que null complica as definições; casos com nulos ficam fora do escopo.",
+  "A junção natural não é definida nos trechos; a lousa se limita à junção por condição.",
+  "O comportamento de SQL e de multiconjuntos com tabelas vazias está fora do escopo das fontes."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "r ∪ E = r; r − E = r; E − r = E (vazia)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "Ser vazia não dispensa a compatibilidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado de toda operação é uma relação, esse resultado vazio pode virar operando",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Uma seleção cujo predicado nenhuma tupla satisfaz devolve uma relação sem tuplas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Na diferença r − E, exige-se t ∈ r e t ∉ E."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "cada tupla do resultado nasce de um par, com uma tupla de cada lado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "porque é definida como uma seleção aplicada ao produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.11.",
+   "evidencia_literal": "An algebraic language consisting of a set of operations that take one or\n                 two relations as input and produce a new relation as their result.",
+   "alegacao_sustentada": "valem para a álgebra sobre conjuntos, sem nulos e para a junção por condição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "The assignment operation is denoted by ¬ and works like assignment in\n                 a programming language.",
+   "alegacao_sustentada": "Ambas têm o esquema (course_id)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "F e S têm aridade 1 e o mesmo atributo de origem, então a união é válida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "os dois cursos aparecem como dados no outono de 2017 e não na primavera de 2018",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "Renomeio os operandos como X e Y para distinguir os dois atributos course_id"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "zero tuplas, porque nenhuma tupla de X tem com quem formar par",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "F × S não tem nenhuma tupla, embora F tenha duas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "na interseção e no lado esquerdo da diferença, o vazio anula o resultado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "o vazio não torna válida uma união entre relações de aridades diferentes"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

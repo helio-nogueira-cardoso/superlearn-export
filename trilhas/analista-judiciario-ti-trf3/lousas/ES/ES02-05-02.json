@@ -1,0 +1,458 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-05-02",
+ "titulo": "Estruturais e comportamentais",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir padrões estruturais de comportamentais pelo critério de classificação do capítulo 6 e aplicá-lo a Decorador (estrutural) e a Strategy e Observador (comportamentais).",
+ "escopo_coberto": "Classificação dos 23 padrões do capítulo 6 em criacionais, estruturais e comportamentais; critério de cada categoria; leitura de Decorador, Strategy e Observador. O princípio Aberto/Fechado aparece como motivação, mas sua definição completa não consta nos trechos fornecidos. Não cobre Proxy, Adapter, Facade, Bridge, Composite, Flyweight, Template Method, Visitor nem os demais comportamentais, cujo conteúdo não consta dos trechos.",
+ "sintese_para_caderno": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular. No capítulo 6, a classificação segue o tipo de solução que cada padrão propõe; dizer que o critério é o propósito, e não a forma do código, é síntese autoral, não afirmação literal do livro.\n\nQuadro de memorização:\n- Criacionais: criação de objetos (5 padrões: Abstract Factory, Factory Method, Singleton, Builder, Prototype). Razão: reúnem soluções flexíveis para criar objetos.\n- Estruturais: composição de classes e objetos (7 padrões: Proxy, Adapter, Facade, Decorator, Bridge, Composite, Flyweight). Razão: reúnem soluções flexíveis para compor classes e objetos.\n- Comportamentais: interação e divisão de responsabilidades (11 padrões: Strategy, Observer, Template Method, Visitor, Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, State). Razão: reúnem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos.\nQuando se aplica: ao classificar qualquer padrão listado no capítulo 6, pelo tipo de solução que ele propõe.\nExceção ou lacuna: Bridge, Composite e Flyweight aparecem só com o nome nas fontes; Proxy, Adapter, Facade, Template Method e Visitor não têm propósito descrito nos trechos, então não os classifique além da lista.\nQuem decide: as fontes não nomeiam o agente; o livro diz apenas que a adoção de padrões de projeto exige uma análise cuidadosa, o que deixa a decisão sem agente nomeado.",
+ "explicacao_encadeada": "Os quatro autores do livro de padrões de projeto defendem que devemos projetar um sistema pensando em mudanças que inevitavelmente vão ocorrer — eles chamam essa preocupação de design for change. Sem essa preocupação, os desenvolvedores correm o risco de em breve ter que planejar um profundo reprojeto de seus sistemas. A Gang of Four é o nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto. No livro, são propostos 23 padrões, divididos nas seguintes três categorias: criação de objetos (criacionais), composição de classes e objetos (estruturais) e interação e divisão de responsabilidades (comportamentais). O livro classifica os padrões pelo tipo de solução que propõem; a leitura de que o critério é o propósito, e não a forma do código, é síntese autoral, não afirmação literal do livro.\n\nO Decorador (Decorator, 6.7) é estrutural porque a lista de estruturais do capítulo inclui Decorator (6.7) entre os padrões que propõem soluções flexíveis para composição de classes e objetos. Na classe ChannelDecorator, o objeto possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive. Após implementar a funcionalidade que lhe cabe — um buffer, compactação, etc. — ele repassa a chamada para esse decorador. Além disso, quando for esperado um objeto do tipo Channel, podemos passar um objeto do tipo ChannelDecorator no lugar.\n\nLacuna declarada: a definição completa do Princípio Aberto/Fechado não consta nos trechos fornecidos. O que o trecho diz é que um sistema que não atende a esse princípio não está fechado para modificações e aberto para, e o trecho termina aí. Por isso, usamos o princípio apenas como motivação: a fonte afirma que a classe MyList não segue o princípio Aberto/Fechado, considerando o algoritmo de ordenação, e o Strategy nasce desse problema. O Strategy encapsula uma família de algoritmos e os torna intercambiáveis. Strategy e Observador são comportamentais porque tratam de interação e divisão de responsabilidades. O Observador define uma relação um-para-muitos entre sujeito e observadores. Ele não acopla os sujeitos a seus observadores, e por isso o mecanismo de notificação pode ser reusado por diferentes pares de sujeito-observador.",
+ "exemplo_resolvido": "Uma equipe precisa que uma lista ordene pelo algoritmo de ordenação escolhido pelo cliente e que um canal aceite compactação opcional, sem reescrever as classes que já funcionam. O livro diz que padrões de projeto têm como objetivo tornar o projeto de um sistema mais flexível, e a escolha dos padrões a seguir parte desse objetivo.\n\nPasso 1: o algoritmo de ordenação escolhido pelo cliente é intercambiável, logo Strategy, categoria comportamental. Passo 2: o canal recebe a funcionalidade por composição de objetos (ZipChannel envolve um Channel), e o capítulo lista Decorator (6.7) entre os estruturais, logo Decorador, categoria estrutural. Consequência: Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo. Por isso, a adoção de padrões de projeto exige uma análise cuidadosa, e a equipe deve pesar esse custo antes de adotá-lo.\n\nQuestão de fixação (elaboração autoral, não é questão oficial da banca; formato da banca; gabarito ao final): Assinale a alternativa que classifica corretamente os padrões segundo o capítulo 6.\nA) Decorador e Observador são estruturais, pois ambos delegam chamadas a outro objeto.\nB) Strategy e Observador são estruturais, pois tratam de composição de classes e objetos.\nC) Decorador é estrutural; Strategy e Observador são comportamentais.\nD) Strategy é criacional, pois encapsula a criação de algoritmos.\nE) Observador é criacional, pois cria os objetos observadores do sujeito.\nGabarito: C. Estruturais compõem classes e objetos; comportamentais tratam de interação e divisão de responsabilidades. A alternativa A falha porque a delegação não é o critério da lista do capítulo.\n\nQuestão discursiva (estudo de caso): um colega afirma que Decorador e Strategy são o mesmo padrão, pois ambos guardam uma referência e repassam chamadas. Explique a diferença de categoria.\nResposta-modelo:\n- Ambos delegam: o decorador repassa ao objeto Channel; a classe MyList repassa a ordenação ao objeto de estratégia.\n- Categoria pelo tipo de solução: o Decorador compõe objetos para acrescentar funcionalidade (estrutural); o Strategy torna algoritmos intercambiáveis (comportamental).\n- Logo, a classificação segue o tipo de solução proposta, e não a forma do código (síntese autoral).",
+ "erro_comum_e_contraexemplo": "Erro comum: classificar pela forma do código. Decorador e Strategy parecem iguais porque ambos guardam uma referência e repassam chamadas. Contraexemplo: Decorador e Strategy compartilham a forma (guardam uma referência e repassam a chamada), mas o capítulo os coloca em categorias diferentes: Decorator (6.7) na lista dos estruturais e Strategy (6.8) na dos comportamentais. Logo, a forma do código não basta para classificar. A condição que decide é a categoria listada no capítulo: composição de classes e objetos × interação e divisão de responsabilidades (síntese autoral).\n\nErro comum: tratar o padrão como solução obrigatória. O capítulo alerta que padrões de projeto não são uma bala de prata. Os custos são concretos: uma fábrica requer a implementação de pelo menos mais uma classe no sistema, e Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo. Por isso, a adoção de padrões de projeto exige uma análise cuidadosa. As fontes não fixam limiar numérico para decidir quando o custo compensa.",
+ "lacunas": [
+  "Proxy, Adapter (Adaptador), Facade (Fachada), Bridge, Composite e Flyweight aparecem só como nomes nos trechos; não há definição de propósito.",
+  "Template Method (6.10) e Visitor (6.11) são referidos como seções, mas o conteúdo dessas seções não consta dos trechos.",
+  "Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento e State aparecem só como nomes; a Seção 6.12, que discute brevemente mais alguns padrões, não foi fornecida.",
+  "A definição completa do Princípio Aberto/Fechado não consta nos trechos: o trecho do capítulo termina em 'aberto para'.",
+  "As questões de fixação e a discursiva são elaboração autoral; não há gabarito oficial da banca nos trechos.",
+  "Os trechos não nomeiam quem decide a adoção de um padrão; a síntese declara essa ausência.",
+  "Não há limiar numérico nos trechos para decidir quando o custo de classes extras compensa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Classificação dos padrões (cap. 6)",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Padrões de projeto (23 no livro)\"))\n    n1[\"Criacionais: criação de objetos\"]\n      n2[\"Abstract Factory\"]\n      n3[\"Factory Method\"]\n      n4[\"Singleton\"]\n      n5[\"Builder\"]\n      n6[\"Prototype\"]\n    n7[\"Estruturais: composição de classes e objetos\"]\n      n8[\"Proxy\"]\n      n9[\"Adaptador (Adapter)\"]\n      n10[\"Fachada (Facade)\"]\n      n11[\"Decorador (Decorator)\"]\n      n12[\"Bridge, Composite, Flyweight\"]\n    n13[\"Comportamentais: interação e divisão de responsabilidades\"]\n      n14[\"Strategy\"]\n      n15[\"Observador (Observer)\"]\n      n16[\"Template Method\"]\n      n17[\"Visitor\"]\n      n18[\"Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, Stat\"]",
+   "como_desenhar": "Desenhe a raiz no centro e três ramos para as categorias; em cada ramo, anote os nomes listados. Use os rótulos do texto, sem acrescentar padrões.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Decorador: delegação em cadeia",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Chamada send no objeto c\"] --> B[\"ZipChannel compacta a mensagem\"]\n  B --> C[\"ChannelDecorator repassa a chamada\"]\n  C --> D[\"Channel concreto transmite\"]",
+   "como_desenhar": "Desenhe quatro caixas em sequência, da esquerda para a direita, na ordem da chamada send; as setas mostram quem repassa para quem. Não acrescente caixas que o texto não mostra.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-05",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular.",
+   "alegacao_sustentada": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos. São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) […]",
+   "alegacao_sustentada": "Criacionais: criação de objetos (5 padrões: Abstract Factory, Factory Method, Singleton, Builder, Prototype)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "Estruturais: composição de classes e objetos (7 padrões: Proxy, Adapter, Facade, Decorator, Bridge, Composite, Flyweight)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "Comportamentais: interação e divisão de responsabilidades (11 padrões: Strategy, Observer, Template Method, Visitor, Chain of Responsibility, Command, Interpreter, Iterator, Mediator, Memento, State)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "Bridge, Composite e Flyweight aparecem só com o nome nas fontes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, a adoção de padrões de projeto exige uma análise cuidadosa.",
+   "alegacao_sustentada": "a adoção de padrões de projeto exige uma análise cuidadosa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Os quatro autores do livro de padrões de projeto defendem que devemos projetar um sistema pensando em mudanças que inevitavelmente vão ocorrer — eles chamam […]",
+   "alegacao_sustentada": "Os quatro autores do livro de padrões de projeto defendem que devemos projetar um sistema pensando em mudanças que inevitavelmente vão ocorrer",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "se design for change não for uma preocupação, os desenvolvedores correm o risco de em breve ter que planejar um profundo reprojeto de seus sistemas.",
+   "alegacao_sustentada": "os desenvolvedores correm o risco de em breve ter que planejar um profundo reprojeto de seus sistemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Gang of Four — nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto",
+   "alegacao_sustentada": "nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "No livro sobre padrões de projeto, são propostos 23 padrões, divididos nas seguintes três categorias",
+   "alegacao_sustentada": "são propostos 23 padrões, divididos nas seguintes três categorias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Criacionais: padrões que propõem soluções flexíveis para criação de objetos. São eles: Abstract Factory (6.2), Factory Method, Singleton (6.3), Builder (6.12) […]",
+   "alegacao_sustentada": "criação de objetos (criacionais)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "composição de classes e objetos (estruturais)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "interação e divisão de responsabilidades (comportamentais)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "inclui Decorator (6.7) entre os padrões que propõem soluções flexíveis para composição de classes e objetos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive.",
+   "alegacao_sustentada": "possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Após implementar a funcionalidade que lhe cabe — um buffer, compactação, etc. — ele repassa a chamada para esse decorador.",
+   "alegacao_sustentada": "Após implementar a funcionalidade que lhe cabe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "ue for esperado um objeto do tipo Channel podemos passar um objeto do tipo ChannelDecorator no lugar.",
+   "alegacao_sustentada": "podemos passar um objeto do tipo ChannelDecorator no lugar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "o sistema não atende ao Princípio Aberto/Fechado, isto é, ele não está fechado para modificações e aberto para",
+   "alegacao_sustentada": "não está fechado para modificações e aberto para"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "podemos dizer que a classe MyList não segue o princípio Aberto/Fechado, considerando o algoritmo de ordenação.",
+   "alegacao_sustentada": "a classe MyList não segue o princípio Aberto/Fechado, considerando o algoritmo de ordenação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele prescreve como encapsular uma família de algoritmos e como torná-los intercambiáveis.",
+   "alegacao_sustentada": "encapsula uma família de algoritmos e os torna intercambiáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "Strategy e Observador são comportamentais porque tratam de interação e divisão de responsabilidades",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse padrão define como implementar uma relação do tipo um-para-muitos entre objetos sujeito e observadores.",
+   "alegacao_sustentada": "O Observador define uma relação um-para-muitos entre sujeito e observadores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele não acopla os sujeitos a seus observadores.",
+   "alegacao_sustentada": "Ele não acopla os sujeitos a seus observadores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma vez implementado, o padrão Observador disponibiliza um mecanismo de notificação que pode ser reusado por diferentes pares de sujeito-observador.",
+   "alegacao_sustentada": "mecanismo de notificação pode ser reusado por diferentes pares de sujeito-observador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto têm como objetivo tornar o projeto de um sistema mais flexível.",
+   "alegacao_sustentada": "padrões de projeto têm como objetivo tornar o projeto de um sistema mais flexível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele prescreve como encapsular uma família de algoritmos e como torná-los intercambiáveis.",
+   "alegacao_sustentada": "o algoritmo de ordenação escolhido pelo cliente é intercambiável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "logo Strategy, categoria comportamental",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Channel c = new ZipChannel(new TCPChannel());",
+   "alegacao_sustentada": "o canal recebe a funcionalidade por composição de objetos (ZipChannel envolve um Channel)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "o capítulo lista Decorator (6.7) entre os estruturais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "logo Decorador, categoria estrutural",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para citar um segundo exemplo, Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo.",
+   "alegacao_sustentada": "Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, a adoção de padrões de projeto exige uma análise cuidadosa.",
+   "alegacao_sustentada": "a adoção de padrões de projeto exige uma análise cuidadosa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "Estruturais compõem classes e objetos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "comportamentais tratam de interação e divisão de responsabilidades",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "a delegação não é o critério da lista do capítulo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive.",
+   "alegacao_sustentada": "o decorador repassa ao objeto Channel"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "O método sort repassa a tarefa de ordenação para um método de mesmo nome do objeto com a estratégia de ordenação.",
+   "alegacao_sustentada": "a classe MyList repassa a ordenação ao objeto de estratégia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Um decorador permite personalizar uma classe com novas funcionalidades, tornando-a flexível a outros cenários de uso.",
+   "alegacao_sustentada": "o Decorador compõe objetos para acrescentar funcionalidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele prescreve como encapsular uma família de algoritmos e como torná-los intercambiáveis.",
+   "alegacao_sustentada": "o Strategy torna algoritmos intercambiáveis"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela possui internamente um objeto do tipo Channel para o qual delega as chamadas aos métodos send e receive.",
+   "alegacao_sustentada": "Decorador e Strategy parecem iguais porque ambos guardam uma referência e repassam chamadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "O método sort repassa a tarefa de ordenação para um método de mesmo nome do objeto com a estratégia de ordenação.",
+   "alegacao_sustentada": "Decorador e Strategy parecem iguais porque ambos guardam uma referência e repassam chamadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturais: padrões que propõem soluções flexíveis para composição de classes e objetos. São eles: Proxy (6.4), Adapter (6.5), Facade (6.6), Decorator (6.7), […]",
+   "alegacao_sustentada": "Decorator (6.7) na lista dos estruturais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Comportamentais: padrões que propõem soluções flexíveis para interação e divisão de responsabilidades entre classes e objetos. São eles: Strategy (6.8), […]",
+   "alegacao_sustentada": "Strategy (6.8) na dos comportamentais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Terminamos o capítulo alertando que padrões de projeto não são uma bala de prata, ou seja, discutimos situações nas quais o uso de padrões de projeto não é […]",
+   "alegacao_sustentada": "padrões de projeto não são uma bala de prata",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, uma fábrica requer a implementação de pelo menos mais uma classe no sistema.",
+   "alegacao_sustentada": "uma fábrica requer a implementação de pelo menos mais uma classe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para citar um segundo exemplo, Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo.",
+   "alegacao_sustentada": "Strategy requer a criação de uma classe abstrata e mais uma classe para cada algoritmo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, a adoção de padrões de projeto exige uma análise cuidadosa.",
+   "alegacao_sustentada": "a adoção de padrões de projeto exige uma análise cuidadosa"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

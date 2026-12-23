@@ -1,0 +1,443 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-02",
+ "titulo": "OpenID Connect",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Relacionar o OpenID Connect ao OAuth 2.0: entender o que ele acrescenta (autenticação, ID Token), como os fluxos escolhidos por response_type entregam os tokens e quais regras o UserInfo Endpoint impõe.",
+ "escopo_coberto": "Sustentado pelos trechos do OpenID Connect Core 1.0 (errata set 2): papel de extensão sobre o OAuth 2.0, valor de escopo openid, ID Token como JWT, termos OP e RP, três fluxos e seus valores de response_type, critério de escolha por tipo de cliente e UserInfo Endpoint (requisição, resposta, regra do sub). Os demais trechos recebidos (OWASP, NIST, CERT.br etc.) não tratam do tema e não foram usados.",
+ "sintese_para_caderno": "Conceito: o OpenID Connect (OIDC) é uma camada de identidade sobre o OAuth 2.0, que é uma estrutura geral para aplicações de terceiros obterem acesso limitado a recursos. Por quê: o OAuth 2.0 define Access Tokens, mas não define método padrão para informar identidade, então sozinho não informa a autenticação do usuário.\n\nQuando se aplica: o cliente solicita a extensão incluindo o valor de escopo openid na requisição de autorização; o resultado da autenticação volta em um ID Token, que é um JSON Web Token (JWT; JSON = JavaScript Object Notation).\n\nFluxos: o valor de response_type escolhe o fluxo (code = Authorization Code Flow; id_token e id_token token = Implicit Flow; combinações com code e outro valor = Hybrid Flow). Exceção: o valor token, que o OAuth 2.0 define para o Implicit Flow, não é usado pelo OpenID Connect, pois não retornaria ID Token.\n\nUserInfo: endpoint protegido que devolve Claims do usuário autenticado e exige Transport Layer Security (TLS). Regra de prova: o sub deve sempre ser retornado e idêntico ao sub do ID Token; se divergirem, os valores do UserInfo não podem ser usados, por risco de ataques de substituição de token. Quem decide: o OpenID Provider (OP) pode optar por não devolver Claims por privacidade.\n\nConfusões que a banca explora: ID Token (resultado da autenticação, em JWT) × Access Token (credencial usada no UserInfo); OP (servidor que autentica) × Relying Party (RP, cliente que confia no resultado); response_type code × valor token.",
+ "explicacao_encadeada": "A relação central é de extensão, não de substituição. Segundo a especificação, o OAuth 2.0 define mecanismos para obter e usar Access Tokens, mas sem perfil o OAuth 2.0 é incapaz de informar a autenticação do usuário. O OpenID Connect implementa a autenticação como extensão do processo de autorização do OAuth 2.0; por isso o servidor OAuth que o implementa também é chamado OP e o cliente OAuth é chamado RP.\n\nA peça que torna isso possível é o ID Token: a principal extensão que o OpenID Connect faz ao OAuth 2.0 para autenticar usuários finais. Ele é um token de segurança com Claims sobre a autenticação, representado como JWT, e traz informações como o emissor (Issuer), o Subject Identifier e o momento da autenticação. O roteiro abstrato é: o RP envia a requisição ao OP; o OP autentica o usuário e obtém autorização; o OP responde com ID Token e, normalmente, Access Token; o RP pode então consultar o UserInfo Endpoint com o Access Token.\n\nO fluxo muda o caminho dos tokens, não o objetivo. A especificação lista três caminhos e diz que os fluxos determinam como o ID Token e o Access Token são devolvidos ao cliente. No Authorization Code Flow, todos os tokens saem do Token Endpoint, de modo que não ficam expostos ao User Agent. Esse fluxo é adequado a clientes que mantêm o Client Secret com segurança; a seção de implementação acrescenta que, para clientes confidenciais, o Authorization Code Flow pode ser apropriado e, para clientes públicos, o Implicit Flow pode ser apropriado. A tabela comparativa da especificação é não normativa: serve de orientação, não de exigência.\n\nO UserInfo Endpoint fecha o ciclo e concentra as regras que mais caem. Ele é um recurso protegido do OAuth 2.0 que devolve Claims do usuário autenticado, e o cliente o chama com o Access Token obtido na autenticação, enviado como Bearer Token, por Hypertext Transfer Protocol (HTTP) GET ou POST. Como o OP pode, por privacidade, não devolver alguns Claims, a ausência de um Claim solicitado não é erro. Já o sub é obrigatório e precisa conferir com o do ID Token, porque a resposta do UserInfo não é garantida como sendo do mesmo usuário diante de ataques de substituição de token. Para fixar os termos usados: o Authorization Code é o código que o Authorization Code Flow devolve ao cliente, o qual pode trocá-lo diretamente por ID Token e Access Token; o Token Endpoint é de onde saem todos os tokens nesse fluxo; e o Access Token é o token cujos mecanismos de obtenção e uso o OAuth 2.0 define para acessar recursos. Bearer Token, Client Secret e User Agent não têm definição nos trechos (ver lacunas).",
+ "exemplo_resolvido": "Cenário autoral: um sistema interno de peticionamento de um tribunal, com servidor próprio, quer delegar o login a um provedor de identidade. Primeiro se classifica o cliente: como o servidor guarda um Client Secret, ele é cliente confidencial e o Authorization Code Flow pode ser apropriado, com response_type=code.\n\nSegundo, a requisição de autorização inclui o escopo openid, que é como o cliente solicita a extensão de autenticação do OpenID Connect.\n\nTerceiro, depois que o usuário se autentica no provedor, o sistema recebe um código e o troca no Token Endpoint, obtendo ID Token e Access Token na resposta. Em seguida valida o ID Token e extrai o Subject Identifier do usuário.\n\nQuarto, para exibir dados complementares, o sistema chama o UserInfo Endpoint com o Access Token. Se o sub da resposta for diferente do sub do ID Token, os valores são descartados. Se o provedor não devolver o Claim de e-mail, isso não é erro, e o nome do Claim deveria ser omitido, não enviado com valor nulo ou vazio. Consequência: a identidade vem do ID Token validado, e os dados do UserInfo só entram se o sub conferir.",
+ "erro_comum_e_contraexemplo": "Erro 1: tratar o Access Token do OAuth 2.0 como prova de quem é o usuário. Contraexemplo: sem perfil, o OAuth 2.0 não informa a autenticação; ela vem no ID Token, e a resposta do UserInfo nem sequer é garantida como sendo do usuário do ID Token até que o sub seja conferido. A condição que muda a decisão é o sub coincidir.\n\nErro 2: usar response_type=token no OpenID Connect só porque o OAuth 2.0 o define para o Implicit Flow. Contraexemplo: no OpenID Connect o Implicit Flow usa id_token ou id_token token, pois token isolado não retorna ID Token. A condição que muda a decisão é a presença de id_token no valor de response_type.\n\nErro 3: afirmar que o Authorization Code Flow é sempre obrigatório e o Implicit Flow sempre proibido. Contraexemplo: para cliente público, como aplicação baseada em navegador, o Implicit Flow pode ser apropriado. A condição que decide é se o cliente é confidencial (capaz de guardar segredo) ou público.",
+ "lacunas": [
+  "Os trechos não dizem quem mantém o OAuth 2.0 nem o OpenID Connect além da lista de autores da capa; a pergunta 'quem mantém' fica sem resposta ancorada.",
+  "Escopos além de openid (por exemplo, os de perfil ou e-mail) e o conteúdo da lista de Claims padrão não aparecem nos trechos; só o escopo openid foi tratado.",
+  "A validação detalhada do ID Token e do Access Token, e a lista completa de Claims do ID Token, não constam nos trechos; só Issuer, Subject Identifier e momento da autenticação são citados.",
+  "As definições formais de Client, End-User, Authorization Server e Claim (seção de terminologia) não estão nos trechos; os termos foram usados conforme o contexto das passagens.",
+  "Os trechos não definem formalmente Bearer Token, Client Secret, User Agent, Token Endpoint nem Access Token; foram usados conforme o contexto (Token Endpoint e Access Token apenas pela função descrita nos trechos).",
+  "Os trechos só expandem TLS e HTTP; não explicam o que fazem como protocolos. O HTTP é citado apenas pelo título da referência (RFC 7231); a função do TLS está apenas na exigência de uso no UserInfo.",
+  "As linhas da tabela comparativa dos fluxos chegaram fragmentadas e não foram usadas; falta a comparação célula a célula.",
+  "Questões de fixação, quadro de memorização separado e estudo de caso discursivo não cabem no formato JSON pedido; só há a síntese e o exemplo resolvido."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Sequência OIDC no fluxo com código e conferência do sub",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"RP envia requisição com scope openid\"] --> B[\"OP autentica e obtém autorização\"]\nB --> C[\"OP responde com ID Token e Access Token\"]\nC --> D[\"RP valida ID Token e obtém sub\"]\nD --> E[\"RP chama UserInfo com Access Token\"]\nE --> F{\"sub igual ao do ID Token?\"}\nF -->|\"sim\"| G[\"Usa os Claims\"]\nF -->|\"não\"| H[\"Descarta os valores\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, de cima para baixo, na ordem acima. Na última etapa faça um losango com a pergunta sobre o sub e duas setas de saída: sim para usar os Claims e não para descartar os valores.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03",
+  "filhos": [
+   "IS03-02-01",
+   "IS03-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect 1.0 is a simple identity layer on top of the OAuth 2.0",
+   "alegacao_sustentada": "o OpenID Connect (OIDC) é uma camada de identidade sobre o OAuth 2.0"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S21:owasp_password",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "programmatically grant access, such as OpenID Connect (OIDC).",
+   "alegacao_sustentada": "OpenID Connect (OIDC)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "specifications provide a general framework for third-party applications",
+   "alegacao_sustentada": "uma estrutura geral para aplicações de terceiros obterem acesso limitado a recursos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "do not define standard methods to provide identity information.",
+   "alegacao_sustentada": "não define método padrão para informar identidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Use of this extension is requested by Clients by including",
+   "alegacao_sustentada": "incluindo o valor de escopo openid na requisição de autorização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Information about the authentication performed is returned",
+   "alegacao_sustentada": "o resultado da autenticação volta em um ID Token"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 22957–23083. Passagem que expande a sigla JSON.",
+   "evidencia_literal": "The JavaScript Object Notation (JSON) Data Interchange Format",
+   "alegacao_sustentada": "JSON = JavaScript Object Notation"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "o valor de response_type escolhe o fluxo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "since no ID Token would be returned.",
+   "alegacao_sustentada": "não é usado pelo OpenID Connect"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication with the UserInfo Endpoint MUST utilize TLS.",
+   "alegacao_sustentada": "exige Transport Layer Security (TLS)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 113598–113820. Passagem que expande a sigla TLS.",
+   "evidencia_literal": "in the Context of Transport Layer Security (TLS)",
+   "alegacao_sustentada": "Transport Layer Security (TLS)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "MUST always be returned in the UserInfo Response.",
+   "alegacao_sustentada": "o sub deve sempre ser retornado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "os valores do UserInfo não podem ser usados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "For privacy reasons, OpenID Providers MAY elect to not return",
+   "alegacao_sustentada": "o OpenID Provider (OP) pode optar por não devolver Claims por privacidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "ID Token (resultado da autenticação, em JWT)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The RP can send a request with the Access Token to the UserInfo Endpoint.",
+   "alegacao_sustentada": "Access Token (credencial usada no UserInfo)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "are also referred to as Relying Parties (RPs).",
+   "alegacao_sustentada": "Relying Party (RP, cliente que confia no resultado)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Notably, without profiling OAuth 2.0, it is incapable of",
+   "alegacao_sustentada": "sem perfil o OAuth 2.0 é incapaz de informar a autenticação do usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect implements authentication as an extension to the",
+   "alegacao_sustentada": "O OpenID Connect implementa a autenticação como extensão do processo de autorização do OAuth 2.0"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "are also referred to as Relying Parties (RPs).",
+   "alegacao_sustentada": "o cliente OAuth é chamado RP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary extension that OpenID Connect makes to OAuth 2.0",
+   "alegacao_sustentada": "a principal extensão que o OpenID Connect faz ao OAuth 2.0"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "traz informações como o emissor (Issuer)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 18900–21499. Numeração impressa não presumida.",
+   "evidencia_literal": "The OP authenticates the End-User and obtains authorization.",
+   "alegacao_sustentada": "o OP autentica o usuário e obtém autorização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flows determine how the ID Token and Access Token",
+   "alegacao_sustentada": "os fluxos determinam como o ID Token e o Access Token são devolvidos ao cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Token Endpoint.",
+   "alegacao_sustentada": "todos os tokens saem do Token Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Code flow is suitable for Clients that",
+   "alegacao_sustentada": "Esse fluxo é adequado a clientes que mantêm o Client Secret com segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 195300–197900. Numeração impressa não presumida.",
+   "evidencia_literal": "in which case the Implicit Flow may be appropriate.",
+   "alegacao_sustentada": "para clientes públicos, o Implicit Flow pode ser apropriado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "in the following non-normative table.",
+   "alegacao_sustentada": "A tabela comparativa da especificação é não normativa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "The UserInfo Endpoint is an OAuth 2.0 Protected Resource that",
+   "alegacao_sustentada": "Ele é um recurso protegido do OAuth 2.0 que devolve Claims do usuário autenticado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 107100–109700. Numeração impressa não presumida.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP/1.1): Semantics and Content",
+   "alegacao_sustentada": "Hypertext Transfer Protocol (HTTP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "from an OpenID Connect Authentication Request MUST be sent as a Bearer Token,",
+   "alegacao_sustentada": "enviado como Bearer Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not an error condition to not return a requested Claim.",
+   "alegacao_sustentada": "a ausência de um Claim solicitado não é erro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "Due to the possibility of token substitution attacks",
+   "alegacao_sustentada": "ataques de substituição de token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Code Flow returns an Authorization Code to the",
+   "alegacao_sustentada": "o Authorization Code é o código que o Authorization Code Flow devolve ao cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "all tokens are returned from the Token Endpoint.",
+   "alegacao_sustentada": "o Token Endpoint é de onde saem todos os tokens nesse fluxo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "mechanisms to obtain and use Access Tokens to access resources but",
+   "alegacao_sustentada": "mecanismos de obtenção e uso o OAuth 2.0 define para acessar recursos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 195300–197900. Numeração impressa não presumida.",
+   "evidencia_literal": "in which case the Authorization Code Flow may be appropriate,",
+   "alegacao_sustentada": "o Authorization Code Flow pode ser apropriado, com response_type=code"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 195300–197900. Numeração impressa não presumida.",
+   "evidencia_literal": "such as whether it is a Confidential Client, capable of keeping secrets,",
+   "alegacao_sustentada": "como o servidor guarda um Client Secret, ele é cliente confidencial"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Use of this extension is requested by Clients by including",
+   "alegacao_sustentada": "a requisição de autorização inclui o escopo openid"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client receives a response that contains an ID Token",
+   "alegacao_sustentada": "obtendo ID Token e Access Token na resposta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "Client validates the ID token and retrieves the End-User's",
+   "alegacao_sustentada": "Em seguida valida o ID Token e extrai o Subject Identifier do usuário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "if they do not match, the UserInfo Response values MUST NOT be used.",
+   "alegacao_sustentada": "os valores são descartados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "SHOULD NOT be present with a null or empty string value.",
+   "alegacao_sustentada": "o nome do Claim deveria ser omitido, não enviado com valor nulo ou vazio"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Notably, without profiling OAuth 2.0, it is incapable of",
+   "alegacao_sustentada": "sem perfil, o OAuth 2.0 não informa a autenticação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 109200–111800. Numeração impressa não presumida.",
+   "evidencia_literal": "the UserInfo Response is not guaranteed to be about the",
+   "alegacao_sustentada": "a resposta do UserInfo nem sequer é garantida como sendo do usuário do ID Token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 31500–34098. Numeração impressa não presumida.",
+   "evidencia_literal": "since no ID Token would be returned.",
+   "alegacao_sustentada": "token isolado não retorna ID Token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "the Implicit Flow ( response_type=id_token token",
+   "alegacao_sustentada": "o Implicit Flow usa id_token ou id_token token"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 195300–197900. Numeração impressa não presumida.",
+   "evidencia_literal": "in which case the Implicit Flow may be appropriate.",
+   "alegacao_sustentada": "o Implicit Flow pode ser apropriado"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

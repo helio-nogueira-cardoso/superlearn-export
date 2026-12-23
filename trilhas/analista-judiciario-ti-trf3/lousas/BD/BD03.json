@@ -1,0 +1,475 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD03",
+ "titulo": "SQL ANSI e consultas avançadas",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Encadear as classes de comando da SQL (Linguagem de Consulta Estruturada) com as consultas avançadas do edital (junções, subconsultas, agregação e funções de janela), deixando claro em que ordem cada cláusula atua e onde a Vunesp costuma explorar confusões.",
+ "escopo_coberto": "As fontes sustentam: a lista de comandos DML, DDL, DCL e TCL do edital; tipos de junção, ON versus WHERE e CROSS JOIN (documentação do PostgreSQL); subconsulta aninhada, IN e alias; GROUP BY, HAVING e funções agregadas (apostila da USP e documentação do PostgreSQL); e a ordem de avaliação das funções de janela. Não sustentam: o significado de ANSI, a expansão em inglês das siglas DML, DDL, DCL e TCL, a semântica de cada comando DDL, DCL e TCL, a sintaxe de funções de janela (OVER, RANK etc.) e as particularidades do Microsoft SQL Server. Sem apoio nas fontes, esses pontos ficam fora desta lousa.",
+ "sintese_para_caderno": "A SQL (Linguagem de Consulta Estruturada, conforme o edital) tem, no edital, estas classes de comando: DML (comandos de manipulação de dados) como SELECT, INSERT, UPDATE, DELETE; DDL (definição de dados) como CREATE, ALTER, DROP; DCL (controle de dados) como GRANT, REVOKE; TCL (controle de transações) como COMMIT, ROLLBACK, SAVEPOINT. As fontes não definem ANSI nem a expansão em inglês de DML, DDL, DCL e TCL. Por quê: o edital apresenta cada classe com comandos exemplificados ('como'), o que orienta a classificação; a lista não é declarada exaustiva. Confusão típica: trocar a classe de um comando. Quem decide o que cai: o edital da Vunesp delimita o conteúdo.\n\nJunções: INNER é o padrão; LEFT, RIGHT e FULL implicam junção externa. Condição no ON é processada antes da junção; no WHERE, depois. A fonte afirma que em INNER JOIN a posição não importa; em junção externa importa muito. Por quê (leitura de estudo, não atribuída à fonte): na junção externa, o WHERE pode descartar linhas sem correspondência que a junção acabou de acrescentar. Quem decide: quem escreve a consulta.\n\nSubconsulta: um select-from-where aninhado dentro de outra consulta; o conectivo IN testa se um valor é membro do conjunto retornado. No FROM, vem entre parênteses e, pelo padrão SQL, exige alias; o PostgreSQL permite omitir, mas escrever é boa prática se o código puder migrar para outro sistema.\n\nAgregação: WHERE filtra linhas, GROUP BY forma grupos e HAVING elimina grupos. Fora do GROUP BY, a coluna só aparece dentro de função agregada. Sem GROUP BY, havendo agregada, forma-se um único grupo. SUM e AVG exigem entrada numérica; a apostila alerta que valores null atrapalham as operações de agregação como COUNT ou SUM (não é possível contá-los) e podem ter vários significados: não se aplica, desconhecido ou ainda não registrado. A fonte não detalha o tratamento de NULL por cada função. Confusão clássica: WHERE versus HAVING.\n\nFunções de janela: são avaliadas depois de agrupamento, agregação e filtro HAVING; havendo GROUP BY, elas veem as linhas de grupo, não as da tabela original. Janelas com PARTITION BY e ORDER BY equivalentes veem a mesma ordenação das linhas.\n\nQuadro de memorização: ON atua antes da junção; WHERE atua nas linhas, antes dos grupos; HAVING atua nos grupos, depois do GROUP BY; janela atua depois do HAVING. Por quê: cada cláusula trabalha sobre o resultado da etapa anterior.",
+ "explicacao_encadeada": "Comece pela ordem lógica que as fontes sustentam. A tabela derivada da cláusula FROM, que pode ser uma junção ou uma subconsulta, passa pelo filtro WHERE; só depois pode ser agrupada por GROUP BY, e os grupos podem ser eliminados por HAVING. As funções de janela vêm por último, porque são avaliadas após o HAVING. Essa ordem explica as pegadinhas: cada cláusula só enxerga o que a anterior entregou.\n\nNas junções, a decisão está no tipo e no lugar da condição. INNER mantém só os pares que satisfazem a condição; o LEFT JOIN, como mostra o exemplo da fonte, mantém linhas de t1 sem correspondência, e RIGHT e FULL são externas (a fonte as lista como tais). Como a restrição no ON é processada antes da junção e a do WHERE depois, mover o filtro muda o resultado em junção externa, mas não em INNER. O CROSS JOIN gera o produto cartesiano: com N e M linhas, resultam N * M linhas. Custo: ao decompor tabelas (exemplo da FNBC, Forma Normal de Boyce-Codd, no material de normalização da USP), certas consultas passam a exigir mais processamento por causa das junções.\n\nSubconsultas e agregação se encontram em dois pontos. No WHERE, a subconsulta com IN ou EXISTS filtra linhas; no FROM, ela vira tabela derivada, e a fonte afirma que os casos mais interessantes, que não se reduzem a uma junção simples, envolvem agrupamento ou agregação. Na agregação, o agrupamento colapsa as linhas de cada grupo em uma só; por isso uma coluna fora do GROUP BY só pode aparecer em expressão agregada, já que não há valor único para ela no grupo. O HAVING pode referir expressões agrupadas e não agrupadas, estas necessariamente com função agregada.\n\nA janela difere do GROUP BY na consequência: como é avaliada depois do agrupamento, se a consulta tem GROUP BY, HAVING ou agregadas, a janela opera sobre as linhas de grupo, e não sobre as linhas originais de FROM/WHERE. Ordenações diferentes em PARTITION BY ou ORDER BY não têm garantia de avaliação equivalente, o que importa quando várias janelas aparecem na mesma consulta.",
+ "exemplo_resolvido": "Situação: tabelas departamentos(id, nome) e despesas(id, depto_id, valor, data). Passo 1: o relatório deve listar todos os departamentos com a soma das despesas recentes, inclusive os sem despesa. Usa-se FROM departamentos d LEFT JOIN despesas e ON d.id = e.depto_id AND e.data > limite. Pondo o filtro de data no ON, ele é processado antes da junção e os departamentos sem despesa permanecem; no WHERE, eles seriam eliminados.\n\nPasso 2: acrescentam-se GROUP BY d.id, d.nome e SUM(e.valor) no SELECT. Agrupa-se também por nome porque ele aparece na lista de seleção fora de agregada; a soma dispensa constar no GROUP BY por estar dentro da agregada. Se id fosse chave primária, agrupar só por id bastaria, pois nome seria funcionalmente dependente dele.\n\nPasso 3: para listar só os departamentos com total acima de 5000, usa-se HAVING SUM(e.valor) > 5000. O HAVING é o lugar certo porque seu predicado roda após a formação dos grupos, quando a agregada existe. Consequência: o resultado é um subconjunto dos grupos do passo 2. Leitura de estudo, não atribuída à fonte: departamentos sem despesa têm SUM nulo (sem linhas de despesa) e a comparação > 5000 não os mantém; por isso saem do resultado do HAVING.\n\nEstudo de caso discursivo (aplicação do contraste ON x WHERE): uma consulta usa LEFT JOIN entre departamentos e despesas e filtra a data no WHERE; os departamentos sem despesas sumiram. Explique e corrija.\nResposta-modelo:\n- Causa: a restrição no WHERE é processada depois da junção.\n- Efeito: ela elimina as linhas sem correspondência que o LEFT JOIN havia acrescentado.\n- Correção: mover a condição de data para o ON.\n- Limite: em INNER JOIN, mover a condição não muda o resultado.",
+ "erro_comum_e_contraexemplo": "Erro: tratar WHERE e HAVING como equivalentes. Contraexemplo: filtrar vendas das últimas quatro semanas é filtro de linha, vai no WHERE; limitar o resultado a grupos com vendas brutas acima de 5000 é filtro de grupo, vai no HAVING. A condição que muda a decisão é o predicado depender de uma função agregada (grupo) ou de uma coluna da linha.\n\nErro: achar que mover uma condição entre ON e WHERE é sempre indiferente. Contraexemplo: em INNER JOIN, é indiferente; em LEFT JOIN, não. Na fonte, LEFT JOIN com t2.value = 'xxx' no ON devolve 3 linhas (as de t1 sem correspondência ficam com colunas nulas); com a mesma condição no WHERE devolve 1 linha. Na fonte, a diferença aparece quando a junção é externa e o filtro é sobre colunas de t2, o lado que pode faltar; em INNER JOIN a posição não importa.\n\nQuestão 1. Em uma consulta com GROUP BY e HAVING, as funções de janela: (A) são avaliadas antes do GROUP BY; (B) veem as linhas originais de FROM/WHERE; (C) são avaliadas depois do agrupamento, da agregação e do filtro HAVING, vendo as linhas de grupo; (D) só podem ser usadas sem HAVING; (E) dispensam PARTITION BY e ORDER BY. Gabarito: C. Quem marcou C acertou a ordem das fontes; A e B a invertem, e D e E não constam das fontes.\n\nQuestão 2. Qual comando pertence à DCL? (A) SELECT; (B) CREATE; (C) GRANT; (D) COMMIT; (E) SAVEPOINT. Gabarito: C, pois GRANT e REVOKE são DCL; B é DDL, A é DML, D e E são TCL. Próximo passo de revisão: refazer o exemplo dos departamentos e recitar a ordem FROM, WHERE, GROUP BY, HAVING, janela.",
+ "lacunas": [
+  "ANSI: nenhuma fonte fornecida expande ou define a sigla; não foi usada como conhecida.",
+  "As fontes não dão a expansão em inglês das siglas DML, DDL, DCL e TCL; o edital traz apenas 'comandos de manipulação de dados', 'definição de dados', 'controle de dados' e 'controle de transações'.",
+  "As fontes não explicam o que cada comando DDL, DCL e TCL faz (por exemplo, o efeito de SAVEPOINT); só os listam no edital.",
+  "Sintaxe e exemplos de funções de janela (OVER, ranking, frames) não aparecem nos trechos; só a ordem de avaliação e o comportamento de PARTITION BY e ORDER BY.",
+  "Microsoft SQL Server e a definição de PostgreSQL (quem mantém) não estão nos trechos; a documentação do PostgreSQL é usada apenas pelo que descreve de junções e agrupamento.",
+  "Os trechos não definem a sigla SGBD nem tratam do controle transacional (COMMIT, ROLLBACK) em detalhe.",
+  "A fonte de apostila não detalha o tratamento de NULL por cada função de agregação; só alerta para os problemas dos valores null."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa do tema: SQL e consultas avançadas",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"SQL: consultas avançadas\"))\n    n1[\"Classes de comando\"]\n      n2[\"DML: SELECT, INSERT, UPDATE, DELETE\"]\n      n3[\"DDL: CREATE, ALTER, DROP\"]\n      n4[\"DCL: GRANT, REVOKE\"]\n      n5[\"TCL: COMMIT, ROLLBACK, SAVEPOINT\"]\n    n6[\"Junções\"]\n      n7[\"INNER é o padrão\"]\n      n8[\"LEFT, RIGHT, FULL: externas\"]\n      n9[\"ON antes, WHERE depois\"]\n      n10[\"CROSS JOIN: produto cartesiano\"]\n    n11[\"Subconsultas\"]\n      n12[\"Select aninhado\"]\n      n13[\"IN testa pertinência\"]\n      n14[\"No FROM: parênteses e alias\"]\n    n15[\"Agregação\"]\n      n16[\"WHERE filtra linhas\"]\n      n17[\"GROUP BY forma grupos\"]\n      n18[\"HAVING filtra grupos\"]\n    n19[\"Funções de janela\"]\n      n20[\"Depois do HAVING\"]\n      n21[\"Veem linhas de grupo\"]\n      n22[\"PARTITION BY e ORDER BY\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos, um para cada subtema; em cada ramo, anote em poucas palavras as regras da síntese.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Ordem lógica de atuação das cláusulas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"FROM: tabelas, JOIN com ON, subconsultas\"] --> B[\"WHERE: filtra linhas\"]\n B --> C[\"GROUP BY: forma grupos\"]\n C --> D[\"HAVING: filtra grupos\"]\n D --> E[\"Funções de janela\"]",
+   "como_desenhar": "Desenhe cinco caixas em coluna, ligadas por setas para baixo, na ordem FROM, WHERE, GROUP BY, HAVING e funções de janela; ao lado da primeira, anote que a condição do ON atua antes da junção.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "BD03-01",
+   "BD03-02",
+   "BD03-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Linguagem de Consulta Estruturada (SQL\nANSI): DDL, DML, DCL e TCL.",
+   "alegacao_sustentada": "SQL (Linguagem de Consulta Estruturada, conforme o edital)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "comandos de manipulação de dados DML como\nSELECT, INSERT, UPDATE, DELETE; comandos de definição de dados DDL como CREATE, ALTER, DROP; comandos de",
+   "alegacao_sustentada": "como SELECT, INSERT, UPDATE, DELETE"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "comandos de definição de dados DDL como CREATE, ALTER, DROP; comandos de",
+   "alegacao_sustentada": "como CREATE, ALTER, DROP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de dados DCL como GRANT, REVOKE; e comandos de controle de transações TCL como COMMIT, ROLLBACK,",
+   "alegacao_sustentada": "DCL (controle de dados) como GRANT, REVOKE"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de dados DCL como GRANT, REVOKE; e comandos de controle de transações TCL como COMMIT, ROLLBACK,",
+   "alegacao_sustentada": "COMMIT, ROLLBACK, SAVEPOINT"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "comandos de manipulação de dados DML como\nSELECT, INSERT, UPDATE, DELETE; comandos de definição de dados DDL como CREATE, ALTER, DROP; comandos de",
+   "alegacao_sustentada": "o edital apresenta cada classe com comandos exemplificados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The words INNER and OUTER are optional in all forms. INNER is the default; LEFT, RIGHT, and FULL imply an outer join.",
+   "alegacao_sustentada": "INNER é o padrão; LEFT, RIGHT e FULL implicam junção externa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join.",
+   "alegacao_sustentada": "Condição no ON é processada antes da junção; no WHERE, depois"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "That does not matter with inner joins, but it matters a lot with outer joins.",
+   "alegacao_sustentada": "A fonte afirma que em INNER JOIN a posição não importa; em junção externa importa muito."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma expressão select-from-where aninhada dentro de outra consulta é considerada uma",
+   "alegacao_sustentada": "aninhado dentro de outra consulta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted, but writing one is good practice in SQL code that might be ported to another system.",
+   "alegacao_sustentada": "pelo padrão SQL, exige alias"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "If a query contains aggregate function calls, but no GROUP BY clause, grouping still occurs: the result is a single group row (or perhaps no rows at all, if the single row is then eliminated by HAVING).",
+   "alegacao_sustentada": "Sem GROUP BY, havendo agregada, forma-se um único grupo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "If a table has been grouped using GROUP BY, but only certain groups are of interest, the HAVING clause can be used, much like a WHERE clause, to eliminate groups from the result.",
+   "alegacao_sustentada": "HAVING elimina grupos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrada para sum e avg precisa, obrigatoriamente, ser um conjunto de números, mas as",
+   "alegacao_sustentada": "SUM e AVG exigem entrada numérica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 78 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "problema com valores nulls é que não se pode contá-los quando operações de agregação, tais",
+   "alegacao_sustentada": "valores null atrapalham as operações de agregação como COUNT ou SUM"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "these functions are evaluated after any grouping, aggregation, and HAVING filtering is performed.",
+   "alegacao_sustentada": "são avaliadas depois de agrupamento, agregação e filtro HAVING"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "all the window functions having equivalent PARTITION BY and ORDER BY clauses in their window definitions are guaranteed to see the same ordering of the input rows",
+   "alegacao_sustentada": "Janelas com PARTITION BY e ORDER BY equivalentes veem a mesma ordenação das linhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "After passing the WHERE filter, the derived input table might be subject to grouping, using the GROUP BY clause, and elimination of group rows using the HAVING clause.",
+   "alegacao_sustentada": "WHERE atua nas linhas, antes dos grupos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "After passing the WHERE filter, the derived input table might be subject to grouping, using the GROUP BY clause, and elimination of group rows using the HAVING clause.",
+   "alegacao_sustentada": "passa pelo filtro WHERE; só depois pode ser agrupada por GROUP BY"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "these functions are evaluated after any grouping, aggregation, and HAVING filtering is performed.",
+   "alegacao_sustentada": "são avaliadas após o HAVING"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "the joined table has a row for each row in T2 that satisfies the join condition with R1.",
+   "alegacao_sustentada": "INNER mantém só os pares que satisfazem a condição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx 2 | b | | 3 | c | | (3 rows)",
+   "alegacao_sustentada": "o LEFT JOIN, como mostra o exemplo da fonte, mantém linhas de t1 sem correspondência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "INNER is the default; LEFT, RIGHT, and FULL imply an outer join.",
+   "alegacao_sustentada": "RIGHT e FULL são externas (a fonte as lista como tais)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "For every possible combination of rows from T1 and T2 (i.e., a Cartesian product), the joined table will contain a row consisting of all columns in T1 followed by all columns in T2.",
+   "alegacao_sustentada": "CROSS JOIN gera o produto cartesiano"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If the tables have N and M rows respectively, the joined table will have N * M rows.",
+   "alegacao_sustentada": "com N e M linhas, resultam N * M linhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join.",
+   "alegacao_sustentada": "a restrição no ON é processada antes da junção e a do WHERE depois"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de Boyce-Codd (FNBC). Propriedades transacionais ACID e controle de concorrência. Linguagem de Consulta Estruturada (SQL",
+   "alegacao_sustentada": "Forma Normal de Boyce-Codd"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Certas consultas requerem mais processamento (junções).",
+   "alegacao_sustentada": "certas consultas passam a exigir mais processamento por causa das junções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "More interesting cases, which cannot be reduced to a plain join, arise when the subquery involves grouping or aggregation.",
+   "alegacao_sustentada": "os casos mais interessantes, que não se reduzem a uma junção simples, envolvem agrupamento ou agregação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "In the second query, we could not have written SELECT * FROM test1 GROUP BY x, because there is no single value for the column y that could be associated with each group.",
+   "alegacao_sustentada": "não há valor único para ela no grupo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Expressions in the HAVING clause can refer both to grouped expressions and to ungrouped expressions (which necessarily involve an aggregate function).",
+   "alegacao_sustentada": "O HAVING pode referir expressões agrupadas e não agrupadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "the rows seen by the window functions are the group rows instead of the original table rows from FROM/WHERE.",
+   "alegacao_sustentada": "a janela opera sobre as linhas de grupo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "no guarantees are made about the evaluation of functions having different PARTITION BY or ORDER BY specifications.",
+   "alegacao_sustentada": "Ordenações diferentes em PARTITION BY ou ORDER BY não têm garantia de avaliação equivalente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join.",
+   "alegacao_sustentada": "Pondo o filtro de data no ON, ele é processado antes da junção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx 2 | b | | 3 | c | | (3 rows)",
+   "alegacao_sustentada": "os departamentos sem despesa permanecem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "In this example, the columns product_id, p.name, and p.price must be in the GROUP BY clause since they are referenced in the query select list (but see below).",
+   "alegacao_sustentada": "Agrupa-se também por nome porque ele aparece na lista de seleção fora de agregada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "The column s.units does not have to be in the GROUP BY list since it is only used in an aggregate expression (sum(...)), which represents the sales of a product.",
+   "alegacao_sustentada": "a soma dispensa constar no GROUP BY por estar dentro da agregada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "If the products table is set up so that, say, product_id is the primary key, then it would be enough to group by product_id in the above example, since name and price would be functionally dependent on the product ID",
+   "alegacao_sustentada": "agrupar só por id bastaria"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "Como os predicados da cláusula são\naplicados após a formação dos grupos, funções agregadas podem ser usadas.",
+   "alegacao_sustentada": "seu predicado roda após a formação dos grupos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "HAVING sum(p.price * s.units) > 5000",
+   "alegacao_sustentada": "usa-se HAVING SUM(e.valor) > 5000"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join. That does not matter with inner joins, but it matters a lot with outer joins.",
+   "alegacao_sustentada": "aplicação do contraste ON x WHERE"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "In the example above, the WHERE clause is selecting rows by a column that is not grouped (the expression is only true for sales during the last four weeks), while the HAVING clause restricts the output to groups with total gross sales over 5000.",
+   "alegacao_sustentada": "filtro de linha, vai no WHERE"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicá-las a tuplas. Isto é feito pela cláusula having. Como os predicados da cláusula são",
+   "alegacao_sustentada": "filtro de grupo, vai no HAVING"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "That does not matter with inner joins, but it matters a lot with outer joins.",
+   "alegacao_sustentada": "em INNER JOIN, é indiferente; em LEFT JOIN"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx 2 | b | | 3 | c | | (3 rows)",
+   "alegacao_sustentada": "no ON devolve 3 linhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num WHERE t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx (1 row)",
+   "alegacao_sustentada": "no WHERE devolve 1 linha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "That does not matter with inner joins, but it matters a lot with outer joins.",
+   "alegacao_sustentada": "Na fonte, a diferença aparece quando a junção é externa e o filtro é sobre colunas de t2, o lado que pode faltar; em INNER JOIN a posição não importa."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_joins",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "these functions are evaluated after any grouping, aggregation, and HAVING filtering is performed.",
+   "alegacao_sustentada": "são avaliadas depois do agrupamento, da agregação e do filtro HAVING, vendo as linhas de grupo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "controle de dados DCL como GRANT, REVOKE; e comandos de controle de transações TCL como COMMIT, ROLLBACK,",
+   "alegacao_sustentada": "GRANT e REVOKE são DCL"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

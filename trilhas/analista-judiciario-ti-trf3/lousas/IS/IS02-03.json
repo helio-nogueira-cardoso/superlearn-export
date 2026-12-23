@@ -1,0 +1,659 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02-03",
+ "titulo": "Desenvolvimento seguro e OWASP Top 10",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Reconhecer, nos trechos fornecidos, as categorias do OWASP Top 10:2021 que têm base (A01, A02, A03, A04, A07 e A09). Ligar essas categorias à lógica do desenvolvimento seguro (SDL, CLASP, modelagem de ameaças) e distinguir falhas parecidas, como controle de acesso × sessão e logar × monitorar.",
+ "escopo_coberto": "As fontes sustentam: (1) a lógica do desenvolvimento seguro na apostila CEGSIC (ISO/IEC 17799:2005, SDL, CLASP, modelagem de ameaças); (2) trechos parciais das páginas A01, A02, A03, A04, A07 e A09 do OWASP Top 10:2021, com prevenção, cenários e a lista de falhas de A09; (3) a descrição de DAST e apenas a expansão da sigla SAST (Static Application Security Testing). As fontes não sustentam A05, A06, A08 e A10, que têm só menções soltas, nem a numeração oficial de todas as categorias. Não há trecho para o ranking completo nem para as mudanças entre as edições de 2017 e 2021, salvo uma menção a A09.",
+ "sintese_para_caderno": "Processos de desenvolvimento seguro: OWASP (Open Web Application Security Project) é a sigla de um projeto que, segundo a apostila CEGSIC, oferece guias de teste de software para segurança e a ferramenta WebGoat, e responde hoje pelo CLASP (Comprehensive, Lightweight Application Security Process). O CLASP é um conjunto de componentes de processo, dirigido por atividade e baseado em regras, que articula práticas de construção de software seguro e pode ser integrado a qualquer processo de desenvolvimento. O SDL (Security Development Lifecycle) é o processo de desenvolvimento de software com segurança adotado pela Microsoft. Por quê: ambos inserem atividades de segurança no ciclo de desenvolvimento. Confusão da banca: CLASP é da OWASP; SDL é da Microsoft.\n\nA03 (injeção): regra — manter dados separados de comandos e consultas; preferência por uma API segura (safe API) ou por ORM (Object Relational Mapping Tools). A API (Interface de Programação de Aplicações) é o recurso que uma aplicação disponibiliza para ser usado por outra; segundo a fonte do OWASP, a API segura evita o interpretador ou oferece interface parametrizada. Por quê: no cenário da fonte, a aplicação usa dados não confiáveis na construção da consulta SQL (Structured query language). Exceções: procedimento armazenado parametrizado ainda pode gerar SQL injection se concatenar consulta e dados; validação positiva no servidor não é defesa completa; nomes de tabelas e colunas não podem ser escapados.\n\nA01 (Broken Access Control): há falha quando a permissão não é verificada corretamente — o atacante altera o parâmetro acct no navegador e acessa a conta de outro usuário, e um não administrador que acessa a página administrativa também evidencia falha. Por quê: no cenário da fonte, o atacante controla o parâmetro que envia, e a conta só fica protegida se a permissão for corretamente verificada.\n\nDemais categorias com trecho: A02 — senhas guardadas com hashes sem sal ou simples são expostas; A04 — usar modelagem de ameaças em fluxos críticos de autenticação, controle de acesso e lógica de negócio; A07 — sessão com timeout mal configurado mantém o usuário autenticado; A09 — sem log e monitoramento, brechas não são detectadas.\n\nQuadro de memorização — A01: verificar corretamente a permissão; A03: dado separado de comando; A09: log, alerta e escalonamento. A05, A06, A08 e A10 não têm trecho nas fontes desta lousa.",
+ "explicacao_encadeada": "Segurança entra cedo porque controles introduzidos no estágio de projeto são significativamente mais baratos de implementar e manter do que os incluídos durante ou após a implementação. A apostila cita a ISO/IEC 17799:2005 (ISO, International Organization for Standardization; IEC, International Electrotechnical Commission), cuja seção 12 reúne recomendações de práticas para aquisição, desenvolvimento e manutenção de sistemas de informação. Segundo ela, os requisitos de segurança devem ser identificados no levantamento de requisitos. A apostila registra o problema inverso: a segurança costuma ser tratada tardiamente, nos testes e na validação final.\n\nPara operacionalizar isso, o SDL, adotado pela Microsoft, adiciona atividades em cada fase do processo: treinamento, requisitos, design, implementação, verificação, lançamento e resposta. No design entram modelos de ameaças, que analisam como um atacante vê a aplicação, quais ativos e pontos de entrada existem e como mitigar as vulnerabilidades. O CLASP, por sua vez, é um conjunto de pedaços de processos que pode ser integrado a qualquer processo de desenvolvimento, tem enfoque prescritivo e hoje está sob a responsabilidade da OWASP. A distinção cobrada: o SDL é um fluxo de fases da Microsoft; o CLASP é um conjunto de componentes da OWASP que se encaixa em um processo existente.\n\nNa prática, a injeção é um problema de fronteira entre dado e comando. No cenário da fonte, a aplicação concatena o parâmetro id à consulta; o atacante altera esse valor no navegador, o que muda o significado da consulta e pode retornar todos os registros. Por isso a defesa preferida é separar dados de comandos com interface parametrizada. A validação no servidor ajuda, mas não basta, pois aplicações precisam aceitar caracteres especiais, e o escape cobre apenas consultas dinâmicas residuais. A fonte ainda recomenda integrar ferramentas de teste de segurança ao pipeline de CI/CD para identificar falhas de injeção antes da produção. DAST (Dynamic Application Security Testing) designa ferramentas automatizadas que varrem aplicações web, normalmente de fora, em busca de vulnerabilidades; SAST (Static Application Security Testing) é a sigla do teste estático, cuja definição funcional não consta nas fontes usadas.\n\nControle de acesso e autenticação/sessão são falhas diferentes, e a banca explora a confusão. Em A01, a pergunta é quem pode acessar o quê: se um usuário não autenticado acessa a página, ou um não administrador acessa a página de administração, há falha. Em A07, o cenário da fonte é o timeout de sessão mal configurado: o usuário apenas fecha a aba num computador público e, uma hora depois, outra pessoa ainda o encontra autenticado. Em A07, a prevenção inclui alinhar comprimento, complexidade e rotação de senhas ao NIST (National Institute of Standards and Technology) 800-63b, seção 5.1.1 (Memorized Secrets), ou a outras políticas modernas baseadas em evidências.\n\nA09 trata de detectar e responder: sem log e monitoramento, brechas não são detectadas. As falhas listadas incluem não registrar eventos auditáveis (logins, logins falhos, transações de alto valor), não monitorar os logs, não ter limiares de alerta e escalonamento, e testes de penetração ou varreduras DAST que não disparam alertas. A fonte observa que esse tema é difícil de testar e que a relevância está em responsabilização, visibilidade, alerta de incidentes e perícia. Há também o risco inverso: expor eventos de log a usuário ou atacante gera vazamento de informação, o que remete a A01 (Broken Access Control).",
+ "exemplo_resolvido": "Situação autoral: uma equipe constrói um sistema interno de consulta de processos. A tela de busca monta a consulta SQL somando o parâmetro id recebido na URL ao texto do comando. O relatório aceita do usuário o nome da coluna de ordenação, a página administrativa não confere o perfil e o sistema não registra logins falhos.\n\nPasso 1 (busca): dado do usuário misturado ao comando caracteriza injeção, e a correção preferida é a interface parametrizada, não apenas validação. Passo 2 (ordenação): nomes de colunas não podem ser escapados, então estrutura informada pelo usuário é perigosa e o escape não resolve esse ponto.\n\nPasso 3 (administração): o teste é acessar a página administrativa com um usuário sem perfil de administrador. Se o acesso for concedido, há falha de controle de acesso (A01). Passo 4 (login): sem registrar logins e logins falhos, o sistema deixa de gerar eventos auditáveis (A09).\n\nConsequência: a equipe corrige a classe de falha (separar dado de comando, verificar permissão, registrar e alertar) e não apenas o caso observado. Sem monitoramento e alerta, uma brecha pode seguir sem ser detectada, como no cenário da fonte, em que, sem log nem monitoramento, a violação poderia estar em andamento desde 2013, por mais de sete anos.",
+ "erro_comum_e_contraexemplo": "Erro: achar que procedimento armazenado parametrizado encerra o risco de injeção. Contraexemplo: se o código do procedimento concatena consulta e dados, ou executa dado hostil com EXECUTE IMMEDIATE ou exec(), a injeção persiste. A condição que muda a decisão é o que ocorre dentro do procedimento, não o rótulo de parametrizado.\n\nErro: classificar toda falha de acesso como A01. Contraexemplo: o usuário que fecha a aba em computador público e permanece autenticado é cenário de sessão (A07), não de falta de verificação de permissão. A condição que decide é a natureza da falha: permissão indevida sobre o recurso (A01) × sessão mal gerida (A07).\n\nErro: achar que gerar logs basta em A09. Contraexemplo: mesmo com logs, a categoria permanece vulnerável se faltam limiares de alerta e processos de escalonamento adequados, se os logs não são monitorados ou se ficam armazenados apenas localmente.",
+ "lacunas": [
+  "Os títulos oficiais de A02, A03, A04 e A07 não aparecem nos trechos fornecidos; as descrições acima se baseiam no conteúdo das páginas (prevenção, cenários e referências), e o título da prova deve ser conferido na fonte.",
+  "A05, A06, A08 e A10 não têm trecho útil; a sigla e o nome de cada uma ficam sem cobertura.",
+  "Siglas que aparecem apenas dentro de citações literais (CWE, CVE/CVSS, IAST, ZAP, GPU) não têm expansão ou definição ancorada nos trechos usados e não foram usadas na explicação. CI/CD e pipeline aparecem na explicação encadeada, mas nenhum trecho usado define CI/CD.",
+  "Para ISO, IEC, NIST, ORM e SAST os trechos trazem a expansão, mas não explicam para que servem nem quem as mantém; a definição funcional de SAST não consta. A expansão de ISO e IEC vem de uma referência à ISO 27034 em outro documento das fontes (SSDF), não do texto da ISO/IEC 17799:2005. Para o NIST, não há trecho que defina a finalidade da instituição.",
+  "Nenhum trecho diz quem mantém a OWASP nem a sua natureza; a apostila diz apenas que o CLASP está hoje sob a responsabilidade da OWASP e que ela oferece guias e ferramentas.",
+  "O glossário do NIST traz para SDL uma definição que não corresponde ao uso da apostila (processo da Microsoft); prevaleceu a apostila CEGSIC.",
+  "Não há trecho sobre o texto completo do Top 10:2021 (metodologia, ranking e mudanças em relação a 2017, salvo uma menção a A09).",
+  "O formato exigido não tem campo para questões de fixação nem para estudo de caso discursivo; eles não foram produzidos aqui. O quadro de memorização consta no último parágrafo da síntese."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fases do SDL (Security Development Lifecycle)",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nT[\"Treinamento\"] --> R[\"Requisitos\"] --> D[\"Design\"] --> I[\"Implementação\"] --> V[\"Verificação\"] --> L[\"Lançamento\"] --> S[\"Resposta\"]",
+   "como_desenhar": "Desenhe sete caixas em linha, da esquerda para a direita, ligadas por setas: Treinamento, Requisitos, Design, Implementação, Verificação, Lançamento e Resposta. Anote sob Design: modelos de ameaças.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS02",
+  "filhos": [
+   "IS02-03-01",
+   "IS02-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 1074–1379. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "The Open Web Application Security Project (OWASP) Application Threat Modeling",
+   "alegacao_sustentada": "OWASP (Open Web Application Security Project)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2570. Numeração impressa não presumida.",
+   "evidencia_literal": "Guia de teste de software para segurança;",
+   "alegacao_sustentada": "oferece guias de teste de software para segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2570. Numeração impressa não presumida.",
+   "evidencia_literal": "Ferramenta WebGoat29, que é uma aplicação Web gratuita e de código aberto, escrita",
+   "alegacao_sustentada": "a ferramenta WebGoat"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Inicialmente desenvolvido pela empresa Secure Software, hoje sob a responsabilidade da",
+   "alegacao_sustentada": "responde hoje pelo CLASP (Comprehensive, Lightweight Application Security Process)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "ponentes de processo dirigido por atividade e baseado em regras, que articula práticas para cons-",
+   "alegacao_sustentada": "um conjunto de componentes de processo, dirigido por atividade e baseado em regras"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "O CLASP é um conjunto de pedaços de processos que pode ser integrado a qualquer",
+   "alegacao_sustentada": "pode ser integrado a qualquer processo de desenvolvimento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "O SDL15 (Security Development Lifecycle) é um processo de desenvolvimento de software",
+   "alegacao_sustentada": "SDL (Security Development Lifecycle) é o processo de desenvolvimento de software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "com segurança adotado pela Microsoft e descrito por Howard e Lipner (2006), Lipner e Ho-",
+   "alegacao_sustentada": "com segurança adotado pela Microsoft"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "manter dados separados de comandos e consultas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The preferred option is to use a safe API, which avoids using the",
+   "alegacao_sustentada": "preferência por uma API segura (safe API)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "interpreter entirely, provides a parameterized interface, or",
+   "alegacao_sustentada": "a API segura evita o interpretador ou oferece interface parametrizada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 8989–9578. Passagem que expande a sigla API.",
+   "evidencia_literal": "INTERFACE DE PROGRAMAÇÃO DE APLICAÇÕES (API) - tem por objetivo disponibilizar recursos de uma aplicação para serem usados por outra aplicação",
+   "alegacao_sustentada": "API (Interface de Programação de Aplicações)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "migrates to Object Relational Mapping Tools (ORMs).",
+   "alegacao_sustentada": "ORM (Object Relational Mapping Tools)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "An application uses untrusted data in the construction",
+   "alegacao_sustentada": "a aplicação usa dados não confiáveis na construção da consulta SQL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 33251–33283. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "SQL — Structured query language.",
+   "alegacao_sustentada": "SQL (Structured query language)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Even when parameterized, stored procedures can still introduce",
+   "alegacao_sustentada": "procedimento armazenado parametrizado ainda pode gerar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "not a complete defense as many applications require special",
+   "alegacao_sustentada": "validação positiva no servidor não é defesa completa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "cannot be escaped, and thus user-supplied structure names are",
+   "alegacao_sustentada": "nomes de tabelas e colunas não podem ser escapados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "events visible to a user or an attacker (see [A01:2021-Broken Access Control]",
+   "alegacao_sustentada": "A01 (Broken Access Control)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "attacker simply modifies the browser's 'acct' parameter to send",
+   "alegacao_sustentada": "o atacante altera o parâmetro acct no navegador"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "non-admin can access the admin page, this is a flaw.",
+   "alegacao_sustentada": "um não administrador que acessa a página administrativa também evidencia falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "whatever account number they want. If not correctly verified, the",
+   "alegacao_sustentada": "a conta só fica protegida se a permissão for corretamente verificada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The password database uses unsalted or simple hashes to",
+   "alegacao_sustentada": "senhas guardadas com hashes sem sal ou simples são expostas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Use threat modeling for critical authentication, access control,",
+   "alegacao_sustentada": "usar modelagem de ameaças em fluxos críticos de autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Application session timeouts aren't set correctly. A",
+   "alegacao_sustentada": "sessão com timeout mal configurado mantém o usuário autenticado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "monitoring, breaches cannot be detected. Insufficient logging,",
+   "alegacao_sustentada": "sem log e monitoramento, brechas não são detectadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "whatever account number they want. If not correctly verified, the",
+   "alegacao_sustentada": "A01: verificar corretamente a permissão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "A03: dado separado de comando"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Appropriate alerting thresholds and response escalation processes",
+   "alegacao_sustentada": "A09: log, alerta e escalonamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "Controles introduzidos no estágio de projeto são significativamente",
+   "alegacao_sustentada": "controles introduzidos no estágio de projeto são significativamente mais baratos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "mais baratos para implementar e manter do que aqueles incluídos du-",
+   "alegacao_sustentada": "de implementar e manter do que os incluídos durante ou após a implementação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T46:ssdf",
+   "localizador": "Posição 30 na extração do PDF; caracteres 282–706. Passagem que expande a sigla ISO.",
+   "evidencia_literal": "International Organization for Standardization (ISO)/International",
+   "alegacao_sustentada": "ISO, International Organization for Standardization"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T46:ssdf",
+   "localizador": "Posição 30 na extração do PDF; caracteres 282–706. Passagem que expande a sigla ISO.",
+   "evidencia_literal": "Electrotechnical Commission (IEC), Information technology – Security",
+   "alegacao_sustentada": "IEC, International Electrotechnical Commission"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 34 na extração do PDF; caracteres 0–2028. Numeração impressa não presumida.",
+   "evidencia_literal": "norma ISO/IEC 17799:2005 apresenta, em sua seção 12, uma lista de recomendações de prá-",
+   "alegacao_sustentada": "cuja seção 12 reúne recomendações de práticas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "Segundo a ISO/IEC 17799:2005, todos os requisitos de segurança devem ser identificados",
+   "alegacao_sustentada": "os requisitos de segurança devem ser identificados no levantamento de requisitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "um software seguro muitas vezes só são realizados tardiamente, durante os testes e validação",
+   "alegacao_sustentada": "a segurança costuma ser tratada tardiamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "mento, requisitos, design, implementação, verificação, lançamento e resposta.",
+   "alegacao_sustentada": "treinamento, requisitos, design, implementação, verificação, lançamento e resposta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "concentrados na produção de software seguro, desenvolvidas em cada fase do processo de",
+   "alegacao_sustentada": "adiciona atividades em cada fase do processo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "desenvolvimento de modelos de ameaças durante o design do software, (ii) o uso de ferramen-",
+   "alegacao_sustentada": "No design entram modelos de ameaças"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2569. Numeração impressa não presumida.",
+   "evidencia_literal": "analisar como um adversário ou atacante em potencial vê uma",
+   "alegacao_sustentada": "analisam como um atacante vê a aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2569. Numeração impressa não presumida.",
+   "evidencia_literal": "deriam interessar ao atacante; quais os pontos de entrada da aplicação que podem",
+   "alegacao_sustentada": "quais ativos e pontos de entrada existem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2569. Numeração impressa não presumida.",
+   "evidencia_literal": "rabilidades poderiam ser exploradas pelo atacante; como solucionar ou mitigar tais",
+   "alegacao_sustentada": "como mitigar as vulnerabilidades"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "O CLASP é um conjunto de pedaços de processos que pode ser integrado a qualquer",
+   "alegacao_sustentada": "é um conjunto de pedaços de processos que pode ser integrado a qualquer processo de desenvolvimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "enfoque prescritivo, documentando as atividades que as organizações devem realizar, propor-",
+   "alegacao_sustentada": "tem enfoque prescritivo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2572. Numeração impressa não presumida.",
+   "evidencia_literal": "Inicialmente desenvolvido pela empresa Secure Software, hoje sob a responsabilidade da",
+   "alegacao_sustentada": "hoje está sob a responsabilidade da OWASP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "This changes the meaning of both queries to return all the records from",
+   "alegacao_sustentada": "muda o significado da consulta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "a defesa preferida é separar dados de comandos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "not a complete defense as many applications require special",
+   "alegacao_sustentada": "pois aplicações precisam aceitar caracteres especiais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "For any residual dynamic queries, escape special characters using",
+   "alegacao_sustentada": "o escape cobre apenas consultas dinâmicas residuais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "pipeline to identify introduced injection flaws before production",
+   "alegacao_sustentada": "para identificar falhas de injeção antes da produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S02:owasp_dast",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Web Application Vulnerability Scanners are automated tools that scan web applications, normally from the outside, to look for security vulnerabilities such as Cross-site scripting, SQL Injection",
+   "alegacao_sustentada": "DAST (Dynamic Application Security Testing) designa ferramentas automatizadas que varrem aplicações web, normalmente de fora"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S02:owasp_dast",
+   "localizador": "Extração textual; caracteres 16883–17266. Passagem que expande a sigla SAST.",
+   "evidencia_literal": "SAST Tools - OWASP page with similar information on Static Application Security Testing (SAST) Tools",
+   "alegacao_sustentada": "SAST (Static Application Security Testing) é a sigla do teste estático"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If an unauthenticated user can access either page, it's a flaw. If a",
+   "alegacao_sustentada": "se um usuário não autenticado acessa a página"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Application session timeouts aren't set correctly. A",
+   "alegacao_sustentada": "o cenário da fonte é o timeout de sessão mal configurado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "An attacker uses the same browser an hour later, and the user is",
+   "alegacao_sustentada": "outra pessoa ainda o encontra autenticado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2630–2872. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "Align password length, complexity, and rotation policies with",
+   "alegacao_sustentada": "alinhar comprimento, complexidade e rotação de senhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2630–2872. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "National Institute of Standards and Technology (NIST)",
+   "alegacao_sustentada": "NIST (National Institute of Standards and Technology) 800-63b"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 2630–2872. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "modern, evidence-based password policies.",
+   "alegacao_sustentada": "ou a outras políticas modernas baseadas em evidências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "monitoring, breaches cannot be detected. Insufficient logging,",
+   "alegacao_sustentada": "sem log e monitoramento, brechas não são detectadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Auditable events, such as logins, failed logins, and high-value",
+   "alegacao_sustentada": "não registrar eventos auditáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Penetration testing and scans by dynamic application security testing (DAST) tools (such as OWASP ZAP) do",
+   "alegacao_sustentada": "varreduras DAST que não disparam alertas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "monitoring can be challenging to test, often involving interviews or",
+   "alegacao_sustentada": "esse tema é difícil de testar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "events visible to a user or an attacker (see [A01:2021-Broken Access Control]",
+   "alegacao_sustentada": "expor eventos de log a usuário ou atacante gera vazamento de informação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "An application uses untrusted data in the construction",
+   "alegacao_sustentada": "monta a consulta SQL somando o parâmetro id recebido na URL ao texto do comando"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The preferred option is to use a safe API, which avoids using the",
+   "alegacao_sustentada": "a correção preferida é a interface parametrizada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "cannot be escaped, and thus user-supplied structure names are",
+   "alegacao_sustentada": "nomes de colunas não podem ser escapados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "non-admin can access the admin page, this is a flaw.",
+   "alegacao_sustentada": "Se o acesso for concedido, há falha de controle de acesso (A01)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Auditable events, such as logins, failed logins, and high-value",
+   "alegacao_sustentada": "o sistema deixa de gerar eventos auditáveis (A09)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Preventing injection requires keeping data separate from commands and queries:",
+   "alegacao_sustentada": "separar dado de comando, verificar permissão, registrar e alertar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "in progress since 2013, a period of more than seven years.",
+   "alegacao_sustentada": "a violação poderia estar em andamento desde 2013, por mais de sete anos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Even when parameterized, stored procedures can still introduce",
+   "alegacao_sustentada": "achar que procedimento armazenado parametrizado encerra o risco de injeção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a03",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "executes hostile data with EXECUTE IMMEDIATE or exec().",
+   "alegacao_sustentada": "executa dado hostil com EXECUTE IMMEDIATE ou exec(), a injeção persiste"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Application session timeouts aren't set correctly. A",
+   "alegacao_sustentada": "permanece autenticado é cenário de sessão (A07)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a01",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "non-admin can access the admin page, this is a flaw.",
+   "alegacao_sustentada": "permissão indevida sobre o recurso (A01)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Appropriate alerting thresholds and response escalation processes",
+   "alegacao_sustentada": "faltam limiares de alerta e processos de escalonamento adequados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Logs of applications and APIs are not monitored for suspicious",
+   "alegacao_sustentada": "se os logs não são monitorados"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

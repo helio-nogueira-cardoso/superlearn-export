@@ -1,0 +1,577 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02-01",
+ "titulo": "Confidencialidade, integridade e disponibilidade",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Aplicar a tríade CID (confidencialidade, integridade e disponibilidade) para enquadrar incidentes na propriedade violada e escolher o controle de segurança adequado, com base nos normativos do Conselho Nacional de Justiça e do Conselho da Justiça Federal e nas apostilas fornecidas.",
+ "escopo_coberto": "As fontes sustentam: (1) os conceitos de confidencialidade, disponibilidade, integridade e autenticidade na Resolução CJF 687/2020 (itens 7.1.1 a 7.1.4) e a definição de integridade na lista de termos do texto compilado da Portaria CNJ 162/2021; (2) a presença da autenticidade como quarta propriedade nos textos do Poder Judiciário; (3) o conceito de controle de segurança e sua divisão em gerencial, operacional e técnico, segundo a definição do National Institute of Standards and Technology (NIST) adotada pela apostila de gestão de riscos (a definição do técnico está cortada no trecho); (4) a ligação entre mecanismos (hash, criptografia simétrica, assinatura digital, TLS) e as propriedades que eles protegem, conforme a Cartilha de Segurança para Internet, publicada pelo CERT.br (os trechos fornecidos não trazem a sigla por extenso nem explicam quem é a entidade), e as alíneas de uma lista do texto compilado da Portaria CNJ 162/2021 (cujo caput não aparece no trecho fornecido), inclusive a de backups; (5) o papel da perda de CID na estimativa de consequências de riscos; (6) quem é obrigado a seguir o Manual (todo o Judiciário, salvo o Supremo Tribunal Federal, STF) e o dever de cada tribunal na sua Política de Segurança da Informação (art. 28 da Resolução CNJ 396/2021). Ficam de fora: a taxonomia de controles preventivos, detectivos e corretivos, o conteúdo das normas da família 27000 e o detalhamento do não repúdio.",
+ "sintese_para_caderno": "QUADRO DE MEMORIZAÇÃO: tríade CID. Nesta lousa, CID abrevia confidencialidade, integridade e disponibilidade, que a apostila de Auditoria e Conformidade de Segurança da Informação chama de atributos clássicos da segurança. Ao trabalhar com segurança da informação, deve-se considerar os três atributos, e as três verificações devem permear os três tipos de auditoria.\n\n• Confidencialidade. Conceito: pela Resolução CJF 687/2020 (CJF é o Conselho da Justiça Federal), item 7.1.1, a informação \"deve ser conhecida somente por quem dela efetivamente necessite e possua os direitos e privilégios adequados para fazê-lo\". Por que existe: impedir o acesso por agente não autorizado. Confusão cobrada: confidencialidade trata de quem pode ver; autenticação trata de verificar se a entidade é quem diz ser.\n\n• Integridade. Conceito: pela lista de termos do texto compilado da Portaria CNJ 162/2021 (CNJ é o Conselho Nacional de Justiça), é a \"propriedade de que a informação não foi modificada ou destruída de maneira não autorizada ou acidental\". Por que existe: garantir que o registro corresponde à realidade e permitir detectar fraude. Pegadinha: o termo \"acidental\" faz com que um erro sem má-fé também viole a integridade.\n\n• Disponibilidade. Conceito: pelo item 7.1.2 da Resolução CJF 687/2020, a informação deve estar disponível \"durante o período adequado e no momento oportuno, para quem tem acesso autorizado a mesma\". Por que existe: a segurança cibernética no Judiciário abrange a continuidade operacional e a continuidade da prestação jurisdicional. Pegadinha: a disponibilidade vale para quem tem acesso autorizado, não para qualquer pessoa.\n\n• Autenticidade, a quarta garantia. Conceito: pelo item 7.1.4 da Resolução CJF 687/2020, a informação \"é proveniente da fonte anunciada e não foi alvo de mutações ao longo de um processo\". Por que existe: garantir a origem da informação, o que o hash (resumo criptográfico, definido na explicação) sozinho não prova. Pegadinha: o Manual do CNJ busca preservar disponibilidade, integridade, confidencialidade e autenticidade. Uma alternativa que diga que o normativo se limita à tríade está errada.\n\n• Controle de segurança. Conceito: é uma salvaguarda ou contramedida e pode ser gerencial (foca a gestão do risco e a gestão da segurança do sistema de informação), operacional (executado por pessoas, \"em oposição a sistemas\") ou técnico (o trecho fornecido diz apenas que ele é \"primariamente executado e im...\", e o restante da definição foi cortado; como o controle operacional é definido em oposição a sistemas, infere-se, sem confirmação literal, que o técnico é o executado por sistemas). A definição é do NIST, sigla de National Institute of Standards and Technology, instituto cuja definição a apostila adota. Por que existe: o controle está ali para proteger alguma das propriedades da tríade.\n\n• Quem decide e quem deve cumprir. O Manual do CNJ é obrigatório em todo o Poder Judiciário, com exceção do Supremo Tribunal Federal (STF). Cada tribunal, salvo o STF, \"deverá\" prever na sua Política de Segurança da Informação, entre outras ações, criar controles para o tratamento de informações com restrição de acesso (art. 28, II, da Resolução CNJ 396/2021).",
+ "explicacao_encadeada": "A tríade CID não é uma lista decorada à parte: ela é a régua com que se mede o dano na gestão de riscos. A apostila de gestão de riscos manda estimar o impacto de cada cenário de incidente, considerando as brechas de segurança, isto é, a perda de confidencialidade, integridade e disponibilidade de cada ativo. O raciocínio é causal. Uma ameaça explora uma vulnerabilidade, o incidente reduz uma ou mais propriedades da tríade e essa redução vira consequência para o negócio. Por isso a primeira pergunta diante de qualquer caso é qual propriedade foi atingida.\n\nA segunda pergunta é qual controle a recupera ou a protege. Controle, salvaguarda e contramedida são sinônimos na definição do NIST adotada pela apostila. A divisão em três tipos depende de quem executa ou do foco. O controle operacional é implementado e executado por pessoas. O gerencial foca a gestão do risco e a gestão da segurança do sistema de informação. A definição do técnico está cortada no trecho fornecido, e por isso sua caracterização como controle executado por sistemas é apenas inferida (ver lacunas). Ponto de atenção: não confunda operacional (executado por pessoas, em oposição a sistemas) com técnico; os trechos fornecidos não trazem padrão de cobrança da banca sobre esse tema. A apostila cita a criptografia como exemplo de controle de natureza operacional ou técnica, difícil de caracterizar como processo, caso em que o termo medida de segurança se aplica melhor.\n\nCada propriedade tem mecanismos típicos. Hash (resumo criptográfico) é \"um método criptográfico que, quando aplicado sobre uma informação, independentemente do tamanho desta, gera resultado único e de tamanho fixo\" (lista de termos da Portaria CNJ 162/2021). A Cartilha de Segurança para Internet indica o hash para verificar integridade de arquivos e backups e a assinatura digital para comprovar autenticidade e integridade. O TLS (Transport Layer Security) fornece, por criptografia, confidencialidade e integridade nas comunicações entre um cliente e um servidor, e também pode ser usado para prover autenticação. Os trechos não atribuem a disponibilidade a nenhum desses mecanismos. Uma lista de alíneas do texto compilado da Portaria CNJ 162/2021 (cujo caput não aparece no trecho fornecido) prevê, na alínea j, processos que busquem a garantia de capacidade, disponibilidade e desempenho e, na alínea k, backups realizados, mantidos e testados. Ligar o backup à disponibilidade é inferência didática, porque a alínea k não nomeia a propriedade. A alínea j também pede que os dados estejam protegidos em repouso e em trânsito e que exista proteção contra vazamento; ela não diz qual propriedade isso protege. Ligar essa proteção à confidencialidade (e, no trânsito com TLS, também à integridade) é inferência didática.\n\nPor fim, a auditoria fecha o ciclo verificando as três propriedades, que devem permear os três tipos de auditoria. A apostila de auditoria destaca que a confidencialidade é ponto de controvérsia na administração pública e merece muita atenção, porque permite identificar o risco de acesso por agentes não autorizados quando, naquele momento, a informação não deveria ser de acesso ao público.",
+ "exemplo_resolvido": "Situação (autoral): um tribunal federal hipotético registra três eventos em uma semana. (a) Um servidor envia por e-mail a um terceiro uma planilha com processos sob sigilo. (b) Um script de migração, com erro, troca datas de audiência em centenas de registros. (c) O servidor do peticionamento cai por seis horas e o backup não restaura. Os três se enquadram como incidente de segurança da informação, pois são eventos que violam ou ameaçam a política de segurança.\n\nPasso 1, evento (a). A planilha chegou a quem não necessita da informação nem tem direitos e privilégios para isso. A propriedade violada é a confidencialidade. Uma lista de alíneas do texto compilado da Portaria CNJ 162/2021 (cujo caput não aparece no trecho fornecido) prevê, na alínea j, proteção dos dados em repouso e em trânsito e solução de proteção contra vazamento de dados; além disso, a Política de Segurança da Informação do tribunal deve prever controles para informações com restrição de acesso.\n\nPasso 2, evento (b). Não houve dolo, mas a definição do CNJ inclui a modificação acidental. A propriedade violada é a integridade. Na mesma lista de alíneas (caput não mostrado no trecho), a alínea m prevê mecanismos de verificação de integridade de hardware, software, firmware e informação; a comparação de hashes antes e depois da migração é um exemplo didático desse tipo de verificação.\n\nPasso 3, evento (c). Os dados podem estar íntegros e protegidos, mas ninguém consegue acessá-los. A propriedade violada é a disponibilidade. O controle que falhou é o previsto na alínea k da mesma lista: backups realizados, mantidos e testados (a ligação desse item com a disponibilidade é inferência didática, pois a alínea k não nomeia a propriedade).\n\nConsequência: na estimativa de riscos, cada perda é traduzida em termos de perda de serviços, pagamento de multas e infrações contratuais. O evento (c) interrompe a prestação jurisdicional e o (a) expõe informação sigilosa. A ordem de tratamento segue os critérios para avaliação de riscos, usados na fase que \"compreende a ordenação dos riscos quanto à prioridade para tratamento\". Os critérios básicos são estabelecidos \"preferencialmente\" (não obrigatoriamente) sob supervisão direta da alta gestão.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a integridade só é violada por ataque ou fraude. Contraexemplo: um bug que corrompe registros, sem nenhum agente malicioso, viola a integridade, porque a definição do CNJ inclui a modificação ou destruição acidental. O que muda a decisão é o estado do dado. Se ele está intacto, mas inacessível, a propriedade atingida é a disponibilidade. Se ele está intacto e foi visto por quem não devia, é a confidencialidade.\n\nSegunda confusão: tratar hash, autenticação e autenticidade como a mesma coisa. Se os dois hashes forem iguais, conclui-se que o arquivo não foi alterado (integridade), mas isso não prova quem o gerou. Autenticação é verificar se a entidade é realmente quem diz ser. A assinatura digital é que comprova autenticidade e integridade da informação. Condição que muda a decisão: se o enunciado exige prova de origem, a resposta é assinatura digital, e não hash.\n\nTerceira pegadinha, normativa: a frase \"todos os órgãos do Poder Judiciário devem seguir o Manual\" está incompleta. O art. 26 da Resolução CNJ 396/2021 diz que todos os órgãos do Poder Judiciário, à exceção do STF, deverão adotar e seguir os manuais. O Manual, por sua vez, alcança também a infraestrutura mantida ou administrada por terceiros.\n\nQuestão 1. Segundo a definição do texto compilado da Portaria CNJ 162/2021, viola a integridade: (A) o acesso não autorizado a autos sigilosos, sem alteração; (B) a modificação acidental de registros por erro de script; (C) a queda de um servidor sem perda de dados; (D) a negativa de autoria de uma ação; (E) a falha em verificar a identidade de um usuário. Gabarito: B. O termo \"acidental\" está na definição. A alternativa A trata de confidencialidade, a C de disponibilidade, a D de não repúdio e a E de autenticação.\n\nQuestão 2. Pela definição do NIST adotada na apostila, o controle primariamente implementado e executado por pessoas é o: (A) técnico; (B) gerencial; (C) operacional; (D) criptográfico; (E) físico. Gabarito: C. O operacional é executado por pessoas, em oposição a sistemas, e o gerencial foca a gestão do risco e a gestão da segurança do sistema de informação.\n\nQuestão 3. O mecanismo que comprova, ao mesmo tempo, a autenticidade e a integridade de uma informação é: (A) a função de hash; (B) a criptografia simétrica; (C) a assinatura digital; (D) o backup; (E) a conexão padrão. Gabarito: C. O hash verifica apenas a integridade e a criptografia simétrica é indicada para a confidencialidade. O backup aparece em uma lista de alíneas do texto compilado da Portaria CNJ 162/2021 (alínea k, cujo caput não aparece no trecho) como previsão de que seja realizado, mantido e testado, mas não prova origem nem integridade da informação.\n\nQuestão 4. O Manual de segurança cibernética do texto compilado da Portaria CNJ 162/2021 é de aplicação obrigatória: (A) apenas nos tribunais superiores; (B) em todo o Poder Judiciário, inclusive no STF; (C) em todo o Poder Judiciário, salvo o STF, inclusive na infraestrutura mantida por terceiros; (D) apenas na infraestrutura própria dos órgãos; (E) a critério de cada tribunal. Gabarito: C.\n\nEstudo de caso discursivo: um tribunal vai publicar na Internet um sistema de consulta processual que também guarda dados sob sigilo. À luz da tríade CID, proponha controles. Resposta-modelo: confidencialidade, com controle de acesso por privilégio e criptografia dos dados em repouso e em trânsito; integridade, com proteção do software contra modificações não autorizadas e verificação de integridade de software e informação; disponibilidade, com processos de capacidade e desempenho e backups testados (alíneas j, k e m de uma lista do texto compilado da Portaria CNJ 162/2021, cujo caput não aparece no trecho fornecido); desenvolvimento seguro, com segurança desde o desenho e na esteira de desenvolvimento; base normativa, com o tribunal prevendo esses controles na sua Política de Segurança da Informação. Próximo passo de revisão: refaça as Questões 1 e 3 sem consultar a lousa e depois revise a definição de incidente de segurança da informação na lista de termos do CNJ.",
+ "lacunas": [
+  "Não há respostas do Estudante nesta lousa, por isso o retorno personalizado (começando pelo que ele acertou) não é possível; foi dado apenas o gabarito comentado.",
+  "A definição do controle de segurança técnico está cortada no trecho t16ab15b0c40ad214c1ce, que termina em \"primariamente executado e im\"; a caracterização do técnico como controle executado por sistemas é inferência por contraste com o operacional (\"em oposição a sistemas\"), sem confirmação literal.",
+  "A lista de termos do CNJ nos trechos define integridade (item 44), mas não traz as definições de confidencialidade e disponibilidade; para essas propriedades usou-se a Resolução CJF 687/2020.",
+  "O trecho das alíneas j a s não mostra o caput nem o nome do manual ou protocolo a que pertence.",
+  "A alínea k exige backups realizados, mantidos e testados, mas não diz qual propriedade eles protegem; a ligação do backup com a disponibilidade é inferência didática.",
+  "A alínea j pede dados protegidos em repouso e em trânsito e proteção contra vazamento, sem dizer qual propriedade isso protege; ligar essa proteção à confidencialidade (e, no trânsito com TLS, também à integridade) é inferência didática.",
+  "As siglas ISO, IEC, ABNT e NBR, citadas nas fontes junto às normas 27002, 27005 e 27007, não aparecem por extenso nos trechos; por isso essas normas não foram usadas como conceito na lousa.",
+  "A sigla ENSEC-PJ (do título da Portaria) e as siglas PPINC-PJ, PIINC-PJ e PGCC-PJ não aparecem por extenso nos trechos fornecidos.",
+  "A sigla CEGSIC (curso das apostilas) e a sigla CERT.br (autor da Cartilha de Segurança para Internet) não aparecem por extenso nos trechos, nem há explicação sobre quem é a entidade; as fontes foram identificadas pelo título.",
+  "Os trechos não trazem a classificação de controles em preventivos, detectivos e corretivos nem a de controles físicos ou lógicos.",
+  "O não repúdio e a responsabilização aparecem só como definições curtas, sem exemplo normativo.",
+  "Os trechos não contêm padrões de questões da Vunesp; o formato das questões segue apenas a orientação do perfil."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do incidente ao controle: qual propriedade foi violada",
+   "mermaid": "flowchart TD\nA[\"Incidente de segurança\"] --> B{\"Qual é o estado do dado?\"}\nB -->|\"Visto por quem não devia\"| C[\"Confidencialidade violada\"]\nB -->|\"Modificado ou destruído, até acidental\"| D[\"Integridade violada\"]\nB -->|\"Intacto, mas inacessível\"| E[\"Disponibilidade violada\"]\nC --> F[\"Alínea j: proteção em repouso e trânsito\"]\nD --> G[\"Alínea m: verificação de integridade\"]\nE --> H[\"Alínea k: backups testados\"]",
+   "como_desenhar": "Desenhe o incidente no topo e, logo abaixo, um losango com a pergunta sobre o estado do dado. Saindo do losango, trace três setas rotuladas, cada uma levando à propriedade violada. Ao lado de cada propriedade, anote o controle da lista de alíneas que o exemplo resolvido associa a ela. Lembre que a ligação do backup (k) com a disponibilidade e a da alínea j com a confidencialidade são inferências didáticas.",
+   "baseado_em": [
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Mecanismos e o que cada um comprova",
+   "mermaid": "flowchart LR\nA[\"Hash\"] --> B[\"Integridade\"]\nC[\"Assinatura digital\"] --> B\nC --> D[\"Autenticidade\"]\nE[\"TLS\"] --> F[\"Confidencialidade\"]\nE --> B\nG[\"Criptografia simétrica\"] --> F",
+   "como_desenhar": "Escreva à esquerda os quatro mecanismos e, à direita, as propriedades Integridade, Autenticidade e Confidencialidade. Ligue cada mecanismo às propriedades que ele protege, conforme as setas. Destaque que o hash leva só à integridade e que, para provar origem, a resposta é a assinatura digital. O TLS também pode prover autenticação, mas isso não está no desenho.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS02",
+  "filhos": [
+   "IS02-01-01",
+   "IS02-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4101. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao se trabalhar com segurança de informação se deve considerar as três atributos clássi",
+   "alegacao_sustentada": "a apostila de Auditoria e Conformidade de Segurança da Informação chama de atributos clássicos da segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4101. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas três verificações devem permear os três tipos de auditoria, quando",
+   "alegacao_sustentada": "as três verificações devem permear os três tipos de auditoria"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T67:g_cjf_res687",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2413. Numeração impressa não presumida.",
+   "evidencia_literal": "7.1.1. Confidencialidade – A informação deve ser conhecida somente por quem dela",
+   "alegacao_sustentada": "item 7.1.1, a informação \"deve ser conhecida somente por quem dela efetivamente necessite"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4101. Numeração impressa não presumida.",
+   "evidencia_literal": "identificar o risco de que a informação seja acessada por agentes não autorizados",
+   "alegacao_sustentada": "impedir o acesso por agente não autorizado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Autenticação: verificar se a entidade é realmente quem ela diz ser.",
+   "alegacao_sustentada": "autenticação trata de verificar se a entidade é quem diz ser"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "44. Integridade: propriedade de que a informação não foi modificada ou destruída",
+   "alegacao_sustentada": "é a \"propriedade de que a informação não foi modificada ou destruída de maneira não autorizada ou acidental\""
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "de maneira não autorizada ou acidental;",
+   "alegacao_sustentada": "o termo \"acidental\" faz com que um erro sem má-fé também viole a integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T67:g_cjf_res687",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2413. Numeração impressa não presumida.",
+   "evidencia_literal": "no momento oportuno, para quem tem acesso autorizado a mesma.",
+   "alegacao_sustentada": "a disponibilidade vale para quem tem acesso autorizado, não para qualquer pessoa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 94 na extração do PDF; caracteres 0–2024. Numeração impressa não presumida.",
+   "evidencia_literal": "continuidade operacional e a continuidade da prestação jurisdicional",
+   "alegacao_sustentada": "abrange a continuidade operacional e a continuidade da prestação jurisdicional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T67:g_cjf_res687",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2413. Numeração impressa não presumida.",
+   "evidencia_literal": "7.1.4. Autenticidade – A informação é proveniente da fonte anunciada e não foi alvo de",
+   "alegacao_sustentada": "a informação \"é proveniente da fonte anunciada e não foi alvo de mutações ao longo de um processo\""
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital permite comprovar a autenticidade e a integridade de uma informação",
+   "alegacao_sustentada": "garantir a origem da informação, o que o hash (resumo criptográfico, definido na explicação) sozinho não prova"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1683. Numeração impressa não presumida.",
+   "evidencia_literal": "necessários para proteção de infraestruturas de TIC de forma a preservar a disponibilidade, integridade, confidencialidade e autenticidade",
+   "alegacao_sustentada": "o Manual do CNJ busca preservar disponibilidade, integridade, confidencialidade e autenticidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "para um sistema de informação que foca a gestão do risco e a",
+   "alegacao_sustentada": "pode ser gerencial (foca a gestão do risco e a gestão da segurança do sistema de informação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "mentado e executado por pessoas (em oposição a sistemas).",
+   "alegacao_sustentada": "operacional (executado por pessoas, \"em oposição a sistemas\")"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "para um sistema de informação que é primariamente executado e",
+   "alegacao_sustentada": "o trecho fornecido diz apenas que ele é \"primariamente executado e im...\", e o restante da definição foi cortado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1683. Numeração impressa não presumida.",
+   "evidencia_literal": "National   Institute   of   Standards   and   Technology   (NIST)",
+   "alegacao_sustentada": "sigla de National Institute of Standards and Technology"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "informações, de modo a proteger a confidencialidade, integridade e",
+   "alegacao_sustentada": "o controle está ali para proteger alguma das propriedades da tríade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1683. Numeração impressa não presumida.",
+   "evidencia_literal": "4.1. Este Manual é de aplicação mandatória no âmbito do Poder Judiciário, com exceção do Supremo Tribunal Federal.",
+   "alegacao_sustentada": "O Manual do CNJ é obrigatório em todo o Poder Judiciário, com exceção do Supremo Tribunal Federal (STF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T22:res396",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "II – criar controles para o tratamento de informações com restrição de acesso;",
+   "alegacao_sustentada": "criar controles para o tratamento de informações com restrição de acesso (art. 28, II, da Resolução CNJ 396/2021)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T22:res396",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 28. Cada tribunal, com exceção do STF, deverá estabelecer em sua Política de Segurança da Informação ações para:",
+   "alegacao_sustentada": "Cada tribunal, salvo o STF, \"deverá\" prever na sua Política de Segurança da Informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–2574. Numeração impressa não presumida.",
+   "evidencia_literal": "como perda de confidencialidade, integridade e disponibilidade. A saída do processo é uma",
+   "alegacao_sustentada": "considerando as brechas de segurança, isto é, a perda de confidencialidade, integridade e disponibilidade de cada ativo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2581. Numeração impressa não presumida.",
+   "evidencia_literal": "resultantes da combinação entre ameaças e vulnerabilidades. Sem entrar no mérito de quais",
+   "alegacao_sustentada": "Uma ameaça explora uma vulnerabilidade, o incidente reduz uma ou mais propriedades da tríade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "sitivos. Salvaguardas são sinônimos de controles e contramedidas de",
+   "alegacao_sustentada": "Controle, salvaguarda e contramedida são sinônimos na definição do NIST"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "mentado e executado por pessoas (em oposição a sistemas).",
+   "alegacao_sustentada": "não confunda operacional (executado por pessoas, em oposição a sistemas) com técnico"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "para um sistema de informação que é primariamente executado e",
+   "alegacao_sustentada": "A definição do técnico está cortada no trecho fornecido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "Controles de natureza operacional ou técnica, como criptografia, são difíceis de caracte-",
+   "alegacao_sustentada": "A apostila cita a criptografia como exemplo de controle de natureza operacional ou técnica, difícil de caracterizar como processo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 106 na extração do PDF; caracteres 0–2109. Numeração impressa não presumida.",
+   "evidencia_literal": "57. Resumo criptográfico: é um método criptográfico que, quando aplicado sobre",
+   "alegacao_sustentada": "Hash (resumo criptográfico) é \"um método criptográfico que, quando aplicado sobre uma informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar a integridade de um arquivo armazenado em seu computador ou em seus backups;",
+   "alegacao_sustentada": "indica o hash para verificar integridade de arquivos e backups"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital permite comprovar a autenticidade e a integridade de uma informação",
+   "alegacao_sustentada": "a assinatura digital para comprovar autenticidade e integridade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 137 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "meio\n               de criptografia fornece confidencialidade e integridade nas comunicações entre",
+   "alegacao_sustentada": "fornece, por criptografia, confidencialidade e integridade nas comunicações entre um cliente e um servidor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "j) existam processos que busquem a garantia de capacidade, disponibilidade e desempenho. Os dados devem estar protegidos",
+   "alegacao_sustentada": "processos que busquem a garantia de capacidade, disponibilidade e desempenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "k) backups de dados e informações de configuração sejam realizados, mantidos e testados, e exista política para destruição",
+   "alegacao_sustentada": "na alínea k, backups realizados, mantidos e testados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "tanto em repouso quanto em trânsito. Deve existir solução de proteção contra vazamento de dados;",
+   "alegacao_sustentada": "A alínea j também pede que os dados estejam protegidos em repouso e em trânsito e que exista proteção contra vazamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4101. Numeração impressa não presumida.",
+   "evidencia_literal": "cialidade, ponto de controvérsia na administração pública, merece muita atenção. Permite",
+   "alegacao_sustentada": "a confidencialidade é ponto de controvérsia na administração pública e merece muita atenção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 19 na extração do PDF; caracteres 2100–4101. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas três verificações devem permear os três tipos de auditoria, quando",
+   "alegacao_sustentada": "a auditoria fecha o ciclo verificando as três propriedades, que devem permear os três tipos de auditoria"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "43. Incidente de Segurança da Informação: evento que viola ou representa",
+   "alegacao_sustentada": "são eventos que violam ou ameaçam a política de segurança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T67:g_cjf_res687",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2413. Numeração impressa não presumida.",
+   "evidencia_literal": "efetivamente necessite e possua os direitos e privilégios adequados para fazê-lo.",
+   "alegacao_sustentada": "A planilha chegou a quem não necessita da informação nem tem direitos e privilégios para isso."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "tanto em repouso quanto em trânsito. Deve existir solução de proteção contra vazamento de dados;",
+   "alegacao_sustentada": "prevê, na alínea j, proteção dos dados em repouso e em trânsito e solução de proteção contra vazamento de dados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T22:res396",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "II – criar controles para o tratamento de informações com restrição de acesso;",
+   "alegacao_sustentada": "a Política de Segurança da Informação do tribunal deve prever controles para informações com restrição de acesso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "de maneira não autorizada ou acidental;",
+   "alegacao_sustentada": "a definição do CNJ inclui a modificação acidental"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "m) mecanismos de verificação de integridade sejam implementados para verificar a integridade de hardware, software, firmware",
+   "alegacao_sustentada": "a alínea m prevê mecanismos de verificação de integridade de hardware, software, firmware e informação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "k) backups de dados e informações de configuração sejam realizados, mantidos e testados, e exista política para destruição",
+   "alegacao_sustentada": "previsto na alínea k da mesma lista: backups realizados, mantidos e testados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2581. Numeração impressa não presumida.",
+   "evidencia_literal": "em termos como perda de serviços, pagamento de multas e infrações contratuais",
+   "alegacao_sustentada": "em termos de perda de serviços, pagamento de multas e infrações contratuais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2580. Numeração impressa não presumida.",
+   "evidencia_literal": "denação dos riscos quanto à prioridade para tratamento. O estabelecimento de critérios deve",
+   "alegacao_sustentada": "usados na fase que \"compreende a ordenação dos riscos quanto à prioridade para tratamento\""
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2580. Numeração impressa não presumida.",
+   "evidencia_literal": "Os Critérios Básicos para GR são estabelecidos preferencialmente sob supervisão direta da",
+   "alegacao_sustentada": "Os critérios básicos são estabelecidos \"preferencialmente\" (não obrigatoriamente) sob supervisão direta da alta gestão."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "de maneira não autorizada ou acidental;",
+   "alegacao_sustentada": "porque a definição do CNJ inclui a modificação ou destruição acidental"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "julgar necessário, gerar novamente este valor. Se os dois hashes forem iguais então você pode concluir",
+   "alegacao_sustentada": "Se os dois hashes forem iguais, conclui-se que o arquivo não foi alterado (integridade)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Autenticação: verificar se a entidade é realmente quem ela diz ser.",
+   "alegacao_sustentada": "Autenticação é verificar se a entidade é realmente quem diz ser."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital permite comprovar a autenticidade e a integridade de uma informação",
+   "alegacao_sustentada": "A assinatura digital é que comprova autenticidade e integridade da informação."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T22:res396",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 26. Todos os órgãos do Poder Judiciário, à exceção do STF, deverão adotar e seguir",
+   "alegacao_sustentada": "todos os órgãos do Poder Judiciário, à exceção do STF, deverão adotar e seguir os manuais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1683. Numeração impressa não presumida.",
+   "evidencia_literal": "do Judiciário que conte com infraestrutura tecnológica, inclusive mantida ou administrada por terceiros, deve seguir as orientações e implantar",
+   "alegacao_sustentada": "alcança também a infraestrutura mantida ou administrada por terceiros"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "de maneira não autorizada ou acidental;",
+   "alegacao_sustentada": "O termo \"acidental\" está na definição."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Não repúdio: evitar que uma entidade possa negar que foi ela quem executou uma ação.",
+   "alegacao_sustentada": "a D de não repúdio e a E de autenticação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "mentado e executado por pessoas (em oposição a sistemas).",
+   "alegacao_sustentada": "O operacional é executado por pessoas, em oposição a sistemas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "M01:gsic302",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2582. Numeração impressa não presumida.",
+   "evidencia_literal": "para um sistema de informação que foca a gestão do risco e a",
+   "alegacao_sustentada": "o gerencial foca a gestão do risco e a gestão da segurança do sistema de informação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "verificar a integridade de um arquivo armazenado em seu computador ou em seus backups;",
+   "alegacao_sustentada": "O hash verifica apenas a integridade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 2100–3718. Numeração impressa não presumida.",
+   "evidencia_literal": "indicada para garantir a confidencialidade de grandes volumes de dados, pois seu processamento é",
+   "alegacao_sustentada": "a criptografia simétrica é indicada para a confidencialidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "k) backups de dados e informações de configuração sejam realizados, mantidos e testados, e exista política para destruição",
+   "alegacao_sustentada": "alínea k, cujo caput não aparece no trecho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1683. Numeração impressa não presumida.",
+   "evidencia_literal": "4.1. Este Manual é de aplicação mandatória no âmbito do Poder Judiciário, com exceção do Supremo Tribunal Federal.",
+   "alegacao_sustentada": "em todo o Poder Judiciário, salvo o STF, inclusive na infraestrutura mantida por terceiros"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "Integridade: o software deve estar sempre protegido contra modificações não autorizadas.",
+   "alegacao_sustentada": "proteção do software contra modificações não autorizadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1722. Numeração impressa não presumida.",
+   "evidencia_literal": "características de segurança desde o desenho e a esteira de desenvolvimento;",
+   "alegacao_sustentada": "com segurança desde o desenho e na esteira de desenvolvimento"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

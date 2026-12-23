@@ -1,0 +1,416 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-03-02",
+ "titulo": "Qualidade e orquestração",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Compreender como a qualidade dos dados é definida por dimensões mensuráveis e por que o controle deve estar dentro do fluxo de carga e orquestração, e não apenas depois dele.",
+ "escopo_coberto": "Sustentado pelas fontes: conceito de qualidade e de gerenciamento da qualidade dos dados; seis dimensões propostas pela DAMA (The Data Management Association); ligação entre regras, riscos e metadados (metadados são dados sobre dados, segundo a Wikipédia); qualidade ao longo da cadeia de dados e na carga de data warehouse (dados separados dos sistemas transacionais, integrados, orientados por assunto, associados a períodos de tempo e não voláteis, segundo a apostila de Takai, Italiano e Ferreira); orquestração como automação de fluxos de trabalho repetidos, com exemplos de ferramentas da Microsoft. Não sustentado: definição formal de orquestração, mecanismos de agendamento e reexecução, e pipelines de carga com siglas não expandidas nas fontes (ver lacunas).",
+ "sintese_para_caderno": "Regra: qualidade é atender às expectativas e necessidades dos consumidores de dados. Quando: ao definir e medir. Ressalva: usabilidade, confiabilidade e reputação dependem do contexto ou da interpretação subjetiva, ao contrário de integridade, validade e conformidade do formato, que podem ser medidas objetivamente. Quem define: os gestores de dados de negócio, operacionais e proprietários de dados podem identificar dados críticos, definir padrões e expectativas de qualidade e priorizar a correção; o consumidor de dados é a referência da expectativa. Porquê: as expectativas mudam com o tempo, por isso a avaliação deve ser contínua.\n\nRegra (inferência didática): validar antes de gravar no data warehouse. Motivo: a apostila de Takai, Italiano e Ferreira descreve a não-volatilidade: o dado carregado no data warehouse não deve mais sofrer alterações, e o processo de carga engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da carga. Quando: na etapa de carga. Responsável: a Wikipédia diz que deve ser identificado o responsável por cada elemento de dados do data warehouse e também o responsável pela entrada de metadados; as fontes não definem quem valida.\n\nOrquestração: automatiza a execução de operações de processamento de dados repetidas encapsuladas em fluxos de trabalho (transformar dados de origem, mover dados entre fontes e coletores, carregar os dados processados em armazenamento analítico e enviar resultados a relatório ou painel). Exemplos citados: Azure Data Factory (cenários híbridos e sem Fabric) e Microsoft Fabric Data Factory (orquestração moderna). Limite: as fontes não definem orquestração nem seus mecanismos.",
+ "explicacao_encadeada": "A qualidade dos dados depende do contexto e das necessidades dos consumidores de dados. Os dados são de alta qualidade na medida em que atendem às expectativas e necessidades dos consumidores; quando não atendem, parcial ou totalmente, são de baixa qualidade. Para medir a qualidade dos dados, a organização precisa estabelecer características mensuráveis e factíveis, vinculadas aos riscos potenciais em processos críticos.\n\nEm 2013, a DAMA (The Data Management Association), do Reino Unido, propôs seis dimensões: completude, exclusividade, oportunidade, validade, precisão e consistência. Validade é conformidade com a sintaxe da definição (formato, tipo, intervalo). Precisão é o grau em que o dado descreve o objeto ou evento do mundo real. Confusão a evitar: validade e precisão. Um valor pode ser válido e, ao mesmo tempo, impreciso.\n\nNa carga, a apostila de Takai, Italiano e Ferreira diz que o processo de carga é 'um ponto crítico para a introdução de erros' e que ele engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da carga. Data warehouse: dados separados dos sistemas transacionais, integrados, orientados por assunto, associados a períodos de tempo e, além disso, não voláteis, segundo a apostila de Takai, Italiano e Ferreira. Data mart: ponto específico de acesso a subconjuntos do data warehouse, construído para responder perguntas prováveis de um tipo específico de usuário (Wikipédia). Metadado: dados sobre dados, isto é, dados sobre os sistemas que operam com estes dados (Wikipédia). Além disso, a apostila descreve a não-volatilidade, ou seja, uma vez que o dado foi carregado no data warehouse, não deve mais sofrer alterações. Inferência didática (não afirmada pelas fontes): por isso convém validar antes da gravação. Em qualquer etapa, da coleta à agregação em data mart, os dados podem ser afetados negativamente. A orquestração automatiza essas etapas repetidas, e a maioria das soluções de Big Data consiste em operações de processamento de dados repetidas encapsuladas em fluxos de trabalho; logo, a regra de qualidade deve integrar o fluxo, e não ser checada depois (inferência didática).",
+ "exemplo_resolvido": "Situação hipotética autoral: um fluxo noturno consolida duas bases de contatos de partes e alimenta um relatório de comunicação. Passo 1, risco: se o campo de contato estiver incompleto, haverá prejuízo no processo de comunicação (a fonte usa o exemplo do e-mail; aqui o campo é telefone, por analogia). Passo 2, dimensão: completude, definida pela fonte como a proporção de dados armazenados contra o potencial de 100%, aplicada ao campo de telefone.\n\nPasso 3, meta: 98% dos registros com telefone utilizável. Esse valor e o critério de utilizável vêm do exemplo de e-mail da fonte, transpostos por analogia (suposição didática). Passo 4, dado hipotético do exemplo, não medido em fonte alguma: suponha 93 de 100 registros com telefone utilizável, ou seja, 93%, abaixo da meta.\n\nPasso 5, decisão: a fonte não prescreve se a carga bloqueia ou apenas sinaliza registros incompletos. Inferência didática: convém que a carga não grave silenciosamente registros incompletos, e que o resultado da medição seja compartilhado para identificar oportunidades de melhoria. Consequência (inferência didática): a medição passa a controlar a carga, e não apenas o relatório.",
+ "erro_comum_e_contraexemplo": "Erro comum: tomar dado válido por dado de qualidade. Um telefone no formato esperado pode pertencer a outra pessoa (exemplo hipotético): ele é válido, mas impreciso. Condição que muda a decisão: se a regra exige só formato, a validade basta; se a exigência é comunicar-se com a pessoa certa, a precisão precisa ser medida. A precisão é o grau em que os dados descrevem corretamente o objeto ou evento do mundo real.\n\nContraexemplo de nomenclatura: a fonte usa 'integridade' para suficiência dos dados e 'pontualidade' para atualização, sem alinhá-los aos nomes da lista da DAMA ('completude', 'oportunidade'); confira o termo exato do enunciado. Não troque consistência (ausência de diferença entre representações de uma instância) por exclusividade (nenhuma instância de entidade registrada mais de uma vez).\n\nQuestão de fixação: um campo de telefone tem formato correto, mas o número pertence a outra pessoa. Qual dimensão da DAMA está comprometida? A) Completude B) Exclusividade C) Validade D) Precisão E) Consistência. Gabarito: D, pois precisão é o grau em que os dados descrevem corretamente o objeto ou evento do mundo real; a validade já está atendida.\n\nEstudo de caso (discursiva curta, hipotético): um fluxo diário carrega pedidos em um data warehouse e, após mudança na origem, registros duplicados entram sem alerta. Resposta-modelo: (1) dimensão afetada: exclusividade, pois a instância foi registrada mais de uma vez; (2) ponto de controle: transformação e carga, antes da gravação (inferência didática); (3) providências: definir a regra com o consumidor de dados, associá-la a metadado com responsável, testá-la como parte do processamento e compartilhar o resultado para identificar oportunidades de melhoria.",
+ "lacunas": [
+  "Orquestração não tem definição formal nos trechos: há apenas a descrição de fluxos de trabalho repetidos e exemplos de ferramentas; não há base para afirmar agendamento, dependência entre tarefas ou reexecução em caso de falha.",
+  "Apache Oozie e Apache Sqoop: citados como tecnologias de orquestração, sem expansão nem descrição nos trechos; não foram explicados.",
+  "ETL e ELT: o edital cita pipelines de ETL/ELT e a fonte da Microsoft os menciona como processamento em lotes agendados, mas nenhum trecho expande ou define essas siglas; não as usei como conhecidas.",
+  "Ciclo Shewhart/Deming: a Escola Nacional de Administração Pública (ENAP) o cita como abordagem geral de melhoria, mas os trechos não trazem suas etapas (apenas os itens APRIMORAR e DESCARTAR, em fragmento); não foi detalhado.",
+  "DMBOK2: citado em trecho da ENAP sem expansão ou definição; não usado na lousa.",
+  "Idempotência e processamento pelo menos uma vez: as fontes tratam essas garantias como considerações de streaming, não de carga em lote; não as generalizei.",
+  "Nomenclatura das dimensões: nenhum trecho concilia 'pontualidade' e 'integridade', usados pela ENAP, com 'oportunidade' e 'completude', da lista DAMA.",
+  "Quem valida na carga: nenhum trecho define o agente que decide ou executa a validação antes da gravação; os trechos trazem apenas a identificação de responsáveis por elemento de dado e por entrada de metadados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Seis dimensões da DAMA e confusões a evitar",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Dimensões da DAMA (2013)\"))\n    n1[\"Completude\"]\n      n2[\"Proporção de dados armazenados contra o potencial de 100%\"]\n    n3[\"Exclusividade\"]\n      n4[\"Nenhuma instância registrada mais de uma vez\"]\n      n5[\"Não confundir com consistência\"]\n    n6[\"Oportunidade\"]\n      n7[\"Fonte ENAP usa 'pontualidade' (atualização)\"]\n    n8[\"Validade\"]\n      n9[\"Conformidade com a sintaxe: formato, tipo, intervalo\"]\n      n10[\"Pode ser válido e impreciso\"]\n    n11[\"Precisão\"]\n      n12[\"Grau em que o dado descreve o objeto ou evento do mundo real\"]\n    n13[\"Consistência\"]\n      n14[\"Ausência de diferença entre representações de uma instância\"]",
+   "como_desenhar": "Escreva 'Dimensões da DAMA (2013)' no centro e trace seis ramos, um por dimensão. Em cada ramo anote a definição curta da lousa. Destaque com um traço duplo a ligação entre validade e precisão, e a distinção entre consistência e exclusividade.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Controle de qualidade dentro do fluxo de carga",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Coleta nas origens\"] --> B[\"Verificação, padronização, limpeza, transformação\"]\nB --> C[\"Regra de qualidade testada no processamento\"]\nC --> D[\"Carga no data warehouse\"]\nD --> E[\"Agregação em data mart\"]\nC --> F[\"Resultado compartilhado para melhoria\"]\nG[\"Orquestração automatiza etapas repetidas\"] --> B",
+   "como_desenhar": "Desenhe uma linha de caixas da esquerda para a direita: coleta, verificação e transformação, regra testada, carga no data warehouse e data mart. Da caixa da regra, tire uma seta para 'resultado compartilhado'. Coloque a caixa 'orquestração' acima, com seta para a etapa de transformação. Anote que validar antes da gravação é inferência didática.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os dados são de alta qualidade, na medida em que atendem às expectativas e necessidades dos",
+   "alegacao_sustentada": "qualidade é atender às expectativas e necessidades dos consumidores de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "ou da interpretação subjetiva (usabilidade, confiabilidade, reputação).",
+   "alegacao_sustentada": "usabilidade, confiabilidade e reputação dependem do contexto ou da interpretação subjetiva"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2347. Numeração impressa não presumida.",
+   "evidencia_literal": "Gestores de dados de negócio, operacionais e proprietários de dados que podem",
+   "alegacao_sustentada": "os gestores de dados de negócio, operacionais e proprietários de dados podem identificar dados críticos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contínuo, visto que os requisitos sofrem mudanças com o tempo, à medida que as necessidades",
+   "alegacao_sustentada": "as expectativas mudam com o tempo, por isso a avaliação deve ser contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "foi carregado no data warehouse, não deve mais sofrer alterações.",
+   "alegacao_sustentada": "o dado carregado no data warehouse não deve mais sofrer alterações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da",
+   "alegacao_sustentada": "engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da carga"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "deve ser identificado o responsável por cada elemento de dados do data warehouse",
+   "alegacao_sustentada": "deve ser identificado o responsável por cada elemento de dados do data warehouse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A maioria das soluções de Big Data consiste em operações de processamento de dados repetidas encapsuladas em fluxos de trabalho.",
+   "alegacao_sustentada": "operações de processamento de dados repetidas encapsuladas em fluxos de trabalho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Mover dados entre várias fontes e coletores",
+   "alegacao_sustentada": "mover dados entre fontes e coletores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Carregar os dados processados em um armazenamento de dados analítico",
+   "alegacao_sustentada": "carregar os dados processados em armazenamento analítico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 8400–10946. Numeração impressa não presumida.",
+   "evidencia_literal": "Azure Data Factory (cenários híbridos e sem Fabric)",
+   "alegacao_sustentada": "Azure Data Factory (cenários híbridos e sem Fabric)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_etl",
+   "localizador": "Extração textual; caracteres 8400–10946. Numeração impressa não presumida.",
+   "evidencia_literal": "Microsoft Fabric Data Factory (orquestração moderna)",
+   "alegacao_sustentada": "Microsoft Fabric Data Factory (orquestração moderna)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os dados são de alta qualidade, na medida em que atendem às expectativas e necessidades dos",
+   "alegacao_sustentada": "Os dados são de alta qualidade na medida em que atendem às expectativas e necessidades dos consumidores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A qualidade dos dados depende, portanto, do",
+   "alegacao_sustentada": "A qualidade dos dados depende do contexto e das necessidades dos consumidores de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "vinculadas aos riscos potenciais em processos críticos. Atenção ao exemplo a seguir:",
+   "alegacao_sustentada": "vinculadas aos riscos potenciais em processos críticos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "são apenas importantes para os processos de negócios, mas também mensuráveis e factíveis.",
+   "alegacao_sustentada": "características mensuráveis e factíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "técnico propondo seis dimensões principais da qualidade dos dados.",
+   "alegacao_sustentada": "a DAMA (The Data Management Association), do Reino Unido, propôs seis dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Validade: os dados são válidos se estiverem em conformidade com a sintaxe",
+   "alegacao_sustentada": "Validade é conformidade com a sintaxe da definição (formato, tipo, intervalo)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Precisão: o grau em que os dados descrevem corretamente o objeto ou evento do",
+   "alegacao_sustentada": "Precisão é o grau em que o dado descreve o objeto ou evento do mundo real"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 119 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tornando-se um ponto crítico para a introdução de erros.",
+   "alegacao_sustentada": "um ponto crítico para a introdução de erros"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da",
+   "alegacao_sustentada": "engloba atividades de verificação, padronização, limpeza e transformação dos dados antes da carga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "dados separados dos sistemas transacionais, integrados, orientados por assunto, associados a períodos de tempo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Orientados por assunto, ou seja, organizado para descrever o desempenho do",
+   "alegacao_sustentada": "dados separados dos sistemas transacionais, integrados, orientados por assunto, associados a períodos de tempo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "foi carregado no data warehouse, não deve mais sofrer alterações.",
+   "alegacao_sustentada": "uma vez que o dado foi carregado no data warehouse, não deve mais sofrer alterações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "que são pontos específicos de acesso a subconjuntos do data warehouse.",
+   "alegacao_sustentada": "ponto específico de acesso a subconjuntos do data warehouse"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2349. Numeração impressa não presumida.",
+   "evidencia_literal": "etapa, os dados podem ser afetados negativamente, por ter sido coletado incorretamente,",
+   "alegacao_sustentada": "os dados podem ser afetados negativamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T72:ms_bigdata",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A maioria das soluções de Big Data consiste em operações de processamento de dados repetidas encapsuladas em fluxos de trabalho.",
+   "alegacao_sustentada": "operações de processamento de dados repetidas encapsuladas em fluxos de trabalho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "incompletos, haverá prejuízo no processo de comunicação.",
+   "alegacao_sustentada": "haverá prejuízo no processo de comunicação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Completude: a proporção de dados armazenados contra o potencial de 100%.",
+   "alegacao_sustentada": "completude, definida pela fonte como a proporção de dados armazenados contra o potencial de 100%"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "obter um endereço de e-mail utilizável para pelo menos 98% de usuários.",
+   "alegacao_sustentada": "vêm do exemplo de e-mail da fonte, transpostos por analogia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2347. Numeração impressa não presumida.",
+   "evidencia_literal": "Compartilhando resultados da inspeção da qualidade dos dados para conscientizar",
+   "alegacao_sustentada": "o resultado da medição seja compartilhado para identificar oportunidades de melhoria"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Precisão: o grau em que os dados descrevem corretamente o objeto ou evento do",
+   "alegacao_sustentada": "A precisão é o grau em que os dados descrevem corretamente o objeto ou evento do mundo real"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "as dimensões focam se há dados suficientes (integridade), se estão corretos",
+   "alegacao_sustentada": "a fonte usa 'integridade' para suficiência dos dados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "estão atualizados (pontualidade), acessível, utilizável e seguro.",
+   "alegacao_sustentada": "'pontualidade' para atualização"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Consistência: A ausência de diferença ao comparar duas ou mais representações de",
+   "alegacao_sustentada": "Não troque consistência (ausência de diferença entre representações de uma instância)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Exclusividade: nenhuma instância de entidade será registrada mais de uma vez",
+   "alegacao_sustentada": "exclusividade (nenhuma instância de entidade registrada mais de uma vez)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Validade: os dados são válidos se estiverem em conformidade com a sintaxe",
+   "alegacao_sustentada": "a validade já está atendida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Precisão: o grau em que os dados descrevem corretamente o objeto ou evento do",
+   "alegacao_sustentada": "precisão é o grau em que os dados descrevem corretamente o objeto ou evento do mundo real"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2595. Numeração impressa não presumida.",
+   "evidencia_literal": "Exclusividade: nenhuma instância de entidade será registrada mais de uma vez",
+   "alegacao_sustentada": "dimensão afetada: exclusividade, pois a instância foi registrada mais de uma vez"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "cada regra de transformação codificada deve estar associada a um elemento de metadado",
+   "alegacao_sustentada": "associá-la a metadado com responsável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "B09:enap_metadados",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–2499. Numeração impressa não presumida.",
+   "evidencia_literal": "Teste de regras de qualidade de dados como parte do processamento.",
+   "alegacao_sustentada": "testá-la como parte do processamento"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

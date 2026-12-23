@@ -1,0 +1,579 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV04-02",
+ "titulo": "Estratégia de testes",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Montar o raciocínio de um estudo de caso de testes: partir do contexto, planejar, priorizar por risco, escolher níveis e independência, aplicar ATDD/TDD e ligar tudo à integração contínua e ao deployment, justificando escolhas e riscos em texto articulado.",
+ "escopo_coberto": "As fontes sustentam: conteúdo e finalidade do plano de teste; fatores de contexto; atividades de gerenciamento de risco; estratégias de priorização de casos de teste; níveis e graus de independência; critérios de aceite e ATDD; a definição de TDD (uma frase de Fowler); integração por camadas (um slide); CI e CD (build, testes automatizados, servidor de CI, entrega × implantação contínua). Não sustentam: ciclo detalhado do TDD, definição formal de teste de unidade e de integração, técnicas de teste (caixa-preta/branca), pirâmide e quadrantes de teste (trecho truncado) nem catálogo de estratégias de teste.",
+ "sintese_para_caderno": "Plano de teste. Um plano de teste descreve os objetivos, os recursos e os processos de um projeto de teste. Conteúdo típico: contexto, premissas e restrições, stakeholders, comunicação, registro de riscos, abordagem de teste, orçamento e cronograma. Por quê: o planejamento orienta o pensamento dos Testadores e os força a enfrentar os desafios futuros. Quem aprova o plano: as fontes não dizem.\n\nPriorização. Regra: a ordem de execução pode se basear em risco, cobertura ou requisitos. Exceção: se um caso de teste de prioridade mais alta depende de outro de prioridade mais baixa, o caso de teste de prioridade mais baixa deverá ser executado primeiro. Por quê: a ordenação por prioridade pode falhar quando há dependências. Confusão da banca: priorização por risco (resultado da análise de risco) × por requisitos (prioridades definidas pelos stakeholders).\n\nIndependência. Escala: autor (sem independência), colegas da mesma equipe (alguma), testadores de fora da equipe, mas dentro da organização (alta), e de fora da organização (muito alta). Na maioria dos projetos, geralmente é melhor realizar testes com vários níveis de independência. Exceção: em situações críticas para a segurança pode ser necessário um alto nível de independência dos testes. Por quê: autor e Testador têm vieses cognitivos diferentes, mas a independência não substitui a familiaridade.\n\nTDD × ATDD. TDD (Test-Driven Development) é uma técnica de construção de software que guia o desenvolvimento pela escrita de testes. ATDD (Desenvolvimento Orientado por Teste de Aceite) também prioriza o teste, mas cria os casos antes da implementação da história do usuário, a partir dos critérios de aceite. Os casos são criados por membros da equipe com diferentes perspectivas, por exemplo clientes, desenvolvedores e Testadores. Confusão: o TDD é descrito como guiar o desenvolvimento escrevendo testes; o ATDD, como casos de teste baseados nos critérios de aceite.\n\nCI e CD. A Integração Contínua (CI) é a prática cujo servidor tem como objetivo principal evitar a integração de código com problemas, sejam eles de build ou de comportamento: a cada commit, o servidor clona o repositório, executa o build completo e roda todos os testes. Atenção: a sigla CD é ambígua, e as fontes divergem. Segundo a UFMG, CD = Continuous Deployment (Deployment Contínuo): todo commit aprovado entra em produção. Segundo a Red Hat, CD pode ser entrega contínua (a equipe de operações implanta) ou implantação contínua (liberação automática até a produção); esta última é altamente dependente de uma automação bem desenvolvida dos testes. Por quê: a escolha entre entrega contínua e implantação contínua depende da tolerância a riscos (Red Hat).",
+ "explicacao_encadeada": "Todo raciocínio de teste começa no contexto. Os testes não são realizados de forma isolada: a forma de testar depende de stakeholders, equipe, domínio do negócio, fatores técnicos, restrições do projeto, fatores organizacionais, ciclo de vida de desenvolvimento e ferramentas. Esses fatores terão um impacto em muitas questões relacionadas a testes, incluindo: estratégia de teste, técnicas de teste usadas, grau de automação, cobertura e detalhe da documentação. Numa correção crítica, pesa o domínio do negócio, que inclui a criticidade do objeto de teste e os riscos identificados.\n\nA lista de mudanças do syllabus 4.0 registra que a seção sobre estratégias/abordagens de teste foi removida; as fontes aqui não trazem um catálogo de estratégias. O que permanece é a abordagem de teste como conteúdo do plano (níveis, tipos e técnicas de teste, critérios de entrada e de saída, independência do teste). Por isso, no caso, a estratégia deve ser justificada pelos fatores de contexto, e não recitada.\n\nO plano de teste inclui o registro de riscos; a análise de risco orienta a priorização baseada em risco. As quatro atividades de gerenciamento de risco aparecem na lista de mudanças do syllabus: identificação de riscos, avaliação de riscos, mitigação de riscos e monitoramento de riscos. O nível de risco é objetivo de aprendizagem (probabilidade e impacto do risco). Na priorização baseada em risco, os casos de teste que abrangem os riscos mais importantes são executados primeiro; contudo, a ordem também deve levar em conta a disponibilidade de recursos, como ferramentas, ambientes e pessoas.\n\nNíveis e independência distribuem a responsabilidade. Diferentes níveis de teste têm objetivos de teste específicos e diferentes, o que permite testes abrangentes sem redundância. Na prática, desenvolvedores testam componentes e integração de componentes, a equipe de testes testa sistemas e integração de sistemas e representantes do negócio fazem o teste de aceite. Um certo grau de independência torna o Testador mais eficaz na localização de defeitos, por causa de vieses cognitivos distintos, mas não substitui a familiaridade.\n\nEscrever testes antes e integrar com frequência fecham o ciclo. Os critérios de aceite de uma história de usuário são condições de teste que servem de base para o teste de aceite; no ATDD, os casos nascem deles antes da implementação. O TDD, por sua vez, guia o desenvolvimento escrevendo testes. No slide de integração por camadas, uma das estratégias é testar cada camada isoladamente e integrá-las em ordem descendente ou ascendente. Com integração contínua (CI), o servidor clona o repositório, executa o build e roda todos os testes após o commit; recomenda-se, com CI, ter boa cobertura de testes, principalmente de unidade.",
+ "exemplo_resolvido": "Cenário hipotético: uma correção crítica altera o módulo de cálculo de prazos de um sistema interno. Passo 1: antes de listar testes, o analista levanta o contexto. Como o domínio do negócio inclui a criticidade do objeto de teste, o plano de teste registra o contexto do teste, premissas e restrições, registro de riscos (riscos do produto e do projeto) e critérios de entrada e de saída.\n\nPasso 2: os casos que cobrem os riscos mais importantes entram primeiro. Suponha que o caso A (prazo vencendo em dia não útil) tenha prioridade alta, mas dependa do caso B (carga do calendário de feriados), de prioridade baixa. Pela regra da dependência, o caso de teste de prioridade mais baixa deverá ser executado primeiro, ou seja, B antes de A; o cronograma ainda deve considerar a disponibilidade do ambiente de teste.\n\nPasso 3: como na maioria dos projetos é melhor haver vários níveis de independência, a correção passa por: o desenvolvedor executa testes de componente, a equipe de testes executa os de sistema e o representante do negócio faz o de aceite; se a criticidade for de segurança, pode ser necessário um alto nível de independência dos testes. Consequência: a cada commit o servidor de CI roda build e testes; se falhar, o desenvolvedor deve parar tudo o que está fazendo e providenciar a correção; a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas, porque um build quebrado impacta o trabalho dos outros desenvolvedores.",
+ "erro_comum_e_contraexemplo": "Erro: executar sempre na ordem do ranking de prioridade, como se fosse absoluta. Contraexemplo: se o caso A, de prioridade alta, depende do caso B, de prioridade mais baixa, o caso de teste de prioridade mais baixa deverá ser executado primeiro. Condição que muda a decisão: a existência de dependência entre os casos ou a disponibilidade de ferramentas, ambientes e pessoas só em certo período.\n\nErro: tratar entrega contínua e implantação contínua como a mesma coisa só porque ambas são chamadas de CD. Contraexemplo: na entrega contínua, a equipe de operações pode implantar a aplicação em produção; na implantação contínua, a liberação até a produção é automática. Condição que muda a decisão: a tolerância a riscos e a automação bem desenvolvida dos testes, pois a implantação contínua não tem interferência manual antes da produção.\n\nErro: tomar a regra de pelo menos uma integração por dia como lei fixa de CI. Contraexemplo: os proponentes de CI definem o mínimo de uma integração por dia por desenvolvedor, mas o próprio texto afirma que esse limite não é uma lei da natureza e que talvez seja mais factível realizar uma integração a cada dois ou três dias; Beck, por sua vez, defende várias integrações ao longo de um dia. Condição que muda a decisão: organização, domínio do sistema (que pode ser crítico) e perfil dos desenvolvedores, o que permite adaptações justificadas.",
+ "lacunas": [
+  "Teste de unidade e teste de integração não são definidos formalmente nas fontes fornecidas; há só o uso do termo e um slide sobre integração por camadas.",
+  "O ciclo do TDD (escrever teste, fazer passar, refatorar) não consta nos trechos; só a frase que expande a sigla TDD.",
+  "Pirâmide de teste e quadrantes de teste: o trecho da pirâmide está truncado e os quadrantes não aparecem; não foram explicados.",
+  "Técnicas de teste (caixa-preta, caixa-branca, baseadas na experiência) e catálogo de estratégias de teste não estão sustentados; o syllabus 4.0 removeu a seção de estratégias.",
+  "BDD, ISTQB, BSTQB e a norma citada no syllabus para plano de teste aparecem nos trechos sem expansão ou definição; por isso não foram usados na lousa.",
+  "Stakeholders não é definido formalmente nos trechos; o uso segue o contexto dos próprios trechos.",
+  "O formato de saída não tem campos para o quadro de memorização, as questões de cinco alternativas e a questão discursiva com resposta-modelo; não foram produzidos aqui."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do contexto à entrega: encadeamento do caso de testes",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Contexto: criticidade, riscos, restrições\"] --> B[\"Plano de teste\"]\nB --> C[\"Análise de risco: probabilidade e impacto\"]\nC --> D[\"Priorização dos casos\"]\nD --> E{\"Há dependência entre casos?\"}\nE -->|\"sim\"| F[\"Executar antes o de menor prioridade\"]\nE -->|\"não\"| G[\"Executar por prioridade\"]\nF --> H[\"Níveis de teste e independência\"]\nG --> H\nH --> I[\"Commit e servidor de CI\"]\nI --> J[\"Entrega ou implantação contínua\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, do contexto até a entrega ou implantação contínua. Após a priorização, faça um losango com a pergunta sobre dependência entre casos. Os dois caminhos (sim e não) voltam a se juntar na caixa de níveis de teste e independência.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV04",
+  "filhos": [
+   "DV04-02-01",
+   "DV04-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um plano de teste descreve os objetivos, os recursos e os processos de um projeto de teste.",
+   "alegacao_sustentada": "Um plano de teste descreve os objetivos, os recursos e os processos de um projeto de teste."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O planejamento de testes orienta o pensamento dos Testadores e os força a enfrentar os desafios futuros",
+   "alegacao_sustentada": "o planejamento orienta o pensamento dos Testadores e os força a enfrentar os desafios futuros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um\ncaso de teste com prioridade mais alta for dependente de um caso de teste com prioridade mais baixa, o caso de\nteste de prioridade mais baixa deverá ser […]",
+   "alegacao_sustentada": "o caso de teste de prioridade mais baixa deverá ser executado primeiro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "Na maioria dos\nprojetos, geralmente é melhor realizar testes com vários níveis de independência",
+   "alegacao_sustentada": "Na maioria dos projetos, geralmente é melhor realizar testes com vários níveis de independência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas situações, como as críticas para a segurança, pode ser necessário um alto nível de independência dos",
+   "alegacao_sustentada": "em situações críticas para a segurança pode ser necessário um alto nível de independência dos testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 222–615. Passagem que expande a sigla TDD.",
+   "evidencia_literal": "Test-Driven Development (TDD) is a technique for building",
+   "alegacao_sustentada": "TDD (Test-Driven Development) é uma técnica de construção de software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 222–615. Passagem que expande a sigla TDD.",
+   "evidencia_literal": "software that guides software development by writing tests.",
+   "alegacao_sustentada": "que guia o desenvolvimento pela escrita de testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O ATDD é uma abordagem que prioriza o teste (ver seção 2.1.3).",
+   "alegacao_sustentada": "ATDD (Desenvolvimento Orientado por Teste de Aceite) também prioriza o teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os casos de teste são criados antes da",
+   "alegacao_sustentada": "cria os casos antes da implementação da história do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Eles são criados por membros da equipe com diferentes perspectivas, por",
+   "alegacao_sustentada": "Os casos são criados por membros da equipe com diferentes perspectivas, por exemplo clientes, desenvolvedores e Testadores."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "exemplo, clientes, desenvolvedores e Testadores (Adzic 2009), podendo ser executados de forma manual ou",
+   "alegacao_sustentada": "por exemplo clientes, desenvolvedores e Testadores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os casos de teste são\nbaseados nos critérios de aceite e podem ser vistos como exemplos de como o software funciona.",
+   "alegacao_sustentada": "o ATDD, como casos de teste baseados nos critérios de aceite"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18441–18562. Passagem que expande a sigla CI.",
+   "evidencia_literal": "Para explicar o conceito de Integração Contínua (CI), iniciamos com uma subseção de motivação.",
+   "alegacao_sustentada": "Integração Contínua (CI)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de um servidor de integração contínua é evitar a integração de código com problemas, sejam eles de build ou de comportamento.",
+   "alegacao_sustentada": "evitar a integração de código com problemas, sejam eles de build ou de comportamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "o servidor clona o repositório, executa o build completo e roda todos os testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "a sigla CD é ambígua, e as fontes divergem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "chamado de Deployment Contínuo (Continuous Deployment ou CD).",
+   "alegacao_sustentada": "Segundo a UFMG, CD = Continuous Deployment (Deployment Contínuo)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "quando se usa CD, todo novo commit que chega no master entra rapidamente em produção",
+   "alegacao_sustentada": "todo commit aprovado entra em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "entrega contínua (a equipe de operações implanta)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "implantação contínua (liberação automática até a produção)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes.",
+   "alegacao_sustentada": "altamente dependente de uma automação bem desenvolvida dos testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a escolha entre entrega contínua e implantação contínua depende da tolerância a riscos (Red Hat)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes não são realizados de forma isolada.",
+   "alegacao_sustentada": "Os testes não são realizados de forma isolada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses fatores terão um impacto em muitas questões relacionadas a testes, incluindo: estratégia de teste, técnicas",
+   "alegacao_sustentada": "Esses fatores terão um impacto em muitas questões relacionadas a testes, incluindo: estratégia de teste, técnicas de teste usadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Domínio do negócio (criticidade do objeto de teste, riscos identificados, necessidades do mercado, normas\n           legais específicas etc.)",
+   "alegacao_sustentada": "pesa o domínio do negócio, que inclui a criticidade do objeto de teste e os riscos identificados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 66 na extração do PDF; caracteres 0–2327. Numeração impressa não presumida.",
+   "evidencia_literal": "Removida a seção sobre estratégias/abordagens de teste",
+   "alegacao_sustentada": "a seção sobre estratégias/abordagens de teste foi removida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Abordagem de teste (p. ex., níveis de teste, tipos de teste, técnicas de teste, produtos de teste, critérios de\n          entrada e de saída, independência do […]",
+   "alegacao_sustentada": "critérios de entrada e de saída, independência do teste",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Registro de riscos (p. ex., riscos do produto, riscos do projeto);",
+   "alegacao_sustentada": "O plano de teste inclui o registro de riscos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Priorização baseada em risco, em que a ordem de execução do teste é baseada nos resultados da análise",
+   "alegacao_sustentada": "a análise de risco orienta a priorização baseada em risco"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 66 na extração do PDF; caracteres 0–2327. Numeração impressa não presumida.",
+   "evidencia_literal": "identificação de riscos, avaliação de riscos, mitigação de riscos e monitoramento de riscos",
+   "alegacao_sustentada": "identificação de riscos, avaliação de riscos, mitigação de riscos e monitoramento de riscos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Identificar o nível de risco usando a probabilidade de risco e o impacto do risco.",
+   "alegacao_sustentada": "O nível de risco é objetivo de aprendizagem (probabilidade e impacto do risco)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os casos de teste que abrangem os riscos mais importantes são executados",
+   "alegacao_sustentada": "os casos de teste que abrangem os riscos mais importantes são executados primeiro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ordem de execução do teste também deve levar em conta a disponibilidade de recursos.",
+   "alegacao_sustentada": "a ordem também deve levar em conta a disponibilidade de recursos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 23 na extração do PDF; caracteres 2100–4051. Numeração impressa não presumida.",
+   "evidencia_literal": "Diferentes níveis de teste (ver seção 2.2.1) têm objetivos de teste específicos e diferentes, o que permite",
+   "alegacao_sustentada": "têm objetivos de teste específicos e diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "Um certo grau de independência torna o Testador mais eficaz na localização de defeitos devido às diferenças",
+   "alegacao_sustentada": "Um certo grau de independência torna o Testador mais eficaz na localização de defeitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Servir como base para o teste de aceite da história do usuário (ver seção 4.5.3);",
+   "alegacao_sustentada": "servem de base para o teste de aceite"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 222–615. Passagem que expande a sigla TDD.",
+   "evidencia_literal": "software that guides software development by writing tests.",
+   "alegacao_sustentada": "O TDD, por sua vez, guia o desenvolvimento escrevendo testes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–767. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada camada é testada isoladamente",
+   "alegacao_sustentada": "uma das estratégias é testar cada camada isoladamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–767. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar estratégia descendente ou",
+   "alegacao_sustentada": "integrá-las em ordem descendente ou ascendente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "o servidor clona o repositório, executa o build e roda todos os testes após o commit"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, ao usar CI, deve-se ter uma boa cobertura de testes, principalmente testes de unidade",
+   "alegacao_sustentada": "recomenda-se, com CI, ter boa cobertura de testes, principalmente de unidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Domínio do negócio (criticidade do objeto de teste, riscos identificados, necessidades do mercado, normas\n           legais específicas etc.)",
+   "alegacao_sustentada": "o domínio do negócio inclui a criticidade do objeto de teste"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Premissas e restrições do projeto de teste;",
+   "alegacao_sustentada": "premissas e restrições"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Registro de riscos (p. ex., riscos do produto, riscos do projeto);",
+   "alegacao_sustentada": "registro de riscos (riscos do produto e do projeto)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Abordagem de teste (p. ex., níveis de teste, tipos de teste, técnicas de teste, produtos de teste, critérios de\n          entrada e de saída, independência do […]",
+   "alegacao_sustentada": "critérios de entrada e de saída",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um\ncaso de teste com prioridade mais alta for dependente de um caso de teste com prioridade mais baixa, o caso de\nteste de prioridade mais baixa deverá ser […]",
+   "alegacao_sustentada": "o caso de teste de prioridade mais baixa deverá ser executado primeiro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "Na maioria dos\nprojetos, geralmente é melhor realizar testes com vários níveis de independência",
+   "alegacao_sustentada": "como na maioria dos projetos é melhor haver vários níveis de independência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas situações, como as críticas para a segurança, pode ser necessário um alto nível de independência dos",
+   "alegacao_sustentada": "pode ser necessário um alto nível de independência dos testes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o servidor de CI notificar o desenvolvedor de que seu código não passou nos testes ou quebrou o build, ele deve parar tudo o que está fazendo e providenciar a correção.",
+   "alegacao_sustentada": "o desenvolvedor deve parar tudo o que está fazendo e providenciar a correção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é importante porque um build quebrado impacta o trabalho dos outros desenvolvedores",
+   "alegacao_sustentada": "um build quebrado impacta o trabalho dos outros desenvolvedores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um\ncaso de teste com prioridade mais alta for dependente de um caso de teste com prioridade mais baixa, o caso de\nteste de prioridade mais baixa deverá ser […]",
+   "alegacao_sustentada": "o caso de teste de prioridade mais baixa deverá ser executado primeiro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ferramentas de teste necessárias, os ambientes de teste ou as pessoas que podem estar disponíveis apenas em\num período específico.",
+   "alegacao_sustentada": "a disponibilidade de ferramentas, ambientes e pessoas só em certo período"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "na implantação contínua, a liberação até a produção é automática",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar a aplicação em produção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a tolerância a riscos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes.",
+   "alegacao_sustentada": "a automação bem desenvolvida dos testes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "como não há interferência manual no estágio final do pipeline antes da entrada em produção",
+   "alegacao_sustentada": "a implantação contínua não tem interferência manual antes da produção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os proponentes de CI definem um limite rígido para integrações no master: pelo menos uma integração por dia por desenvolvedor.",
+   "alegacao_sustentada": "os proponentes de CI definem o mínimo de uma integração por dia por desenvolvedor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, é bom lembrar que esse limite não é uma lei da natureza.",
+   "alegacao_sustentada": "esse limite não é uma lei da natureza"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "talvez seja mais factível realizar uma integração a cada dois ou três dias.",
+   "alegacao_sustentada": "talvez seja mais factível realizar uma integração a cada dois ou três dias"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "dependendo da organização, do domínio do sistema (que pode ser um sistema crítico) e do perfil dos desenvolvedores",
+   "alegacao_sustentada": "organização, domínio do sistema (que pode ser crítico) e perfil dos desenvolvedores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Nessa citação, Beck defende várias integrações ao longo de um dia de trabalho de um desenvolvedor.",
+   "alegacao_sustentada": "Beck, por sua vez, defende várias integrações ao longo de um dia"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

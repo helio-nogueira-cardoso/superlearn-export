@@ -1,0 +1,183 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-07",
+ "titulo": "Cardinalidade e sobreposição",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular a cardinalidade de r ∪ s a partir de |r|, |s| e |r ∩ s|, justificar essa regra pela semântica de conjuntos da álgebra relacional e reconhecer quando as contagens disponíveis não podem entrar diretamente no cálculo.",
+ "escopo_coberto": "Consideramos relações finitas. Os trechos sustentam quatro pontos: as definições de união, interseção e diferença; a exigência de mesma aridade e de domínios compatíveis; o fato de que relações são conjuntos, com remoção de linhas duplicadas na projeção; e a irrelevância da ordem das tuplas. Também sustentam que as funções de agregação operam sobre multiconjuntos e que o nulo complica a definição de muitas operações. A fórmula |r ∪ s| = |r| + |s| − |r ∩ s| não aparece literalmente nos slides. Ela é apresentada aqui como inferência elementar de conjuntos, demonstrada por pertencimento. A lousa trata de duas relações sem nulos e não cobre a semântica de multiplicidade do SQL.",
+ "sintese_para_caderno": "Em álgebra relacional, r e s são conjuntos finitos de tuplas neste recorte, e a união conta uma única vez cada tupla comum. Daí vale |r ∪ s| = |r| + |s| − |r ∩ s|. Essa é uma inferência por pertencimento, não um enunciado literal dos slides. Pelo mesmo raciocínio, |r − s| = |r| − |r ∩ s|.\n\nChecklist antes de aplicar a regra: confirmar a mesma aridade e domínios compatíveis; medir a sobreposição por tuplas inteiras iguais; usar as cardinalidades das relações efetivamente unidas, já projetadas. Limites decorrentes: max(|r|, |s|) ≤ |r ∪ s| ≤ |r| + |s|.",
+ "explicacao_encadeada": "A união combina duas relações, a interseção reúne as tuplas presentes em ambas e a diferença reúne as tuplas que estão em uma relação e não na outra. Com essas três definições, qualquer tupla de r ∪ s cai em exatamente uma de três classes: só em r (r − s), em ambas (r ∩ s) ou só em s (s − r). As classes são disjuntas por construção, porque uma tupla não pode estar e não estar em s ao mesmo tempo.\n\nDaí sai a regra, por inferência de pertencimento. Como r é a união disjunta de r − s e r ∩ s, temos |r − s| = |r| − |r ∩ s|, e o mesmo vale para s. Somar |r| e |s| conta duas vezes cada tupla da interseção; subtrair |r ∩ s| uma vez corrige a dupla contagem. O argumento depende de as relações serem conjuntos. Com repetições, uma mesma tupla pode pesar mais de uma vez; não se deve transferir a conta sem definir como cada operação combina multiplicidades. Esta demonstração usa as operações de conjuntos definidas aqui.\n\nHá duas condições antes de calcular. Primeira: a união precisa ser válida, com mesma aridade e domínios compatíveis por posição. Segunda: sobreposição significa igualdade da tupla inteira, posição a posição, e não coincidência em um único atributo. Como a ordem das tuplas é irrelevante, a posição de uma tupla numa listagem não altera a contagem.\n\nConsequências práticas. Se as relações são disjuntas, a união tem exatamente |r| + |s| tuplas. Se s ⊆ r, a união tem |r| tuplas. A diferença não é comutativa: |r − s| e |s − r| só coincidem quando |r| = |s|. Fora do escopo ficam os nulos, que complicam a definição de muitas operações, e a contagem por agregação: count opera sobre ocorrências dos valores de uma coluna. Aplicado a uma coluna sem nulos de uma relação já projetada, conta suas tuplas; aplicado antes dessa projeção, pode contar repetições que ela eliminaria. É preciso conferir de qual entrada vieram os valores contados.",
+ "exemplo_resolvido": "Hipóteses do exemplo. O esquema é simplificado e hipotético: section(course_id, sec_id, semester, year). A instância também é hipotética, sem nulos, tratada como conjunto, sem restrição extra de unicidade declarada: o conjunto de todos os atributos distingue tuplas pela própria semântica de conjuntos, sem afirmar minimalidade de uma chave candidata. A instância tem oito tuplas: (CS-101, 1, Fall, 2017), (CS-101, 2, Fall, 2017), (BIO-101, 1, Fall, 2017), (MU-199, 1, Fall, 2017), (CS-101, 1, Spring, 2018), (MU-199, 1, Spring, 2018), (CS-315, 1, Spring, 2018) e (PHY-101, 1, Spring, 2018). A pergunta é quantos cursos foram oferecidos em Fall 2017, em Spring 2018 ou em ambos.\n\nPasso 1: a seleção de Fall 2017 devolve quatro tuplas completas, as quatro primeiras. A projeção em course_id dá F = {(CS-101), (BIO-101), (MU-199)}, logo |F| = 3: a tupla (CS-101) repetida colapsa em uma só. A seleção de Spring 2018 devolve as outras quatro tuplas completas, e a projeção dá S = {(CS-101), (MU-199), (CS-315), (PHY-101)}, logo |S| = 4.\n\nPasso 2: F e S têm aridade 1 e o mesmo atributo, course_id, então a união é válida. A interseção é F ∩ S = {(CS-101), (MU-199)}, logo |F ∩ S| = 2. Pela regra, |F ∪ S| = 3 + 4 − 2 = 5. A enumeração confirma o resultado: {(CS-101), (BIO-101), (MU-199), (CS-315), (PHY-101)}. As diferenças também conferem: F − S = {(BIO-101)}, com 3 − 2 = 1 tupla, e S − F = {(CS-315), (PHY-101)}, com 4 − 2 = 2 tuplas.\n\nConsequência: a resposta é 5 cursos distintos. Somar os 4 + 4 registros de seções daria 8, número que mede seções e não cursos.",
+ "erro_comum_e_contraexemplo": "Erro comum: misturar níveis de contagem, por exemplo usando o número de tuplas da seleção (ou um count sobre multiconjunto) junto com a interseção já projetada. Na instância do exemplo, isso daria 4 + 4 − 2 = 6, número que não corresponde a nenhuma relação construída.\n\nContraexemplo com os mesmos dados. A união das seleções completas, σFall ∪ σSpring, tem 4 + 4 − 0 = 8 tuplas: nenhuma tupla inteira coincide, porque semester e year diferem. A união das projeções tem 5. As duas contas estão corretas, mas respondem a perguntas diferentes. A regra só vale quando as três cardinalidades vêm das mesmas relações.\n\nCondição que muda a decisão. Suponha declarada a restrição de que {course_id, semester, year} é superchave de section, válida em toda instância legal, e não apenas observada numa amostra. Por inferência, dentro de σFall, em que semester e year são constantes, course_id passa a identificar as tuplas, e a projeção não colapsa nada. Nesse caso, |σFall| = |F|. A instância acima seria inadmissível sob essa restrição, por causa das duas seções de CS-101.",
+ "lacunas": [
+  "A fórmula de inclusão-exclusão para duas relações não aparece literalmente nos trechos; nesta lousa ela é inferência por pertencimento.",
+  "Os trechos não tratam de inclusão-exclusão para três ou mais relações.",
+  "O comportamento de nulos em união e interseção não é definido nos trechos; eles apenas afirmam que o nulo complica muitas operações.",
+  "A multiplicidade do SQL (UNION versus UNION ALL) não é coberta pelas fontes.",
+  "Os trechos não abordam a estimativa de cardinalidade da união quando a interseção é desconhecida."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Em álgebra relacional, r e s são conjuntos finitos de tuplas neste recorte"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "a união conta uma única vez cada tupla comum"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "confirmar a mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "a diferença reúne as tuplas que estão em uma relação e não na outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "The union operation allows us to combine two relations",
+   "alegacao_sustentada": "A união combina duas relações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "O argumento depende de as relações serem conjuntos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a união precisa ser válida, com mesma aridade e domínios compatíveis por posição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Como a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "Fora do escopo ficam os nulos, que complicam a definição de muitas operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "count opera sobre ocorrências dos valores de uma coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "quantos cursos foram oferecidos em Fall 2017, em Spring 2018 ou em ambos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a tupla (CS-101) repetida colapsa em uma só"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "The set-intersection operation allows us to find tuples that are in both\n                 the input relations.",
+   "alegacao_sustentada": "A interseção é F ∩ S = {(CS-101), (MU-199)}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "F e S têm aridade 1 e o mesmo atributo, course_id, então a união é válida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, or in the\n                 Spring 2018 semester, or in both\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "a resposta é 5 cursos distintos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "ou um count sobre multiconjunto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "A união das projeções tem 5."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "válida em toda instância legal, e não apenas observada numa amostra"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

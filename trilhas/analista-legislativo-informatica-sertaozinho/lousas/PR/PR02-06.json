@@ -1,0 +1,381 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR02-06",
+ "titulo": "Técnicas de API, resolução de problemas, algoritmos, testes e depuração",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Montar uma visão encadeada de como testar e depurar: escolher entradas de teste por partições e limites, situar o teste na pirâmide (unidade, integração, sistema), medir a cobertura com critério, seguir os quatro passos da depuração (reproduzir, localizar, identificar a causa raiz, corrigir) e fechar o ciclo com um teste de regressão. Inclui uma aplicação que junta tudo num único defeito.",
+ "escopo_coberto": "As fontes sustentam os subtemas TI07-09, TI07-10, TI07-12, TI07-14 e TI07-16. Sustentam em parte TI07-08 (casos de teste, sem o conceito de oráculo), TI07-11 (integração e sistema, sem aceitação), TI07-06 e TI07-15. Em TI07-06, cobrem só a ideia de programação por contrato (pré e pós-condições) e a diferença entre assert e if. Em TI07-15, cobrem a leitura da pilha de chamadas; sobre breakpoints e inspeção de variáveis no depurador, os trechos só trazem menções. Os textos usados são o cap. 8 (Testes) de Engenharia de Software Moderna e o cap. 6 (Depuração) de Fundamentos de Manutenção de Software, ambos de M. T. Valente. O trecho de Database System Concepts traz apenas um sumário sobre concorrência e não foi usado.",
+ "sintese_para_caderno": "Escolha das entradas: a partição em classes de equivalência agrupa valores com a mesma chance de revelar um bug e testa um representante de cada classe. A análise de valor limite completa a partição: testa as fronteiras de cada classe e o valor logo antes ou logo depois delas, porque bugs com frequência vêm do tratamento inadequado desses valores de fronteira.\n\nGranularidade e visão: o teste de unidade isola uma classe e é rápido. O de integração exercita uma funcionalidade ou transação inteira. O de sistema cobre o fluxo de ponta a ponta, mas localiza mal o defeito. Teste caixa-preta parte só da interface; caixa-branca usa a estrutura do código, e a cobertura de branches (C1) é mais rigorosa que a de comandos (C0).\n\nDepuração: reproduzir, reduzir o caso, transformar a reprodução em um teste que falha, localizar o defeito (pela pilha de chamadas, se houve crash), achar a causa raiz e corrigir. Depois, rodar a suíte inteira para detectar regressões.",
+ "explicacao_encadeada": "Tudo começa pela distinção entre defeito e falha. Defeito é o código em desacordo com a especificação; falha é o resultado incorreto que aparece quando esse código é executado. Testar é executar o código com entradas bem escolhidas e verificar se o resultado é o esperado. Como não dá para testar todos os valores, a partição em classes de equivalência divide as entradas em conjuntos de valores com a mesma chance de apresentar um bug e testa um valor de cada um. Já a análise de valor limite parte de outra observação: bugs com frequência são causados pelo tratamento inadequado dos valores de fronteira (por exemplo, usar < no lugar de <=). Por isso, testam-se os limites de cada classe e os valores imediatamente antes ou depois deles.\n\nEscolhidas as entradas, falta decidir em que nível testar. Na pirâmide, a base é formada por testes de unidade, que são simples, rápidos e isolados. Acima ficam os de integração, que usam várias classes, de pacotes distintos, e podem testar componentes externos, como bancos de dados. No topo, os de sistema, mais caros, mais lentos e frágeis. A consequência prática: em testes de sistema, é mais difícil saber qual unidade causou a falha do que em testes de unidade. Por isso, ao depurar, o ideal é transformar a reprodução da falha em um teste de unidade ou de integração.\n\nA cobertura ajuda a definir quantos testes escrever, mas o resultado depende do critério. Cobertura de comandos mede o percentual de comandos executados pelos testes. Cobertura de branches exige que cada if seja exercitado com a condição verdadeira e com a condição falsa. O olhar caixa-branca serve justamente para isso: considerar quais desvios estão cobertos ou não e escrever o teste que falta.\n\nQuando a falha chega pelo usuário, a depuração segue quatro passos. Primeiro passo, reproduzir: reproduzir a falha e reduzir a entrada ao mínimo; o delta debugging automatiza essa redução. Ainda nesse passo, o ideal é escrever um teste de unidade ou de integração que reproduza a falha e, por enquanto, falhe. Segundo passo, localizar o defeito: se houve crash, a pilha de chamadas indica a última linha do próprio programa que foi executada; se não houve, recorre-se a asserts e à análise dos logs de execução. Terceiro passo, identificar a causa raiz; quarto passo, corrigir. Depois disso, o mesmo teste passa a proteger o sistema contra regressões. Uma ressalva: o assert, ligado à ideia de programação por contrato (pré e pós-condições), costuma ser desligado em produção. Validações obrigatórias de entrada exigem um if.",
+ "exemplo_resolvido": "Situação (autoral): uma função devolve a alíquota aplicável a um salário, conforme a tabela de faixas da fonte, em que a primeira faixa vai de 1.903,99 a 2.826,65 (7,5%) e a segunda começa em 2.826,66 (15%). Um usuário relata que, para o salário de 2.826,66, a função devolveu 7,5%. (Observação: como a parcela a deduzir torna o imposto contínuo nas fronteiras, o valor final do imposto nesse ponto seria praticamente o mesmo nas duas faixas, cerca de R$ 69,20. Por isso o defeito só aparece quando se verifica a alíquota ou a faixa.) Passo 1 (reproduzir): a falha é reproduzida e a entrada já é mínima: um único salário. Se o relato tivesse vindo de um arquivo com mil salários, seria possível remover metade das linhas, várias vezes seguidas, verificando a cada corte se a falha continua, até chegar a um arquivo com poucas linhas que ainda a provoca. Ainda no Passo 1, escreve-se um teste de unidade que chama a função com 2.826,66 e espera a alíquota de 15%. O teste falha e, com isso, passa a definir a meta: a correção termina quando ele passar.\n\nPasso 2 (localizar): como o teste exercita essa função e o que ela chama, a busca começa por esse código. Passo 3 (identificar a causa raiz): lendo o código, descobre-se que a comparação da primeira faixa trata o limite superior como 2.826,66, e não 2.826,65.\n\nPasso 4 (corrigir): corrige-se a comparação; em seguida, aplica-se a análise de valor limite a cada faixa. Para a primeira, testam-se 1.903,98, 1.903,99, 2.826,65 e 2.826,66, e assim por diante nas demais. A partição em classes de equivalência entra com um valor de cada faixa. Os novos casos ajudam a exercitar cada if das faixas com a condição verdadeira e com a falsa.\n\nConsequência: roda-se a suíte completa. Se algum teste que passava antes passar a falhar, a correção introduziu uma regressão e precisa ser revista. Se tudo passar, o teste que reproduziu o bug fica na suíte como rede de proteção contra regressões.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que 100% de cobertura significa que tudo foi testado. Contraexemplo: em abs(x), com um if (x < 0), o teste assertEquals(1, m.abs(-1)) executa todos os comandos, ou seja, 100% de cobertura de comandos. Mesmo assim, o caminho em que a condição é falsa nunca foi exercitado, e a cobertura de branches fica em 50%. A decisão muda conforme o critério adotado: para chegar a 100% de cobertura de branches, é preciso acrescentar um caso como abs(1).\n\nSegundo erro: usar assert para validar entradas fornecidas pelo usuário. Contraexemplo: um preço negativo verificado só por assert passaria sem ser barrado em produção, onde os asserts costumam estar desligados. A decisão muda conforme a origem do risco: contra entradas inválidas vindas de usuários, usa-se um if que lança exceção; o assert serve para nos proteger de outros desenvolvedores que chamem nossas funções de forma inválida.",
+ "lacunas": [
+  "TI07-01 a TI07-05: entradas, saídas e restrições de um problema, decomposição em funções, invariantes e término de laços, recursão e complexidade não aparecem nos trechos.",
+  "TI07-06 e TI07-07: não há material sobre documentação de API nem sobre composição de operações de API; os trechos só tratam de programação por contrato (pré e pós-condições).",
+  "TI07-08: os trechos definem teste, fixture, caso de teste e suíte, mas o conceito de oráculo de teste não é definido.",
+  "TI07-11: testes de aceitação aparecem apenas listados no sumário do capítulo 8, sem explicação.",
+  "TI07-13: mocks e stubs são apenas citados no sumário do capítulo 8, sem definição nem procedimento.",
+  "TI07-15: breakpoints e inspeção de variáveis no depurador são apenas mencionados (exercício 3 e sumário); só a leitura da pilha de chamadas tem explicação.",
+  "Concorrência em bancos de dados: o trecho de Database System Concepts é só um sumário e não sustenta nenhuma explicação.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI07), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "PR02",
+  "filhos": [
+   "PR02-06-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "mesma chance de apresentar um bug. Esses conjuntos são chamados de",
+   "alegacao_sustentada": "agrupa valores com a mesma chance de revelar um bug"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "unidade com os valores limites de cada classe de equivalência e seus",
+   "alegacao_sustentada": "testa as fronteiras de cada classe e o valor logo antes ou logo depois delas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "frequência são causados por um tratamento inadequado desses valores de",
+   "alegacao_sustentada": "bugs com frequência vêm do tratamento inadequado desses valores de fronteira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 69300–71900. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando comparados com testes de unidade, é mais difícil localizar o",
+   "alegacao_sustentada": "O de sistema cobre o fluxo de ponta a ponta, mas localiza mal o defeito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 69300–71900. Numeração impressa não presumida.",
+   "evidencia_literal": "testes são escritos com base apenas na interface do sistema sob testes.",
+   "alegacao_sustentada": "Teste caixa-preta parte só da interface"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "cobertura de branches é mais rigorosa do que cobertura de comandos.",
+   "alegacao_sustentada": "a cobertura de branches (C1) é mais rigorosa que a de comandos (C0)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "esse teste ainda vai falhar. Porém, ele formaliza a tarefa final",
+   "alegacao_sustentada": "transformar a reprodução em um teste que falha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "mudança os testes estavam passando, mas após a mudança algum teste",
+   "alegacao_sustentada": "rodar a suíte inteira para detectar regressões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "código com defeito for executado e levar o programa a apresentar um",
+   "alegacao_sustentada": "falha é o resultado incorreto que aparece quando esse código é executado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "dividir as entradas de um problema em conjuntos de valores que têm a",
+   "alegacao_sustentada": "divide as entradas em conjuntos de valores com a mesma chance de apresentar um bug"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "frequência são causados por um tratamento inadequado desses valores de",
+   "alegacao_sustentada": "bugs com frequência são causados pelo tratamento inadequado dos valores de fronteira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "classes, de pacotes distintos, e podem ainda testar componentes",
+   "alegacao_sustentada": "que usam várias classes, de pacotes distintos, e podem testar componentes externos, como bancos de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "(end-to-end), eles são mais caros, mais lentos e menos",
+   "alegacao_sustentada": "No topo, os de sistema, mais caros, mais lentos e frágeis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 69300–71900. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando comparados com testes de unidade, é mais difícil localizar o",
+   "alegacao_sustentada": "é mais difícil saber qual unidade causou a falha do que em testes de unidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em seguida, o ideal é implementar um teste de unidade ou de",
+   "alegacao_sustentada": "o ideal é transformar a reprodução da falha em um teste de unidade ou de integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "de comandos de um programa que são cobertos por testes, isto é:",
+   "alegacao_sustentada": "Cobertura de comandos mede o percentual de comandos executados pelos testes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "if sempre gera dois branches: quando a condição é",
+   "alegacao_sustentada": "Cobertura de branches exige que cada if seja exercitado com a condição verdadeira e com a condição falsa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 69300–71900. Numeração impressa não presumida.",
+   "evidencia_literal": "informações sobre a cobertura dos testes, tais como desvios que são",
+   "alegacao_sustentada": "considerar quais desvios estão cobertos ou não e escrever o teste que falta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "localizar, identificar a causa raiz e, finalmente, corrigir o bug. A",
+   "alegacao_sustentada": "Terceiro passo, identificar a causa raiz; quarto passo, corrigir"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "objetivo é encontrar uma entrada mínima que seja capaz de reproduzir o",
+   "alegacao_sustentada": "o delta debugging automatiza essa redução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em seguida, o ideal é implementar um teste de unidade ou de",
+   "alegacao_sustentada": "Ainda nesse passo, o ideal é escrever um teste de unidade ou de integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "outro lado, é importante identificar a última linha do programa que foi",
+   "alegacao_sustentada": "a pilha de chamadas indica a última linha do próprio programa que foi executada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "analisar os logs de execução, conforme também vamos comentar a seguir,",
+   "alegacao_sustentada": "se não houve, recorre-se a asserts e à análise dos logs de execução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "assert costumam ser desligados em produção, logo eles não",
+   "alegacao_sustentada": "costuma ser desligado em produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "devemos optar por um comando if, em vez de um",
+   "alegacao_sustentada": "Validações obrigatórias de entrada exigem um if"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "2.826,65: limite superior da primeira faixa salarial",
+   "alegacao_sustentada": "a primeira faixa vai de 1.903,99 a 2.826,65 (7,5%)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro passo é tentar reproduzir o bug. Para isso, é fundamental",
+   "alegacao_sustentada": "Passo 1 (reproduzir): a falha é reproduzida e a entrada já é mínima"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "busca binária, você pode remover parte dessas linhas (talvez, a",
+   "alegacao_sustentada": "seria possível remover metade das linhas, várias vezes seguidas, verificando a cada corte se a falha continua"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em seguida, o ideal é implementar um teste de unidade ou de",
+   "alegacao_sustentada": "Ainda no Passo 1, escreve-se um teste de unidade que chama a função com 2.826,66"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "bug basta fazer o teste passar.",
+   "alegacao_sustentada": "a correção termina quando ele passar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "pois já temos ideia do código que está sendo executado pelo teste.",
+   "alegacao_sustentada": "como o teste exercita essa função e o que ela chama, a busca começa por esse código"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "agora para entender a causa do bug. Pode ser interessante também",
+   "alegacao_sustentada": "Passo 3 (identificar a causa raiz): lendo o código"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "localizar, identificar a causa raiz e, finalmente, corrigir o bug. A",
+   "alegacao_sustentada": "Passo 4 (corrigir): corrige-se a comparação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "1.903,98: valor imediatamente inferior ao limite inferior da",
+   "alegacao_sustentada": "testam-se 1.903,98, 1.903,99, 2.826,65 e 2.826,66"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "Particionamento via classe de equivalência recomendaria testar essa",
+   "alegacao_sustentada": "A partição em classes de equivalência entra com um valor de cada faixa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "regressão ocorre quando uma modificação realizada no código de um",
+   "alegacao_sustentada": "a correção introduziu uma regressão e precisa ser revista"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "importantes. Primeiro, testes de unidade funcionam como uma rede de",
+   "alegacao_sustentada": "fica na suíte como rede de proteção contra regressões"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Supondo cobertura de comandos, temos uma cobertura de 100%. Porém,",
+   "alegacao_sustentada": "ou seja, 100% de cobertura de comandos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "supondo uma cobertura de branches, o valor é 50%, pois dentre as duas",
+   "alegacao_sustentada": "a cobertura de branches fica em 50%"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "de branches de 100% teríamos que adicionar mais um comando",
+   "alegacao_sustentada": "para chegar a 100% de cobertura de branches, é preciso acrescentar um caso como abs(1)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "assert costumam ser desligados em produção, logo eles não",
+   "alegacao_sustentada": "onde os asserts costumam estar desligados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "programa de entradas inválidas, fornecidas por usuários do sistema. Já",
+   "alegacao_sustentada": "contra entradas inválidas vindas de usuários, usa-se um if que lança exceção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R44:ti-manutencao-cap6",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "para nos proteger de outros desenvolvedores que podem vir a chamar",
+   "alegacao_sustentada": "o assert serve para nos proteger de outros desenvolvedores que chamem nossas funções de forma inválida"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

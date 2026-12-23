@@ -1,0 +1,520 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES03-02-01",
+ "titulo": "Funções de dados e de transação",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir funções de dados (ALI e AIE) de funções de transação (EE, SE e CE) na Análise de Pontos de Função e aplicar as contribuições em PF não ajustados, evitando as confusões que a banca explora.",
+ "escopo_coberto": "As fontes sustentam: definição de ALI e AIE, EE, SE e CE, papel da fronteira e do processo elementar, tabelas de contribuição e soma dos PF não ajustados. Não sustentam: as tabelas que determinam a complexidade (por tipos de dados e registros), o ajuste por fatores de influência e o conteúdo de provas anteriores.",
+ "sintese_para_caderno": "Funções de dados: Arquivo Lógico Interno (ALI) e Arquivo de Interface Externa (AIE). O ALI é mantido dentro da fronteira da aplicação contada; o AIE é apenas referenciado (lido) e mantido em outra aplicação. Por quê: o que separa as duas é o local de armazenamento perante a aplicação contada. Pegadinha: ALI × AIE; o AIE de uma aplicação é, obrigatoriamente, ALI de outra.\n\nFunções de transação: Entrada Externa (EE), Saída Externa (SE) e Consulta Externa (CE), as funcionalidades de processamento de dados fornecidas ao usuário. A EE mantém ALI ou altera o comportamento do sistema. A SE deve envolver cálculo ou dado derivado, mas também pode manter ALI ou alterar o comportamento do sistema. A CE apenas recupera, sem cálculo e sem dado derivado, e nenhum ALI é mantido. Pegadinha: SE × CE; a SE tem cálculo ou dado derivado, a CE só recupera.\n\nCálculo: o total de pontos de função não ajustados (PFNA) mede os requisitos específicos do usuário e é o somatório, para ALI, AIE, EE, SE e CE, do número de funções de cada complexidade (baixa, média, alta) multiplicado pela contribuição correspondente. Por quê: cada função recebe peso conforme sua complexidade. Pesos (baixa/média/alta), em pontos de função (PF): ALI 7/10/15 PF; AIE 5/7/10 PF; EE 3/4/6 PF; SE 4/5/7 PF; CE 3/4/6 PF.\n\nSiglas: APF = Análise de Pontos de Função; IFPUG = International Function Point Users Group, origem das regras de contagem usadas na Contagem de Pontos de Função, que significa medir o tamanho do software. As fontes não informam quem mantém o IFPUG nem sua finalidade além de originar as regras de contagem. SISP = Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal.",
+ "explicacao_encadeada": "Toda contagem começa pela fronteira da aplicação, a interface conceitual que marca o limite lógico entre o sistema medido e os usuários. Ela é definida pela visão do usuário, sem considerar implementação. O Roteiro admite que \"O estabelecimento da fronteira da aplicação pode ser subjetivo\", e o posicionamento influencia fortemente o resultado. Por isso a distinção Arquivo Lógico Interno (ALI) × Arquivo de Interface Externa (AIE) só tem sentido depois de fixada a fronteira.\n\nSe a fronteira é mal posicionada, a contagem pode passar de uma visão lógica para uma visão física. Uma das consequências é a duplicidade de arquivos: o mesmo arquivo poderia ser contado como Arquivo Lógico Interno (ALI) para uma \"aplicação\" e como Arquivo de Interface Externa (AIE) para outra. Por isso, a classificação ALI × AIE depende da fronteira: o ALI é mantido dentro dela, e o AIE é mantido dentro da fronteira de outra aplicação.\n\nO segundo conceito é o processo elementar, a menor unidade de atividade significativa para o usuário. Ele é autocontido e deixa o negócio em estado consistente. Por isso, em geral, cada aba de uma tela não é uma transação; o adequado é identificar um processo elementar para um conjunto de abas que se relacionam. As Entradas Externas (EE), Saídas Externas (SE) e Consultas Externas (CE) são classificadas por processo elementar, e o tipo depende do objetivo dele: manter ALI, calcular ou apenas recuperar.\n\nDepois de classificar as funções de dados e de transação, soma-se tudo. O total de pontos de função não ajustados (PFNA) é o somatório dos pontos de cada tipo. Atenção: inclusão, alteração e exclusão são contadas como funções independentes, cada uma separadamente.",
+ "exemplo_resolvido": "Cenário autoral (hipótese didática, não extraída das fontes): um sistema de empréstimos de biblioteca, com fronteira definida pela visão do usuário. Ele mantém a tabela Livro e apenas consulta a tabela Leitor, que é mantida pelo sistema de cadastro de pessoal e serve para validar o empréstimo.\n\nRaciocínio de classificação: Livro é mantido dentro da fronteira, logo é ALI. Leitor é apenas lido, logo é AIE. \"Incluir livro\" mantém um ALI, logo é EE. O relatório de total de empréstimos por leitor exige totalização, logo é SE. A busca de livro por título, sem cálculo e sem manter ALI, é CE.\n\nCálculo, supondo complexidade baixa em todas as funções (premissa do exemplo, pois as tabelas de complexidade não constam das fontes): ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3 = 22 PF não ajustados. Consequência: se o relatório fosse tratado como CE (3 PF) em vez de SE (4 PF), o total cairia para 21 PF e a SE seria subcontada. Contraponto: a SE também pode manter ALI ou alterar o comportamento do sistema, mas o relatório do exemplo é SE por exigir totalização.\n\nPergunta de estudo de caso (cenário autoral): no exemplo, por que Leitor não é ALI? Resposta-modelo: (1) no cenário, a aplicação apenas referencia Leitor para validação, uso que o Roteiro descreve como frequente no referenciamento de dados; (2) quem o mantém é outra aplicação; (3) o AIE de uma aplicação é, obrigatoriamente, ALI de outra; (4) hipótese autoral, não da fonte: se a aplicação passasse a manter Leitor por processos elementares próprios, ele seria ALI dessa aplicação; atenção à possível duplicidade de arquivos entre aplicações, citada na fonte.",
+ "erro_comum_e_contraexemplo": "Erro: classificar como ALI um grupo de dados apenas referenciado (lido), mantido em outra aplicação. Contraexemplo: a tabela Leitor (cenário autoral), apenas lida para validar empréstimos, é AIE. A condição que muda a decisão é quem a mantém: se a aplicação contada a mantém por processos elementares, é ALI.\n\nErro: tratar cada aba ou tela como processo elementar. Contraexemplo: em geral, cada aba de uma tela não representa uma transação completa; o adequado é identificar um processo elementar para um conjunto de abas que se relacionam.\n\nErro: chamar de CE uma consulta que totaliza valores. Contraexemplo: um relatório com total por funcionário é SE, não CE. A condição é a presença de cálculo ou dado derivado (a CE só recupera e não mantém ALI).",
+ "lacunas": [
+  "As fontes não explicam como determinar a complexidade (tipos de dados e de registro) nem o ajuste por fatores de influência; o exemplo assume complexidade baixa.",
+  "Nenhum trecho diz o que o IFPUG é, quem o mantém ou para que serve, além da expansão da sigla e de ser a origem das regras de contagem.",
+  "As fontes não trazem o texto de questões da Vunesp; o quadro de memorização está na síntese e as questões de múltipla escolha não foram elaboradas neste formato.",
+  "O Roteiro do SISP 3.0 cita o método SFP, mas nenhum trecho traz sua expansão; ele não foi usado na lousa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Classificação das funções na APF",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Requisito mapeado\"] --> B{\"Dados ou transação?\"}\nB -->|\"dados\"| C{\"Mantido dentro da fronteira?\"}\nC -->|\"sim\"| D[\"ALI\"]\nC -->|\"só lido\"| E[\"AIE\"]\nB -->|\"transação\"| F{\"Objetivo do processo elementar\"}\nF -->|\"manter ALI ou alterar comportamento\"| G[\"EE\"]\nF -->|\"cálculo ou dado derivado\"| H[\"SE\"]\nF -->|\"só recuperar, sem manter ALI\"| I[\"CE\"]",
+   "como_desenhar": "Desenhe o requisito no topo e um losango que separa dados de transação. À esquerda, ramifique pelo local de manutenção (ALI ou AIE). À direita, ramifique pelo objetivo do processo elementar (EE, SE ou CE).",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES03-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "ALI é mantido dentro da fronteira da aplicação, enquanto que o AIE é apenas",
+   "alegacao_sustentada": "o AIE é apenas referenciado (lido) e mantido em outra aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Entradas Externas (EEs): são processos elementares (transações) que",
+   "alegacao_sustentada": "Entrada Externa (EE), Saída Externa (SE) e Consulta Externa (CE)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Saídas Externas (SEs): são processos elementares que enviam dados ou",
+   "alegacao_sustentada": "Entrada Externa (EE), Saída Externa (SE) e Consulta Externa (CE)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Consulta Externa (CE): assim como uma SE, é um processo elementar",
+   "alegacao_sustentada": "Entrada Externa (EE), Saída Externa (SE) e Consulta Externa (CE)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de uma EE é manter um ou mais ALIs e/ou",
+   "alegacao_sustentada": "A EE mantém ALI ou altera o comportamento do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma SE deve envolver cálculos ou criação de dados derivados ou também,",
+   "alegacao_sustentada": "A SE deve envolver cálculo ou dado derivado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "pode manter um ALI ou alterar o comportamento do sistema.",
+   "alegacao_sustentada": "mas também pode manter ALI ou alterar o comportamento do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "meio apenas de uma recuperação das informações, sem a realização de",
+   "alegacao_sustentada": "A CE apenas recupera, sem cálculo e sem dado derivado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "nenhum cálculo nem a criação de dados derivados. Nenhum ALI é mantido",
+   "alegacao_sustentada": "e nenhum ALI é mantido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–1931. Numeração impressa não presumida.",
+   "evidencia_literal": "O total de pontos de função não ajustados (PFNA) é dado pelo somatório",
+   "alegacao_sustentada": "o total de pontos de função não ajustados (PFNA)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–1931. Numeração impressa não presumida.",
+   "evidencia_literal": "Os pontos de função não ajustados medem os requisitos específicos do",
+   "alegacao_sustentada": "mede os requisitos específicos do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 10 na extração do PDF; caracteres 565–1234. Passagem que expande a sigla IFPUG.",
+   "evidencia_literal": "PF       -   Ponto de Função\nSC7      -   Sub-Committee Seven",
+   "alegacao_sustentada": "em pontos de função (PF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "ALI                                        7 PF            10 PF           15 PF",
+   "alegacao_sustentada": "ALI 7/10/15 PF; AIE 5/7/10 PF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "AIE                                        5 PF            7 PF            10 PF",
+   "alegacao_sustentada": "ALI 7/10/15 PF; AIE 5/7/10 PF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "EE                              3 PF          4 PF           6 PF",
+   "alegacao_sustentada": "EE 3/4/6 PF; SE 4/5/7 PF; CE 3/4/6 PF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "SE                              4 PF          5 PF           7 PF",
+   "alegacao_sustentada": "EE 3/4/6 PF; SE 4/5/7 PF; CE 3/4/6 PF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "CE                              3 PF          4 PF           6 PF",
+   "alegacao_sustentada": "EE 3/4/6 PF; SE 4/5/7 PF; CE 3/4/6 PF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 10 na extração do PDF; caracteres 46–647. Passagem que expande a sigla CBP.",
+   "evidencia_literal": "APF      -   Análise de Pontos de Função",
+   "alegacao_sustentada": "APF = Análise de Pontos de Função"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 10 na extração do PDF; caracteres 565–1234. Passagem que expande a sigla IFPUG.",
+   "evidencia_literal": "IFPUG    -   International Function Point Users Group",
+   "alegacao_sustentada": "IFPUG = International Function Point Users Group"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "por\n             meio do uso das regras de contagem do IFPUG [IFPUG, 2010b];",
+   "alegacao_sustentada": "origem das regras de contagem usadas na Contagem de Pontos de Função"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Contagem de Pontos de Função: significa medir o tamanho do software",
+   "alegacao_sustentada": "Contagem de Pontos de Função, que significa medir o tamanho do software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 26 na extração do PDF; caracteres 1827–1926. Passagem que expande a sigla SISP.",
+   "evidencia_literal": "SISP: Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal.",
+   "alegacao_sustentada": "SISP = Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "O estabelecimento da fronteira da aplicação pode ser subjetivo, por exemplo, em",
+   "alegacao_sustentada": "O estabelecimento da fronteira da aplicação pode ser subjetivo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "o posicionamento da fronteira influencia fortemente a contagem de pontos de função.",
+   "alegacao_sustentada": "o posicionamento influencia fortemente o resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "o posicionamento incorreto da fronteira pode alterar a perspectiva da",
+   "alegacao_sustentada": "Se a fronteira é mal posicionada, a contagem pode passar de uma visão lógica para uma visão física"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "contagem de uma visão lógica (princípio da análise de pontos de função) para uma",
+   "alegacao_sustentada": "Se a fronteira é mal posicionada, a contagem pode passar de uma visão lógica para uma visão física"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "Duplicidade na contagem de arquivos. Por exemplo, um mesmo arquivo",
+   "alegacao_sustentada": "Uma das consequências é a duplicidade de arquivos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "poderia ser contado como um Arquivo Lógico Interno para uma \"aplicação\" e",
+   "alegacao_sustentada": "Arquivo Lógico Interno (ALI)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "um Arquivo de Interface Externa para outra",
+   "alegacao_sustentada": "Arquivo de Interface Externa (AIE)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "ALI é mantido dentro da fronteira da aplicação, enquanto que o AIE é apenas",
+   "alegacao_sustentada": "o ALI é mantido dentro dela, e o AIE é mantido dentro da fronteira de outra aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "referenciado pela aplicação, mas mantido dentro da fronteira de outra aplicação.",
+   "alegacao_sustentada": "o ALI é mantido dentro dela, e o AIE é mantido dentro da fronteira de outra aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Um Processo Elementar é a menor unidade de atividade que é significativa para o(s)",
+   "alegacao_sustentada": "a menor unidade de atividade significativa para o usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, cada aba de uma tela não representa uma",
+   "alegacao_sustentada": "cada aba de uma tela não é uma transação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "O adequado para este tipo de situação é identificar um processo elementar para",
+   "alegacao_sustentada": "o adequado é identificar um processo elementar para um conjunto de abas que se relacionam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Entradas Externas (EEs): são processos elementares (transações) que",
+   "alegacao_sustentada": "Entradas Externas (EE), Saídas Externas (SE) e Consultas Externas (CE)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–1931. Numeração impressa não presumida.",
+   "evidencia_literal": "O total de pontos de função não ajustados (PFNA) é dado pelo somatório",
+   "alegacao_sustentada": "O total de pontos de função não ajustados (PFNA)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "separadamente a inclusão, alteração e exclusão de dados, isto é, cada função independente",
+   "alegacao_sustentada": "inclusão, alteração e exclusão são contadas como funções independentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "ALI é mantido dentro da fronteira da aplicação, enquanto que o AIE é apenas",
+   "alegacao_sustentada": "Ele mantém a tabela Livro e apenas consulta a tabela Leitor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de uma EE é manter um ou mais ALIs e/ou",
+   "alegacao_sustentada": "mantém um ALI, logo é EE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma SE deve envolver cálculos ou criação de dados derivados ou também,",
+   "alegacao_sustentada": "exige totalização, logo é SE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "nenhum cálculo nem a criação de dados derivados. Nenhum ALI é mantido",
+   "alegacao_sustentada": "sem cálculo e sem manter ALI, é CE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "ALI                                        7 PF            10 PF           15 PF",
+   "alegacao_sustentada": "ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "AIE                                        5 PF            7 PF            10 PF",
+   "alegacao_sustentada": "ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "EE                              3 PF          4 PF           6 PF",
+   "alegacao_sustentada": "ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "SE                              4 PF          5 PF           7 PF",
+   "alegacao_sustentada": "ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "CE                              3 PF          4 PF           6 PF",
+   "alegacao_sustentada": "ALI 7 + AIE 5 + EE 3 + SE 4 + CE 3"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 60 na extração do PDF; caracteres 0–1931. Numeração impressa não presumida.",
+   "evidencia_literal": "O total de pontos de função não ajustados (PFNA) é dado pelo somatório",
+   "alegacao_sustentada": "= 22 PF não ajustados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–1460. Numeração impressa não presumida.",
+   "evidencia_literal": "CE                              3 PF          4 PF           6 PF",
+   "alegacao_sustentada": "se o relatório fosse tratado como CE (3 PF) em vez de SE (4 PF)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "pode manter um ALI ou alterar o comportamento do sistema.",
+   "alegacao_sustentada": "a SE também pode manter ALI ou alterar o comportamento do sistema"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ocorre para a validação de informações em cadastros ou consultas.",
+   "alegacao_sustentada": "a aplicação apenas referencia Leitor para validação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "obrigatoriamente um ALI de outra aplicação.",
+   "alegacao_sustentada": "o AIE de uma aplicação é, obrigatoriamente, ALI de outra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "mantidos (adicionados, alterados ou excluídos) através de um ou mais",
+   "alegacao_sustentada": "se a aplicação passasse a manter Leitor por processos elementares próprios, ele seria ALI dessa aplicação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–1984. Numeração impressa não presumida.",
+   "evidencia_literal": "Duplicidade na contagem de arquivos. Por exemplo, um mesmo arquivo",
+   "alegacao_sustentada": "atenção à possível duplicidade de arquivos entre aplicações, citada na fonte"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "referenciados (lidos) por meio de um ou mais processos elementares dentro",
+   "alegacao_sustentada": "classificar como ALI um grupo de dados apenas referenciado (lido), mantido em outra aplicação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–1990. Numeração impressa não presumida.",
+   "evidencia_literal": "mantidos (adicionados, alterados ou excluídos) através de um ou mais",
+   "alegacao_sustentada": "se a aplicação contada a mantém por processos elementares, é ALI"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, cada aba de uma tela não representa uma",
+   "alegacao_sustentada": "em geral, cada aba de uma tela não representa uma transação completa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "O adequado para este tipo de situação é identificar um processo elementar para",
+   "alegacao_sustentada": "o adequado é identificar um processo elementar para um conjunto de abas que se relacionam"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma SE deve envolver cálculos ou criação de dados derivados ou também,",
+   "alegacao_sustentada": "A condição é a presença de cálculo ou dado derivado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1958. Numeração impressa não presumida.",
+   "evidencia_literal": "nenhum cálculo nem a criação de dados derivados. Nenhum ALI é mantido",
+   "alegacao_sustentada": "a CE só recupera e não mantém ALI"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

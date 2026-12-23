@@ -1,0 +1,417 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-02-02",
+ "titulo": "Subconsultas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir onde e como a subconsulta aparece (WHERE e FROM), qual operador usar (in, some, all, exists), o papel do alias e do LATERAL, e interpretar uma consulta com subconsulta.",
+ "escopo_coberto": "Cobre: definição de subconsulta (apostila de Takai, Italiano e Ferreira); usos no WHERE com in, some, all e exists; subconsulta como tabela derivada no FROM, alias e LATERAL (manual do PostgreSQL); regra do GROUP BY aplicável a subconsultas com agregação. Não cobre o que as fontes não trazem (ver lacunas).",
+ "sintese_para_caderno": "Conceito: subconsulta é uma expressão select-from-where aninhada dentro de outra consulta.\n\nNo WHERE: in verifica se uma tupla é membro de uma relação; some e all comparam com ao menos um ou com todos os valores; exists testa se a subconsulta é vazia. Confusão clássica: \"> some\" (ao menos uma) não é \"> all\" (todas).\n\nNo FROM: a subconsulta que define tabela derivada vai entre parênteses e, pelo padrão SQL, exige alias; o PostgreSQL tolera a omissão, mas o alias é boa prática por portabilidade.\n\nExceção: sem LATERAL, a subconsulta no FROM é avaliada de forma independente e não referencia outros itens do FROM; com LATERAL, referencia os itens anteriores.\n\nQuem decide: o padrão SQL fixa a regra do alias; o SGBD concreto pode ser mais permissivo. Memorize: IN = pertence; SOME = algum; ALL = todos; EXISTS = não vazio.",
+ "explicacao_encadeada": "A SQL (Structured Query Language) é a linguagem padrão do modelo relacional para definição, manipulação e consulta de dados, e o edital cobra \"SQL ANSI\" (ANSI: American National Standards Institute). SGBD é a sigla de Sistema Gerenciador de Banco de Dados. O edital cita PostgreSQL e Microsoft SQL Server como foco de estudo, mas nenhuma fonte os define (ver lacunas). Entre as consultas avançadas, o edital lista subconsultas, e a apostila define subconsulta como o select-from-where aninhado em outra consulta.\n\nNo WHERE, a subconsulta funciona como valor ou conjunto. O manual do PostgreSQL mostra exemplos como \"WHERE c1 IN (SELECT c1 FROM t2)\" e chama a atenção para as subconsultas escalares usadas como expressões de valor. A coluna da consulta externa fica visível na interna: qualificar c1 como fdt.c1 só é necessário se a tabela interna também tem coluna c1, mas qualificar dá clareza.\n\nOs quantificadores da apostila distinguem o teste: in verifica pertinência ao conjunto produzido pela subconsulta; some e all comparam com ao menos um ou com todos os valores; exists devolve verdadeiro quando a subconsulta é não vazia. A pegadinha é trocar \"> some\" por \"> all\": a primeira exige superar ao menos um valor, a segunda, todos.\n\nNo FROM, a subconsulta gera uma tabela derivada. Ela deve estar entre parênteses e, segundo o padrão SQL, precisa de alias; o PostgreSQL aceita omiti-lo, mas o alias é boa prática se o código puder migrar. A utilidade vai além do join simples quando há agrupamento ou agregação, e numa tabela agrupada só se referenciam colunas fora do GROUP BY dentro de expressões de agregação.\n\nLATERAL muda a regra de visibilidade: sem ela, cada subconsulta do FROM é avaliada de forma independente; com ela, referencia colunas de itens anteriores. O manual admite que o exemplo simples equivale a um join comum, e que LATERAL é útil quando a coluna referenciada é necessária para calcular as linhas a unir.",
+ "exemplo_resolvido": "Situação: o cartório quer os processos que têm ao menos uma audiência. Tabelas hipotéticas: processo(id, vara_id, valor) e audiencia(id, processo_id). Consulta hipotética: SELECT p.id FROM processo p WHERE EXISTS (SELECT 1 FROM audiencia a WHERE a.processo_id = p.id). O exists devolve verdadeiro se a subconsulta for não vazia. O manual traz exemplo análogo, WHERE EXISTS (SELECT c1 FROM t2 WHERE c2 > fdt.c1), em que a subconsulta referencia coluna da consulta externa; a ideia de conferir processo a processo é leitura intuitiva, não coberta pelas fontes.\n\nRaciocínio: a.processo_id = p.id usa p.id, coluna da consulta externa, dentro da interna. Como audiencia também tem coluna id, o prefixo p. é necessário em p.id, conforme a regra do manual: qualificar só é obrigatório quando a tabela interna tem coluna homônima.\n\nVariante no FROM, com a tabela hipotética vara(id, nome): SELECT v.id, m.media FROM vara v JOIN (SELECT vara_id, avg(valor) AS media FROM processo GROUP BY vara_id) AS m ON m.vara_id = v.id. A subconsulta agrega primeiro; vara_id pode aparecer no SELECT por constar do GROUP BY, e valor só aparece dentro de avg.\n\nConsequência: o alias m é exigido pelo padrão SQL; omitido, o PostgreSQL ainda executa, mas o alias continua sendo boa prática caso o código seja portado. Se a subconsulta do FROM precisasse de p.id de um item anterior, seria preciso LATERAL.",
+ "erro_comum_e_contraexemplo": "Erro: dizer que subconsulta no FROM sem alias é sempre inválida (ou sempre aceita). Contraexemplo: o padrão SQL exige o alias, mas o PostgreSQL permite omitir AS e o alias. A condição que muda a decisão é a referência adotada: padrão SQL ou comportamento do PostgreSQL.\n\nErro: citar, numa subconsulta do FROM, coluna de outro item do FROM sem LATERAL. Contraexemplo: SELECT * FROM foo, LATERAL (SELECT * FROM bar WHERE bar.id = foo.bar_id) ss; é o caso em que a referência é permitida. A condição é a presença de LATERAL; sem ela a subconsulta é avaliada de forma independente.\n\nErro: usar SELECT * com GROUP BY. Contraexemplo: SELECT x FROM test1 GROUP BY x é válido, pois x é coluna agrupada; com SELECT * não, porque não há valor único de y para cada grupo. A condição é a coluna constar do GROUP BY ou estar dentro de agregação.\n\nQuadro de memorização: IN = pertence ao conjunto de valores produzido pela subconsulta; SOME = ao menos um valor; ALL = todos os valores; EXISTS = verdadeiro se a subconsulta não é vazia. No FROM: parênteses obrigatórios e alias exigido pelo padrão SQL. Confusões que a banca explora: \"> some\" × \"> all\"; padrão SQL × PostgreSQL; subconsulta independente × subconsulta com LATERAL.\n\nQuestão 1. Sobre subconsulta que define tabela derivada na cláusula FROM, é correto afirmar que: A) o padrão SQL dispensa o alias, e o PostgreSQL o exige; B) o padrão SQL exige o alias, e o PostgreSQL permite omiti-lo; C) a subconsulta pode ficar sem parênteses se tiver alias; D) sem LATERAL, a subconsulta enxerga os itens anteriores do FROM; E) o alias é vedado quando há agregação na subconsulta. Gabarito: B.\n\nQuestão 2. Em uma consulta, o WHERE usa uma comparação do tipo > all seguida de uma subconsulta. A condição é verdadeira quando o valor comparado: A) é maior que ao menos um valor da subconsulta; B) é maior que todos os valores da subconsulta; C) pertence ao conjunto de valores da subconsulta; D) é testado apenas quanto à existência de linhas, como no exists; E) é igual a algum valor da subconsulta. Gabarito: B.\n\nEstudo de caso (discursivo, até 10 linhas): a secretaria quer listar as varas que têm ao menos um processo e, em outro relatório, os processos de valor maior que o de todos os processos de uma vara de referência. Indique o operador de cada relatório e explique como obter a média de valor por vara numa subconsulta. Resposta-modelo:\n- Primeiro relatório: exists, que devolve verdadeiro se a subconsulta é não vazia.\n- Segundo relatório: > all, que compara com todos os valores da subconsulta.\n- Média por vara: subconsulta no FROM entre parênteses, com GROUP BY vara_id e avg(valor).\n- A tabela derivada recebe alias, exigido pelo padrão SQL, embora o PostgreSQL permita omiti-lo.\n- vara_id aparece no SELECT por constar do GROUP BY, e valor só dentro da agregação.\n\nRetorno: você acertou se marcou B na Questão 1 (regra do alias: o padrão SQL exige, o PostgreSQL tolera a omissão) e B na Questão 2 (> all compara com todos os valores). Se errou a Questão 2, confundiu > some com > all. Próximo passo de revisão: reescrever à mão a consulta do exemplo, com e sem alias, e trocar > all por > some observando a mudança.",
+ "lacunas": [
+  "As fontes não definem subconsulta correlacionada como termo nem comparam desempenho de IN, EXISTS e JOIN.",
+  "Nada nos trechos sobre NOT IN, NOT EXISTS ou o tratamento de NULL em subconsultas.",
+  "As fontes não definem PostgreSQL nem Microsoft SQL Server; apenas o edital os cita como foco. Nenhum trecho trata de subconsultas no Microsoft SQL Server.",
+  "Os trechos não informam qual edição do padrão SQL ANSI o edital considera.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD03-02-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Subconsultas: onde aparecem e o que testam",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Subconsultas\"))\n    n1[\"Conceito\"]\n      n2[\"select-from-where aninhado\"]\n      n3[\"dentro de outra consulta\"]\n    n4[\"No WHERE\"]\n      n5[\"in: pertence\"]\n      n6[\"some: ao menos um\"]\n      n7[\"all: todos\"]\n      n8[\"exists: não vazio\"]\n    n9[\"No FROM\"]\n      n10[\"tabela derivada\"]\n      n11[\"entre parênteses\"]\n      n12[\"alias: exigido pelo padrão SQL\"]\n      n13[\"PostgreSQL tolera omissão\"]\n    n14[\"LATERAL\"]\n      n15[\"sem: avaliação independente\"]\n      n16[\"com: vê itens anteriores\"]\n    n17[\"Cuidado\"]\n      n18[\"qualificar coluna homônima\"]\n      n19[\"GROUP BY e agregação\"]",
+   "como_desenhar": "Escreva Subconsultas no centro e trace cinco ramos: Conceito, No WHERE, No FROM, LATERAL e Cuidado. Anote os filhos curtos de cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma expressão select-from-where aninhada dentro de outra consulta é considerada uma",
+   "alegacao_sustentada": "subconsulta é uma expressão select-from-where aninhada dentro de outra consulta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "Verificar se uma tupla é membro ou não de uma relação. O conectivo in testa os",
+   "alegacao_sustentada": "in verifica se uma tupla é membro de uma relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Permite usar comparações do tipo > some (maior que ao menos uma), <= some, = some, etc...",
+   "alegacao_sustentada": "some e all comparam com ao menos um ou com todos os valores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Pode-se testar se o resultado de uma subconsulta é vazio. O construtor exists retorna o valor",
+   "alegacao_sustentada": "exists testa se a subconsulta é vazia"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Subqueries specifying a derived table must be enclosed in parentheses.",
+   "alegacao_sustentada": "a subconsulta que define tabela derivada vai entre parênteses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "PostgreSQL allows AS and the alias to be omitted, but writing one is good practice in SQL code that might be ported to another system.",
+   "alegacao_sustentada": "o PostgreSQL tolera a omissão, mas o alias é boa prática por portabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "(Without LATERAL, each subquery is evaluated independently and so cannot cross-reference any other FROM item.)",
+   "alegacao_sustentada": "sem LATERAL, a subconsulta no FROM é avaliada de forma independente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery.",
+   "alegacao_sustentada": "o padrão SQL fixa a regra do alias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "A SQL (Structured Query Language) é a linguagem padrão do modelo relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 2439–2484. Passagem que expande a sigla ANSI.",
+   "evidencia_literal": "ANSI — American National Standards Institute.",
+   "alegacao_sustentada": "ANSI: American National Standards Institute"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD é a sigla de Sistema Gerenciador de Banco de Dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "dados utilizados na Justiça Federal com foco em PostgreSQL e Microsoft SQL Server.",
+   "alegacao_sustentada": "O edital cita PostgreSQL e Microsoft SQL Server como foco de estudo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Consultas avançadas em SGBDs: junções de tabelas INNER, LEFT, RIGHT, FULL JOIN, subconsultas, funções de",
+   "alegacao_sustentada": "o edital lista subconsultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Notice the use of scalar subqueries as value expressions.",
+   "alegacao_sustentada": "chama a atenção para as subconsultas escalares usadas como expressões de valor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Qualifying c1 as fdt.c1 is only necessary if c1 is also the name of a column in the derived input table of the subquery.",
+   "alegacao_sustentada": "qualificar c1 como fdt.c1 só é necessário se a tabela interna também tem coluna c1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "Verificar se uma tupla é membro ou não de uma relação. O conectivo in testa os",
+   "alegacao_sustentada": "in verifica pertinência ao conjunto produzido pela subconsulta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "membros de um conjunto, no qual este conjunto é a coleção de valores produzidos na clásula",
+   "alegacao_sustentada": "in verifica pertinência ao conjunto produzido pela subconsulta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "true se o argumento da subconsulta é não-vazio.",
+   "alegacao_sustentada": "exists devolve verdadeiro quando a subconsulta é não vazia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery.",
+   "alegacao_sustentada": "segundo o padrão SQL, precisa de alias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "More interesting cases, which cannot be reduced to a plain join, arise when the subquery involves grouping or aggregation.",
+   "alegacao_sustentada": "A utilidade vai além do join simples quando há agrupamento ou agregação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, if a table is grouped, columns that are not listed in GROUP BY cannot be referenced except in aggregate expressions.",
+   "alegacao_sustentada": "numa tabela agrupada só se referenciam colunas fora do GROUP BY dentro de expressões de agregação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "(Without LATERAL, each subquery is evaluated independently and so cannot cross-reference any other FROM item.)",
+   "alegacao_sustentada": "sem ela, cada subconsulta do FROM é avaliada de forma independente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "LATERAL is primarily useful when the cross-referenced column is necessary for computing the row(s) to be joined.",
+   "alegacao_sustentada": "LATERAL é útil quando a coluna referenciada é necessária para calcular as linhas a unir"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "true se o argumento da subconsulta é não-vazio.",
+   "alegacao_sustentada": "O exists devolve verdadeiro se a subconsulta for não vazia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "SELECT ... FROM fdt WHERE EXISTS (SELECT c1 FROM t2 WHERE c2 > fdt.c1)",
+   "alegacao_sustentada": "em que a subconsulta referencia coluna da consulta externa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Qualifying c1 as fdt.c1 is only necessary if c1 is also the name of a column in the derived input table of the subquery.",
+   "alegacao_sustentada": "qualificar só é obrigatório quando a tabela interna tem coluna homônima"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "The grouped-by columns can be referenced in the select list since they have a single value in each group.",
+   "alegacao_sustentada": "vara_id pode aparecer no SELECT por constar do GROUP BY"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "PostgreSQL allows AS and the alias to be omitted, but writing one is good practice in SQL code that might be ported to another system.",
+   "alegacao_sustentada": "o alias continua sendo boa prática caso o código seja portado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "This allows them to reference columns provided by preceding FROM items.",
+   "alegacao_sustentada": "seria preciso LATERAL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted",
+   "alegacao_sustentada": "o padrão SQL exige o alias, mas o PostgreSQL permite omitir AS e o alias"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "SELECT * FROM foo, LATERAL (SELECT * FROM bar WHERE bar.id = foo.bar_id) ss;",
+   "alegacao_sustentada": "SELECT * FROM foo, LATERAL (SELECT * FROM bar WHERE bar.id = foo.bar_id) ss;"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "(Without LATERAL, each subquery is evaluated independently and so cannot cross-reference any other FROM item.)",
+   "alegacao_sustentada": "sem ela a subconsulta é avaliada de forma independente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "In the second query, we could not have written SELECT * FROM test1 GROUP BY x, because there is no single value for the column y that could be associated with each group.",
+   "alegacao_sustentada": "não há valor único de y para cada grupo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "true se o argumento da subconsulta é não-vazio.",
+   "alegacao_sustentada": "EXISTS = verdadeiro se a subconsulta não é vazia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "ou > all (maior que todas), >= all, etc.",
+   "alegacao_sustentada": "SOME = ao menos um valor; ALL = todos os valores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–1752. Numeração impressa não presumida.",
+   "evidencia_literal": "membros de um conjunto, no qual este conjunto é a coleção de valores produzidos na clásula",
+   "alegacao_sustentada": "IN = pertence ao conjunto de valores produzido pela subconsulta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted",
+   "alegacao_sustentada": "o padrão SQL exige o alias, e o PostgreSQL permite omiti-lo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "ou > all (maior que todas), >= all, etc.",
+   "alegacao_sustentada": "é maior que todos os valores da subconsulta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "true se o argumento da subconsulta é não-vazio.",
+   "alegacao_sustentada": "exists, que devolve verdadeiro se a subconsulta é não vazia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "ou > all (maior que todas), >= all, etc.",
+   "alegacao_sustentada": "> all, que compara com todos os valores da subconsulta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Subqueries specifying a derived table must be enclosed in parentheses.",
+   "alegacao_sustentada": "subconsulta no FROM entre parênteses"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted",
+   "alegacao_sustentada": "exigido pelo padrão SQL, embora o PostgreSQL permita omiti-lo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "The grouped-by columns can be referenced in the select list since they have a single value in each group.",
+   "alegacao_sustentada": "vara_id aparece no SELECT por constar do GROUP BY"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted",
+   "alegacao_sustentada": "regra do alias: o padrão SQL exige, o PostgreSQL tolera a omissão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "ou > all (maior que todas), >= all, etc.",
+   "alegacao_sustentada": "> all compara com todos os valores"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

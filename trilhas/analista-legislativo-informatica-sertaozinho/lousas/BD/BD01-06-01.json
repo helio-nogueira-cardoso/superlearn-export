@@ -1,0 +1,216 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-06-01",
+ "titulo": "Relação como conjunto de tuplas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Decidir se duas representações tabulares que diferem apenas pela repetição de uma linha, ou pela ordem das linhas, denotam a mesma relação. Identificar também o ponto em que as fontes passam a contar repetições: o multiconjunto de valores usado pelas funções de agregação.",
+ "escopo_coberto": "A relação é tratada como conjunto; ordem de tuplas e repetição da mesma linha não alteram a pertinência. A explicação conecta projeção, superchave, diferença de conjuntos e multiconjunto de valores usado em agregação. A definição introdutória de domínio está no capítulo 2, mas não é o foco deste recorte. Não se apresenta a definição formal por produto cartesiano nem se generaliza o exemplo para duplicatas ou null em um SGBD concreto.",
+ "sintese_para_caderno": "Relação é conjunto de tuplas. O que define a relação é quais tuplas pertencem a ela, e não quantas vezes uma linha aparece escrita nem em que posição. Duas tabelas com o mesmo esquema que diferem só por uma linha repetida representam a mesma relação.\n\nSó há repetição quando a linha coincide em todos os atributos do esquema; se duas linhas coincidem em alguns atributos, mas diferem em ao menos um atributo do mesmo esquema, representam tuplas distintas. Atenção: as funções de agregação trabalham com o multiconjunto de valores de uma coluna, e ali valores repetidos contam.",
+ "explicacao_encadeada": "A álgebra relacional é uma linguagem de operações que recebem uma ou duas relações e devolvem uma nova relação. Como o resultado é sempre uma relação, as operações podem ser compostas em expressões. Essa composição depende de cada resultado ser um objeto do mesmo tipo da entrada, e os slides fixam esse tipo ao afirmar que relações são conjuntos.\n\nSer conjunto traz duas consequências para comparar representações. Primeira: a ordem das tuplas é irrelevante, porque elas podem ser armazenadas em qualquer ordem; trocar linhas de lugar não muda a relação. Segunda: uma tupla não pertence 'duas vezes' à relação. Por isso a projeção remove duplicatas do resultado: ao apagar colunas, ela pode tornar iguais linhas que antes eram distintas.\n\nO critério de igualdade é, portanto, a pertinência. Duas representações denotam a mesma relação quando têm o mesmo esquema e toda tupla de uma pertence à outra, e vice-versa. A diferença de conjuntos, que encontra tuplas presentes em uma relação e ausentes em outra, oferece um teste operacional: se r − s e s − r não têm tuplas, nada distingue as duas. Esse teste é uma inferência a partir da definição. Como a diferença exige mesma aridade e domínios compatíveis, a comparação começa pelo esquema.\n\nDuas ressalvas delimitam a regra. A primeira é uma restrição assumida de chave: se {ID} é superchave do esquema, duas tuplas distintas não podem ter o mesmo ID em uma instância admissível. Duas linhas iguais em todos os atributos, por outro lado, são a mesma tupla repetida na apresentação, não duas tuplas do conjunto. A segunda ressalva envolve agregação: a fonte diz que as funções recebem o multiconjunto de valores de uma coluna. Assim, salários iguais provenientes de pessoas com IDs distintos contribuem separadamente para uma média; não se elimina uma pessoa porque seu salário coincide com o de outra.",
+ "exemplo_resolvido": "Situação autoral: no esquema instructor (ID, name, dept_name, salary), assuma ID como chave, salário numérico e todos os valores não nulos. Considere que a planilha A lista três linhas: (10101, Ana, Physics, 95000), (20202, Bruno, Music, 70000) e novamente (10101, Ana, Physics, 95000). A planilha B lista apenas duas, nesta ordem: (20202, Bruno, Music, 70000) e (10101, Ana, Physics, 95000).\n\nPasso 1: os esquemas coincidem nos mesmos quatro atributos, então a comparação faz sentido. Passo 2: a terceira linha de A coincide com a primeira em todos os atributos; é a mesma tupla escrita duas vezes, e não uma segunda tupla. Passo 3: a ordem diferente em B não importa, porque a ordem das tuplas é irrelevante.\n\nPasso 4: como conjunto, A contém exatamente as tuplas de IDs 10101 e 20202, as mesmas de B. Logo, A − B e B − A não têm tuplas. Conclusão: A e B denotam a mesma relação, com duas tuplas, e não três.\n\nConsequência: se B ganhar a linha (30303, Carla, Physics, 95000), surge uma terceira tupla, pois o ID difere. A projeção sobre dept_name devolve só Physics e Music, porque duplicatas são removidas. Já avg sobre a coluna salary opera sobre o multiconjunto {95000, 70000, 95000}: a média é 260000/3 ≈ 86666,67, e não 82500, que seria a média dos valores distintos.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que a tabela A tem três tuplas, ou que ela 'pesa mais' a docente Ana, só porque a linha aparece duas vezes. Numa relação, repetir uma linha idêntica não acrescenta informação; a relação é o conjunto de tuplas distintas.\n\nContraexemplo: (10101, Ana, Physics, 95000) e (30303, Carla, Physics, 95000) parecem repetidas em dept_name e salary, mas são tuplas diferentes, distinguidas pelo ID. Descartar uma delas apagaria uma docente. O que muda a decisão é a coincidência em todos os atributos do esquema: só então há duplicata.\n\nA decisão também muda quando se passa a operar sobre valores de uma coluna. Depois de projetar dept_name, as duas viram uma única linha (Physics). Numa agregação sobre salary, porém, os dois valores 95000 contam, porque o argumento é um multiconjunto.",
+ "lacunas": [
+  "Não se apresenta uma definição formal de relação como subconjunto de produto cartesiano; a explicação utiliza a semântica de conjuntos declarada no capítulo 2.",
+  "SQL com duplicatas, null e tratamento de agregação sobre conjuntos vazios não fazem parte do exemplo.",
+  "O capítulo 2 contém domínio e atomicidade e também notação de agregação/agrupamento; esses conteúdos existem na biblioteca, embora não sejam desenvolvidos neste recorte.",
+  "Os dados das planilhas são autorais. Não foram tratados como transcrição das tabelas desenhadas no PDF.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-01-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Relação é conjunto de tuplas. O que define a relação é quais tuplas pertencem a ela, e não quantas vezes uma linha aparece escrita nem em que posição. Duas tabelas com o mesmo esqu"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Relação é conjunto de tuplas. O que define a relação é quais tuplas pertencem a ela, e não quantas vezes uma linha aparece escrita nem em que posição. Duas tabelas com o mesmo esqu"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Só há repetição quando a linha coincide em todos os atributos do esquema; se duas linhas coincidem em alguns atributos, mas diferem em ao menos um atributo do mesmo esquema, repres"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "Só há repetição quando a linha coincide em todos os atributos do esquema; se duas linhas coincidem em alguns atributos, mas diferem em ao menos um atributo do mesmo esquema, repres"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 10; marcador impresso 2.11. Página conferida na extração local integral.",
+   "evidencia_literal": "An algebraic language consisting of a set of operations that take one or\n                 two relations as input and produce a new relation as their result.",
+   "alegacao_sustentada": "A álgebra relacional é uma linguagem de operações que recebem uma ou duas relações e devolvem uma nova relação. Como o resultado é sempre uma relação, as operações podem ser compos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 15; marcador impresso 2.16. Página conferida na extração local integral.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "A álgebra relacional é uma linguagem de operações que recebem uma ou duas relações e devolvem uma nova relação. Como o resultado é sempre uma relação, as operações podem ser compos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A álgebra relacional é uma linguagem de operações que recebem uma ou duas relações e devolvem uma nova relação. Como o resultado é sempre uma relação, as operações podem ser compos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Ser conjunto traz duas consequências para comparar representações. Primeira: a ordem das tuplas é irrelevante, porque elas podem ser armazenadas em qualquer ordem; trocar linhas de"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Ser conjunto traz duas consequências para comparar representações. Primeira: a ordem das tuplas é irrelevante, porque elas podem ser armazenadas em qualquer ordem; trocar linhas de"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "O critério de igualdade é, portanto, a pertinência. Duas representações denotam a mesma relação quando têm o mesmo esquema e toda tupla de uma pertence à outra, e vice-versa. A dif"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Duas ressalvas delimitam a regra. A primeira é uma restrição assumida de chave: se {ID} é superchave do esquema, duas tuplas distintas não podem ter o mesmo ID em uma instância adm"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "Duas ressalvas delimitam a regra. A primeira é uma restrição assumida de chave: se {ID} é superchave do esquema, duas tuplas distintas não podem ter o mesmo ID em uma instância adm"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Situação autoral: no esquema instructor (ID, name, dept_name, salary), assuma ID como chave, salário numérico e todos os valores não nulos. Considere que a planilha A lista três li"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 5; marcador impresso 2.6. Página conferida na extração local integral.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Passo 1: os esquemas coincidem nos mesmos quatro atributos, então a comparação faz sentido. Passo 2: a terceira linha de A coincide com a primeira em todos os atributos; é a mesma "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 1: os esquemas coincidem nos mesmos quatro atributos, então a comparação faz sentido. Passo 2: a terceira linha de A coincide com a primeira em todos os atributos; é a mesma "
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 24; marcador impresso 2.26. Página conferida na extração local integral.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Passo 4: como conjunto, A contém exatamente as tuplas de IDs 10101 e 20202, as mesmas de B. Logo, A − B e B − A não têm tuplas. Conclusão: A e B denotam a mesma relação, com duas t"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Consequência: se B ganhar a linha (30303, Carla, Physics, 95000), surge uma terceira tupla, pois o ID difere. A projeção sobre dept_name devolve só Physics e Music, porque duplicat"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "Consequência: se B ganhar a linha (30303, Carla, Physics, 95000), surge uma terceira tupla, pois o ID difere. A projeção sobre dept_name devolve só Physics e Music, porque duplicat"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Erro comum: concluir que a tabela A tem três tuplas, ou que ela 'pesa mais' a docente Ana, só porque a linha aparece duas vezes. Numa relação, repetir uma linha idêntica não acresc"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 7; marcador impresso 2.8. Página conferida na extração local integral.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Contraexemplo: (10101, Ana, Physics, 95000) e (30303, Carla, Physics, 95000) parecem repetidas em dept_name e salary, mas são tuplas diferentes, distinguidas pelo ID. Descartar uma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Contraexemplo: (10101, Ana, Physics, 95000) e (30303, Carla, Physics, 95000) parecem repetidas em dept_name e salary, mas são tuplas diferentes, distinguidas pelo ID. Descartar uma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 14; marcador impresso 2.15. Página conferida na extração local integral.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A decisão também muda quando se passa a operar sobre valores de uma coluna. Depois de projetar dept_name, as duas viram uma única linha (Physics). Numa agregação sobre salary, poré"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição PDF 27; marcador impresso 2.29. Página conferida na extração local integral.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value",
+   "alegacao_sustentada": "A decisão também muda quando se passa a operar sobre valores de uma coluna. Depois de projetar dept_name, as duas viram uma única linha (Physics). Numa agregação sobre salary, poré"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

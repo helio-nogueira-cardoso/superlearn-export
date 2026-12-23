@@ -1,0 +1,711 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-02-01",
+ "titulo": "Características de microsserviços",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as características de microsserviços, o que elas mudam em relação ao monólito e à SOA, e como o Guia do CNJ da PDPJ-Br as exige no Judiciário.",
+ "escopo_coberto": "As fontes sustentam: a definição e as características gerais de Fowler e Lewis, o contraste com o monólito, a relação ambígua com a SOA e o barramento corporativo, o exemplo de isolamento por instância (bulkhead) do Azure Architecture Center, o vínculo com a definição cloud native e a exigência de microsserviços modulares no Guia do CNJ. Não sustentam o detalhamento de cada característica do artigo (só a lista do resumo e trechos parciais). As questões de fixação e o estudo de caso são elaboração autoral a partir desses trechos.",
+ "sintese_para_caderno": "Conceito: microsserviços são um estilo para desenvolver uma única aplicação como conjunto de pequenos serviços, cada um em seu próprio processo e com comunicação leve. Por quê: cada serviço passa a ser um módulo com fronteira firme.\n\nCaracterísticas: serviços organizados por capacidade de negócio, implantação automatizada, inteligência nos endpoints e controle descentralizado de linguagens e dados, com gestão centralizada mínima. Por quê: o serviço pode mudar e ser implantado sem arrastar o conjunto.\n\nRessalva que a banca explora: não existe definição formal; nem toda arquitetura tem todas as características, mas a maioria tem a maioria.\n\nConfusão: a SOA (Service Oriented Architecture, arquitetura orientada a serviços) significa coisas demais: Fowler e Lewis registram que o termo tem significados muito diferentes. Fowler e Lewis relatam que o que costumam ver chamado de SOA é, em geral, focado em ESBs (Enterprise Service Bus, barramento corporativo de serviços) usados para integrar aplicações monolíticas, e citam implementações malsucedidas, como a tendência de esconder complexidade no ESB e modelos de governança centralizada que inibem a mudança. Produtos ESB costumam incluir roteamento de mensagens, coreografia, transformação e aplicação de regras de negócio. Alguns consideram microsserviços uma forma de SOA, talvez a SOA feita da maneira certa; a Netflix chamava o estilo de SOA de granularidade fina. A comunidade de microsserviços favorece endpoints inteligentes e canais simples. O Guia do Conselho Nacional de Justiça (CNJ) trata os microsserviços modulares como compatíveis com a arquitetura orientada a serviços.\n\nNo Judiciário: o Guia do Conselho Nacional de Justiça (CNJ) para a Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br) estabelece que toda iniciativa de desenvolvimento orientada à PDPJ-Br deve buscar concretizar o modelo comunitário e colaborativo, produzindo microsserviços modulares; todos os microsserviços modulares depositados na PDPJ-Br devem ser públicos e universais. Por quê: padrões universais permitem o consumo dos serviços pelos tribunais integrados à plataforma. Exceção: excepcionalmente, e segundo avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ, admite-se padrão tecnológico diverso, quando justificado pelas características do projeto ou do ambiente organizacional do Tribunal proponente. Quem decide: o DTI do CNJ. Soluções fora do padrão arquitetural não são incorporadas ao repositório de serviços.\n\nQuadro de memorização.\n1) Regra: microsserviço é uma única aplicação feita de pequenos serviços, cada um em seu processo. Por quê: o serviço é um módulo de fronteira firme e implantável sozinho. Quem decide: ninguém impõe o modelo; Fowler e Lewis descrevem características comuns, sem definição formal a seguir. Confusão: monólito, que é um único executável lógico.\n2) Regra: Fowler e Lewis relatam que a SOA que costumam ver foca em ESBs, e a comunidade de microsserviços prefere endpoints inteligentes e canais simples. Por quê: eles citam implementações malsucedidas, com complexidade escondida no ESB e modelos de governança centralizada que inibem a mudança. Quem decide: não há agente fixado nos trechos; Fowler e Lewis descrevem gestão centralizada mínima e controle descentralizado de linguagens e dados. Confusão: SOA não é antônimo de microsserviços, pois alguns consideram microsserviços uma forma de SOA.\n3) Regra: na PDPJ-Br, o 'deve buscar' vale para a iniciativa de desenvolvimento, e o 'devem ser públicos e universais' vale para os microsserviços modulares depositados. Por quê: padrões universais permitem o consumo pelos tribunais integrados. Quem decide a exceção: o DTI do CNJ, e só se houver justificativa. Confusão: avaliação do DTI sem justificativa não basta.\n4) Regra: no exemplo do Azure Architecture Center, o bulkhead (anteparas) isola cada cliente em uma instância de serviço separada. Por quê: a sobrecarga de um cliente não afeta os outros. Confusão: bulkhead é isolamento; nova tentativa e interruptor de circuito são outros padrões, que o Azure recomenda combinar com ele.",
+ "explicacao_encadeada": "O ponto de partida é o monólito: qualquer mudança, mesmo em parte pequena, exige reconstruir e reimplantar toda a aplicação, e escalar exige escalar o todo. Essas frustrações, sobretudo na nuvem, levaram ao estilo de serviços, em que cada serviço é implantável e escalável de forma independente.\n\nComo o serviço é implantado sozinho, basta reimplantar o que foi modificado, o que simplifica e acelera a liberação. O custo é que a mudança em um serviço pode quebrar seus consumidores; a preferência no mundo dos microsserviços é usar versionamento só como último recurso, projetando serviços tolerantes a mudanças em seus fornecedores.\n\nA fronteira também orienta o desenho: o que muda junto deve ficar no mesmo módulo, e partes que raramente mudam ficam separadas das que mudam muito. Se dois serviços são alterados repetidamente em conjunto, é sinal de que devem ser fundidos.\n\nO trecho do Azure Architecture Center ilustra o bulkhead (anteparas) com instâncias isoladas por cliente: a sobrecarga de um cliente não impede os demais de chamar. Não há definição formal no trecho; trate como exemplo. Os serviços podem ser isolados em máquinas virtuais, contêineres ou processos separados, e contêineres dão bom equilíbrio entre isolamento e baixa sobrecarga.\n\nA definição cloud native vem da Cloud Native Computing Foundation (organização que procura impulsionar a adoção desse paradigma fomentando e sustentando um ecossistema de projetos de código aberto): tecnologias cloud native permitem construir e executar aplicações escaláveis em ambientes modernos e dinâmicos. O trecho cita microsserviços como um dos exemplos dessa abordagem, junto com contêineres e outros exemplos (service meshes, infraestrutura imutável e APIs (application programming interface) declarativas) que apenas menciona, sem defini-los; e diz que essas técnicas permitem criar sistemas de baixo acoplamento, resilientes, gerenciáveis e observáveis.\n\nLimite: o estilo pode apenas deslocar a complexidade para as conexões entre serviços, e refatorar é mais difícil quando os componentes são serviços com comunicação remota.",
+ "exemplo_resolvido": "Situação autoral: um tribunal fictício mantém um sistema de processo eletrônico monolítico e precisa alterar apenas o módulo de intimações. No monólito, qualquer alteração exige reconstruir e reimplantar toda a aplicação.\n\nRaciocínio: se as intimações virarem um serviço independente, basta reimplantar o serviço modificado. Em seguida, verifica-se os consumidores, pois a mudança pode quebrá-los; por isso o serviço deve tolerar mudanças e o versionamento fica como último recurso. Se intimações e comunicações mudarem sempre juntas, a decisão é fundi-las.\n\nConsequência no contexto da Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br): para depositar o serviço na plataforma, o tribunal deve seguir os padrões definidos pelo Conselho Nacional de Justiça (CNJ); padrão diverso só excepcionalmente, com avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ e quando justificado pelas características do projeto ou do ambiente organizacional do tribunal. Sem isso, a solução fora do padrão não é incorporada ao repositório de serviços.\n\nQuestão 1 (estilo Vunesp). Segundo o Guia da PDPJ-Br, é correto afirmar que:\nA) projetos podem adotar livremente padrão tecnológico diverso, bastando comunicar o Conselho Nacional de Justiça (CNJ).\nB) padrão tecnológico diverso é admitido excepcionalmente, com avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ, quando justificado pelas características do projeto ou do ambiente organizacional do Tribunal proponente.\nC) padrão diverso é admitido sempre que o Tribunal proponente o justificar, dispensada a avaliação do DTI.\nD) soluções fora do padrão arquitetural são incorporadas ao repositório de serviços, desde que o tribunal as autorize.\nE) só microsserviços modulares privados de cada tribunal podem ser depositados na plataforma.\nGabarito: B. Acertou quem uniu as duas condições da exceção: avaliação autorizativa do DTI e justificativa. A alternativa A erra ao dizer 'livremente'; C dispensa o DTI; D contraria a regra de que soluções fora do padrão não serão incorporadas; E contraria a regra de que os depositados devem ser públicos e universais.\n\nQuestão 2 (estilo Vunesp). Segundo Fowler e Lewis, a comunidade de microsserviços favorece uma abordagem alternativa à complexidade do Enterprise Service Bus (ESB), a de:\nA) endpoints inteligentes e canais simples, em que cada serviço mantém sua própria lógica de domínio.\nB) um barramento corporativo central, com roteamento de mensagens, coreografia e transformação.\nC) governança centralizada de linguagens e de dados.\nD) implantação conjunta de todos os serviços, como no monólito.\nE) rejeição de qualquer relação com a SOA (Service Oriented Architecture, arquitetura orientada a serviços), pois nenhum autor admite que microsserviços sejam uma forma de SOA.\nGabarito: A. Acertou quem associou microsserviços à inteligência nos endpoints: cada serviço mantém sua própria lógica de domínio. B descreve o que produtos ESB costumam incluir; C inverte o controle descentralizado; D descreve o monólito; E é falsa, pois alguns consideram microsserviços uma forma de SOA.\n\nEstudo de caso discursivo (resposta em até 10 linhas). Um tribunal quer depositar na PDPJ-Br um serviço de intimações construído com padrão tecnológico próprio, diferente do definido pelo CNJ. Avalie a pretensão e indique a vantagem arquitetural de tratar as intimações como serviço independente.\nResposta-modelo:\n- Regra: toda iniciativa orientada à PDPJ-Br deve buscar concretizar o modelo comunitário e colaborativo, produzindo microsserviços modulares, e os depositados devem ser públicos e universais.\n- Padrão: os projetos devem adotar os padrões tecnológicos definidos pelo CNJ, para assegurar universalidade e compatibilidade.\n- Exceção: padrão diverso só excepcionalmente, com avaliação autorizativa do DTI do CNJ e quando justificado pelas características do projeto ou do ambiente organizacional do tribunal.\n- Consequência: sem isso, a solução fora do padrão não é incorporada ao repositório de serviços.\n- Vantagem arquitetural: com o serviço independente, só se reimplanta o que foi modificado, mas é preciso cuidar dos consumidores, com versionamento só como último recurso.\n\nRetorno e próximo passo: se marcou B na questão 1 e A na questão 2, você acertou os dois eixos cobrados, a exceção da PDPJ-Br e a inteligência nos endpoints. Próximo passo de revisão: reescreva de memória as condições da exceção, isto é, a avaliação autorizativa do DTI e a justificativa, e a diferença entre o foco em ESB e os endpoints inteligentes.",
+ "erro_comum_e_contraexemplo": "Erro: supor que microsserviços são sempre superiores ao monólito. Contraexemplo: Fowler e Lewis registram equipes que os acharam um fardo que sufoca a produtividade. A condição que muda a decisão é o contexto específico e a habilidade da equipe.\n\nErro: tratar microsserviços como o oposto absoluto da SOA (arquitetura orientada a serviços), ou como a SOA com barramento central. Contraexemplo: Fowler e Lewis registram que a SOA tem significados muito diferentes; relatam que a SOA que costumam ver foca em ESBs (Enterprise Service Bus) e citam implementações malsucedidas, mas alguns consideram microsserviços uma forma de SOA (a Netflix falava em SOA de granularidade fina), e o Guia do Conselho Nacional de Justiça (CNJ) trata os microsserviços modulares como compatíveis com a arquitetura orientada a serviços. A comunidade de microsserviços prefere endpoints inteligentes e canais simples, e cada serviço mantém sua própria lógica de domínio. A condição é onde fica a inteligência: nos endpoints, não no barramento.\n\nErro: concluir que os sistemas legados do processo eletrônico precisam ser descartados para integrar a PDPJ-Br. Contraexemplo: enquanto não evoluírem por completo para microsserviços modulares, ficam integrados por meio da totalidade dos serviços estruturantes, assegurando interoperabilidade. A condição é o estágio da evolução arquitetural.",
+ "lacunas": [
+  "Nenhum trecho define formalmente bulkhead; só o exemplo de instâncias isoladas por cliente e as recomendações de implantação.",
+  "Nenhum trecho define endpoint; o termo aparece nas fontes apenas na expressão 'intelligence in the endpoints' e na preferência por endpoints inteligentes.",
+  "Nenhum trecho define service mesh nem infraestrutura imutável; a definição cloud native apenas os cita como exemplos.",
+  "O detalhamento de cada característica do artigo (dados descentralizados, automação de infraestrutura, projeto para falha, projeto evolutivo) não consta nos trechos; só o resumo e partes isoladas.",
+  "Os trechos não trazem o texto das normas do CNJ citadas ao lado do Guia; as regras acima vêm do próprio Guia.",
+  "Não há trecho sobre o tamanho de um microsserviço."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Microsserviços: mapa do ponto",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Microsserviços\"))\n    n1[\"Conceito\"]\n      n2[\"Aplicação única\"]\n      n3[\"Pequenos serviços\"]\n      n4[\"Processo próprio\"]\n      n5[\"Comunicação leve\"]\n    n6[\"Características\"]\n      n7[\"Capacidade de negócio\"]\n      n8[\"Implantação automatizada\"]\n      n9[\"Endpoints inteligentes\"]\n      n10[\"Dados e linguagens descentralizados\"]\n    n11[\"Ganhos e custos\"]\n      n12[\"Reimplanta só o alterado\"]\n      n13[\"Pode quebrar consumidores\"]\n      n14[\"Versionar por último\"]\n      n15[\"Refatorar é mais difícil\"]\n    n16[\"Exemplo de isolamento\"]\n      n17[\"Bulkhead (anteparas)\"]\n      n18[\"Instância por cliente\"]\n      n19[\"Contêineres\"]\n    n20[\"Relação com SOA\"]\n      n21[\"SOA vista por eles foca em ESB\"]\n      n22[\"Endpoints inteligentes\"]\n      n23[\"Alguns veem forma de SOA\"]\n    n24[\"PDPJ-Br\"]\n      n25[\"Deve buscar modelo comunitário\"]\n      n26[\"Depositados: públicos e universais\"]\n      n27[\"Exceção: DTI do CNJ e justificativa\"]",
+   "como_desenhar": "Escreva Microsserviços no centro e trace seis ramos. Em cada um, anote os filhos listados, na ordem em que aparecem na síntese e na explicação.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 6
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "each running in its own process and communicating with lightweight",
+   "alegacao_sustentada": "cada um em seu próprio processo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "to developing a single application as a suite of small services,",
+   "alegacao_sustentada": "uma única aplicação como conjunto de pequenos serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "service also provides a firm module boundary, even allowing for",
+   "alegacao_sustentada": "cada serviço passa a ser um módulo com fronteira firme"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "business capability, automated deployment, intelligence in the",
+   "alegacao_sustentada": "inteligência nos endpoints"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "centralized management of these services, which may be written in",
+   "alegacao_sustentada": "gestão centralizada mínima"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "We cannot say there is a formal definition of the",
+   "alegacao_sustentada": "não existe definição formal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "whether this is just Service Oriented Architecture (SOA) that we",
+   "alegacao_sustentada": "Service Oriented Architecture, arquitetura orientada a serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "have been in favor of. The problem, however, is that SOA means too",
+   "alegacao_sustentada": "significa coisas demais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "usually due to a focus on ESBs used",
+   "alegacao_sustentada": "focado em ESBs (Enterprise Service Bus, barramento corporativo de serviços) usados para integrar aplicações monolíticas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "A good example of this is the Enterprise Service Bus",
+   "alegacao_sustentada": "Enterprise Service Bus"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "service orientation - from the tendency to hide complexity away",
+   "alegacao_sustentada": "a tendência de esconder complexidade no ESB"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "In particular we have seen so many botched implementations of",
+   "alegacao_sustentada": "implementações malsucedidas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "governance models that actively inhibit change, that it is",
+   "alegacao_sustentada": "modelos de governança centralizada que inibem a mudança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "facilities for message routing, choreography, transformation,",
+   "alegacao_sustentada": "Produtos ESB costumam incluir roteamento de mensagens, coreografia, transformação e aplicação de regras de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "consider microservices to be one form of SOA 6 , perhaps service orientation done",
+   "alegacao_sustentada": "Alguns consideram microsserviços uma forma de SOA, talvez a SOA feita da maneira certa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Netflix makes the link explicit - until recently referring to",
+   "alegacao_sustentada": "a Netflix chamava o estilo de SOA de granularidade fina"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "smart endpoints and dumb pipes . Applications",
+   "alegacao_sustentada": "endpoints inteligentes e canais simples"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "compatíveis com a arquitetura orientada a serviços",
+   "alegacao_sustentada": "compatíveis com a arquitetura orientada a serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "Conselho Nacional de Justiça (CNJ) na Portaria da Presidência n.",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "ma Digital do Poder Judiciário Brasileiro (PDPJ-Br) foi instituído pelo",
+   "alegacao_sustentada": "Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Toda iniciativa de desenvolvimento orientada à PDPJ-Br deve bus-",
+   "alegacao_sustentada": "deve buscar concretizar o modelo comunitário e colaborativo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "laborativo de desenvolvimento, produzindo microsserviços modulares",
+   "alegacao_sustentada": "produzindo microsserviços modulares"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "PDPJ-Br devem ser públicos e universais.",
+   "alegacao_sustentada": "devem ser públicos e universais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "negociais universais que permitam seu consumo pelos tribunais",
+   "alegacao_sustentada": "permitem o consumo dos serviços pelos tribunais integrados à plataforma"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "excepcionalmente, e segundo avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "de Tecnologia da Informação e Comunicação (DTI) do CNJ, será",
+   "alegacao_sustentada": "Departamento de Tecnologia da Informação e Comunicação (DTI)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "quando justificado pelas características do projeto ou do ambiente organizacional do Tribunal proponente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "Soluções fora do padrão arquitetural não são incorporadas ao repositório de serviços"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "we are not laying down some definition to conform to.",
+   "alegacao_sustentada": "Fowler e Lewis descrevem características comuns, sem definição formal a seguir"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "This server-side application is a monolith - a single",
+   "alegacao_sustentada": "monólito, que é um único executável lógico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "usually due to a focus on ESBs used",
+   "alegacao_sustentada": "a SOA que costumam ver foca em ESBs"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "service orientation - from the tendency to hide complexity away",
+   "alegacao_sustentada": "complexidade escondida no ESB"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "governance models that actively inhibit change, that it is",
+   "alegacao_sustentada": "modelos de governança centralizada que inibem a mudança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "centralized management of these services, which may be written in",
+   "alegacao_sustentada": "gestão centralizada mínima"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 0–2597. Numeração impressa não presumida.",
+   "evidencia_literal": "endpoints, and decentralized control of languages and data.",
+   "alegacao_sustentada": "controle descentralizado de linguagens e dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "consider microservices to be one form of SOA",
+   "alegacao_sustentada": "alguns consideram microsserviços uma forma de SOA"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "smart endpoints and dumb pipes . Applications",
+   "alegacao_sustentada": "endpoints inteligentes e canais simples"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Toda iniciativa de desenvolvimento orientada à PDPJ-Br deve bus-",
+   "alegacao_sustentada": "o 'deve buscar' vale para a iniciativa de desenvolvimento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "grados à plataforma. Todos os microsserviços modulares depositados na",
+   "alegacao_sustentada": "o 'devem ser públicos e universais' vale para os microsserviços modulares depositados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "negociais universais que permitam seu consumo pelos tribunais",
+   "alegacao_sustentada": "padrões universais permitem o consumo pelos tribunais integrados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "o DTI do CNJ, e só se houver justificativa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada cliente é atribuído a uma instância de serviço separada.",
+   "alegacao_sustentada": "isola cada cliente em uma instância de serviço separada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Como cada instância de serviço é isolada das outras, os outros clientes podem continuar fazendo chamadas.",
+   "alegacao_sustentada": "a sobrecarga de um cliente não afeta os outros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para proporcionar um tratamento de falhas mais sofisticado, considere combinar bulkheads com nova tentativa, interruptor de circuito e padrões de limitação.",
+   "alegacao_sustentada": "nova tentativa e interruptor de circuito são outros padrões, que o Azure recomenda combinar com ele"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "requires the entire monolith to be rebuilt and deployed.",
+   "alegacao_sustentada": "exige reconstruir e reimplantar toda a aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Scaling requires scaling of the entire application rather",
+   "alegacao_sustentada": "escalar exige escalar o todo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "redeploy the service(s) you modified. This can simplify and",
+   "alegacao_sustentada": "basta reimplantar o que foi modificado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "use versioning as a last resort",
+   "alegacao_sustentada": "versionamento só como último recurso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "repeatedly changing two services together, that's a sign that",
+   "alegacao_sustentada": "Se dois serviços são alterados repetidamente em conjunto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada cliente é atribuído a uma instância de serviço separada.",
+   "alegacao_sustentada": "instâncias isoladas por cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Como cada instância de serviço é isolada das outras, os outros clientes podem continuar fazendo chamadas.",
+   "alegacao_sustentada": "a sobrecarga de um cliente não impede os demais de chamar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "considere implantá-los em máquinas virtuais, contêineres ou processos separados.",
+   "alegacao_sustentada": "isolados em máquinas virtuais, contêineres ou processos separados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Contêineres oferecem um bom equilíbrio de isolamento de recursos com uma sobrecarga razoavelmente baixa.",
+   "alegacao_sustentada": "contêineres dão bom equilíbrio entre isolamento e baixa sobrecarga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E11:cncf_cloudnative",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A Cloud Native Computing Foundation procura impulsionar a adoção desse paradigma fomentando e sustentando um ecossistema de projetos de código aberto",
+   "alegacao_sustentada": "procura impulsionar a adoção desse paradigma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E11:cncf_cloudnative",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Tecnologias cloud native empoderam organizações a construir e executar aplicações escaláveis em ambientes modernos e dinâmicos, tais como nuvens públicas, […]",
+   "alegacao_sustentada": "permitem construir e executar aplicações escaláveis em ambientes modernos e dinâmicos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E11:cncf_cloudnative",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Contêineres, service meshes, microsserviços, infraestrutura imutável e APIs declarativas exemplificam essa abordagem.",
+   "alegacao_sustentada": "O trecho cita microsserviços como um dos exemplos dessa abordagem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the",
+   "alegacao_sustentada": "APIs (application programming interface)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E11:cncf_cloudnative",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas técnicas permitem criar sistemas de baixo acoplamento que são resilientes, gerenciáveis e observáveis.",
+   "alegacao_sustentada": "sistemas de baixo acoplamento, resilientes, gerenciáveis e observáveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "refactoring is much harder than with in-process libraries.",
+   "alegacao_sustentada": "refatorar é mais difícil quando os componentes são serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "requires the entire monolith to be rebuilt and deployed.",
+   "alegacao_sustentada": "exige reconstruir e reimplantar toda a aplicação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "redeploy the service(s) you modified. This can simplify and",
+   "alegacao_sustentada": "basta reimplantar o serviço modificado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "repeatedly changing two services together, that's a sign that",
+   "alegacao_sustentada": "a decisão é fundi-las"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A fim de assegurar a universalidade e compatibilidade das solu-",
+   "alegacao_sustentada": "o tribunal deve seguir os padrões definidos pelo Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "padrão diverso só excepcionalmente, com avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "quando justificado pelas características do projeto ou do ambiente organizacional do tribunal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "a solução fora do padrão não é incorporada ao repositório de serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "padrão tecnológico diverso é admitido excepcionalmente, com avaliação autorizativa do Departamento de Tecnologia da Informação e Comunicação (DTI) do CNJ"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pelas características do projeto ou do ambiente organizacional do",
+   "alegacao_sustentada": "quando justificado pelas características do projeto ou do ambiente organizacional do Tribunal proponente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As soluções fora do padrão arquitetural estabelecido não serão in-",
+   "alegacao_sustentada": "D contraria a regra de que soluções fora do padrão não serão incorporadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "PDPJ-Br devem ser públicos e universais.",
+   "alegacao_sustentada": "E contraria a regra de que os depositados devem ser públicos e universais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "The microservice community favours an alternative approach:",
+   "alegacao_sustentada": "a comunidade de microsserviços favorece uma abordagem alternativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "A good example of this is the Enterprise Service Bus",
+   "alegacao_sustentada": "Enterprise Service Bus (ESB)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "cohesive as possible - they own their own domain logic and act",
+   "alegacao_sustentada": "endpoints inteligentes e canais simples, em que cada serviço mantém sua própria lógica de domínio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16641–16841. Passagem que expande a sigla ESB.",
+   "evidencia_literal": "facilities for message routing, choreography, transformation,",
+   "alegacao_sustentada": "um barramento corporativo central, com roteamento de mensagens, coreografia e transformação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "consider microservices to be one form of SOA",
+   "alegacao_sustentada": "alguns consideram microsserviços uma forma de SOA"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Toda iniciativa de desenvolvimento orientada à PDPJ-Br deve bus-",
+   "alegacao_sustentada": "toda iniciativa orientada à PDPJ-Br deve buscar concretizar o modelo comunitário e colaborativo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Excepcionalmente e segundo avaliação autorizativa do Departamen-",
+   "alegacao_sustentada": "a avaliação autorizativa do DTI e a justificativa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "have found them to be a productivity-sapping burden.",
+   "alegacao_sustentada": "um fardo que sufoca a produtividade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T39:fowler_micro",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "have been in favor of. The problem, however, is that SOA means too",
+   "alegacao_sustentada": "a SOA tem significados muito diferentes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2473. Numeração impressa não presumida.",
+   "evidencia_literal": "mentação da totalidade dos serviços estruturantes e assegurar intero-",
+   "alegacao_sustentada": "integrados por meio da totalidade dos serviços estruturantes"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

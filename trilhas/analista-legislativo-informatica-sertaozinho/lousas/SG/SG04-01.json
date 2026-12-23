@@ -1,0 +1,313 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SG04-01",
+ "titulo": "Certificado digital: conteúdo, cadeia de confiança e validação",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Ao final, você deve saber dizer o que há num certificado digital, quem participa da emissão e da revogação, como se forma a cadeia de confiança e quais verificações decidem se um certificado merece confiança.",
+ "escopo_coberto": "Cobre o conteúdo básico do certificado, a Autoridade Certificadora (AC), a Autoridade de Registro (AR), a raiz da ICP-Brasil, a cadeia de certificação, o prazo de validade, a revogação por lista, o certificado autoassinado, os alertas do navegador e o registro da validação de assinaturas num sistema de documentos. Não cobre os tipos A1 e A3, tokens, smartcards nem comandos de administração.",
+ "sintese_para_caderno": "Certificado digital: registro eletrônico que identifica uma entidade (pessoa, empresa, equipamento ou serviço) e associa a ela uma chave pública. Contém versão e número de série, dados da AC emissora, dados do dono, chave pública do dono, validade e assinatura digital da AC emissora.\n\nPapéis: a AC (Autoridade Certificadora) emite e gerencia certificados. A AR (Autoridade de Registro) é a intermediária presencial entre o interessado e a AC. Na ICP-Brasil (Infraestrutura de Chaves Públicas Brasileira, cadeia hierárquica de confiança para emitir certificados), a AC-Raiz (autoridade do topo) é o ITI (Instituto Nacional de Tecnologia da Informação).\n\nPara saber se um certificado é confiável, observe, dentre outros requisitos: cadeia de confiança reconhecida, prazo de validade, ausência de revogação e correspondência entre o dono e a entidade com quem se comunica. A falha em qualquer deles gera alerta.",
+ "explicacao_encadeada": "Por que o certificado existe? A chave pública pode ser divulgada livremente, mas, sozinha, não prova a quem pertence. Um impostor pode distribuir a chave dele como se fosse a de um colega e depois decifrar o que você enviar. O certificado resolve isso ao ligar a chave a uma identidade, com a assinatura de uma AC. O glossário de segurança acrescenta o termo de prova: os dados seguem a recomendação internacional ITU-T X.509. Confusão típica: o certificado leva a chave pública do dono, nunca é o lugar de divulgar a chave privada.\n\nNa emissão, o interessado passa pela AR, que recebe, valida e encaminha o pedido de emissão ou de revogação. A AC é quem emite e gerencia. A banca pode trocar os dois papéis: AR faz a interface com o usuário; AC emite.\n\nO certificado de uma AC é, em geral, emitido por outra AC. Essa sequência é a cadeia de certificados, ou caminho de certificação. No topo está a AC raiz, a âncora de confiança. Como não há AC acima dela, seu certificado é autoassinado. A confiança nela vem de os certificados das raízes publicamente reconhecidas já virem, em grande parte, nos sistemas operacionais e navegadores, atualizados junto com eles. A ICP-Brasil usa raiz única: o ITI é a AC-Raiz e também credencia, supervisiona e audita os demais participantes.\n\nValidade e revogação são testes diferentes. O prazo está escrito no próprio certificado: quando foi emitido e até quando vale. A revogação depende de informação publicada pela AC emissora, porque um certificado pode deixar de ser confiável por fato que não está gravado nele. A AC o inclui na LCR (Lista de Certificados Revogados), arquivo publicado periodicamente com o número de série e a data de revogação. Por isso, estar no prazo não basta.\n\nO navegador normalmente faz as verificações sozinho e alerta quando há prazo vencido, cadeia não identificada, endereço diferente do descrito no certificado ou revogação. Cadeia não identificada pode significar cadeia não reconhecida, certificado autoassinado ou navegador desatualizado.\n\nHá ainda o certificado EV SSL (Extended Validation Secure Socket Layer, ou validação estendida), emitido após exame mais rigoroso do solicitante, como registro legal da empresa e posse do domínio. SSL (Secure Sockets Layer) é um protocolo usado para proteger confidencialidade e integridade. O \"estendida\" refere-se ao rigor sobre a identidade, e não a um prazo maior.",
+ "exemplo_resolvido": "Situação fictícia: na Câmara de Vila Exemplo, uma servidora abre o webmail e recebe um alerta de certificado. O analista de informática precisa decidir se libera o acesso.\n\nPasso 1, cadeia: ele abre os detalhes e compara dono e AC emissora. Se forem iguais, há forte indício de certificado autoassinado. Se forem diferentes, verifica se a cadeia chega a uma raiz reconhecida e se o navegador está atualizado.\n\nPasso 2, prazo: ele lê as datas. Se o certificado parece vencido, confere também o relógio da estação, pois data errada no computador pode causar o alerta.\n\nPasso 3, revogação e nome: ele verifica se o número de série consta na LCR da AC emissora e se o nome no certificado corresponde ao endereço do webmail e à instituição.\n\nConsequência: suponha que as datas estejam corretas, mas o número de série apareça na LCR. O acesso não deve ser liberado com exceção no navegador. O analista orienta a não enviar dados, avisa o responsável pelo serviço e providencia a substituição do certificado.\n\nExtensão para documentos: se o sistema de processos da Câmara seguisse o modelo MoReq-Jus, feito para o Poder Judiciário, a assinatura seria verificada na captura. Se inválida, a captura seria recusada; o resultado, a data e a hora ficariam nos metadados. A tabela também prevê guardar, junto com o documento, a assinatura digital e a cadeia de certificação usada na verificação (RSE11.6.1.5, marcado com \"D\" na coluna OBRIG; os trechos não trazem a legenda dessa letra).",
+ "erro_comum_e_contraexemplo": "Erro comum: \"todo certificado autoassinado é falso, e conexão com ele não protege nada\". Contraexemplo: o certificado da AC raiz é autoassinado e é a âncora da hierarquia. O que muda a decisão é a confiança já estabelecida nele. Já num site com certificado autoassinado ou de cadeia não reconhecida, a cartilha diz que há integridade e confidencialidade, mas não autenticação: o canal é protegido, sem garantia de quem está do outro lado.\n\nQUADRO DE MEMORIZAÇÃO\nAR: recebe, valida e encaminha pedidos.\nAC: emite, gerencia e publica a LCR.\nAC raiz: topo, autoassinada; na ICP-Brasil, o ITI.\nPrazo: datas no certificado.\nRevogação: LCR (número de série e data).\nQuatro testes principais (a cartilha diz \"dentre eles\"): cadeia, prazo, revogação, dono.\n\nQuestão 1. A Lista de Certificados Revogados contém, segundo a cartilha estudada:\nA) as chaves privadas dos certificados revogados.\nB) as chaves públicas de todas as ACs raízes.\nC) o número de série dos certificados não mais válidos e a data de revogação.\nD) somente os certificados com prazo vencido.\nE) as senhas dos titulares.\n\nQuestão 2. Na ICP-Brasil, a função de intermediário presencial entre o interessado e a AC cabe à:\nA) AC-Raiz.\nB) LCR.\nC) AC emissora.\nD) AR.\nE) cadeia de certificação.\n\nQuestão 3. Um certificado está no prazo, foi emitido por AC reconhecida e seu nome confere com o site, mas consta na LCR. Ele:\nA) é confiável, pois o prazo prevalece.\nB) não é confiável, pois foi revogado.\nC) é confiável, pois a cadeia é reconhecida.\nD) torna-se autoassinado.\nE) só perde a confiança no fim do prazo.\n\nGabarito comentado: 1-C, pois a LCR identifica o certificado pelo número de série e informa a data da revogação. 2-D, pois a AR faz a interface com o usuário, enquanto a AC emite. 3-B, pois cadeia, prazo e nome corretos não anulam a revogação. Próximo passo de revisão: refaça de memória os quatro testes principais e compare AR, AC e AC raiz.",
+ "lacunas": [
+  "Os trechos não descrevem consulta on-line da situação de um certificado; só a lista de revogados é coberta.",
+  "O edital cita os tipos A1 e A3, tokens e smartcards, mas os trechos não os explicam.",
+  "Não há prazo de publicação da LCR, duração dos certificados, motivos de revogação nem suspensão.",
+  "Não há detalhamento técnico da emissão (geração do par de chaves, formato do pedido) nem das extensões do padrão X.509. A expansão da sigla ITU-T também não aparece.",
+  "Não há comandos, portas ou telas de Windows Server, Linux ou navegadores específicos para administrar certificados.",
+  "A cartilha é de 2012: os indicadores visuais dos navegadores que ela descreve podem ter mudado e não devem ser tomados como atuais.",
+  "Os trechos não trazem a legenda das letras O e D da coluna OBRIG do MoReq-Jus."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Decisão: posso confiar no certificado?",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Certificado recebido\"] --> B{\"Cadeia reconhecida?\"}\n  B -- \"não\" --> X[\"Alerta: não confiar\"]\n  B -- \"sim\" --> C{\"Dentro do prazo?\"}\n  C -- \"não\" --> X\n  C -- \"sim\" --> D{\"Revogado na LCR?\"}\n  D -- \"sim\" --> X\n  D -- \"não\" --> E{\"Dono confere?\"}\n  E -- \"não\" --> X\n  E -- \"sim\" --> F[\"Passou nos quatro testes principais\"]",
+   "como_desenhar": "Desenhe quatro losangos em coluna: cadeia, prazo, revogação e dono. De cada resposta desfavorável, puxe uma seta para a mesma caixa de alerta. Só o caminho que passa pelos quatro chega à caixa final; a cartilha apresenta esses requisitos como parte da verificação (\"dentre eles\").",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  },
+  {
+   "titulo": "Quem faz o quê na emissão e na cadeia",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  R[\"AC raiz: ITI, autoassinada\"] -->|\"emite certificado\"| C[\"AC\"]\n  U[\"Interessado\"] -->|\"faz o pedido\"| A[\"AR: valida e encaminha\"]\n  A --> C\n  C -->|\"emite\"| T[\"Certificado do titular\"]\n  C -->|\"publica\"| L[\"LCR\"]",
+   "como_desenhar": "Ponha a AC raiz no topo e a AC abaixo. À esquerda, ligue o interessado à AR e a AR à AC. Da AC saem duas setas: certificado do titular e LCR. É um esquema simplificado, com um só nível de AC abaixo da raiz.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SG04",
+  "filhos": [
+   "SG04-01-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O certificado digital é um registro eletrônico composto por um conjunto de dados que distingue\numa entidade e associa a ela uma chave pública.",
+   "alegacao_sustentada": "registro eletrônico que identifica uma entidade (pessoa, empresa, equipamento ou serviço) e associa a ela uma chave pública"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 2100–3527. Numeração impressa não presumida.",
+   "evidencia_literal": "chave pública do dono do certificado;\n\n     • validade do certificado (quando foi emitido e até quando é válido);\n\n     • assinatura digital da AC emissora e dados para verificação da assinatura.",
+   "alegacao_sustentada": "chave pública do dono, validade e assinatura digital da AC emissora"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "A AR vincula-se à AC e tem como principal objetivo ser o intermediário presencial entre a AC e o interessado pelo certificado digital",
+   "alegacao_sustentada": "A AR (Autoridade de Registro) é a intermediária presencial entre o interessado e a AC."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "A autoridade certificadora raiz da ICP Brasil é o Instituto Nacional de Tecnologia da Informação (ITI)",
+   "alegacao_sustentada": "a AC-Raiz (autoridade do topo) é o ITI (Instituto Nacional de Tecnologia da Informação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Para saber se um certificado é confiável, é necessário observar alguns requisitos, dentre eles:",
+   "alegacao_sustentada": "observe, dentre outros requisitos: cadeia de confiança reconhecida, prazo de validade, ausência de revogação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso alguma delas falhe, o navegador emite alertas semelhantes aos\nmostrados na Figura 10.6.",
+   "alegacao_sustentada": "A falha em qualquer deles gera alerta."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao usá-la para codificar uma informação para o seu amigo, você estará,\nna verdade, codificando-a para o impostor",
+   "alegacao_sustentada": "Um impostor pode distribuir a chave dele como se fosse a de um colega"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F48:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "CERTIFICADO DIGITAL - conjunto de dados de computador, gerados por uma autoridade certificadora, em observância à recomendação internacional ITU-T X.509",
+   "alegacao_sustentada": "os dados seguem a recomendação internacional ITU-T X.509"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "recebendo, validando e encaminhando as solicitações de emissão ou revogação",
+   "alegacao_sustentada": "o interessado passa pela AR, que recebe, valida e encaminha o pedido de emissão ou de revogação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "AUTORIDADE CERTIFICADORA (AC) - entidade responsável por emitir e gerenciar certificados digitais;",
+   "alegacao_sustentada": "A AC é quem emite e gerencia."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 2100–3527. Numeração impressa não presumida.",
+   "evidencia_literal": "O certificado digital de uma AC é emitido, geralmente, por outra AC, estabelecendo uma hierar-\nquia",
+   "alegacao_sustentada": "O certificado de uma AC é, em geral, emitido por outra AC."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 101 na extração do PDF; caracteres 0–2536. Numeração impressa não presumida.",
+   "evidencia_literal": "sendo que o ITI, além de desempenhar o\npapel de Autoridade Certificadora Raiz (AC-Raiz), também tem o papel de cre-\ndenciar e descredenciar os demais participantes da cadeia, supervisionar e fazer\nauditoria dos processos.",
+   "alegacao_sustentada": "o ITI é a AC-Raiz e também credencia, supervisiona e audita os demais participantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A LCR é um arquivo eletrônico publicado periodicamente\npela AC, contendo o número de série dos certificados que não são mais válidos e a data de revogação.",
+   "alegacao_sustentada": "arquivo publicado periodicamente com o número de série e a data de revogação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "o certificado está fora do prazo de validade;\n\n   • o navegador não identificou a cadeia de certificação (dentre as possibilidades, o certificado\n     pode pertencer a uma cadeia não reconhecida, ser autoassinado ou o navegador pode estar\n     desatualizado e não conter certificados mais recentes de ACs);\n\n   • o endereço do site não confere com o descrito no certificado;\n\n   • o certificado foi revogado.",
+   "alegacao_sustentada": "alerta quando há prazo vencido, cadeia não identificada, endereço diferente do descrito no certificado ou revogação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 88 na extração do PDF; caracteres 0–1982. Numeração impressa não presumida.",
+   "evidencia_literal": "Certificado EV SSL (Extended Validation Secure Socket Layer): certificado emitido sob um pro-\n      cesso mais rigoroso de validação do solicitante.",
+   "alegacao_sustentada": "emitido após exame mais rigoroso do solicitante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 94 na extração do PDF; caracteres 2673–2874. Passagem que expande a sigla SSL.",
+   "evidencia_literal": "protocolos, como o SSL (Secure Sockets Layer) e o TLS (Transport Layer Security), para assegurar\na confidencialidade e a integridade das informações.",
+   "alegacao_sustentada": "SSL (Secure Sockets Layer) é um protocolo usado para proteger confidencialidade e integridade."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso alguma delas falhe, o navegador emite alertas semelhantes aos\nmostrados na Figura 10.6.",
+   "alegacao_sustentada": "uma servidora abre o webmail e recebe um alerta de certificado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "se as identificações de dono do certificado e da AC emissora são iguais. Caso sejam, este é um\n     forte indı́cio de que se trata de um certificado autoassinado.",
+   "alegacao_sustentada": "Se forem iguais, há forte indício de certificado autoassinado."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "certificado está expirado ou a data do seu computador não está corretamente configurada.",
+   "alegacao_sustentada": "data errada no computador pode causar o alerta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contendo o número de série dos certificados que não são mais válidos e a data de revogação.",
+   "alegacao_sustentada": "ele verifica se o número de série consta na LCR da AC emissora"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 99 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "não envie qualquer informação para o site antes de entrar em contato\ncom a instituição que o mantém",
+   "alegacao_sustentada": "O analista orienta a não enviar dados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 102 na extração do PDF; caracteres 0–2598. Numeração impressa não presumida.",
+   "evidencia_literal": "Verificar a validade da assinatura digital no momento da captura do",
+   "alegacao_sustentada": "a assinatura seria verificada na captura"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 102 na extração do PDF; caracteres 2100–3501. Numeração impressa não presumida.",
+   "evidencia_literal": "RSE11.6.1.5 •     assinatura digital; e                                                 D      RNF-P\n                     •   certificado digital (cadeia de certificação) usado na verificação",
+   "alegacao_sustentada": "A tabela também prevê guardar, junto com o documento, a assinatura digital e a cadeia de certificação usada na verificação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2505. Numeração impressa não presumida.",
+   "evidencia_literal": "apesar de prover integridade e\nconfidencialidade, não provê autenticação, já que não há garantias relativas ao certificado em uso.",
+   "alegacao_sustentada": "há integridade e confidencialidade, mas não autenticação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 2100–3527. Numeração impressa não presumida.",
+   "evidencia_literal": "por não existir outra AC acima dela, possui um certificado autoassinado",
+   "alegacao_sustentada": "o certificado da AC raiz é autoassinado e é a âncora da hierarquia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma AC emissora é também responsável por publicar informações sobre certificados que não são\nmais confiáveis.",
+   "alegacao_sustentada": "AC: emite, gerencia e publica a LCR."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A LCR é um arquivo eletrônico publicado periodicamente\npela AC, contendo o número de série dos certificados que não são mais válidos",
+   "alegacao_sustentada": "A Lista de Certificados Revogados contém, segundo a cartilha estudada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "ser o intermediário presencial entre a AC e o interessado pelo certificado digital",
+   "alegacao_sustentada": "a função de intermediário presencial entre o interessado e a AC cabe à"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "se o certificado não foi revogado pela AC emissora;",
+   "alegacao_sustentada": "Um certificado está no prazo, foi emitido por AC reconhecida e seu nome confere com o site, mas consta na LCR."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–969. Numeração impressa não presumida.",
+   "evidencia_literal": "se o certificado não foi revogado pela AC emissora;",
+   "alegacao_sustentada": "3-B, pois cadeia, prazo e nome corretos não anulam a revogação."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

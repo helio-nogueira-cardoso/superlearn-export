@@ -1,0 +1,424 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03-03-02",
+ "titulo": "Testes de integração",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir integração de componentes e de sistemas, situar os testes de integração na pirâmide e na Integração Contínua, e justificar cada alternativa de questões sobre o tema.",
+ "escopo_coberto": "As fontes sustentam: a divisão do nível de integração no syllabus Certified Tester Foundation Level 4.0; o exemplo, dado pelo syllabus, de quem executa cada nível; o alvo do teste (fronteiras com banco, arquivos e rede); a posição na pirâmide; estratégias de montagem em slides de Eliane Martins; e a execução automatizada em servidor de Integração Contínua, com frequências que variam conforme a fonte. Não sustentam definições formais de stub, mock, test double ou contract testing, nem as técnicas big bang, top-down e bottom-up, nem a definição de cada nível de integração do syllabus.",
+ "sintese_para_caderno": "Conceito: o teste de integração verifica a integração da aplicação com as partes que vivem fora dela (banco de dados, sistema de arquivos, outras aplicações pela rede), segundo The Practical Test Pyramid; no syllabus Certified Tester Foundation Level 4.0, o nível foi dividido em integração de componentes e integração de sistemas, mas o trecho disponível do syllabus não define cada nível. Razão: os testes de unidade deixam essas partes de fora para ganhar isolamento e velocidade, por isso a integração precisa de testes próprios; os slides de Eliane Martins afirmam que testes de integração são úteis mesmo que as unidades tenham sido testadas.\n\nQuem executa (exemplo, não regra): o syllabus diz que, na maioria dos projetos, geralmente é melhor realizar testes com vários níveis de independência, e dá como exemplo (p. ex.) desenvolvedores nos testes de integração de componentes e a equipe de testes nos de integração de sistemas. Razão: a independência torna o Testador mais eficaz por causa das diferenças entre os vieses cognitivos do autor e do Testador. Confusão: integração de componentes não é integração de sistemas; o trecho do syllabus disponível só os separa em dois níveis e não define cada um.\n\nOnde roda: na Integração Contínua (CI), prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central, após o que criações e testes são executados. Razão: o servidor existe para evitar a integração de código com problemas.\n\nLimite: testes não provam a ausência de defeitos, mas testes imperfeitos executados com frequência valem mais que testes perfeitos nunca escritos.\n\nQuadro (exemplo do syllabus, geralmente assim): componentes → desenvolvedores; sistemas → equipe de testes; aceite → representantes do negócio. No quadrante Q1 (voltado para a tecnologia, apoia a equipe) estão os testes de integração de componentes, que devem ser automatizados e incluídos no processo de CI.",
+ "explicacao_encadeada": "O primeiro ponto é a nomenclatura. No syllabus Certified Tester Foundation Level 4.0, o nível de teste de integração foi dividido em dois níveis separados: integração de componentes e integração de sistemas. Sobre quem executa, o syllabus afirma que, na maioria dos projetos, geralmente é melhor testar com vários níveis de independência, e dá como exemplo (p. ex.) desenvolvedores nos testes de componentes e de integração de componentes, equipe de testes nos de sistemas e de integração de sistemas, e representantes do negócio nos de aceite.\n\nO segundo ponto é o alvo do teste. O texto The Practical Test Pyramid observa que aplicações não triviais se integram com bancos de dados, sistemas de arquivos e outras aplicações pela rede, partes que os testes de unidade deixam de fora para ganhar isolamento e velocidade. Por isso, para testar a integração com um banco de dados, é preciso rodar um banco de dados. O mesmo texto prefere testes estreitos, que testam um ponto de integração por vez, substituindo outros serviços e bancos por test doubles.\n\nO terceiro ponto é a posição na pirâmide e a montagem. Na pirâmide, os testes da camada inferior são pequenos, isolados e rápidos; no modelo popular citado pelo syllabus, os testes de integração ficam entre os de unidade (componente) e os de ponta a ponta. Quanto à montagem, os slides de Eliane Martins listam integração por camadas, cliente/servidor, de serviços distribuídos e frequente, e afirmam que as abordagens incrementais são mais baratas que a não incremental.\n\nPor fim, a execução. Na Integração Contínua, o sistema de controle de versões avisa o servidor, que clona o repositório e executa um build (a compilação de todos os arquivos até gerar uma versão executável) e roda os testes; segundo a Red Hat, normalmente são executados testes automáticos de unidade e integração. A frequência dos testes de integração varia entre as fontes: no fluxo de Deployment Contínuo (Continuous Deployment) do livro Engenharia de Software Moderna, o servidor roda build e testes de unidade a cada commit e, algumas vezes ao dia, testes mais exaustivos, incluindo os de integração; os slides de Eliane Martins citam execução periódica (por hora, por dia, por semana). Se o servidor apontar falha, o desenvolvedor deve parar tudo e corrigir, pois um build quebrado atrapalha os demais.",
+ "exemplo_resolvido": "Cenário autoral: uma equipe mantém um serviço de cadastro que grava dados em um banco relacional. Os testes de unidade substituem o repositório por um stub e passam. Passo 1: reconhecer que o stub deixa de fora justamente o banco, parte com a qual a aplicação interage e que precisa ser testada.\n\nPasso 2: escolher um teste de integração estreito, que exercita um ponto de integração por vez: sobe-se um banco de teste, grava-se um registro e lê-se de volta. Passo 3: atribuir a execução. As fontes não dizem se um teste com banco de dados é integração de componentes ou de sistemas, porque o trecho do syllabus não define os níveis. Só o exemplo do syllabus (p. ex.) associa desenvolvedores à integração de componentes e equipe de testes à integração de sistemas; a equipe decide o nível conforme a definição adotada. Passo 4: incluir o teste no servidor de Integração Contínua; a frequência é decisão da equipe. A Red Hat cita testes de unidade e integração na CI, o livro Engenharia de Software Moderna cita testes de integração rodando algumas vezes ao dia e os slides de Martins citam execução periódica (por hora, dia ou semana).\n\nConsequência: se o teste falhar no servidor, o desenvolvedor para o que faz e corrige, ou reverte o código para a versão anterior ao commit com problemas. Se passar, isso não prova ausência de defeitos; apenas reduz o risco.\n\nFixação: no exemplo do syllabus, quem realiza os testes de integração de sistemas? (A) apenas o autor do código; (B) desenvolvedores, junto com os testes de componentes; (C) a equipe de testes; (D) representantes do negócio, nos testes de aceite; (E) testadores externos à organização, obrigatoriamente. Gabarito: C. Se marcou C, acertou, porque o exemplo do syllabus atribui à equipe de testes os testes de sistemas e de integração de sistemas (p. ex., não regra); B descreve a integração de componentes e D descreve o aceite. Próximo passo: revisar a seção de independência dos testes.\n\nDiscursiva (resposta-modelo): por que testes de unidade aprovados não dispensam os de integração? Tópicos: unidades isolam banco, arquivos e rede; integração testa essas fronteiras; são úteis mesmo com unidades testadas; rodam automaticamente no servidor de integração contínua; não provam ausência de defeitos.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, se todos os testes de unidade passaram, a integração está garantida. Contraexemplo: o teste de unidade com stub passa mesmo que o banco esteja inacessível, porque o banco foi substituído. A condição que muda a decisão é haver parte externa (banco, arquivos, rede) fora do isolamento da unidade.\n\nErro comum: tratar teste de integração como termo único e fechado. Contraexemplo: para alguns é atividade ampla pela pilha inteira; para o autor do texto é estreita, um ponto por vez. A condição que muda a decisão é o escopo combinado: a fonte recomenda acordar nomes e escopo dentro da equipe; numa questão, leia primeiro a definição dada no enunciado.",
+ "lacunas": [
+  "Nenhum trecho define formalmente stub, mock, test double ou contract testing; só aparecem em uso.",
+  "Os trechos não detalham técnicas big bang, top-down e bottom-up; só contrastam integração incremental e não incremental.",
+  "O trecho do syllabus sobre integração traz apenas palavras-chave e a divisão em dois níveis, sem a definição completa de cada nível.",
+  "A atribuição de quem executa cada nível é apenas exemplo (p. ex.) dentro de uma recomendação geral do syllabus, não regra.",
+  "As fontes divergem quanto à frequência de execução dos testes de integração na CI (a cada commit, algumas vezes ao dia, por hora/dia/semana).",
+  "As fontes usam a sigla CD ora para Continuous Delivery, ora para Continuous Deployment; por isso a lousa evita a sigla CD.",
+  "Não há questões reais da Vunesp nas fontes; as questões desta lousa são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Teste de integração na Integração Contínua",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Commit no repositório\"] --> B[\"Servidor clona e faz build\"]\nB --> C[\"Testes automáticos (unidade e, conforme configurado, integração)\"]\nC --> D{\"Passou?\"}\nD -->|\"sim\"| E[\"Notifica e segue adiante\"]\nD -->|\"não\"| F[\"Parar, corrigir ou reverter commit\"]",
+   "como_desenhar": "Desenhe uma sequência vertical de caixas: commit, servidor faz build, testes automáticos (unidade e, conforme configurado, integração), e um losango 'Passou?'. Do losango, uma seta 'sim' para notificar e seguir, e outra 'não' para parar, corrigir ou reverter o commit.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Mapa mental: testes de integração",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Testes de integração\"))\n    n1[\"Níveis (syllabus)\"]\n      n2[\"Integração de componentes\"]\n      n3[\"Integração de sistemas\"]\n    n4[\"Quem executa (exemplo do syllabus)\"]\n      n5[\"Componentes: desenvolvedores\"]\n      n6[\"Sistemas: equipe de testes\"]\n      n7[\"Aceite: representantes do negócio\"]\n    n8[\"Alvo\"]\n      n9[\"Banco, arquivos, rede\"]\n      n10[\"Um ponto por vez (estreito)\"]\n    n11[\"Montagem\"]\n      n12[\"Por camadas\"]\n      n13[\"Cliente/servidor\"]\n      n14[\"Serviços distribuídos\"]\n      n15[\"Frequente\"]\n      n16[\"Incremental é mais barata\"]\n    n17[\"Execução\"]\n      n18[\"Servidor de Integração Contínua\"]\n      n19[\"Frequência varia conforme a fonte\"]\n      n20[\"Build quebrado: corrigir ou reverter\"]\n    n21[\"Limite\"]\n      n22[\"Não provam ausência de defeitos\"]",
+   "como_desenhar": "Escreva 'Testes de integração' no centro e trace seis ramos: níveis, quem executa (exemplo do syllabus), alvo, montagem, execução e limite. Anote em cada ramo os filhos curtos indicados.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV03-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "They test the integration of your application with all the parts",
+   "alegacao_sustentada": "as partes que vivem fora dela (banco de dados, sistema de arquivos, outras aplicações pela rede)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "unit tests these are usually the parts you leave out in order to come up",
+   "alegacao_sustentada": "os testes de unidade deixam essas partes de fora para ganhar isolamento e velocidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 65 na extração do PDF; caracteres 2100–4210. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível de teste de integração dividido em dois níveis de teste separados: teste de integração de",
+   "alegacao_sustentada": "o nível foi dividido em integração de componentes e integração de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–629. Numeração impressa não presumida.",
+   "evidencia_literal": "Testes de integração são úteis mesmo que as unidades",
+   "alegacao_sustentada": "testes de integração são úteis mesmo que as unidades tenham sido testadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "projetos, geralmente é melhor realizar testes com vários níveis de independência (p. ex., desenvolvedores",
+   "alegacao_sustentada": "geralmente é melhor realizar testes com vários níveis de independência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "realizando testes de componentes e de integração de componentes, equipe de testes realizando testes de",
+   "alegacao_sustentada": "desenvolvedores nos testes de integração de componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "Um certo grau de independência torna o Testador mais eficaz na localização de defeitos devido às diferenças",
+   "alegacao_sustentada": "a independência torna o Testador mais eficaz por causa das diferenças entre os vieses cognitivos do autor e do Testador"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "prática em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 18441–18562. Passagem que expande a sigla CI.",
+   "evidencia_literal": "Para explicar o conceito de Integração Contínua (CI), iniciamos com uma subseção de motivação.",
+   "alegacao_sustentada": "Integração Contínua (CI)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de um servidor de integração contínua é evitar a integração de código com problemas, sejam eles de build ou de comportamento.",
+   "alegacao_sustentada": "o servidor existe para evitar a integração de código com problemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Imperfect tests, run frequently, are much better than perfect tests that",
+   "alegacao_sustentada": "testes imperfeitos executados com frequência valem mais que testes perfeitos nunca escritos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "realizando testes de componentes e de integração de componentes, equipe de testes realizando testes de",
+   "alegacao_sustentada": "componentes → desenvolvedores; sistemas → equipe de testes; aceite → representantes do negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quadrante Q1 (voltado para a tecnologia, apoia a equipe). Esse quadrante contém testes de",
+   "alegacao_sustentada": "No quadrante Q1 (voltado para a tecnologia, apoia a equipe) estão os testes de integração de componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "componentes e de integração de componentes. Esses testes devem ser automatizados e incluídos no",
+   "alegacao_sustentada": "que devem ser automatizados e incluídos no processo de CI"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 65 na extração do PDF; caracteres 2100–4210. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível de teste de integração dividido em dois níveis de teste separados: teste de integração de",
+   "alegacao_sustentada": "o nível de teste de integração foi dividido em dois níveis separados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "projetos, geralmente é melhor realizar testes com vários níveis de independência (p. ex., desenvolvedores",
+   "alegacao_sustentada": "geralmente é melhor testar com vários níveis de independência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "sistemas e de integração de sistemas e representantes do negócio realizando testes de aceite).",
+   "alegacao_sustentada": "representantes do negócio nos de aceite"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing the integration with a database you need to run a database when",
+   "alegacao_sustentada": "para testar a integração com um banco de dados, é preciso rodar um banco de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "unit tests these are usually the parts you leave out in order to come up",
+   "alegacao_sustentada": "partes que os testes de unidade deixam de fora para ganhar isolamento e velocidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing more narrowly and test one integration point at a time by",
+   "alegacao_sustentada": "testam um ponto de integração por vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes na camada inferior são pequenos, isolados, rápidos e verificam uma",
+   "alegacao_sustentada": "os testes da camada inferior são pequenos, isolados e rápidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro modelo popular define testes de unidade (componente), testes de integração (integração de",
+   "alegacao_sustentada": "os testes de integração ficam entre os de unidade (componente) e os de ponta a ponta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–629. Numeração impressa não presumida.",
+   "evidencia_literal": "Abordagens de integração incremental são",
+   "alegacao_sustentada": "as abordagens incrementais são mais baratas que a não incremental"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–724. Numeração impressa não presumida.",
+   "evidencia_literal": "Exercitar incrementalmente as interfaces e componentes em uma",
+   "alegacao_sustentada": "integração por camadas, cliente/servidor, de serviços distribuídos e frequente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "o sistema de controle de versões avisa o servidor, que clona o repositório e executa um build"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Build é o nome usado para designar a compilação de todos os arquivos de um sistema, até a geração de uma versão executável.",
+   "alegacao_sustentada": "um build (a compilação de todos os arquivos até gerar uma versão executável)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a app.",
+   "alegacao_sustentada": "normalmente são executados testes automáticos de unidade e integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele realiza um commit e o servidor de CI executa novamente um build e os testes de unidade.",
+   "alegacao_sustentada": "o servidor roda build e testes de unidade a cada commit"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Algumas vezes no dia, o servidor de CI realiza testes mais exaustivos com os novos commits que ainda não entraram em produção.",
+   "alegacao_sustentada": "algumas vezes ao dia, testes mais exaustivos, incluindo os de integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–724. Numeração impressa não presumida.",
+   "evidencia_literal": "Executar testes de integração periodicamente (por hora, por dia,",
+   "alegacao_sustentada": "execução periódica (por hora, por dia, por semana)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "providenciar a correção. Isso é importante porque um build quebrado impacta o trabalho dos outros desenvolvedores, pois eles",
+   "alegacao_sustentada": "o desenvolvedor deve parar tudo e corrigir, pois um build quebrado atrapalha os demais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "real PersonRepository class with a stub for our test.",
+   "alegacao_sustentada": "Os testes de unidade substituem o repositório por um stub e passam."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "with other parts and this needs to be tested.",
+   "alegacao_sustentada": "reconhecer que o stub deixa de fora justamente o banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing more narrowly and test one integration point at a time by",
+   "alegacao_sustentada": "escolher um teste de integração estreito, que exercita um ponto de integração por vez"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "realizando testes de componentes e de integração de componentes, equipe de testes realizando testes de",
+   "alegacao_sustentada": "Só o exemplo do syllabus (p. ex.) associa desenvolvedores à integração de componentes e equipe de testes à integração de sistemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a app.",
+   "alegacao_sustentada": "A Red Hat cita testes de unidade e integração na CI"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Algumas vezes no dia, o servidor de CI realiza testes mais exaustivos com os novos commits que ainda não entraram em produção.",
+   "alegacao_sustentada": "o livro Engenharia de Software Moderna cita testes de integração rodando algumas vezes ao dia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–724. Numeração impressa não presumida.",
+   "evidencia_literal": "Executar testes de integração periodicamente (por hora, por dia,",
+   "alegacao_sustentada": "os slides de Martins citam execução periódica (por hora, dia ou semana)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "reverte o código para a versão anterior ao commit com problemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 20 na extração do PDF; caracteres 2100–4413. Numeração impressa não presumida.",
+   "evidencia_literal": "sistemas e de integração de sistemas e representantes do negócio realizando testes de aceite).",
+   "alegacao_sustentada": "o exemplo do syllabus atribui à equipe de testes os testes de sistemas e de integração de sistemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 52 na extração do PDF; caracteres 0–629. Numeração impressa não presumida.",
+   "evidencia_literal": "Testes de integração são úteis mesmo que as unidades",
+   "alegacao_sustentada": "são úteis mesmo com unidades testadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "All non-trivial applications will integrate with some other parts",
+   "alegacao_sustentada": "A condição que muda a decisão é haver parte externa (banco, arquivos, rede) fora do isolamento da unidade."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "Agree on the naming in your team and find consensus on",
+   "alegacao_sustentada": "a fonte recomenda acordar nomes e escopo dentro da equipe"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

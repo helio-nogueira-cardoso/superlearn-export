@@ -1,0 +1,304 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-06",
+ "titulo": "NoSQL: chave-valor, documento, coluna e grafo; CAP e BASE",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Classificar uma necessidade de armazenamento em uma das quatro famílias NoSQL (chave-valor, documento, colunar e grafo) e distinguir as garantias de consistência e atomicidade que os trechos atribuem a elas e aos bancos relacionais.",
+ "escopo_coberto": "Cobre as quatro famílias, o conceito de agregado, a consistência forte e a eventual, e o alcance das transações ACID (Atomicidade, Consistência, Isolamento e Durabilidade). NÃO cobre o teorema CAP nem o modelo BASE, embora constem no título: nenhum trecho fornecido os expande ou explica.",
+ "sintese_para_caderno": "Quatro famílias NoSQL: chave-valor (pares simples), documentos (documentos estruturados), colunar ou famílias de colunas (linhas com muitas colunas ligadas à chave) e grafos (no exemplo da fonte, relacionamentos entre pessoas). O edital cobra \"conceitos sobre bancos de dados NoSQL\". Os trechos não expandem o nome NoSQL.\n\nConsistência: o relacional tenta manter consistência forte; o NoSQL pode tolerar consistência eventual, mas isso não vale igual para todos. Segundo a fonte, grafos seguem o modelo ACID, e os orientados a agregados não suportam transações ACID: garantem atualização atômica (tudo ou nada) apenas dentro de um único agregado. É uma generalização da fonte: não a trate como regra sem exceção para todo produto e versão.",
+ "explicacao_encadeada": "Ponto de partida: o banco relacional organiza os dados em tabelas de linhas e colunas e é operado por um SGBD (Sistema de Gerenciamento de Banco de Dados), o programa que o gerencia. Sua linguagem padrão é a SQL (Structured Query Language), usada para definir, manipular e consultar dados. O NoSQL admite vários modelos, e a escolha depende de requisitos como escalabilidade, flexibilidade e complexidade das consultas. Por isso não existe uma família melhor em tudo.\n\nChave-valor guarda pares simples. A estrutura se baseia em função hash, com chave única e apontador para o item, o que dá acesso muito rápido quando se conhece a chave. Exemplos: Redis, Memcached e etcd. Já o orientado a documentos guarda documentos estruturados, geralmente em XML (eXtensible Markup Language, linguagem de marcação) ou JSON (JavaScript Object Notation, notação de objetos). Os dados seguem uma hierarquia. No MongoDB, o documento de uma coleção equivale à linha de uma tabela e é armazenado em BSON (Binary JSON), a forma binária com mais tipos de dados.\n\nO colunar, ou de famílias de colunas, agrupa colunas relacionadas à chave da linha. Exemplos: Cassandra e HBase. O Cassandra usa a CQL (Cassandra Query Language), semelhante à SQL. A semelhança engana: segundo a fonte, o Cassandra é otimizado para acesso por chave primária ou por índice secundário e não executa a busca filtrada por uma coluna comum sem índice (por exemplo, nome_filme antes do CREATE INDEX), porque varrer tabelas em ambiente distribuído seria ineficiente. No grafo, o exemplo com Neo4j cria o relacionamento CONHECE entre duas pessoas.\n\nAgregado é um conjunto de objetos relacionados tratado como uma unidade, atualizável por operações atômicas; pode conter listas e estruturas aninhadas. Chave-valor, documento e colunar podem usá-lo; grafos não. Ele facilita o uso em cluster porque é uma unidade natural para replicar (copiar) e fragmentar (dividir) os dados.\n\nEm sistemas distribuídos, consistência significa que as réplicas têm a mesma visão dos dados em um dado momento. Isso difere da consistência das transações, que é não violar restrições de integridade. Num banco orientado a agregados e distribuído, pode haver uma janela de inconsistência, mesmo que cada agregado seja atualizado de forma atômica. Na consistência forte, que os sistemas relacionais tentam implementar, evita-se a inconsistência a todo momento. Já os sistemas NoSQL podem tolerar algum nível de inconsistência, como na consistência eventual. A fonte acrescenta que essa janela de inconsistência pode ser bem curta, com menos de um segundo. Não confunda: tolerar inconsistência por um intervalo não é o mesmo que garantir consistência forte a todo momento.",
+ "exemplo_resolvido": "Situação fictícia: a Câmara quer (a) recuperar a sessão de um usuário do site pelo código da sessão; (b) guardar proposições cujos anexos e campos variam; (c) consultar quem se relaciona com quem entre vereadores, comissões e proposições.\n\nPasso 1: em (a), a busca é direta por uma chave conhecida, então chave-valor atende. Passo 2: em (b), cada proposição tem estrutura hierárquica e variável, o que indica documentos. Passo 3: em (c), o centro da consulta são os relacionamentos, o que indica grafo. A decisão nasce do requisito, não da fama do produto.\n\nPasso 4: suponha que, em um banco de documentos, a proposição e o registro de sua tramitação fiquem em agregados separados. Cada um pode ser atualizado atomicamente, mas os dois juntos não têm essa garantia pelo mecanismo de agregado. Consequência: se a regra exige mudar ambos ou nenhum, é preciso rever o desenho do agregado ou a escolha do banco.",
+ "erro_comum_e_contraexemplo": "Erro comum: \"todo NoSQL abre mão de ACID\". Contraexemplo: a fonte afirma que os bancos orientados a grafos implementam consistência baseada no modelo ACID, como os relacionais. A condição que muda a resposta é a família: segundo a fonte, os orientados a agregados não suportam transações ACID; em vez disso, suportam atualizações atômicas dentro de um único agregado (é uma afirmação geral; ver lacunas).\n\nQUADRO DE MEMORIZAÇÃO\nChave-valor → par simples, hash, Redis.\nDocumento → XML ou JSON, MongoDB (BSON).\nColunar → famílias de colunas, Cassandra (CQL parecida com SQL).\nGrafo → relacionamentos, Neo4j, sem agregado, ACID.\nOrientados a agregados (chave-valor, documento, colunar) → regra geral da fonte: sem transação ACID, atomicidade só dentro de um agregado (pode variar por produto e versão; conferir).\nConfusão provável: \"colunar tem tabela\" não significa \"é relacional\".\n\nQuestão 1. Um banco que armazena dados em famílias de colunas, com linhas que podem ter inúmeras colunas ligadas à chave, pertence ao modelo\n(A) chave-valor.\n(B) orientado a documentos.\n(C) colunar.\n(D) orientado a grafos.\n(E) relacional.\n\nQuestão 2. Sobre consistência em bancos NoSQL, segundo o material, é correto afirmar:\n(A) os orientados a grafos usam agregados e dispensam ACID.\n(B) os orientados a agregados suportam atualização atômica dentro de um único agregado.\n(C) todo banco NoSQL garante consistência forte a todo momento.\n(D) a atualização atômica alcança sempre vários agregados.\n(E) a distribuição elimina janelas de inconsistência.\n\nGabarito (confira após responder): 1-C. Em A o par é simples; em B a unidade é o documento; em D o foco são relacionamentos; E é o modelo tabular, parecido apenas na aparência. 2-B. A inverte o caso dos grafos; C confunde com o objetivo relacional; D e E contradizem o limite do agregado e a janela de inconsistência. Próximo passo de revisão: refaça de memória o quadro e estude CAP e BASE em fonte própria.",
+ "lacunas": [
+  "Teorema CAP: nenhum trecho o expande ou explica. Falta fonte, e ele não foi ensinado nesta lousa.",
+  "Modelo BASE: nenhum trecho o expande ou explica. A menção à consistência eventual não basta para defini-lo.",
+  "Os trechos não expandem a sigla NoSQL.",
+  "Modelo de grafos: não há trecho que defina seus elementos (como nós e arestas); há apenas o exemplo de relacionamento no Neo4j.",
+  "As afirmações da fonte sobre a busca sem índice no Cassandra e sobre a falta de transações ACID nos orientados a agregados são gerais; confira na documentação da versão do produto antes de tratá-las como regra sem exceção.",
+  "Os trechos não trazem portas, versões ou comandos de instalação desses bancos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Qual família NoSQL atende ao requisito",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Qual é o requisito?\"] --> B[\"Acesso por chave\"]\n  A --> C[\"Estrutura hierárquica variável\"]\n  A --> D[\"Muitas colunas por linha\"]\n  A --> E[\"Relacionamentos\"]\n  B --> F[\"Chave-valor: Redis\"]\n  C --> G[\"Documento: MongoDB\"]\n  D --> H[\"Colunar: Cassandra\"]\n  E --> I[\"Grafo: Neo4j\"]",
+   "como_desenhar": "Escreva a pergunta no topo, puxe quatro setas para os requisitos e, abaixo de cada um, anote a família e um produto.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Garantias de consistência e atomicidade",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Banco de dados\"] --> B[\"Relacional\"]\n  A --> C[\"NoSQL\"]\n  B --> D[\"Busca consistência forte\"]\n  C --> E[\"Grafos\"]\n  C --> F[\"Orientados a agregados\"]\n  E --> G[\"Modelo ACID\"]\n  F --> H[\"Regra geral da fonte: sem transação ACID, atômico só em um agregado\"]\n  F --> I[\"Se distribuído: janela de inconsistência\"]",
+   "como_desenhar": "Divida em relacional e NoSQL. No lado NoSQL, separe grafos de agregados e anote a garantia de cada um, marcando a dos agregados como regra geral da fonte.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02",
+  "filhos": [
+   "BD02-06-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "discutidos os principais tipos de bancos de dados NoSQL: chave-valor, orientado a\ndocumentos, colunar e orientado a grafos.",
+   "alegacao_sustentada": "Quatro famílias NoSQL: chave-valor (pares simples), documentos (documentos estruturados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "Servidores de banco de dados MySQL e PostgreSQL; conceitos sobre bancos de\ndados NoSQL.",
+   "alegacao_sustentada": "O edital cobra \"conceitos sobre bancos de dados NoSQL\"."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas relacionais tentam implementar uma consistência forte\nque evita inconsistência a todo momento. Por exemplo, o SGBD deve garantir que o\ncomprimento máximo do tipo de dados, restrições de chaves primária e estrangeira,\netc., sejam absolutamente mantidos. Em contraste, os sistemas NoSQL podem tole-\nrar algum nível de inconsistência, como uma consistência eventual",
+   "alegacao_sustentada": "o relacional tenta manter consistência forte; o NoSQL pode tolerar consistência eventual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "os SGBDs orientados a agregados (ver Seção 3.4.1) não suportam transa-\nções ACID. Ao invés disso, eles suportam atualizações atômicas dentro de um único\nagregado.",
+   "alegacao_sustentada": "os orientados a agregados não suportam transações ACID"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–2592. Numeração impressa não presumida.",
+   "evidencia_literal": "fez o SGBD (Sistema de Gerenciamento de Banco de Dados) relacional",
+   "alegacao_sustentada": "é operado por um SGBD (Sistema de Gerenciamento de Banco de Dados)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "Sua linguagem padrão é a SQL (Structured Query Language)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha\ndo modelo de dados adequado depende dos requisitos específicos do aplicativo, in-\ncluindo escalabilidade, flexibilidade e complexidade das consultas.",
+   "alegacao_sustentada": "a escolha depende de requisitos como escalabilidade, flexibilidade e complexidade das consultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "essa estrutura de armazena-\nmento se baseia em uma função hash (Figura 3.3), que contém uma chave única e\num apontador para um item.",
+   "alegacao_sustentada": "A estrutura se baseia em função hash, com chave única e apontador para o item"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "armazena como documentos estruturados, geralmente nos formatos XML (eXtensible\n    Markup Language; ou Linguagem de Marcação Extensível, em português) ou JSON",
+   "alegacao_sustentada": "o orientado a documentos guarda documentos estruturados, geralmente em XML"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2596. Numeração impressa não presumida.",
+   "evidencia_literal": "Os dados de um documento em uma coleção (equivalente à linha de uma\n    tabela) são armazenados no formato BSON (Binary JSON).",
+   "alegacao_sustentada": "o documento de uma coleção equivale à linha de uma tabela e é armazenado em BSON (Binary JSON)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–2479. Numeração impressa não presumida.",
+   "evidencia_literal": "Cassandra utiliza a linguagem CQL (Cassandra Query Language) que é se-\nmelhante a SQL",
+   "alegacao_sustentada": "O Cassandra usa a CQL (Cassandra Query Language), semelhante à SQL."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso ocorre porque Cassandra é otimizado para operações de leitura\n    rápidas e eficientes, que são possíveis quando os dados são acessados diretamente\n    por meio de chaves primárias ou índices secundários.",
+   "alegacao_sustentada": "o Cassandra é otimizado para acesso por chave primária ou por índice secundário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para ilustrar melhor essa situação, na Listagem 3.20 há uma\n    consulta em CQL que não será executada se não for criado um índice na coluna fil-\n    trada",
+   "alegacao_sustentada": "não executa a busca filtrada por uma coluna comum sem índice"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "MATCH ( p1 : Pessoa { nome : ’ Neo ’ }) ,\n2          ( p2 : Pessoa { nome : ’ Agente Smith ’ })\n3          WHERE NOT ( p1 ) -[: CONHECE ] - >( p2 )\n4        CREATE ( p1 ) -[: CONHECE ] - >( p2 )",
+   "alegacao_sustentada": "o exemplo com Neo4j cria o relacionamento CONHECE entre duas pessoas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O agregado é a representação de um conjunto de objetos\n    relacionados tratados como uma unidade que pode ser atualizada por meio de ope-\n    rações atômicas.",
+   "alegacao_sustentada": "Agregado é um conjunto de objetos relacionados tratado como uma unidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a consistência em sistemas\ndistribuídos garante que cada réplica tenha a mesma visão de dados em um deter-\nminado momento",
+   "alegacao_sustentada": "consistência significa que as réplicas têm a mesma visão dos dados em um dado momento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, se o banco de dados for distribuído, pode haver janelas de inconsistência.",
+   "alegacao_sustentada": "Num banco orientado a agregados e distribuído, pode haver uma janela de inconsistência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em contraste, os sistemas NoSQL podem tole-\nrar algum nível de inconsistência, como uma consistência eventual",
+   "alegacao_sustentada": "Já os sistemas NoSQL podem tolerar algum nível de inconsistência, como na consistência eventual."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistemas NoSQL podem ter uma janela de inconsistência bem curta, com menos de\num segundo",
+   "alegacao_sustentada": "essa janela de inconsistência pode ser bem curta, com menos de um segundo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada modelo de dados tem suas particularidades, vantagens e deve ser proje-\ntado conforme os tipos de aplicativos, problema e casos de uso específicos.",
+   "alegacao_sustentada": "recuperar a sessão de um usuário do site pelo código da sessão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "A organização baseada em hashing fornece um acesso\nmuito rápido às informações.",
+   "alegacao_sustentada": "a busca é direta por uma chave conhecida, então chave-valor atende"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, não é possível uma atualização atômica em um\ncliente e em seus pedidos",
+   "alegacao_sustentada": "Cada um pode ser atualizado atomicamente, mas os dois juntos não têm essa garantia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados NoSQL orientados a grafos implementam uma consis-\ntência baseada no modelo ACID, semelhante aos bancos de dados relacionais.",
+   "alegacao_sustentada": "os bancos orientados a grafos implementam consistência baseada no modelo ACID"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "os SGBDs orientados a agregados (ver Seção 3.4.1) não suportam transa-\nções ACID. Ao invés disso, eles suportam atualizações atômicas dentro de um único\nagregado.",
+   "alegacao_sustentada": "os orientados a agregados não suportam transações ACID; em vez disso, suportam atualizações atômicas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "os SGBDs orientados a agregados (ver Seção 3.4.1) não suportam transa-\nções ACID. Ao invés disso, eles suportam atualizações atômicas dentro de um único\nagregado.",
+   "alegacao_sustentada": "sem transação ACID, atomicidade só dentro de um agregado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–2479. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos colunares são os que mais se assemelham aos\nbancos relacionais por terem uma tabela, mesmo que, na verdade, eles sejam muito\ndiferentes",
+   "alegacao_sustentada": "Confusão provável: \"colunar tem tabela\" não significa \"é relacional\"."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–2479. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo colunar, ou famílias de colunas, armazenam dados em famílias de colunas\ncomo linhas.",
+   "alegacao_sustentada": "Um banco que armazena dados em famílias de colunas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao invés disso, eles suportam atualizações atômicas dentro de um único\nagregado.",
+   "alegacao_sustentada": "os orientados a agregados suportam atualização atômica dentro de um único agregado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, se o banco de dados for distribuído, pode haver janelas de inconsistência.",
+   "alegacao_sustentada": "D e E contradizem o limite do agregado e a janela de inconsistência"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

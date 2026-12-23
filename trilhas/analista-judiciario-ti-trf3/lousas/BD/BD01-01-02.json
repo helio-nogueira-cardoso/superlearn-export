@@ -1,0 +1,596 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD01-01-02",
+ "titulo": "Distribuído e orientado a objetos",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Compreender os modelos orientado a objetos e distribuído do item \"Modelos de banco de dados: relacional, distribuído e orientado a objetos\" e decidir, em questões e casos, quando cada um se aplica e quais consequências de projeto traz.",
+ "escopo_coberto": "Modelo orientado a objetos (padrão ODMG, objeto-relacional, incompatibilidade de impedância, ORM e limites dos BDOOs) e banco de dados distribuído (motivações, top-down e bottom-up, fragmentação, replicação, papel do DDBMS, mestre-escravo e consistência lógica × consistência em sistemas distribuídos). Não cobre o detalhamento do modelo relacional, normalização nem consultas SQL além da expansão da sigla. Os trechos sustentam os conceitos acima; regras de normas e de provas reais não constam das fontes.",
+ "sintese_para_caderno": "Orientado a objetos: surgiu porque o relacional tinha limites para representar dados complexos e semântica, como nos sistemas de informações geográficas (SIG). Regra: o padrão é o do Object Database Management Group (ODMG), grupo de fabricantes que se comprometem a incorporá-lo em seus produtos. Limite: a apostila prevê que bancos de dados orientados a objetos (BDOOs) serão usados em aplicações especializadas, enquanto o relacional sustenta os negócios tradicionais.\n\nDistribuído: é uma coleção de bancos logicamente relacionados e espalhados por uma rede; o gerenciador desse conjunto (DDBMS, Sistema Gerenciador de Bancos de Dados Distribuídos) torna a distribuição transparente ao usuário. Quando: se o banco centralizado atinge limites de armazenamento, processamento ou tempo de acesso, ou se busca reduzir custos e melhorar desempenho. Top-down divide e replica o banco; bottom-up integra bancos já existentes e independentes.\n\nQuadro de memorização: impedância de objetos: objetos aninhados devem ser desaninhados e distribuídos em tabelas antes de salvar. ORM (Mapeamento Objeto-Relacional) torna essa tradução mais transparente, ao custo de uma camada extra. Objeto-relacional é SQL (Structured Query Language) estendido. Fragmentação horizontal (tuplas em subconjuntos), vertical (relações distintas de uma mesma relação) e mista. Replicação total (todo o banco em cada nó) × parcial (alguns fragmentos). Mestre grava, escravo lê. Consistência lógica: a execução das transações não viola nenhuma restrição de integridade do sistema, como as de chaves primária e estrangeira. Consistência em sistemas distribuídos: garante que cada réplica tenha a mesma visão de dados em um determinado momento. A fonte afirma que a replicação de dados pode introduzir a consistência de replicação no sistema, que é significativamente diferente da consistência lógica, mas o trecho fornecido não a define separadamente; é a confusão entre conceitos parecidos que convém evitar.\n\nQuestão 1. Em um banco de dados distribuído com replicação total, assinale a alternativa correta: (A) o sistema opera completamente somente se todos os nós estiverem operando; (B) cada fragmento existe em um único nó; (C) o sistema opera completamente se pelo menos um nó estiver operando; (D) o nó mestre atende apenas consultas de leitura; (E) a fragmentação horizontal copia o banco inteiro para cada nó. Gabarito: C.\n\nQuestão 2. Segundo a fonte que trata da incompatibilidade de impedância, os BDOOs não se consolidaram no mercado principalmente por: (A) excesso de padronização entre fabricantes; (B) falta de padronização e dificuldade em expressar consultas mais complexas; (C) incapacidade de armazenar listas aninhadas; (D) incompatibilidade com o modelo de agregados; (E) ausência de qualquer uso de objetos em linguagens de programação. Gabarito: B.\n\nEstudo de caso discursivo: uma unidade divide os processos por região e copia a tabela de tipos de movimentação para todas as unidades. Resposta-modelo: (1) os processos são fragmentação horizontal, pois as tuplas são divididas em subconjuntos alocados a bancos diferentes; (2) a tabela copiada é replicação parcial, pois alguns fragmentos são replicados e outros não; (3) o DDBMS decide qual cópia será acessada e mantém a consistência das cópias; (4) a replicação traz redundância e tolerância a falhas.",
+ "explicacao_encadeada": "A cadeia começa no limite do relacional: ele não representa bem dados complexos nem semântica rica, o que motivou bancos orientados a objetos a se tornarem comercialmente viáveis em meados de 1980. As linguagens orientadas a objetos criam tipos de dados, mas esses tipos precisam ser guardados no armazenamento permanente; por isso o padrão ODMG descreve tanto as facilidades das linguagens quanto a biblioteca de classes que pode formar a base do sistema. A expectativa de grande parcela do mercado foi revista: hoje, segundo a apostila, os BDOOs ficarão em aplicações especializadas. O objeto-relacional seguiu outro caminho: manter o SQL e acrescentar extensões de tipos, objetos complexos, herança e regras.\n\nO problema do dia a dia é a incompatibilidade de impedância: objetos aninhados precisam ser desaninhados e distribuídos em tabelas diferentes antes de salvar. Frameworks de mapeamento objeto-relacional (ORM) tornam essa tradução mais transparente, mas adicionam uma camada extra que pode ser mais lenta que SQL direto em grandes volumes e pode mapear mal os objetos. Logo, usar ORM é um compromisso entre produtividade e desempenho; os BDOOs não se consolidaram por falta de padronização e por produtos menos maduros que os sistemas relacionais.\n\nNo modelo distribuído, a decisão começa no motivo. Quando o banco centralizado atinge seus limites, o projeto top-down divide o banco em fragmentos e prevê replicação: a fragmentação horizontal separa tuplas em subconjuntos, a vertical gera relações distintas a partir de uma mesma relação, e a mista combina as duas. A replicação traz redundância e balanceamento de carga, mas obriga o DDBMS a decidir qual cópia acessar e a manter as cópias consistentes. No mestre-escravo, o mestre processa as gravações e os escravos atendem leituras; se o mestre falha, as leituras continuam, mas as gravações ficam comprometidas até um novo mestre ser eleito.",
+ "exemplo_resolvido": "Situação hipotética: um sistema de processos tem três unidades; cada uma guarda os processos de sua região, e a tabela de tipos de movimentação é copiada nas três. Passo 1: dividir as tuplas da tabela de processos em subconjuntos alocados a bancos diferentes é fragmentação horizontal. Passo 2: como só parte do banco (a tabela de tipos) é copiada em todos os nós, a situação é replicação parcial, não total. Passo 3: o DDBMS decide qual cópia será acessada e mantém a consistência das cópias.\n\nPasso 4: se o módulo de processos for modelado com a lista de movimentações aninhada, antes de salvar é preciso desaninhá-la e distribuí-la em tabelas diferentes. Consequência: o ORM adiciona uma camada extra que pode ser mais lenta em sistemas de grandes volumes, então o custo deve ser avaliado antes da escolha.",
+ "erro_comum_e_contraexemplo": "Erro: confundir fragmentação com replicação e supor que todo banco distribuído é replicado. Contraexemplo: a fragmentação é um processo de particionamento do banco em bancos menores sem replicação. Condição que muda a decisão: se o requisito for manter o sistema operando completamente com apenas um nó ativo, é preciso replicação total (todo o BD em cada nó), pois nela o sistema opera completamente se pelo menos um nó estiver operando; na replicação parcial, só alguns fragmentos do BD são replicados.\n\nErro: atribuir aos escravos as gravações. Contraexemplo: no mestre-escravo, o mestre é responsável por processar e gerenciar todas as operações de gravação, enquanto os escravos replicam passivamente os dados e atendem consultas de leitura. Condição que muda a decisão: se o mestre falhar, as leituras continuam nas réplicas, mas as gravações ficam comprometidas até o mestre ser restaurado ou um novo mestre ser eleito.",
+ "lacunas": [
+  "UML aparece nos trechos sem expansão nem definição; a lousa não o usa.",
+  "O edital cobra propriedades transacionais e controle de concorrência, mas os trechos fornecidos não as definem; não foram tratadas.",
+  "Os tipos de sistemas distribuídos federado e múltiplo aparecem apenas nomeados em slide, sem definição; não foram usados.",
+  "Frameworks de ORM e bancos não relacionais são citados nos trechos sem expansão ou definição completa; a lousa só usa o conceito de ORM, expandido.",
+  "Os trechos não descrevem protocolos de confirmação de transação distribuída; o termo commit aparece apenas em lista e não foi explicado.",
+  "O trecho fornecido não define separadamente \"consistência de replicação\"; só afirma que ela difere da consistência lógica. A definição dada na lousa é a da consistência em sistemas distribuídos.",
+  "Os slides distribuídos têm artefatos de extração (tabulações e grafias trocadas, como parLr); as evidências os preservam e a lousa usa a grafia correta.",
+  "Não há trecho sobre normas do Poder Judiciário para bancos distribuídos; nenhum normativo foi aplicado."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Modelos orientado a objetos e distribuído",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Modelos orientado a objetos e distribuído\"))\n    n1[\"Orientado a objetos\"]\n      n2[\"Limite do relacional\"]\n      n3[\"Padrão ODMG\"]\n      n4[\"Objeto-relacional com SQL estendido\"]\n      n5[\"Impedância: desaninhar e distribuir\"]\n      n6[\"ORM: camada extra\"]\n    n7[\"Distribuído\"]\n      n8[\"Top-down e bottom-up\"]\n      n9[\"Fragmentação horizontal, vertical e mista\"]\n      n10[\"Replicação total ou parcial\"]\n      n11[\"DDBMS decide a cópia\"]\n      n12[\"Mestre grava, escravo lê\"]\n    n13[\"Consistência\"]\n      n14[\"Lógica (integridade)\"]\n      n15[\"Em sistemas distribuídos (mesma visão em cada réplica)\"]\n    n16[\"Limites dos BDOOs\"]\n      n17[\"Falta de padronização\"]\n      n18[\"Consultas complexas difíceis\"]\n      n19[\"Produtos menos maduros\"]",
+   "como_desenhar": "Escreva o tema no centro; trace quatro ramos (orientado a objetos, distribuído, consistência e limites dos BDOOs) e, em cada um, até cinco palavras-chave tiradas das frases da lousa.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Fragmentação e replicação no top-down",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Banco centralizado no limite\"] --> B[\"Top-down: dividir e replicar\"]\n  B --> C[\"Fragmentação horizontal: tuplas em subconjuntos\"]\n  B --> D[\"Fragmentação vertical: relações distintas\"]\n  B --> E[\"Replicação total ou parcial\"]\n  E --> F[\"DDBMS decide cópia e mantém consistência\"]",
+   "como_desenhar": "Desenhe cada rótulo entre aspas dentro de um retângulo, de cima para baixo: do banco centralizado para o top-down, depois para as fragmentações e a replicação, terminando no papel do DDBMS.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenamento e representação semântica impostas no modelo relacional.",
+   "alegacao_sustentada": "o relacional tinha limites para representar dados complexos e semântica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–2767. Numeração impressa não presumida.",
+   "evidencia_literal": "geográficas (SIG), os sistemas CAD e CAM, que são mais",
+   "alegacao_sustentada": "sistemas de informações geográficas (SIG)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 2100–2767. Numeração impressa não presumida.",
+   "evidencia_literal": "foi feita pelo Object Database Management Group (ODMG). Esse grupo é",
+   "alegacao_sustentada": "o padrão é o do Object Database Management Group (ODMG)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Membros do grupo têm o compromisso de incorporar o padrão em",
+   "alegacao_sustentada": "grupo de fabricantes que se comprometem a incorporá-lo em seus produtos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados orientados a objetos (BDOOs) surgiram na década de",
+   "alegacao_sustentada": "bancos de dados orientados a objetos (BDOOs)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a",
+   "alegacao_sustentada": "a apostila prevê que bancos de dados orientados a objetos (BDOOs) serão usados em aplicações especializadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 4 na extração do PDF; caracteres 6300–8677. Numeração impressa não presumida.",
+   "evidencia_literal": "Coleção\t\r  de\t\r  múlLplos\t\r  bancos\t\r  de\t\r  dados\t\r  logicamente\t\r  relacionados",
+   "alegacao_sustentada": "é uma coleção de bancos logicamente relacionados e espalhados por uma rede"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 4 na extração do PDF; caracteres 6300–8677. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistema\t\r  Gerenciador\t\r  de\t\r  Bancos\t\r  de\t\r  Dados\t\r  Distribuídos",
+   "alegacao_sustentada": "Sistema Gerenciador de Bancos de Dados Distribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–2354. Numeração impressa não presumida.",
+   "evidencia_literal": "Torna\t\r  a\t\r  distribuição\t\r  transparente\t\r  para\t\r  o\t\r  usuário",
+   "alegacao_sustentada": "torna a distribuição transparente ao usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Limites\t\r  da\t\r  capacidade\t\r  de\t\r  um\t\r  banco\t\r  de\t\r  dados",
+   "alegacao_sustentada": "atinge limites de armazenamento, processamento ou tempo de acesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Busca\t\r  da\t\r  redução\t\r  dos\t\r  custos\t\r  e\t\r  da\t\r  melhoria\t\r  do",
+   "alegacao_sustentada": "ou se busca reduzir custos e melhorar desempenho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "ParLcionar\t\r  o\t\r  BD\t\r  em\t\r  unidades\t\r  lógicas",
+   "alegacao_sustentada": "Top-down divide e replica o banco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Processo\t\r  de\t\r  integração\t\r  de\t\r  bancos\t\r  de\t\r  dados\t\r  já",
+   "alegacao_sustentada": "bottom-up integra bancos já existentes e independentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "utilizando-se das facilidades SQL (Structured",
+   "alegacao_sustentada": "Objeto-relacional é SQL (Structured Query Language) estendido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Mapeamento Objeto-Relacional (ORM)",
+   "alegacao_sustentada": "ORM (Mapeamento Objeto-Relacional) torna essa tradução mais transparente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Antes de salvar esses objetos no banco de dados, eles devem",
+   "alegacao_sustentada": "objetos aninhados devem ser desaninhados e distribuídos em tabelas antes de salvar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "As\t\r  tuplas\t\r  de\t\r  uma\t\r  relação\t\r  são\t\r  divididas\t\r  em",
+   "alegacao_sustentada": "Fragmentação horizontal (tuplas em subconjuntos)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Replicação\t\r  de\t\r  todo\t\r  o\t\r  BD\t\r  em\t\r  cada\t\r  nó",
+   "alegacao_sustentada": "Replicação total (todo o banco em cada nó)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "responsável por processar e gerenciar todas as operações de gravação.",
+   "alegacao_sustentada": "Mestre grava, escravo lê"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a execução das transações não viola nenhuma restrição de integridade do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "comprimento máximo do tipo de dados, restrições de chaves primária e estrangeira,",
+   "alegacao_sustentada": "como as de chaves primária e estrangeira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "garante que cada réplica tenha a mesma visão de dados em um deter-",
+   "alegacao_sustentada": "garante que cada réplica tenha a mesma visão de dados em um determinado momento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3136. Numeração impressa não presumida.",
+   "evidencia_literal": "A replicação de dados pode introduzir a consistência de replicação no sistema, que",
+   "alegacao_sustentada": "replicação de dados pode introduzir a consistência de replicação no sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 2100–3136. Numeração impressa não presumida.",
+   "evidencia_literal": "é significativamente diferente da consistência lógica.",
+   "alegacao_sustentada": "é significativamente diferente da consistência lógica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistema\t\r  opera\t\r  completamente\t\r  se\t\r  pelo\t\r  menos\t\r  um\t\r  nó",
+   "alegacao_sustentada": "o sistema opera completamente se pelo menos um nó estiver operando"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Replicação\t\r  de\t\r  todo\t\r  o\t\r  BD\t\r  em\t\r  cada\t\r  nó",
+   "alegacao_sustentada": "Em um banco de dados distribuído com replicação total"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Contudo, os BDOOs não conseguiram se consolidar no mercado devido a",
+   "alegacao_sustentada": "os BDOOs não se consolidaram no mercado principalmente por"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização",
+   "alegacao_sustentada": "falta de padronização e dificuldade em expressar consultas mais complexas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "As\t\r  tuplas\t\r  de\t\r  uma\t\r  relação\t\r  são\t\r  divididas\t\r  em",
+   "alegacao_sustentada": "os processos são fragmentação horizontal, pois as tuplas são divididas em subconjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns\t\r  fragmentos\t\r  do\t\r  BD\t\r  podem\t\r  ser\t\r  replicados",
+   "alegacao_sustentada": "a tabela copiada é replicação parcial, pois alguns fragmentos são replicados e outros não"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Decidir\t\r  qual\t\r  a\t\r  cópia\t\r  dos\t\r  dados\t\r  replicados",
+   "alegacao_sustentada": "o DDBMS decide qual cópia será acessada e mantém a consistência das cópias"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "(i) a redundância, o que torna o sistema tolerante a falhas",
+   "alegacao_sustentada": "a replicação traz redundância e tolerância a falhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os bancos de dados orientados a objeto começaram a se tornar comercialmente viáveis em",
+   "alegacao_sustentada": "a se tornarem comercialmente viáveis em meados de 1980"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Contudo, estes sistemas necessitam guardar representações das estruturas de dados que",
+   "alegacao_sustentada": "esses tipos precisam ser guardados no armazenamento permanente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contém a descrição geral das facilidades de um conjunto de linguagens de programação",
+   "alegacao_sustentada": "o padrão ODMG descreve tanto as facilidades das linguagens quanto a biblioteca de classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Hoje, porém, acredita-se que os Bancos de Dados Orientados a Objetos serão",
+   "alegacao_sustentada": "os BDOOs ficarão em aplicações especializadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "no contexto SQL; representações para objetos complexos no contexto SQL; herança no",
+   "alegacao_sustentada": "manter o SQL e acrescentar extensões de tipos, objetos complexos, herança e regras"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Antes de salvar esses objetos no banco de dados, eles devem",
+   "alegacao_sustentada": "objetos aninhados precisam ser desaninhados e distribuídos em tabelas diferentes antes de salvar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses frameworks implementam padrões para tornar",
+   "alegacao_sustentada": "Frameworks de mapeamento objeto-relacional (ORM) tornam essa tradução mais transparente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "que pode ser mais lenta do que usar instruções SQL diretas ao SGBD em sistemas",
+   "alegacao_sustentada": "adicionam uma camada extra que pode ser mais lenta que SQL direto em grandes volumes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Além disso, o ORM pode não conseguir mapear tão bem objetos em",
+   "alegacao_sustentada": "pode mapear mal os objetos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização",
+   "alegacao_sustentada": "os BDOOs não se consolidaram por falta de padronização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "ParLcionar\t\r  o\t\r  BD\t\r  em\t\r  unidades\t\r  lógicas",
+   "alegacao_sustentada": "o projeto top-down divide o banco em fragmentos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "As\t\r  tuplas\t\r  de\t\r  uma\t\r  relação\t\r  são\t\r  divididas\t\r  em",
+   "alegacao_sustentada": "a fragmentação horizontal separa tuplas em subconjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Produz\t\r  um\t\r  conjunto\t\r  de\t\r  relações\t\r  disLntas",
+   "alegacao_sustentada": "a vertical gera relações distintas a partir de uma mesma relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "balanceamento de carga do sistema, uma vez que o acesso pode ser distribuído entre",
+   "alegacao_sustentada": "A replicação traz redundância e balanceamento de carga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Decidir\t\r  qual\t\r  a\t\r  cópia\t\r  dos\t\r  dados\t\r  replicados",
+   "alegacao_sustentada": "obriga o DDBMS a decidir qual cópia acessar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "responsável por processar e gerenciar todas as operações de gravação.",
+   "alegacao_sustentada": "o mestre processa as gravações e os escravos atendem leituras"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "se o mestre falhar, as réplicas ainda podem continuar atendendo requisições",
+   "alegacao_sustentada": "se o mestre falha, as leituras continuam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "as requisições de gravação ficam comprometidas até o mestre",
+   "alegacao_sustentada": "as gravações ficam comprometidas até um novo mestre ser eleito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "As\t\r  tuplas\t\r  de\t\r  uma\t\r  relação\t\r  são\t\r  divididas\t\r  em",
+   "alegacao_sustentada": "dividir as tuplas da tabela de processos em subconjuntos alocados a bancos diferentes é fragmentação horizontal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns\t\r  fragmentos\t\r  do\t\r  BD\t\r  podem\t\r  ser\t\r  replicados",
+   "alegacao_sustentada": "a situação é replicação parcial, não total"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Decidir\t\r  qual\t\r  a\t\r  cópia\t\r  dos\t\r  dados\t\r  replicados",
+   "alegacao_sustentada": "o DDBMS decide qual cópia será acessada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "Manter\t\r  a\t\r  consistência\t\r  de\t\r  todas\t\r  as\t\r  cópias\t\r  de\t\r  dados",
+   "alegacao_sustentada": "mantém a consistência das cópias"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Antes de salvar esses objetos no banco de dados, eles devem",
+   "alegacao_sustentada": "antes de salvar é preciso desaninhá-la e distribuí-la em tabelas diferentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "que pode ser mais lenta do que usar instruções SQL diretas ao SGBD em sistemas",
+   "alegacao_sustentada": "o ORM adiciona uma camada extra que pode ser mais lenta em sistemas de grandes volumes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2447. Numeração impressa não presumida.",
+   "evidencia_literal": "banco\t\r  de\t\r  dados\t\r  menores\t\r  sem\t\r  replicação",
+   "alegacao_sustentada": "a fragmentação é um processo de particionamento do banco em bancos menores sem replicação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Replicação\t\r  de\t\r  todo\t\r  o\t\r  BD\t\r  em\t\r  cada\t\r  nó",
+   "alegacao_sustentada": "é preciso replicação total (todo o BD em cada nó)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistema\t\r  opera\t\r  completamente\t\r  se\t\r  pelo\t\r  menos\t\r  um\t\r  nó",
+   "alegacao_sustentada": "o sistema opera completamente se pelo menos um nó estiver operando"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B10:cin_bdd",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2369. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns\t\r  fragmentos\t\r  do\t\r  BD\t\r  podem\t\r  ser\t\r  replicados",
+   "alegacao_sustentada": "na replicação parcial, só alguns fragmentos do BD são replicados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "responsável por processar e gerenciar todas as operações de gravação.",
+   "alegacao_sustentada": "o mestre é responsável por processar e gerenciar todas as operações de gravação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "as requisições de gravação ficam comprometidas até o mestre",
+   "alegacao_sustentada": "as gravações ficam comprometidas até o mestre ser restaurado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2384. Numeração impressa não presumida.",
+   "evidencia_literal": "se o mestre falhar, as réplicas ainda podem continuar atendendo requisições",
+   "alegacao_sustentada": "se o mestre falhar, as leituras continuam nas réplicas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,272 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD02-01-02",
+ "titulo": "Forma Normal de Boyce-Codd",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir a Forma Normal de Boyce-Codd (FNBC) da terceira forma normal (3FN), aplicar o teste da FNBC a dependências funcionais declaradas e reconhecer o custo de decompor uma relação para atingir a FNBC.",
+ "escopo_coberto": "Definição da FNBC pela apostila de Takai, Italiano e Ferreira, comparação com a condição b da 3FN, teste pela superchave e o caso LOTES1A com a legenda da figura 9.11. Não cobre algoritmos de decomposição, a preservação de dependências em geral nem definições formais de superchave e de chave candidata.",
+ "sintese_para_caderno": "- Regra: uma relação R está na Forma Normal de Boyce-Codd (FNBC, em inglês BCNF) quando, para toda dependência funcional (DF) não trivial X → A que se mantém em R, X é superchave de R.\n- Quando se aplica: depois de o esquema já estar na terceira forma normal (3FN), para eliminar a redundância que a 3FN ainda admite.\n- Exceção: não existe a alternativa “A é um atributo primo”, que a 3FN oferece; por isso a FNBC é mais restrita.\n- Quem decide: quem conhece a semântica dos atributos de R, pois a DF não se infere de uma instância.\n\nQuadro de memorização: FNBC = todo X de DF não trivial é superchave, sem alternativa. 3FN = X é superchave ou A é atributo primo. Toda relação na FNBC está na 3FN; o inverso não vale. Confusões a evitar: DF do esquema (intenção) × DF observada na instância (extensão); FNBC × 3FN.\n\nQuestão de fixação: Em R(Aluno, Disciplina, Professor), com chave candidata (Aluno, Disciplina) e DF Professor → Disciplina, a relação:\na) está na FNBC, pois Disciplina pertence à chave.\nb) está na 3FN e não na FNBC, pois Disciplina é atributo primo e Professor não é superchave.\nc) viola a primeira forma normal (1FN), pois há atributo multivalorado.\nd) viola a segunda forma normal (2FN), pois Disciplina depende parcialmente da chave.\ne) é superchave, logo está na FNBC.\nGabarito: b.\n\nGlossário: atributo primo é o atributo que integra qualquer chave candidata (apostila, seção 9.4); dependência trivial é X → Y com Y contido em X, por exemplo AED → AD (slide da Unicamp); o lado esquerdo X de uma DF é o que a lousa chama de “lado esquerdo” porque nenhuma fonte define o termo “determinante” (ver lacunas).",
+ "explicacao_encadeada": "O teste da FNBC começa pelo objeto certo. Segundo a apostila, uma dependência funcional é “uma propriedade do esquema da relação” e não de uma instância; por isso ela deve ser “definida por alguém que conheça a semântica dos atributos de R”, e não inferida dos dados atuais. Com as DFs declaradas, o teste é uniforme: para cada DF não trivial X → A, basta verificar se X é superchave.\n\nA diferença para a 3FN está na condição b. A 3FN aceita uma DF não trivial cujo dependente A seja atributo primo; a definição formal da FNBC omite essa alternativa, e “A condição b da 3FN está ausente”. Consequentemente, toda relação na FNBC está na 3FN, mas não o inverso. As fontes não explicam por que a 3FN mantém a condição b; esse ponto está em lacunas.\n\nNo caso LOTES1A, a DF5 (AREA → Nome_Municipio) tem AREA no lado esquerdo sem que AREA seja superchave, pois há milhares de lotes e só 16 valores possíveis de AREA; por isso a FNBC é uma forma normal mais restrita que não admitiria LOTES1A, isto é, a relação viola a FNBC. Como Nome_Municipio integra a chave candidata (Nome_Municipio, #LOTE), ele é primo, e a relação continua na 3FN. A apostila mostra o ganho de trocar milhares de repetições por 16 valores possíveis de AREA; a legenda, porém, registra “com perda da df2 nas relações decompostas”. Logo, a decomposição tem um custo que o projeto precisa pesar.",
+ "exemplo_resolvido": "Caso autoral: RESERVA(estudante, laboratorio, monitor), com chave candidata (estudante, laboratorio), a DF (estudante, laboratorio) → monitor e a DF monitor → laboratorio (cada monitor atende a um só laboratório). Passo 1: monitor não é superchave, pois não determina estudante; logo monitor → laboratorio viola a FNBC. Passo 2: laboratorio integra a chave, é atributo primo e satisfaz a condição b da 3FN. Conclusão: RESERVA está na 3FN e não na FNBC.\n\nConsequência: a decomposição em MONITORIA(monitor, laboratorio) e MATRICULA(estudante, monitor) elimina a repetição de laboratório por monitor, mas a DF (estudante, laboratorio) → monitor não cabe inteira em nenhuma das duas (verificação nossa sobre este esquema). Pergunta discursiva: explique por que RESERVA não está na FNBC e qual o custo da decomposição. Resposta-modelo: (i) monitor → laboratorio, sem superchave; (ii) laboratorio é primo, logo a 3FN admite; (iii) a decomposição pode perder dependência, como indica a legenda “com perda da df2”, exigindo decisão de projeto.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, por estar na 3FN, a relação está na FNBC. Contraexemplo: RESERVA satisfaz a 3FN porque o dependente laboratorio é primo, mas viola a FNBC porque o lado esquerdo monitor não é superchave. Condição que muda a decisão: só um X que seja superchave satisfaz a FNBC, qualquer que seja o atributo primo.\n\nSegundo erro: validar a DF pelos dados atuais. Na relação ENSINO (Figura 9.7), a instância sugere que TEXTO determina CURSO, pois cada texto aparece com um só curso, mas, segundo a apostila, não se pode afirmar isso a menos que se conheça a verdade para todas as instâncias da relação. O sentido da seta foi inferido do contexto, porque o trecho extraído perdeu o símbolo e traz apenas “TEXTO CURSO”. Contraexemplo: uma instância em que cada texto aparece uma única vez é compatível com TEXTO → CURSO, mas não prova a DF. Condição: a dependência só vale se for verdadeira para todas as instâncias legais.\n\nTerceiro erro: tratar a fonte Microsoft como equivalente à apostila. A fonte Microsoft diz “Fourth normal form, also called Boyce-Codd Normal Form (BCNF)”, enquanto a apostila a apresenta como forma mais restrita que a 3FN. Os trechos não resolvem a divergência; use a definição da apostila, que o edital cobra junto da 3FN.",
+ "lacunas": [
+  "Superchave e chave candidata são usadas nos trechos, mas não são definidas; a lousa não as define.",
+  "Nenhum trecho define o termo “determinante”; a lousa usa apenas “lado esquerdo X da DF”, sem atribuir definição a uma fonte.",
+  "O símbolo da seta da DF se perdeu na extração do trecho sobre a relação ENSINO (aparece “TEXTO CURSO”); o sentido TEXTO → CURSO foi inferido do contexto.",
+  "Os trechos não explicam por que a 3FN mantém a condição b (atributo primo); a razão não está nas fontes.",
+  "A apostila diz que a decomposição do caso leciona não é simples porque há “um de três pares possíveis”, mas o texto se interrompe e os pares não constam dos trechos.",
+  "Não há algoritmo de decomposição para a FNBC nem regra geral de preservação de dependências; só a legenda “com perda da df2” do caso LOTES.",
+  "A fonte Microsoft denomina a FNBC “Fourth normal form”; a apostila e o slide da Unicamp não o fazem, e os trechos não resolvem a divergência.",
+  "Os trechos sobre esquema em estrela tratam de desnormalização para análise e não sustentam a FNBC; não foram usados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Teste da FNBC por dependência funcional",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"DF não trivial X → A em R\"] --> B{\"X é superchave de R?\"}\n  B -- \"sim\" --> C[\"Respeita a FNBC\"]\n  B -- \"não\" --> D[\"Viola a FNBC\"]\n  D --> E{\"A é atributo primo?\"}\n  E -- \"sim\" --> F[\"Respeita a 3FN, não a FNBC\"]\n  E -- \"não\" --> G[\"Viola a 3FN e a FNBC\"]",
+   "como_desenhar": "Desenhe de cima para baixo: um retângulo para a DF, um losango para cada pergunta e setas rotuladas “sim” e “não”. O segundo losango separa a 3FN da FNBC.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "FNBC × 3FN e o caso LOTES1A",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"FNBC × 3FN\"))\n    n1[\"Definição da FNBC\"]\n      n2[\"DF não trivial X → A\"]\n      n3[\"X é superchave\"]\n      n4[\"Sem condição b\"]\n    n5[\"Diferença para a 3FN\"]\n      n6[\"A é atributo primo\"]\n      n7[\"Toda FNBC está na 3FN\"]\n    n8[\"Caso LOTES1A\"]\n      n9[\"DF5: AREA → Nome_Municipio\"]\n      n10[\"Nome_Municipio é primo\"]\n      n11[\"Viola FNBC, não 3FN\"]\n    n12[\"Custo da decomposição\"]\n      n13[\"Legenda: com perda da df2\"]\n      n14[\"Ganho: menos redundância\"]\n    n15[\"Limites\"]\n      n16[\"DF é do esquema\"]\n      n17[\"Microsoft diverge do nome\"]",
+   "como_desenhar": "Escreva FNBC × 3FN no centro. Ligue a definição e a diferença para a 3FN; depois o caso LOTES1A e o custo da decomposição como ramos do caso.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B11:unicamp_normalizacao",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–393. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma relação R está na BCNF se para toda",
+   "alegacao_sustentada": "uma relação R está na Forma Normal de Boyce-Codd (FNBC, em inglês BCNF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "X é superchave de R."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema da relação R está na terceira forma normal (3FN) sempre que uma dependência",
+   "alegacao_sustentada": "não existe a alternativa “A é um atributo primo”"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "definida por alguém que conheça a semântica dos atributos de R.",
+   "alegacao_sustentada": "quem conhece a semântica dos atributos de R"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "está na 3FN, entretanto o inverso não é verdadeiro.",
+   "alegacao_sustentada": "Toda relação na FNBC está na 3FN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "b) está na 3FN e não na FNBC, pois Disciplina é atributo primo e Professor não é superchave."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "atributo primo é o atributo que integra qualquer chave candidata"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:unicamp_normalizacao",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–393. Numeração impressa não presumida.",
+   "evidencia_literal": "Dependências triviais: X → Y, tal que Y está",
+   "alegacao_sustentada": "dependência trivial é X → Y com Y contido em X"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isto significa que uma dependência funcional é uma propriedade do esquema da relação",
+   "alegacao_sustentada": "uma propriedade do esquema da relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "basta verificar se X é superchave."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "a definição formal da FNBC omite essa alternativa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "está na 3FN, entretanto o inverso não é verdadeiro.",
+   "alegacao_sustentada": "toda relação na FNBC está na 3FN, mas não o inverso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "uma forma normal mais restrita que não admitiria LOTES1A e sugeriria a decomposição da",
+   "alegacao_sustentada": "uma forma normal mais restrita que não admitiria LOTES1A"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "uma vez que existam somente 16 possíveis valores de AREA.",
+   "alegacao_sustentada": "só 16 valores possíveis de AREA"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "candidatas: #ID_Propriedade e (Nome_Municipio, #LOTE); ou seja, números de lotes são",
+   "alegacao_sustentada": "Nome_Municipio integra a chave candidata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "com perda da df2 nas relações decompostas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "monitor não é superchave, pois não determina estudante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "laboratorio integra a chave, é atributo primo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "a decomposição pode perder dependência"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "Erro comum: concluir que, por estar na 3FN, a relação está na FNBC"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "não se pode afirmar isso a menos que se",
+   "alegacao_sustentada": "não se pode afirmar isso a menos que se conheça"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma instância particular de um esquema de relação ENSINO é mostrada.",
+   "alegacao_sustentada": "Na relação ENSINO (Figura 9.7), a instância sugere que TEXTO determina CURSO"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T47:normalizacao",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Fourth normal form, also called Boyce-Codd Normal Form (BCNF), and fifth normal form do exist, but are rarely considered in practical design.",
+   "alegacao_sustentada": "Fourth normal form, also called Boyce-Codd Normal Form (BCNF)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "está na 3FN, entretanto o inverso não é verdadeiro.",
+   "alegacao_sustentada": "enquanto a apostila a apresenta como forma mais restrita que a 3FN"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalização de dados: 1FN, 2FN, 3FN e Forma Normal",
+   "alegacao_sustentada": "que o edital cobra junto da 3FN"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

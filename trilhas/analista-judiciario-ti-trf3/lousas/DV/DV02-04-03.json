@@ -1,0 +1,735 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-04-03",
+ "titulo": "Pod Security Standards",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Explicar os três perfis de Pod Security Standards (privileged, baseline e restricted), os controles centrais de Baseline e Restricted e como o Pod Security Admission os aplica por namespace, com modos e exceções.",
+ "escopo_coberto": "Coberto pelos trechos: os três perfis e seus controles centrais; a diferença entre Linux e Windows; os modos enforce, audit e warn; os labels por namespace; as exceções; a aplicação a recursos de carga; a descontinuação de Pod Security Policies. Não coberto: padrão de cobrança da banca, ferramentas de terceiros e a definição de AppArmor, SELinux, seccomp, capabilities, kubelet e sandboxes.",
+ "sintese_para_caderno": "Perfis cumulativos, do mais permissivo ao mais restritivo: Privileged, Baseline e Restricted.\n\nPrivileged: não há restrições; o Pod pode contornar os mecanismos típicos de isolamento de containers, por exemplo acessando a rede do host do nó.\n\nPrivileged: destina-se a cargas de sistema e de infraestrutura, geridas por usuários privilegiados e confiáveis.\n\nBaseline: previne escalonamentos de privilégio conhecidos, aceita a configuração padrão (minimamente especificada) do Pod e destina-se a aplicações não críticas.\n\nRestricted: endurecimento segundo as boas práticas atuais de Pod hardening; inclui tudo do Baseline.\n\nPod Security Admission: controlador de admissão nativo (built-in) do Kubernetes que aplica os Pod Security Standards no nível do namespace.\n\nLabels de namespace: para cada modo, há um label de nível (privileged, baseline ou restricted); quem configura o namespace escolhe o modo e o nível.\n\nenforce: a violação faz o Pod ser rejeitado. audit e warn permitem o Pod; só o enforce o rejeita.\n\naudit: a violação é permitida, mas recebe anotação no log de auditoria.\n\nwarn: a violação é permitida, mas o usuário recebe um aviso.\n\nRecursos de carga, como Deployment ou Job, recebem audit e warn, mas não enforce; o bloqueio ocorre no Pod gerado.\n\nExceções: devem ser enumeradas explicitamente (usuários, RuntimeClassNames e namespaces); requisições que as atendem são ignoradas pelo Admission Controller, e os modos enforce, audit e warn são pulados.\n\nExceções podem ser configuradas estaticamente na configuração do Admission Controller.\n\nContas de controladores (ex.: system:serviceaccount:kube-system:replicaset-controller) geralmente não devem ser isentadas, pois a isenção vale para qualquer usuário que crie o recurso de carga.\n\nPod Security Policies: deprecated (descontinuadas) desde julho de 2021, em favor do Pod Security Admission.\n\nPegadinha: security profile (mecanismo do plano de controle que impõe ajustes no Security Context) não é security context (configuração de runtime no manifesto do Pod).",
+ "explicacao_encadeada": "Os três perfis formam uma escala cumulativa, e não três opções independentes. Privileged é definido pela ausência de restrições; Baseline evita os escalonamentos de privilégio já conhecidos e aceita a configuração padrão do Pod; Restricted segue as boas práticas atuais de endurecimento e herda todo o Baseline. Não há perfil entre Privileged e Baseline porque os privilégios acima do Baseline são muito específicos de cada aplicação, por isso devem ser definidos caso a caso.\n\nO Baseline veda o compartilhamento de namespaces do host (spec.hostNetwork, spec.hostPID e spec.hostIPC), veda containers privilegiados, proíbe volumes hostPath e restringe as capabilities às da lista permitida. O Restricted acrescenta: execução como não-root; allowPrivilegeEscalation igual a false; seccompProfile.type definido explicitamente, sem Unconfined e sem ausência de perfil; capabilities descartadas (drop ALL), com readição apenas de NET_BIND_SERVICE; e volumes apenas dos tipos listados. Se qualquer container listado falhar nos requisitos, todo o Pod falha na validação.\n\nA distinção Linux × Windows importa: as restrições de escalonamento de privilégio, de seccomp, de capabilities e de user namespaces só são exigidas quando spec.os.name não é windows. Essa regra veio com a mudança feita no Kubernetes v1.25, quando o Restricted passou a usar o campo pod.spec.os.name. Para clusters com nós em versões anteriores à v1.24, a regra é fixar os Restricted em versão anterior à v1.25, porque os kubelets anteriores à v1.24 não aplicam o campo de SO do Pod.",
+ "exemplo_resolvido": "Cenário autoral: o namespace pagamentos tem enforce em baseline e warn em restricted; um Deployment declara um container com privileged: true. Passo 1: o enforce não atua sobre o Deployment, e sim sobre o Pod gerado. Passo 2: containers privilegiados devem ser vedados no Baseline; logo, o Pod é rejeitado. Passo 3: o warn, aplicado também ao recurso de carga, avisa o usuário que o Restricted não é atendido. Consequência: o Deployment é aceito com aviso, mas nenhum Pod privilegiado é criado.\n\nArmadilha: isentar a conta do controlador de replicaset para resolver o caso. Isso geralmente não deve ser feito, porque a isenção passa a valer para qualquer usuário que crie o recurso de carga.\n\nQuestão 1: em um namespace com enforce em baseline, assinale a correta. Alternativas: A) O modo audit rejeita o Pod e registra o evento no log de auditoria. B) O modo warn rejeita o Pod e avisa o usuário. C) O modo enforce rejeita um Pod com container privilegiado. D) O modo enforce bloqueia diretamente o Deployment. E) O perfil restricted é mais permissivo que o baseline. Gabarito: C. A e B atribuem ao audit e ao warn o efeito de rejeitar o Pod, que é do enforce; D ignora que enforce não se aplica ao recurso de carga; E inverte a escala cumulativa.\n\nQuestão 2: pela política Restricted, quanto às capabilities de um container, assinale a correta. Alternativas: A) Pode adicionar qualquer capability, desde que não seja privilegiado. B) Deve descartar ALL e só pode readicionar NET_BIND_SERVICE. C) Pode usar todas as listadas no Baseline. D) Não há regra, pois o Restricted não trata capabilities. E) Pode adicionar apenas SYS_CHROOT. Gabarito: B. C e E confundem o Baseline com o Restricted; A e D contrariam o texto do controle.\n\nEstudo de caso discursivo: um time pede que um Deployment monte um diretório do nó por hostPath em um namespace com enforce em baseline. Discuta a decisão do administrador. Resposta-modelo, em tópicos: (1) hostPath é vedado no Baseline; o enforce rejeita o Pod. (2) Geralmente não se deve isentar o controlador de replicaset, pois a isenção vale para quem cria o recurso de carga. (3) Se o caso exigir privilégios acima do Baseline, a decisão é caso a caso; a fonte não oferece perfil padrão nesse nicho. (4) Qualquer exceção deve ser enumerada explicitamente (usuário, RuntimeClassNames ou namespace).",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que audit e warn bloqueiam o Pod como o enforce. Contraexemplo: com audit no nível restricted, um Pod privilegiado é criado e recebe apenas uma anotação no log de auditoria. A condição que muda a decisão é o modo configurado: só o enforce rejeita o Pod.\n\nErro comum: achar que um Pod Linux sem seccompProfile passa no Restricted, como passa no Baseline. Contraexemplo: no Baseline, só o perfil Unconfined definido explicitamente é proibido; no Restricted, tanto o Unconfined quanto a ausência de perfil são proibidos, e o perfil deve ser RuntimeDefault ou Localhost. A condição que muda a decisão é o perfil aplicado (Baseline × Restricted); em Pods com spec.os.name igual a windows, esse controle não é exigido.",
+ "lacunas": [
+  "Edital, banca e padrão de prova não constam nos trechos; as pegadinhas citadas são distinções das fontes, não indicação de cobrança da banca.",
+  "AppArmor, SELinux, seccomp, capabilities e kubelet aparecem como controles ou componentes, mas nenhum trecho os expande ou define.",
+  "Ferramentas Kyverno, Kubewarden e OPA Gatekeeper são listadas como alternativas de terceiros; a fonte não as expande nem define.",
+  "gVisor e Kata Containers aparecem só como exemplos de sandboxes; a fonte afirma não haver padrão de definição para sandbox.",
+  "Os trechos citam versões pontuais (v1.24, v1.25 e outras), mas não informam qual versão será cobrada na prova.",
+  "Trechos sobre análise estática e dinâmica de código não tratam dos perfis e não foram usados.",
+  "O termo genérico 'Admission Controller' não é definido isoladamente nos trechos; só o Pod Security Admission é descrito."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Escala cumulativa dos perfis",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Privileged: sem restrições\"] --> B[\"Baseline: evita escalonamentos conhecidos\"]\n  B --> C[\"Restricted: endurecimento atual\"]",
+   "como_desenhar": "Desenhe três caixas em linha, do mais permissivo à esquerda ao mais restritivo à direita, com setas de progressão cumulativa. Escreva em cada caixa o que o perfil proíbe ou exige.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Modos do Pod Security Admission",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Pod Security Admission\"))\n    n1[\"enforce\"]\n      n2[\"rejeita o Pod\"]\n    n3[\"audit\"]\n      n4[\"permite\"]\n      n5[\"anota no log de auditoria\"]\n    n6[\"warn\"]\n      n7[\"permite\"]\n      n8[\"avisa o usuário\"]\n    n9[\"Labels por namespace\"]\n      n10[\"definem modo e nível\"]\n    n11[\"Exceções\"]\n      n12[\"usuários\"]\n      n13[\"RuntimeClassNames\"]\n      n14[\"namespaces\"]",
+   "como_desenhar": "Coloque o nome do controlador no centro e um ramo por modo. Em cada modo, anote o efeito sobre o Pod. Desenhe o ramo de exceções separado.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 8
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 9
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 10
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 12
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "These policies are cumulative and range from highly-permissive to highly-restrictive.",
+   "alegacao_sustentada": "cumulativos, do mais permissivo ao mais restritivo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Privileged policy is defined by an absence of restrictions.",
+   "alegacao_sustentada": "Privileged: não há restrições"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "the Pod you define is able to bypass typical container isolation mechanisms",
+   "alegacao_sustentada": "o Pod pode contornar os mecanismos típicos de isolamento de containers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "For example, you can define a Pod that has access to the node's host network.",
+   "alegacao_sustentada": "acessando a rede do host do nó"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "This type of policy is typically aimed at system- and infrastructure-level workloads managed by privileged, trusted users.",
+   "alegacao_sustentada": "destina-se a cargas de sistema e de infraestrutura"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Minimally restrictive policy which prevents known privilege escalations.",
+   "alegacao_sustentada": "previne escalonamentos de privilégio conhecidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Allows the default (minimally specified) Pod configuration.",
+   "alegacao_sustentada": "aceita a configuração padrão (minimamente especificada) do Pod"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "This policy is targeted at application operators and developers of non-critical applications.",
+   "alegacao_sustentada": "destina-se a aplicações não críticas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Heavily restricted policy, following current Pod hardening best practices.",
+   "alegacao_sustentada": "endurecimento segundo as boas práticas atuais de Pod hardening"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Everything from the Baseline policy",
+   "alegacao_sustentada": "inclui tudo do Baseline"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Kubernetes offers a built-in Pod Security admission controller to enforce the Pod Security Standards.",
+   "alegacao_sustentada": "controlador de admissão nativo (built-in) do Kubernetes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Pod security restrictions are applied at the namespace level when pods are created.",
+   "alegacao_sustentada": "aplica os Pod Security Standards no nível do namespace"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "For each mode, there are two labels that determine the policy used:",
+   "alegacao_sustentada": "para cada modo, há um label de nível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "you can configure namespaces to define the admission control mode you want to use for pod security in each namespace.",
+   "alegacao_sustentada": "quem configura o namespace escolhe o modo e o nível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "a violação faz o Pod ser rejeitado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger the addition of an audit annotation to the event recorded in the audit log, but are otherwise allowed.",
+   "alegacao_sustentada": "audit e warn permitem o Pod"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+   "alegacao_sustentada": "só o enforce o rejeita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger the addition of an audit annotation to the event recorded in the audit log, but are otherwise allowed.",
+   "alegacao_sustentada": "é permitida, mas recebe anotação no log de auditoria"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+   "alegacao_sustentada": "o usuário recebe um aviso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Pods are often created indirectly, by creating a workload object such as a Deployment or Job.",
+   "alegacao_sustentada": "como Deployment ou Job"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "To help catch violations early, both the audit and warning modes are applied to the workload resources.",
+   "alegacao_sustentada": "recebem audit e warn, mas não enforce"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "o bloqueio ocorre no Pod gerado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemptions must be explicitly enumerated.",
+   "alegacao_sustentada": "devem ser enumeradas explicitamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "RuntimeClassNames: pods and workload resources specifying an exempt runtime class name are ignored.",
+   "alegacao_sustentada": "RuntimeClassNames e namespaces"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Requests meeting exemption criteria are ignored by the Admission Controller (all enforce, audit and warn behaviors are skipped).",
+   "alegacao_sustentada": "requisições que as atendem são ignoradas pelo Admission Controller"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemptions can be statically configured in the Admission Controller configuration.",
+   "alegacao_sustentada": "podem ser configuradas estaticamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 14,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "should generally not be exempted, as doing so would implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "geralmente não devem ser isentadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 14,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "vale para qualquer usuário que crie o recurso de carga"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 14700–16660. Numeração impressa não presumida.",
+   "evidencia_literal": "As of July 2021, Pod Security Policies are deprecated in favor of the built-in Pod Security Admission Controller.",
+   "alegacao_sustentada": "deprecated (descontinuadas) desde julho de 2021"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 14700–16660. Numeração impressa não presumida.",
+   "evidencia_literal": "As of July 2021, Pod Security Policies are deprecated in favor of the built-in Pod Security Admission Controller.",
+   "alegacao_sustentada": "em favor do Pod Security Admission"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 14700–16660. Numeração impressa não presumida.",
+   "evidencia_literal": "Security profiles are control plane mechanisms to enforce specific settings in the Security Context",
+   "alegacao_sustentada": "mecanismo do plano de controle que impõe ajustes no Security Context"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 14700–16660. Numeração impressa não presumida.",
+   "evidencia_literal": "Security contexts are defined as part of the Pod and container specifications in the Pod manifest, and represent parameters to the container runtime.",
+   "alegacao_sustentada": "configuração de runtime no manifesto do Pod"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "These policies are cumulative and range from highly-permissive to highly-restrictive.",
+   "alegacao_sustentada": "formam uma escala cumulativa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Privileged policy is defined by an absence of restrictions.",
+   "alegacao_sustentada": "Privileged é definido pela ausência de restrições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Minimally restrictive policy which prevents known privilege escalations.",
+   "alegacao_sustentada": "evita os escalonamentos de privilégio já conhecidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Allows the default (minimally specified) Pod configuration.",
+   "alegacao_sustentada": "aceita a configuração padrão do Pod"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Heavily restricted policy, following current Pod hardening best practices.",
+   "alegacao_sustentada": "segue as boas práticas atuais de endurecimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Everything from the Baseline policy",
+   "alegacao_sustentada": "herda todo o Baseline"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Privileges required above the Baseline policy are typically very application specific, so we do not offer a standard profile in this niche.",
+   "alegacao_sustentada": "os privilégios acima do Baseline são muito específicos de cada aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "need to be defined on a case-by-case basis",
+   "alegacao_sustentada": "devem ser definidos caso a caso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Sharing the host namespaces must be disallowed.",
+   "alegacao_sustentada": "veda o compartilhamento de namespaces do host"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Privileged Pods disable most security mechanisms and must be disallowed.",
+   "alegacao_sustentada": "veda containers privilegiados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "HostPath volumes must be forbidden.",
+   "alegacao_sustentada": "proíbe volumes hostPath"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Adding additional capabilities beyond those listed below must be disallowed.",
+   "alegacao_sustentada": "restringe as capabilities às da lista permitida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must be required to run as non-root users.",
+   "alegacao_sustentada": "execução como não-root"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Privilege escalation (such as via set-user-ID or set-group-ID file mode) should not be allowed.",
+   "alegacao_sustentada": "allowPrivilegeEscalation igual a false"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Seccomp profile must be explicitly set to one of the allowed values.",
+   "alegacao_sustentada": "seccompProfile.type definido explicitamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Both the Unconfined profile and the absence of a profile are prohibited.",
+   "alegacao_sustentada": "sem Unconfined e sem ausência de perfil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "com readição apenas de NET_BIND_SERVICE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The Restricted policy only permits the following volume types.",
+   "alegacao_sustentada": "volumes apenas dos tipos listados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "If any of the listed containers fails to meet the requirements, the entire pod will fail validation.",
+   "alegacao_sustentada": "todo o Pod falha na validação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Restrictions on the following controls are only required if .spec.os.name is not windows:",
+   "alegacao_sustentada": "só são exigidas quando spec.os.name não é windows"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Another important change, made in Kubernetes v1.25 is that the Restricted policy has been updated to use the pod.spec.os.name field.",
+   "alegacao_sustentada": "a mudança feita no Kubernetes v1.25"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "if a cluster has nodes on versions earlier than v1.24 the Restricted policies should be pinned to a version prior to v1.25.",
+   "alegacao_sustentada": "fixar os Restricted em versão anterior à v1.25"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Kubelets prior to v1.24 don't enforce the pod OS field",
+   "alegacao_sustentada": "os kubelets anteriores à v1.24 não aplicam o campo de SO do Pod"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "o enforce não atua sobre o Deployment, e sim sobre o Pod gerado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Privileged Pods disable most security mechanisms and must be disallowed.",
+   "alegacao_sustentada": "containers privilegiados devem ser vedados no Baseline"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "logo, o Pod é rejeitado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "To help catch violations early, both the audit and warning modes are applied to the workload resources.",
+   "alegacao_sustentada": "o warn, aplicado também ao recurso de carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+   "alegacao_sustentada": "avisa o usuário que o Restricted não é atendido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+   "alegacao_sustentada": "o Deployment é aceito com aviso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "nenhum Pod privilegiado é criado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "should generally not be exempted, as doing so would implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "geralmente não deve ser feito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "a isenção passa a valer para qualquer usuário que crie o recurso de carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "O modo enforce rejeita um Pod com container privilegiado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Privileged Pods disable most security mechanisms and must be disallowed.",
+   "alegacao_sustentada": "O modo enforce rejeita um Pod com container privilegiado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger the addition of an audit annotation to the event recorded in the audit log, but are otherwise allowed.",
+   "alegacao_sustentada": "A e B atribuem ao audit e ao warn o efeito de rejeitar o Pod"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "D ignora que enforce não se aplica ao recurso de carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "These policies are cumulative and range from highly-permissive to highly-restrictive.",
+   "alegacao_sustentada": "E inverte a escala cumulativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "B) Deve descartar ALL e só pode readicionar NET_BIND_SERVICE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Adding additional capabilities beyond those listed below must be disallowed.",
+   "alegacao_sustentada": "C e E confundem o Baseline com o Restricted"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "A e D contrariam o texto do controle"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "HostPath volumes must be forbidden.",
+   "alegacao_sustentada": "hostPath é vedado no Baseline"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "o enforce rejeita o Pod"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "pois a isenção vale para quem cria o recurso de carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "need to be defined on a case-by-case basis",
+   "alegacao_sustentada": "a decisão é caso a caso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "we do not offer a standard profile in this niche.",
+   "alegacao_sustentada": "a fonte não oferece perfil padrão nesse nicho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemptions must be explicitly enumerated.",
+   "alegacao_sustentada": "deve ser enumerada explicitamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger the addition of an audit annotation to the event recorded in the audit log, but are otherwise allowed.",
+   "alegacao_sustentada": "achar que audit e warn bloqueiam o Pod como o enforce"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Both the Unconfined profile and the absence of a profile are prohibited.",
+   "alegacao_sustentada": "achar que um Pod Linux sem seccompProfile passa no Restricted, como passa no Baseline"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

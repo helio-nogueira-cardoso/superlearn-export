@@ -1,0 +1,257 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR02-03",
+ "titulo": "Grafos: conceitos, aplicações, representações e algoritmos",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Encadear os conceitos de grafos sustentados pelos trechos: vocabulário de grafos e digrafos, buscas (DFS e BFS), ciclos, ordenação topológica, componentes fortes, árvore geradora mínima (Prim e Kruskal) e caminhos mínimos (Dijkstra, DAG ponderado e pesos negativos). O fio condutor é a seguinte decisão: dado um grafo, que estrutura ele tem e qual algoritmo essa estrutura autoriza.",
+ "escopo_coberto": "Os trechos vêm do booksite de Algorithms, 4th edition (seções 4.1 a 4.4, em extrações parciais). Eles sustentam os pontos abaixo.\n\nDefinições: grafo, laço, arestas paralelas, grau, caminho, ciclo, digrafo, grau de entrada e grau de saída.\n\nBuscas: usos de DFS e BFS em digrafos, ordens da DFS, detecção de ciclo dirigido e ordenação topológica com seu custo V + E.\n\nComponentes fortes: conectividade forte como equivalência e cálculo por interseção de conjuntos alcançáveis.\n\nÁrvore geradora mínima: definição e premissas, Prim preguiçoso e ansioso, Kruskal com union-find e condição de otimalidade pelo corte.\n\nCaminhos mínimos: relaxação, Dijkstra e seu custo, caminhos mínimos em DAG ponderado, efeitos de pesos negativos e enunciados de exercícios sobre ciclos negativos no Bellman–Ford.\n\nO trecho t03bbe5f0b47d27342324 (árvores balanceadas) está fora do tema. O trecho t936aa983811e33ba4371 é rodapé.",
+ "sintese_para_caderno": "Vocabulário. Um grafo é um conjunto de vértices com uma coleção de arestas que ligam pares de vértices; para um vértice sem laço, o grau é o número de arestas incidentes nele. Num digrafo, cada aresta liga um par ordenado, e por isso o grau se separa em grau de saída e grau de entrada. Caminho não repete arestas. Ciclo é um caminho com pelo menos uma aresta cujo primeiro e último vértices coincidem.\n\nBuscas como ferramentas de decisão. A busca em profundidade (DFS) responde se há caminho dirigido e se existe ciclo dirigido. A busca em largura (BFS) devolve um caminho dirigido mais curto em número de arestas. Ordem topológica existe se e somente se o digrafo é um DAG (digrafo acíclico), e a pós-ordem reversa da DFS a fornece em tempo proporcional a V + E.\n\nPesos e otimização. Em grafo não dirigido ponderado e conexo, a árvore geradora mínima (MST) liga todos os vértices com o menor peso total. Ela é obtida por Prim (uma árvore que cresce pela aresta mínima que cruza o corte) ou por Kruskal (arestas em ordem crescente, rejeitando as que fecham ciclo). Para caminhos mínimos de origem única, Dijkstra exige pesos não negativos. Num DAG ponderado, relaxar os vértices em ordem topológica aceita pesos negativos.",
+ "explicacao_encadeada": "O ponto de partida é distinguir o tipo de aresta, porque ele altera o significado das demais definições. Em grafo não dirigido, a adjacência é simétrica; para um vértice sem laço, o grau conta as arestas incidentes. As APIs ponderadas consultadas admitem laços e paralelas, mas os trechos não detalham como um laço conta no grau. Em digrafo, a aresta aponta de um vértice para outro: paralelas são as que ligam o mesmo par ordenado, e a contagem se divide em grau de saída e grau de entrada. Essa assimetria explica por que alcançar w a partir de v não garante o caminho de volta.\n\nAs buscas transformam essas definições em procedimentos. A DFS visita cada vértice uma única vez e permite registrar três ordens: pré-ordem, pós-ordem e pós-ordem reversa. A mesma DFS detecta ciclo dirigido. Se não houver ciclo, o digrafo é um DAG e a pós-ordem reversa é uma ordenação topológica, ou seja, toda aresta aponta de um vértice anterior para um posterior. A BFS, por sua vez, responde à pergunta do caminho dirigido mais curto em número de arestas. Para componentes fortemente conexas, vale lembrar que a conectividade forte é uma relação de equivalência. Um procedimento direto calcula o conjunto alcançável a partir de s, o conjunto que alcança s e toma a interseção; cada aplicação custa tempo linear, e o total cresce com o número de componentes.\n\nCom pesos nas arestas, a pergunta passa a ser de custo. Em um grafo não dirigido ponderado, uma MST é a árvore geradora de peso total não maior que o de qualquer outra. Como precisa gerar todos os vértices, só existe em grafo conexo; caso contrário, obtém-se uma floresta geradora mínima. Prim parte de um vértice e adiciona V-1 vezes a aresta de peso mínimo que cruza o corte entre os vértices da árvore e os de fora dela. A versão preguiçosa deixa na fila arestas que já não cruzam o corte, enquanto a ansiosa guarda só a melhor aresta por vértice fora da árvore. Kruskal ordena as arestas por peso e usa union-find para rejeitar as que formariam ciclo. A condição de otimalidade pelo corte permite certificar o resultado: cada aresta da árvore deve ser mínima no corte definido por sua remoção.\n\nPara caminhos mínimos, a operação central é a relaxação. Ela testa se ir de s até v e depois usar v→w melhora a melhor distância conhecida até w, atualizando distTo[] e edgeTo[]. Dijkstra relaxa repetidamente o vértice fora da árvore com menor distTo[] e é correto com pesos não negativos, em tempo proporcional a E log V no pior caso com a fila de prioridade indexada descrita na fonte. Com pesos negativos, a decisão depende da estrutura. Num DAG, relaxar em ordem topológica resolve o problema em tempo linear. Fora de DAGs entra o Bellman–Ford, cujo procedimento completo não está nos trechos. Um exercício da fonte pede reconhecer ciclo negativo na V-ésima passada. A condição didaticamente precisa é esta: após V−1 passadas completas, se uma nova verificação ainda diminui estritamente a distância finita de um vértice alcançável, há ciclo negativo alcançável da origem; apenas testar uma aresta não basta.",
+ "exemplo_resolvido": "Situação: uma rotina de compilação oferece rotas alternativas entre cinco estados (0 a 4), modeladas como digrafo ponderado. A pergunta escolhe uma rota de menor custo; não soma tarefas obrigatórias. O peso é uma variação de custo de processamento em unidades convencionais, e um peso negativo representa um crédito por reaproveitamento de cache. Arestas: 0→1 (4), 0→2 (1), 2→1 (−2), 1→3 (1), 2→3 (5), 3→4 (2). Pergunta: qual é o menor custo de 0 até cada etapa?\n\nPasso 1, verificar a estrutura: como há peso negativo, Dijkstra não é a escolha segura. A DFS de detecção de ciclo dirigido não encontra ciclo, porque todas as arestas vão de etapa anterior para posterior na sequência 0, 2, 1, 3, 4. Logo, o digrafo é um DAG.\n\nPasso 2, ordem topológica: 0, 2, 1, 3, 4 (o vértice 2 precisa vir antes de 1 por causa de 2→1). Passo 3: inicializar o vetor de custos estimados com distTo[0] = 0 e os demais em infinito, e relaxar os vértices nessa ordem.\n- Relaxando 0: distTo[1] = 4 e distTo[2] = 1.\n- Relaxando 2: distTo[1] cai para 1 + (−2) = −1 e distTo[3] = 6.\n- Relaxando 1: distTo[3] cai para −1 + 1 = 0.\n- Relaxando 3: distTo[4] = 2.\n- Relaxar 4 não altera nada.\n\nConsequência: para os vértices 0, 1, 2, 3 e 4, respectivamente, os custos mínimos ficam em 0, −1, 1, 0 e 2. Seguindo o vetor de arestas anteriores edgeTo[] a partir de 4, obtém-se o caminho 0→2→1→3→4, de custo 1 − 2 + 1 + 2 = 2. A estrutura acíclica permitiu tratar o peso negativo sem Bellman–Ford, e cada vértice foi relaxado uma só vez. Se o cache criasse uma aresta 3→2, fechando um ciclo, a ordem topológica deixaria de existir e o método teria de ser trocado.",
+ "erro_comum_e_contraexemplo": "Erro comum: 'se há pesos negativos, basta somar uma constante a todas as arestas e rodar Dijkstra'. Contraexemplo: de s a t há a aresta direta de peso 3 e o caminho s→a→t com pesos 1 e 1 (total 2). Somando 2 a cada aresta, a aresta direta passa a 5 e o caminho de duas arestas passa a 6, e a resposta muda. O que decide é o número de arestas dos caminhos comparados: a constante penaliza mais quem tem mais arestas. Por isso a afirmação de que somar uma constante não altera caminhos mínimos é falsa.\n\nNa MST a situação é diferente: ali o reescalonamento por constante positiva somada ou multiplicada não muda a árvore. Isso acontece porque toda árvore geradora tem exatamente V-1 arestas, e todas recebem o mesmo acréscimo. Outro deslize próximo é transformar cada aresta não dirigida em duas dirigidas e aplicar Bellman–Ford: uma única aresta negativa vira o ciclo u→v→u de custo negativo, que não existe no grafo original.\n\nRegra de decisão:\n- Todas as arestas com peso não negativo: Dijkstra.\n- Pesos negativos em DAG: relaxação em ordem topológica.\n- Pesos negativos com ciclos: Bellman–Ford, verificando se há ciclo negativo alcançável.\n\nNa implementação descrita, forçar Dijkstra a não reenfileirar vértices garante E log V, mas pode errar com arestas negativas. Uma variante que aceita reenfileiramento pode manter a correção sem ciclos negativos, porém com tempo exponencial no pior caso; a implementação DijkstraSP.java da fonte recusa esses pesos.",
+ "lacunas": [
+  "Matriz de adjacência: os trechos não a descrevem; não há base para custo de memória ou de consulta.",
+  "Lista de adjacência: aparece apenas como a representação usada por EdgeWeightedGraph.java, sem estrutura ou custos detalhados.",
+  "Escolha da representação: só há o indício de que Prim com varredura linear de distTo[] custa V^2, ótimo para grafos densos; faltam critérios gerais.",
+  "Procedimentos de DFS e BFS em grafos não dirigidos e componentes conexas: CC.java é apenas citado, sem algoritmo nem custo.",
+  "Kosaraju–Sharir: o trecho é interrompido antes dos passos; só há os exercícios sobre inverter as buscas.",
+  "Bellman–Ford: o algoritmo (passadas, fila) não é descrito; há apenas exercícios sobre ciclos negativos e reenfileiramento.",
+  "Propriedade do corte: não há enunciado nem prova, apenas a condição de certificação de MST e a descrição de Prim pela aresta que cruza o corte.",
+  "Aplicações: os trechos citam OSPF, redes viárias, índice de Wiener, 2-SAT e transplantes renais, mas esta lousa não desenvolve esses casos; não há cobertura didática integral dessas aplicações.",
+  "A convenção de contagem de um laço no grau não foi estabelecida pelos trechos selecionados; a explicação de grau ficou delimitada a vértices sem laço.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI04), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "PR02",
+  "filhos": [
+   "PR02-03-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The degree of a vertex is the number of edges incident on it.",
+   "alegacao_sustentada": "o grau é o número de arestas incidentes nele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The indegree of a vertex is the number of edges pointing to it.",
+   "alegacao_sustentada": "o grau se separa em grau de saída e grau de entrada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A digraph has a topological order if and only if it is a DAG.",
+   "alegacao_sustentada": "Ordem topológica existe se e somente se o digrafo é um DAG"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "s to v? If so, find a shortest such path.",
+   "alegacao_sustentada": "A busca em largura (BFS) devolve um caminho dirigido mais curto em número de arestas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "digraphs with nonnegative weights using extra space proportional to V and",
+   "alegacao_sustentada": "Dijkstra exige pesos não negativos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "each edge that does not form a cycle with edges previously added,",
+   "alegacao_sustentada": "Kruskal (arestas em ordem crescente, rejeitando as que fecham ciclo)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Two edges are parallel if they connect the same ordered pair of",
+   "alegacao_sustentada": "paralelas são as que ligam o mesmo par ordenado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Reverse postorder in a DAG is a topological sort.",
+   "alegacao_sustentada": "a pós-ordem reversa é uma ordenação topológica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Take the intersection of the two sets",
+   "alegacao_sustentada": "o conjunto que alcança s e toma a interseção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "(a crossing edge for the cut defined by tree vertices).",
+   "alegacao_sustentada": "a aresta de peso mínimo que cruza o corte entre os vértices da árvore e os de fora dela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A set of edges is an MST if it is a spanning tree and every\nedge is a minimum-weight edge in the cut defined by removing\nthat edge from the tree.",
+   "alegacao_sustentada": "cada aresta da árvore deve ser mínima no corte definido por sua remoção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The spanning-tree condition in our definition implies that the graph",
+   "alegacao_sustentada": "só existe em grafo conexo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "To relax an edge v->w means to test whether the best known way from s to w is to",
+   "alegacao_sustentada": "a operação central é a relaxação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "array has a directed cycle and any such cycle is a negative cycle.",
+   "alegacao_sustentada": "se uma nova verificação ainda diminui estritamente a distância finita de um vértice alcançável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "incorrect results when there are edges with negative weights.",
+   "alegacao_sustentada": "Dijkstra não é a escolha segura"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The algorithm combines vertex relaxation with topological sorting.",
+   "alegacao_sustentada": "relaxar os vértices nessa ordem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "It handles negative edge weights.",
+   "alegacao_sustentada": "A estrutura acíclica permitiu tratar o peso negativo sem Bellman–Ford"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A digraph has a topological order if and only if it is a DAG.",
+   "alegacao_sustentada": "a ordem topológica deixaria de existir e o método teria de ser trocado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "True or false. Adding a constant to every edge weight\ndoes not change the solution to the single-source shortest-paths problem.\n\nSolution. False.",
+   "alegacao_sustentada": "Por isso a afirmação de que somar uma constante não altera caminhos mínimos é falsa."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "constant to all of them or by multiplying them all by a positive constant",
+   "alegacao_sustentada": "ali o reescalonamento por constante positiva somada ou multiplicada não muda a árvore"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Solution: This can introduce negative cost cycles even if the",
+   "alegacao_sustentada": "uma única aresta negativa vira o ciclo u→v→u de custo negativo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "is guaranteed to run in E log V time but it may yield",
+   "alegacao_sustentada": "forçar Dijkstra a não reenfileirar vértices garante E log V"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "running time is exponential in the worst case.",
+   "alegacao_sustentada": "tempo exponencial no pior caso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-43mst",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An edge-weighted graph is a graph where we\nassociate weights or costs with each edge.",
+   "alegacao_sustentada": "O peso é uma variação de custo de processamento em unidades convencionais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Dijkstra's algorithm solves the single-source shortest-paths problem in edge-weighted\ndigraphs with nonnegative weights using extra space proportional to V […]",
+   "alegacao_sustentada": "Todas as arestas com peso não negativo: Dijkstra.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Single-source shortest paths problem in edge-weighted DAGs.\nWe now consider an algorithm for finding shortest paths that is simpler and faster \nthan Dijkstra's […]",
+   "alegacao_sustentada": "Pesos negativos em DAG: relaxação em ordem topológica.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-44sp",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "DijkstraSP.java throws\nan exception if the edge-weighted digraph has an edge with a negative weight",
+   "alegacao_sustentada": "a implementação DijkstraSP.java da fonte recusa esses pesos"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,172 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-03-02",
+ "titulo": "Ausência de duplicatas idênticas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Explicar por que a projeção da álgebra relacional reduz tuplas idênticas a uma só e em que condições essa redução ocorre. A lousa também mostra como a redução afeta contagens feitas depois. A eliminação de repetições não altera o conjunto de tuplas distintas já projetadas; a projeção em si pode descartar informação de atributos.",
+ "escopo_coberto": "Os slides do capítulo 2 fornecidos sustentam: a definição da projeção, com remoção de linhas duplicadas porque relações são conjuntos; a irrelevância da ordem das tuplas; seleção e renomeação; superchave, chave candidata e chave estrangeira; a composição de operações; e as funções de agregação sobre multiconjuntos de valores. Esta lousa não trata da semântica de duplicatas em SQL, do papel de null na comparação de tuplas nem do custo de implementação da eliminação.",
+ "sintese_para_caderno": "Na álgebra relacional, uma relação é um conjunto de tuplas. Duas tuplas idênticas contam como uma só, e a ordem em que aparecem não importa. Por isso a projeção, ao apagar colunas, pode gerar linhas iguais, e o resultado as reduz a uma única ocorrência.\n\nRegra de bolso: se os atributos projetados contêm uma superchave da relação de origem, nenhuma tupla colapsa. Se a lista não contém nenhuma superchave, o colapso é possível, mas não obrigatório. A eliminação de repetições muda a contagem de ocorrências, não o conjunto das tuplas já projetadas.",
+ "explicacao_encadeada": "A eliminação de duplicatas não é um passo opcional acrescentado à projeção. Ela decorre da própria noção de relação. Os slides definem o resultado da projeção como a relação obtida apagando as colunas não listadas e acrescentam que linhas duplicadas são removidas porque relações são conjuntos. Num conjunto, pertencer duas vezes equivale a pertencer uma vez. Manter duas cópias da mesma tupla não acrescentaria informação e contrariaria o modelo.\n\nA distinção relevante é entre operações que preservam tuplas inteiras e operações que as encurtam. A seleção escolhe as tuplas que satisfazem um predicado e as devolve completas. Se a entrada não tem tuplas idênticas, a saída também não terá. A projeção, ao contrário, descarta atributos, e são justamente os valores descartados que podiam distinguir duas tuplas. A renomeação apenas devolve o resultado sob outro nome: não altera valores e, portanto, não cria nem destrói unicidade.\n\nA condição que decide se haverá colapso vem das chaves. Uma superchave identifica uma tupla única em toda relação possível, não só na instância observada. A dedução a seguir é uma inferência por pertencimento, não uma citação. Suponha que K esteja contida na lista projetada e que t1 ≠ t2 pertençam a r. Então t1 e t2 diferem em algum atributo de K. Esse atributo permanece no resultado, logo as projeções de t1 e t2 também diferem e nenhuma tupla se perde. Se K não estiver na lista, outra superchave mantida ainda pode garantir essa diferença. Quando nenhuma superchave é mantida, a redução passa a depender da instância.\n\nA consequência prática aparece ao compor operações. O resultado de uma operação é uma relação, então uma projeção feita antes de uma agregação já entrega um conjunto sem repetições. As funções de agregação, por sua vez, operam sobre o multiconjunto de valores de uma coluna. A função count aplicada à coluna da relação original conta suas ocorrências, inclusive valores repetidos. Depois de projetar exclusivamente essa coluna, count conta apenas valores distintos. Se a projeção também mantiver outros atributos, como ID, as tuplas podem continuar distintas e a coluna contada ainda repetir valores. Decidir onde projetar é decidir o que está sendo contado.",
+ "exemplo_resolvido": "Hipóteses: relações tratadas como conjuntos, valores não nulos e {ID} como chave candidata de instructor(ID, name, dept_name, salary), como nos slides. Assume-se também que dept_name referencia department e que Physics e Music existem nessa relação. A instância é hipotética e não está no PDF: (10, Ana, Physics, 95000), (20, Bruno, Physics, 80000), (30, Ana, Music, 70000).\n\nPasso 1: calcular Π name(instructor). Apagando ID, dept_name e salary, surgem as linhas (Ana), (Bruno), (Ana). As duas linhas (Ana) são idênticas e ficam uma só. O resultado é {(Ana), (Bruno)}, com 2 tuplas a partir de 3.\n\nPasso 2: calcular Π ID, name(instructor). A lista contém {ID}, então as tuplas (10, Ana), (20, Bruno) e (30, Ana) permanecem distintas e nenhuma se perde.\n\nPasso 3: calcular Π name(σ dept_name=“Physics”(instructor)). A seleção devolve as tuplas completas de IDs 10 e 20. A projeção dá {(Ana), (Bruno)}, sem colapso nesta instância porque os dois nomes de Physics diferem. Isso não torna name chave.\n\nConsequência: γ count(name)(instructor) opera sobre o multiconjunto {Ana, Bruno, Ana} e devolve 3. Já γ count(name)(Π name(instructor)) recebe a relação {(Ana), (Bruno)} e devolve 2. A pergunta “quantos nomes distintos?” exige a segunda forma; “quantos registros têm nome?” exige a primeira.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir, a partir de uma amostra, que uma projeção “não elimina nada” porque os valores projetados vieram todos distintos, e então tratar os atributos projetados como identificadores. Contraexemplo: no passo 3, Π name sobre Physics devolveu 2 tuplas a partir de 2. Basta inserir a tupla legal (40, Ana, Physics, 60000), com ID novo, para que o mesmo cálculo devolva 2 tuplas a partir de 3.\n\nA condição que muda a decisão é a presença, na lista projetada, de uma superchave válida em toda instância legal. Com ID, como em Π ID, name, o colapso é impossível; sem ela, o colapso é possível, mas não obrigatório. Renomear name para outro rótulo não altera essa análise, pois a renomeação não muda valores.\n\nTambém não confunda chave estrangeira com unicidade. dept_name referencia department, mas vários docentes compartilham Physics, e por isso Π dept_name(instructor) colapsa (10) e (20) numa só tupla (Physics).",
+ "lacunas": [
+  "Os trechos não tratam da semântica de duplicatas em SQL (DISTINCT ou preservação de multiplicidade); esta lousa permanece na álgebra pura com conjuntos.",
+  "Os slides afirmam que null complica a definição de muitas operações, mas não definem se duas tuplas com null são idênticas para fins de eliminação; os exemplos assumem valores não nulos.",
+  "Os trechos não declaram literalmente a eliminação de duplicatas na união e na interseção; ela só pode ser inferida do fato de os resultados serem relações e de relações serem conjuntos, e não foi desenvolvida aqui.",
+  "Os trechos não cobrem algoritmos nem custo para remover duplicatas; temas de otimização ficam fora desta lousa.",
+  "As figuras de instâncias dos slides não vieram em texto; os dados usados são hipotéticos."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem em que aparecem não importa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "o resultado as reduz a uma única ocorrência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "se os atributos projetados contêm uma superchave da relação de origem, nenhuma tupla colapsa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "linhas duplicadas são removidas porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção escolhe as tuplas que satisfazem um predicado e as devolve completas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "A renomeação apenas devolve o resultado sob outro nome"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma superchave identifica uma tupla única em toda relação possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "O resultado de uma operação é uma relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "As funções de agregação, por sua vez, operam sobre o multiconjunto de valores de uma coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "{ID} como chave candidata de instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "As duas linhas (Ana) são idênticas e ficam uma só"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "A lista contém {ID}, então as tuplas (10, Ana), (20, Bruno) e (30, Ana) permanecem distintas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Consider the query -- Find the names of all instructors in the Physics\n                 department.\n\n                        Õname(s dept_name =“Physics” […]",
+   "alegacao_sustentada": "A seleção devolve as tuplas completas de IDs 10 e 20",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "opera sobre o multiconjunto {Ana, Bruno, Ana} e devolve 3",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Basta inserir a tupla legal (40, Ana, Physics, 60000), com ID novo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "Renomear name para outro rótulo não altera essa análise"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: dept_name in instructor is a foreign key from instructor\n                        referencing department",
+   "alegacao_sustentada": "dept_name referencia department, mas vários docentes compartilham Physics"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

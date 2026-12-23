@@ -1,0 +1,572 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-02-02",
+ "titulo": "Granularidade e dimensões",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir granularidade (nível de detalhe da tabela fato) de dimensionalidade, explicar o papel das dimensões e decidir quando níveis ou atributos pedem tabelas separadas.",
+ "escopo_coberto": "Sustentado pelas fontes: definição de granularidade, regra do mesmo nível de detalhe, chaves de dimensão não nulas, sequência escopo-granularidade-dimensões-fatos, definições de tabela fato e tabela dimensão, função das dimensões, chave genérica (substituta), dimensão degenerada e dimensão descartável (junk dimension). Não coberto: escrita de consultas em linguagem de consulta a banco de dados, tipos de métrica aditiva em detalhe, agregados pré-computados, hierarquias de dimensão e tratamento detalhado de alterações de atributos.",
+ "sintese_para_caderno": "Granularidade: nível de detalhe das métricas da tabela fato; no processo de pedidos, a linha individual do pedido. Regra: todas as linhas no mesmo nível; níveis diferentes vão para tabelas fato diferentes. Por quê: no cabeçalho do pedido o vínculo com produtos desaparece.\n\nSequência: escopo, granularidade, dimensões, fatos. Dimensão filtra e agrupa; fato resume. Confusão cobrada: dimensionalidade (chaves presentes) × granularidade (valores das chaves).\n\nQuadro de memorização: chave de dimensão opcional ou nula = sinal de problema de granularidade, pois as chaves que ligam fato e dimensão nunca devem ser nulas. Chave genérica (sem significado, não concatenada nem herdada de outro sistema) na dimensão, em vez do código do cliente: permite inserir o mesmo cliente com novo endereço e outra chave; com o código como chave primária isso não seria possível. O tratamento detalhado das alterações é visto em seções posteriores da apostila (não coberto aqui). Dimensão degenerada = atributo necessário para filtragem; em geral, uma coluna única, como o número da ordem de venda, fica na tabela de fatos. Quando há mais de uma coluna necessária (número do pedido e número da linha), a Microsoft Learn considera bom design criar uma tabela de dimensões degenerada.",
+ "explicacao_encadeada": "O data warehouse é uma base separada dos sistemas transacionais e populada a partir deles. Depois de definido o escopo, a granularidade é uma das primeiras decisões de desenho: o nível de detalhe das métricas gravadas na tabela fato. A apostila considera muito importante que todas as linhas da tabela fato sejam armazenadas exatamente no mesmo nível de detalhe. A razão é prática: na linha do pedido existe relacionamento com cliente, produto, representante comercial e tempo, mas no cabeçalho o vínculo com os produtos específicos desaparece. Por isso, informações em níveis diferentes pertencem a tabelas fato diferentes.\n\nNa formulação da Microsoft Learn sobre o esquema em estrela, a tabela fato armazena observações ou eventos, com colunas de chave de dimensão e colunas de medida numérica, e a tabela dimensão contém uma coluna de chave, identificador exclusivo, e outras colunas que dão suporte à filtragem e ao agrupamento. Na apostila, no esquema em estrela (star schema, apresentado por R. Kimball), a tabela central é a tabela fato e as tabelas ao redor desta são as dimensões. As colunas de chave de dimensão definem a dimensionalidade, e os valores dessas chaves definem a granularidade. Uma tabela de metas com Date (data) e ProductKey (chave do produto) tem duas dimensões; se Date guarda o primeiro dia de cada mês, a granularidade é mês e produto. A apostila acrescenta um teste: um relacionamento opcional com dimensão geralmente indica problema de granularidade, pois as chaves da tabela fato para as dimensões nunca devem ser nulas.\n\nDefinida a granularidade, escolhem-se as dimensões. Cada dimensão deve ter múltiplos atributos, usados para filtrar e agrupar. Para a chave, a apostila prefere chaves genéricas, sem valor significativo, às chaves de outros sistemas, como o código do cliente; a Microsoft Learn descreve a chave substituta como um identificador exclusivo que se adiciona à tabela e que não é definido nem armazenado nos dados de origem, e na prática ambas cumprem o mesmo papel (leitura de estudo, não afirmação literal das fontes). Se o código do cliente fosse a chave primária, não seria possível inserir o mesmo cliente com novo endereço.\n\nHá dimensões de exceção. A dimensão degenerada é atributo da tabela de fatos necessário para filtragem, como o número da ordem de venda; em geral, uma coluna única assim fica na tabela de fatos, e a Microsoft Learn trata isso como exceção à regra de não misturar tipos de tabela. Quando há mais de uma coluna necessária para filtragem (número do pedido e número da linha), a Microsoft Learn considera bom design criar uma tabela de dimensões degenerada. A dimensão descartável (junk dimension) consolida muitas dimensões pequenas, com poucos atributos (às vezes um só) e poucos valores, como status do pedido ou faixa etária, em uma única dimensão. A razão é reduzir o tamanho de armazenamento do modelo e a desordem do painel de dados. Confusão cobrada: a degenerada, em geral uma coluna única, fica na tabela de fatos; a descartável é carregada como tabela de dimensões.",
+ "exemplo_resolvido": "Situação autoral: um sistema de pedidos grava, numa mesma tabela fato, o valor de cada item (uma linha por item) e, em algumas linhas, o frete total do pedido, registrado no cabeçalho. Surgem linhas sem produto.\n\nRaciocínio: 1) a granularidade declarada é a linha individual do pedido; 2) o frete está no cabeçalho, nível diferente; 3) nesse nível o relacionamento com produtos desaparece, então a chave de produto ficaria nula ou opcional; 4) isso é sintoma de problema de granularidade.\n\nConsequência: o frete vai para outra tabela fato no nível do cabeçalho, e a tabela de itens mantém só métricas por item, com todas as chaves de dimensão preenchidas.\n\nQuestão discursiva: explique por que o frete não deve ficar na tabela de itens. Resposta-modelo: (a) tabela fato exige mesmo nível de detalhe; (b) no cabeçalho não há vínculo com produto; (c) chave opcional indica problema de granularidade; (d) solução: tabelas fato distintas por nível.\n\nQuestão 1 (fixação, estilo Vunesp). A granularidade de uma tabela fato de pedidos foi definida no nível da linha individual do pedido. Segundo a apostila, qual condição indica geralmente um problema de granularidade?\n(A) Todas as chaves que ligam a tabela fato às dimensões estarem preenchidas.\n(B) Existir um relacionamento opcional com uma dimensão.\n(C) A tabela dimensão possuir muitos atributos.\n(D) A tabela fato possuir colunas de medida numérica.\n(E) A tabela dimensão possuir poucas linhas.\n\nGabarito da Questão 1: B. Você acertou se marcou a chave opcional: a apostila diz que um relacionamento opcional a uma dimensão geralmente indica um problema de granularidade. A alternativa A descreve o oposto, pois a aderência de uma tabela fato a uma certa granularidade requer chaves nunca nulas. A D descreve algo normal: a tabela fato contém colunas de medida numérica. As alternativas C e E não aparecem nos trechos como critério de granularidade. Próximo passo de revisão: refaça o caso do frete e diga qual chave de dimensão ficaria nula.\n\nQuestão 2 (fixação, estilo Vunesp). Uma tabela fato de metas de venda tem as colunas de chave Date e ProductKey, e os valores armazenados na coluna Date são o primeiro dia de cada mês. Assinale a alternativa correta.\n(A) A dimensionalidade é de mês e produto, e a granularidade é de duas dimensões.\n(B) A tabela tem duas dimensões e a granularidade é de mês e produto.\n(C) A granularidade é determinada contando as colunas de medida.\n(D) A granularidade é de dia e produto, pois Date é uma data.\n(E) A tabela não tem granularidade definida por não ter chave substituta.\n\nGabarito da Questão 2: B. Você acertou se separou as duas ideias: a granularidade não pode ser determinada sem considerar os valores de chave de dimensão, e o primeiro dia de cada mês leva à granularidade de mês e produto. A alternativa A inverte os conceitos; a C olha medidas em vez dos valores de chave; a D ignora que Date guarda o primeiro dia do mês; a E mistura granularidade com chave substituta. Próximo passo de revisão: escreva no caderno, em uma linha, a diferença entre dimensionalidade e granularidade.",
+ "erro_comum_e_contraexemplo": "Erro: concluir a granularidade contando dimensões. Contraexemplo: tabela de metas com Date e ProductKey tem duas dimensões, mas só os valores gravados em Date (primeiro dia do mês) revelam granularidade de mês e produto. A condição que muda a decisão são os valores das chaves, não o número de colunas.\n\nErro: usar o código do cliente do sistema de origem como chave da dimensão. Contraexemplo: se o cliente muda de endereço, inserir o mesmo cliente com novo endereço e outra chave não seria possível com o código do cliente como chave primária. A condição é a necessidade de lidar com alteração de atributos; o tratamento detalhado vem em seções posteriores da apostila.\n\nErro: confundir dimensão degenerada com dimensão descartável, ou achar que a degenerada fica sempre na tabela de fatos. Contraexemplo: o número da ordem de venda é atributo mantido na tabela de fatos (degenerada), em geral como coluna única; se número do pedido e número da linha forem necessários para filtragem, criar uma tabela de dimensões degenerada seria bom design; status do pedido e faixa etária, de poucos valores, são reunidos numa tabela de dimensões própria (descartável).",
+ "lacunas": [
+  "As fontes fornecidas não trazem consulta em linguagem de consulta a banco de dados sobre fato e dimensão; o trecho da apostila sobre hierarquias de atributos está cortado.",
+  "Não há, nos trechos, questões reais da Vunesp; as questões de fixação desta lousa são autorais, elaboradas a partir dos trechos.",
+  "Os tipos de métrica (aditiva, não aditiva) e os agregados pré-computados aparecem nos trechos, mas não foram desenvolvidos nesta lousa.",
+  "O tratamento das alterações de atributos de dimensão é anunciado pela apostila para seções posteriores, que não constam dos trechos sobre este ponto."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Da granularidade aos fatos",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Escopo do data warehouse\"] --> B[\"Granularidade: nível de detalhe da tabela fato\"]\nB --> C[\"Dimensões: filtram e agrupam\"]\nC --> D[\"Fatos: métricas resumidas\"]\nB --> E{\"Chave de dimensão nula ou opcional?\"}\nE -->|\"Sim\"| F[\"Geralmente indica problema de granularidade: separar tabelas fato por nível\"]\nE -->|\"Não\"| G[\"Sem este sinal de alerta (chaves preenchidas); a consistência ainda exige o mesmo nível de detalhe em todas as linhas\"]",
+   "como_desenhar": "Desenhe a sequência vertical escopo, granularidade, dimensões e fatos. Ao lado da granularidade, coloque um losango com a pergunta sobre chave nula ou opcional: sim leva a 'geralmente indica problema de granularidade: separar tabelas fato por nível'; não leva a 'sem este sinal de alerta (chaves preenchidas); a consistência ainda exige o mesmo nível de detalhe em todas as linhas'.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhes. Como exemplo, um processo de pedidos teria sua granularidade definida no nível de",
+   "alegacao_sustentada": "no processo de pedidos, a linha individual do pedido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "níveis de granularidade deveriam ser armazenadas em tabelas fato diferentes.",
+   "alegacao_sustentada": "níveis diferentes vão para tabelas fato diferentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "comercial e tempo. Porém, no nível do cabeçalho do pedido, o relacionamento com os produtos",
+   "alegacao_sustentada": "no cabeçalho do pedido o vínculo com produtos desaparece"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "granularidade das informações representadas na tabela fato, identificar as dimensões e",
+   "alegacao_sustentada": "Sequência: escopo, granularidade, dimensões, fatos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas de dimensões permitem a filtragem e o agrupamento.",
+   "alegacao_sustentada": "Dimensão filtra e agrupa; fato resume"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas de fatos permitem o resumo.",
+   "alegacao_sustentada": "Dimensão filtra e agrupa; fato resume"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As colunas de chave de dimensão determinam a dimensionalidade de uma tabela de fatos, enquanto os valores de chave de dimensão determinam a granularidade de uma tabela de fatos.",
+   "alegacao_sustentada": "dimensionalidade (chaves presentes) × granularidade (valores das chaves)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sejam nulas. Um relacionamento opcional a uma dimensão geralmente indica um problema de",
+   "alegacao_sustentada": "chave de dimensão opcional ou nula = sinal de problema de granularidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "requer que as chaves que relacionam as linhas da tabela fato às linhas das dimensões nunca",
+   "alegacao_sustentada": "pois as chaves que ligam fato e dimensão nunca devem ser nulas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "provenientes de outros sistemas como, por exemplo, código do cliente ou código do produto.",
+   "alegacao_sustentada": "sem significado, não concatenada nem herdada de outro sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Existem várias razões para se utilizar chaves genéricas em vez de chaves com valores",
+   "alegacao_sustentada": "Chave genérica (sem significado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "um tratamento especial seria necessário e a inserção deste mesmo cliente, com seu novo",
+   "alegacao_sustentada": "permite inserir o mesmo cliente com novo endereço e outra chave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "com o código como chave primária isso não seria possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "será possível. Os tratamentos de alterações serão analisados neste trabalho, em seções",
+   "alegacao_sustentada": "O tratamento detalhado das alterações é visto em seções posteriores da apostila"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão degenerada refere-se a um atributo da tabela de fato que é necessário para filtragem.",
+   "alegacao_sustentada": "Dimensão degenerada = atributo necessário para filtragem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "No modelo semântico do Power BI, pode ser apropriado adicionar a coluna de número da ordem de venda à tabela de fatos para permitir a filtragem ou o agrupamento por número da ordem de venda.",
+   "alegacao_sustentada": "em geral, uma coluna única, como o número da ordem de venda, fica na tabela de fatos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, se a tabela de vendas de revendedores da Adventure Works contiver as colunas de número de pedido e número de linha de pedido, e se elas forem necessárias para filtragem, a criação de uma tabela de dimensões degenerada seria um bom design.",
+   "alegacao_sustentada": "a Microsoft Learn considera bom design criar uma tabela de dimensões degenerada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "separada dos sistemas transacionais e populada a partir deles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Como já dito, uma das primeiras decisões feita para modelar o data warehouse está",
+   "alegacao_sustentada": "a granularidade é uma das primeiras decisões de desenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "linhas na tabela fato sejam armazenadas com informações exatamente no mesmo nível de",
+   "alegacao_sustentada": "sejam armazenadas exatamente no mesmo nível de detalhe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhe da linha do pedido existe um relacionamento com cliente, produto, representante",
+   "alegacao_sustentada": "na linha do pedido existe relacionamento com cliente, produto, representante comercial e tempo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "níveis de granularidade deveriam ser armazenadas em tabelas fato diferentes.",
+   "alegacao_sustentada": "informações em níveis diferentes pertencem a tabelas fato diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas de fatos armazenam observações ou eventos e podem ser ordens de venda, saldos de estoque, taxas de câmbio, temperaturas e muito mais.",
+   "alegacao_sustentada": "a tabela fato armazena observações ou eventos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela fato contém colunas de chave de dimensão, que se relacionam a tabelas de dimensão, e colunas de medida numérica.",
+   "alegacao_sustentada": "colunas de chave de dimensão e colunas de medida numérica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela de dimensões contém uma coluna (ou colunas) de chave que atua como um identificador exclusivo e outras colunas.",
+   "alegacao_sustentada": "a tabela dimensão contém uma coluna de chave, identificador exclusivo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Outras colunas dão suporte à filtragem e ao agrupamento de seus dados.",
+   "alegacao_sustentada": "outras colunas que dão suporte à filtragem e ao agrupamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Provavelmente, o star schema, apresentado por R. Kimball, seja o primeiro esquema utilizado",
+   "alegacao_sustentada": "star schema, apresentado por R. Kimball"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "tabela fato e as tabelas ao redor desta são as dimensões. Neste exemplo estão representadas",
+   "alegacao_sustentada": "a tabela central é a tabela fato e as tabelas ao redor desta são as dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As colunas de chave de dimensão determinam a dimensionalidade de uma tabela de fatos, enquanto os valores de chave de dimensão determinam a granularidade de uma tabela de fatos.",
+   "alegacao_sustentada": "colunas de chave de dimensão definem a dimensionalidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "considere que os valores armazenados na Date coluna são o primeiro dia de cada mês. Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "se Date guarda o primeiro dia de cada mês, a granularidade é mês e produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sejam nulas. Um relacionamento opcional a uma dimensão geralmente indica um problema de",
+   "alegacao_sustentada": "um relacionamento opcional com dimensão geralmente indica problema de granularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "requer que as chaves que relacionam as linhas da tabela fato às linhas das dimensões nunca",
+   "alegacao_sustentada": "as chaves da tabela fato para as dimensões nunca devem ser nulas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma vez que o nível de granularidade esteja definido, a escolha das dimensões a serem",
+   "alegacao_sustentada": "Definida a granularidade, escolhem-se as dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada tabela dimensão deve ter múltiplos atributos que contenham valores ou textos que",
+   "alegacao_sustentada": "Cada dimensão deve ter múltiplos atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Existem várias razões para se utilizar chaves genéricas em vez de chaves com valores",
+   "alegacao_sustentada": "chaves genéricas, sem valor significativo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "provenientes de outros sistemas como, por exemplo, código do cliente ou código do produto.",
+   "alegacao_sustentada": "chaves de outros sistemas, como o código do cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma chave substituta é um identificador exclusivo que você adiciona a uma tabela para dar suporte à modelagem de esquema em estrela. Por definição, não é definida nem armazenada nos dados de origem.",
+   "alegacao_sustentada": "a chave substituta como um identificador exclusivo que se adiciona à tabela e que não é definido nem armazenado nos dados de origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "o código do cliente fosse a chave primária, não seria possível inserir o mesmo cliente com novo endereço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão degenerada refere-se a um atributo da tabela de fato que é necessário para filtragem.",
+   "alegacao_sustentada": "A dimensão degenerada é atributo da tabela de fatos necessário para filtragem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Trata-se de uma exceção à regra introduzida anteriormente, segundo a qual não se deve misturar tipos de tabelas",
+   "alegacao_sustentada": "a Microsoft Learn trata isso como exceção à regra de não misturar tipos de tabela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, se a tabela de vendas de revendedores da Adventure Works contiver as colunas de número de pedido e número de linha de pedido, e se elas forem necessárias para filtragem, a criação de uma tabela de dimensões degenerada seria um bom design.",
+   "alegacao_sustentada": "Quando há mais de uma coluna necessária para filtragem (número do pedido e número da linha), a Microsoft Learn considera bom design criar uma tabela de dimensões degenerada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma junk dimension é útil quando há muitas dimensões, especialmente quando consiste em poucos atributos, ou até mesmo um, e quando esses atributos têm poucos valores.",
+   "alegacao_sustentada": "com poucos atributos (às vezes um só) e poucos valores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Bons candidatos incluem colunas de status do pedido ou colunas demográficas do cliente, como sexo ou faixa etária.",
+   "alegacao_sustentada": "como status do pedido ou faixa etária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo de design de uma dimensão indesejada é consolidar muitas dimensões pequenas em uma única dimensão para reduzir o tamanho do armazenamento do modelo e também reduzir a desordem do painel de dados exibindo menos tabelas de modelo.",
+   "alegacao_sustentada": "A razão é reduzir o tamanho de armazenamento do modelo e a desordem do painel de dados."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Você carrega essa consulta no modelo como uma tabela de dimensões.",
+   "alegacao_sustentada": "a descartável é carregada como tabela de dimensões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhes. Como exemplo, um processo de pedidos teria sua granularidade definida no nível de",
+   "alegacao_sustentada": "o valor de cada item (uma linha por item)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "comercial e tempo. Porém, no nível do cabeçalho do pedido, o relacionamento com os produtos",
+   "alegacao_sustentada": "o relacionamento com produtos desaparece"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sejam nulas. Um relacionamento opcional a uma dimensão geralmente indica um problema de",
+   "alegacao_sustentada": "isso é sintoma de problema de granularidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "níveis de granularidade deveriam ser armazenadas em tabelas fato diferentes.",
+   "alegacao_sustentada": "o frete vai para outra tabela fato no nível do cabeçalho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "linhas na tabela fato sejam armazenadas com informações exatamente no mesmo nível de",
+   "alegacao_sustentada": "(a) tabela fato exige mesmo nível de detalhe"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhes. Como exemplo, um processo de pedidos teria sua granularidade definida no nível de",
+   "alegacao_sustentada": "definida no nível da linha individual do pedido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sejam nulas. Um relacionamento opcional a uma dimensão geralmente indica um problema de",
+   "alegacao_sustentada": "um relacionamento opcional a uma dimensão geralmente indica um problema de granularidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, podemos dizer que, a aderência de uma tabela fato a uma certa granularidade",
+   "alegacao_sustentada": "a aderência de uma tabela fato a uma certa granularidade requer chaves nunca nulas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela fato contém colunas de chave de dimensão, que se relacionam a tabelas de dimensão, e colunas de medida numérica.",
+   "alegacao_sustentada": "a tabela fato contém colunas de medida numérica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "considere que os valores armazenados na Date coluna são o primeiro dia de cada mês. Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "os valores armazenados na coluna Date são o primeiro dia de cada mês"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "É fácil entender que a tabela tem duas dimensões. No entanto, a granularidade não pode ser determinada sem considerar os valores de chave de dimensão.",
+   "alegacao_sustentada": "a granularidade não pode ser determinada sem considerar os valores de chave de dimensão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "considere que os valores armazenados na Date coluna são o primeiro dia de cada mês. Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "o primeiro dia de cada mês leva à granularidade de mês e produto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As colunas de chave de dimensão determinam a dimensionalidade de uma tabela de fatos, enquanto os valores de chave de dimensão determinam a granularidade de uma tabela de fatos.",
+   "alegacao_sustentada": "A condição que muda a decisão são os valores das chaves, não o número de colunas."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "provenientes de outros sistemas como, por exemplo, código do cliente ou código do produto.",
+   "alegacao_sustentada": "Erro: usar o código do cliente do sistema de origem como chave da dimensão."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "não seria possível com o código do cliente como chave primária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "será possível. Os tratamentos de alterações serão analisados neste trabalho, em seções",
+   "alegacao_sustentada": "o tratamento detalhado vem em seções posteriores da apostila"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "No modelo semântico do Power BI, pode ser apropriado adicionar a coluna de número da ordem de venda à tabela de fatos para permitir a filtragem ou o agrupamento por número da ordem de venda.",
+   "alegacao_sustentada": "o número da ordem de venda é atributo mantido na tabela de fatos (degenerada), em geral como coluna única"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, se a tabela de vendas de revendedores da Adventure Works contiver as colunas de número de pedido e número de linha de pedido, e se elas forem necessárias para filtragem, a criação de uma tabela de dimensões degenerada seria um bom design.",
+   "alegacao_sustentada": "criar uma tabela de dimensões degenerada seria bom design"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Bons candidatos incluem colunas de status do pedido ou colunas demográficas do cliente, como sexo ou faixa etária.",
+   "alegacao_sustentada": "status do pedido e faixa etária, de poucos valores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Você carrega essa consulta no modelo como uma tabela de dimensões.",
+   "alegacao_sustentada": "reunidos numa tabela de dimensões própria (descartável)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

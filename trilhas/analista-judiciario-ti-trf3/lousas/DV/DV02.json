@@ -1,0 +1,516 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02",
+ "titulo": "Controle de versão, CI/CD e contêineres",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Encadear os quatro subtemas de DV02 (controle de versão e configuração, CI/CD, Docker e Kubernetes) como uma única linha de raciocínio: o que é versionado, como é integrado e entregue, como é empacotado, como é executado e como é restringido em segurança.",
+ "escopo_coberto": "Os trechos sustentam: função do sistema de controle de versões; gerenciamento de configuração em testes (linha de base); motivação da integração frequente; resultado esperado da entrega contínua; infraestrutura como código e infraestrutura imutável; contêiner, imagem e Docker Engine; componentes do Kubernetes (camada de gerenciamento, nós, kubelet, agentes de execução, controladores, Deployment); os três perfis dos Pod Security Standards; DevSecOps. Não sustentam: definição de CI/CD, de DevOps e de pipeline, comandos e fluxos de Git, definição formal de entrega × implantação contínuas, definição formal de Pod, definição de capabilities, escrita de Dockerfile, nem a operação detalhada de um pipeline.",
+ "sintese_para_caderno": "Controle de versão e configuração. Regra: um Sistema de Controle de Versões (VCS, na sigla em inglês) mantém um repositório com a versão mais recente e permite recuperar versões mais antigas de qualquer arquivo. Razão: a equipe colabora e a operação precisa saber qual versão vai à produção. Confusão cobrada: VCS guarda o histórico de arquivos; gerenciamento de configuração (CM, Configuration Management), em testes, trata itens de configuração aprovados como linha de base, que só muda por processo formal de controle de alterações.\n\nCI/CD. Lacuna: nenhum trecho define CI/CD, DevOps ou pipeline. O trecho da Red Hat apenas lista 'pipeline de integração e implantação contínuas (CI/CD)' entre os itens do ambiente a automatizar. O trecho de testes diz que integração, entrega e implantação contínuas normalmente fazem parte de um pipeline de DevOps automatizado. Regra: integrar código novo com mais frequência e o quanto antes, se possível, diariamente, porque trabalhar isolado causa dor na integração. Resultado esperado da entrega contínua: artefato de criação pronto para ser implantado e já testado de forma padronizada. Confusão cobrada: integração × entrega × deployment contínuos; os trechos só citam os três nomes e não os diferenciam (lacuna).\n\nDocker. Regra: contêiner empacota a aplicação com o que ela precisa, para rodar igual em qualquer máquina com Docker. Segundo a documentação do Docker, o contêiner é um processo comum do computador, executado em isolamento. Segundo o glossário do Kubernetes, imagem é a \"Instância armazenada de um contêiner que contém o conjunto de softwares necessários para rodar uma aplicação\". Docker Engine tem daemon, interfaces programáticas e cliente de linha de comando, e o daemon cria e gerencia imagens, contêineres, redes e volumes. Ainda segundo o glossário, o Docker usa recursos de isolamento do kernel Linux (cgroups e kernel namespaces), \"evitando o custo de inicialização e manutenção de máquinas virtuais (VMs)\"; os trechos não definem cgroups nem trazem uma comparação geral entre contêiner e VM (lacuna).\n\nKubernetes. Regra: cluster = nós que executam aplicações conteinerizadas + camada de gerenciamento que decide globalmente. Pod: as fontes só dizem que os nós hospedam os Pods, descritos como componentes de uma aplicação, e que cada réplica de um Deployment é representada por um Pod; não há definição formal (lacuna). O kubelet roda em cada nó e só gerencia contêineres criados pelo Kubernetes. Segurança: os Pod Security Standards definem três políticas cumulativas (Privileged, Baseline, Restricted), do mais permissivo ao mais restritivo. As Pod Security Policies estão deprecated (em desuso) desde julho de 2021, em favor do Pod Security Admission Controller embutido, segundo o trecho. O trecho não afirma que foram removidas. Confusão: o security context (contexto de segurança) configura Pods e contêineres em tempo de execução; o security profile (perfil de segurança) é mecanismo do plano de controle que impõe esses ajustes.\n\nIntegração. Infraestrutura como código (IaC), segundo a Microsoft, \"usa a metodologia e o controle de versão do DevOps com um modelo descritivo para definir e implantar a infraestrutura\"; a regra é que a equipe edita a origem, não o destino, para evitar descompasso entre ambientes. Contraste: no gerenciamento de configuração descrito pela AWS, os desenvolvedores e administradores usam código para automatizar o sistema operacional e a configuração do host, enquanto a IaC define e implanta a própria infraestrutura (redes, máquinas virtuais, balanceadores de carga); ambos diferem do CM de testes, que controla itens de configuração e linhas de base. Infraestrutura imutável, segundo o glossário do Kubernetes, é a infraestrutura de computação (máquinas virtuais, contêineres, appliances de rede) que não pode ser alterada depois de implantada. Contêineres são infraestrutura imutável: mudança persistente exige nova versão. DevSecOps incorpora segurança em todo o desenvolvimento de apps e, segundo a Red Hat, \"Automatizar tarefas repetitivas é fundamental para o DevSecOps\".",
+ "explicacao_encadeada": "O fio condutor do tema é rastreabilidade e repetição. Tudo começa no controle de versão: como software é desenvolvido em equipe, é preciso um servidor que armazene o código, tanto para que os desenvolvedores colaborem quanto para que os operadores saibam precisamente qual versão deve ir à produção. Em testes, o gerenciamento de configuração leva a ideia adiante: o item aprovado vira linha de base, só muda por controle formal, e é possível reverter para uma baseline anterior para reproduzir resultados de testes anteriores. A fonte cita Git apenas como exemplo de ferramenta de controle de versão, sem defini-lo; por isso comandos e fluxos de Git ficam como lacuna.\n\nO elo seguinte é a integração contínua. O livro-texto explica a causa: quem trabalha isolado por muito tempo gera dor de cabeça na integração, então se integra cedo e com frequência. O texto de teste informa que integração, entrega e implantação contínuas, com seus testes, normalmente fazem parte de um pipeline de DevOps automatizado, que costuma incluir a CM (Configuration Management, gerenciamento de configuração) automatizada. Nenhum trecho define formalmente DevOps nem pipeline; eles aparecem aqui apenas como as fontes os usam (lacuna). O ganho descrito é que os desenvolvedores sempre terão um artefato pronto para implantar e testado de forma padronizada. A fonte pede para diferenciar os três termos contínuos (exercício), mas não traz a resposta; a banca pode explorar essa diferença, e ela fica registrada como lacuna.\n\nUma aplicação pode ser empacotada como imagem de contêiner (conceito do Docker); os trechos não afirmam que o artefato do pipeline seja sempre uma imagem. O problema que o contêiner resolve é a diferença entre máquinas: empacotar a aplicação com tudo de que ela precisa faz com que rode da mesma forma em qualquer máquina com Docker. No Docker Engine, o daemon cria e gerencia objetos como imagens, contêineres, redes e volumes. A documentação de sintaxe de pipeline mostra apenas que um pipeline ou estágio pode executar dentro de um pod em um cluster Kubernetes (os trechos de componentes não definem Pod formalmente; dizem só que os nós hospedam os Pods), o que não equivale a entregar uma imagem.\n\nNo Kubernetes, o cluster é formado por nós que executam aplicações conteinerizadas, e a camada de gerenciamento toma decisões globais, como a alocação de Pods. Os controladores buscam aproximar o estado atual do estado desejado, e o Deployment gerencia a aplicação replicada. Em cada nó, o kubelet garante que os contêineres descritos estejam rodando, mas não gerencia contêineres que não foram criados pelo Kubernetes. O agente de execução (runtime) de contêiner é o software responsável por executar os contêineres; Docker aparece na lista de agentes suportados, e o glossário registra ainda que o dockershim, que permitia ao kubelet falar com o Docker Engine, foi removido a partir da versão 1.24.\n\nA segurança fecha o encadeamento. O perfil Baseline previne escalonamentos de privilégio conhecidos, e o Restricted segue as melhores práticas atuais de endurecimento de Pods. Nesse ponto, o Restricted exige que contêineres removam ALL e só possam readicionar NET_BIND_SERVICE; as fontes listam esses valores de capabilities, mas não definem o que são capabilities (lacuna). Na infraestrutura, a combinação de imutabilidade e controle de versão gera um log de auditoria durável de cada mudança autorizada. Segundo o texto da Red Hat, DevSecOps significa incorporar segurança em todo o desenvolvimento de apps. O mesmo texto afirma que automatizar tarefas repetitivas é fundamental, pois verificações manuais de segurança no pipeline consomem muito tempo.",
+ "exemplo_resolvido": "Situação autoral: uma equipe mantém um serviço interno de consulta. Em produção, ele se comporta de modo diferente do ambiente de teste. Passo 1: o código e os arquivos de configuração são mantidos no repositório do VCS; assim, os operadores sabem precisamente qual versão deve ser colocada em produção e, se uma alteração falhar, é possível recuperar a versão anterior do arquivo. Consequência: a pergunta 'o que está rodando?' passa a ter resposta rastreável.\n\nPasso 2: a aplicação é empacotada como imagem e executada como contêiner. Como o contêiner empacota a aplicação com tudo de que ela precisa, a diferença de bibliotecas entre máquinas deixa de ser causa do comportamento distinto. No Kubernetes, um Deployment gerencia a aplicação replicada: cada réplica é um Pod, distribuído entre os nós. Se um nó parar de responder, os controladores trabalham para levar o estado atual ao estado desejado, e o kubelet de cada nó mantém os contêineres do Pod em execução.\n\nPasso 3: a equipe tenta publicar um Pod com contêiner privilegiado. Pela regra do perfil Baseline, Pods privilegiados desabilitam a maior parte dos mecanismos de segurança e devem ser proibidos; se algum contêiner descumpre os requisitos, o Pod inteiro falha na validação (supondo que o ambiente aplique essa política). Correção: remover o privilégio no manifesto e publicar uma nova versão. Em contêineres, mudanças persistentes só ocorrem criando nova versão ou recriando a partir da imagem, o que mantém o histórico de mudanças auditável.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que o kubelet gerencia qualquer contêiner que exista no nó e que o Docker deixou de ser suportado pelo Kubernetes. Contraexemplo: o kubelet garante que os contêineres estejam sendo executados em um Pod e não gerencia contêineres que não foram criados pelo Kubernetes; o Kubernetes suporta vários agentes de execução (Docker, containerd, CRI-O e qualquer implementação do CRI (Container Runtime Interface)). O dockershim era o componente que permitia ao kubelet falar com o Docker Engine (Kubernetes 1.23 e anteriores) e deixou de existir a partir da versão 1.24, mas o trecho de componentes ainda lista Docker entre os agentes suportados. A condição que muda a decisão é a origem do contêiner (criado ou não pelo Kubernetes) e a versão do cluster.\n\nSegundo erro: tratar Baseline e Restricted como equivalentes quanto a capabilities (termo que as fontes não definem). No Baseline, é vedado adicionar capabilities além de uma lista permitida; no Restricted, o contêiner deve remover ALL e só pode readicionar NET_BIND_SERVICE. A condição que muda a resposta é o perfil aplicado, e as políticas são cumulativas, do mais permissivo ao mais restritivo.",
+ "lacunas": [
+  "Git: os trechos citam Git só como exemplo de controle de versão e não o definem; comandos, ramificação e rebase não estão nos trechos fornecidos.",
+  "DevOps e pipeline: os termos aparecem (cultura, pipeline), mas nenhum trecho os define formalmente.",
+  "CI/CD: nenhum trecho define o termo; o trecho da Red Hat apenas o lista entre itens do ambiente a automatizar.",
+  "Pod: nenhum trecho traz definição formal; os trechos dizem apenas que os nós hospedam os Pods, componentes de uma aplicação, e que cada réplica de um Deployment é representada por um Pod.",
+  "Diferença entre integração contínua, entrega contínua e deployment contínuo: os trechos só citam os termos em exercício, sem resposta.",
+  "Escrita de Dockerfile: o título da fonte a menciona, mas o trecho fornecido não a descreve.",
+  "Capabilities (incluindo ALL e NET_BIND_SERVICE), cgroups e containerd não têm definição ancorada nos trechos; também não há comparação geral entre contêiner e máquina virtual.",
+  "A ferramenta de pipeline do trecho de sintaxe não é definida; não há, nos trechos, o mecanismo detalhado de aplicação por namespace do Pod Security Admission, nem outros objetos de Kubernetes além dos citados.",
+  "Questões de fixação e estudo de caso discursivo não cabem no formato de saída pedido."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental de DV02",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"DV02 Versão, CI/CD e contêineres\"))\n    n1[\"Versão e configuração\"]\n      n2[\"VCS: repositório\"]\n      n3[\"Versões antigas\"]\n      n4[\"CM: linha de base\"]\n    n5[\"CI/CD\"]\n      n6[\"Integrar cedo\"]\n      n7[\"Artefato testado\"]\n      n8[\"CI/CD e termos contínuos: lacuna\"]\n    n9[\"Docker\"]\n      n10[\"Contêiner isolado\"]\n      n11[\"Imagem\"]\n      n12[\"Docker Engine\"]\n    n13[\"Kubernetes\"]\n      n14[\"Nós e gerenciamento\"]\n      n15[\"kubelet\"]\n      n16[\"Deployment\"]\n    n17[\"Segurança e infraestrutura\"]\n      n18[\"Perfis de Pod\"]\n      n19[\"IaC\"]\n      n20[\"Infraestrutura imutável\"]\n      n21[\"DevSecOps\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos. Em cada ramo, anote os três ou quatro itens curtos indicados.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Do código ao Pod validado (ligação didática)",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n A[\"Código no VCS\"] --> B[\"Pipeline\"]\n B --> C[\"Artefato testado\"]\n C -.->|\"exemplo didático, não afirmado nos trechos\"| D[\"Imagem de contêiner\"]\n D --> E[\"Pod no cluster\"]\n E --> F[\"Validação de segurança\"]",
+   "como_desenhar": "Desenhe seis caixas em linha, da esquerda para a direita, ligadas por setas, na ordem: código no VCS, pipeline, artefato testado, imagem, Pod no cluster, validação de segurança. Trace a seta entre artefato testado e imagem tracejada, com a legenda 'exemplo didático': os trechos não afirmam que o artefato do pipeline seja sempre uma imagem.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "DV02-01",
+   "DV02-02",
+   "DV02-03",
+   "DV02-04"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Em segundo lugar, ele permite que se recupere versões mais antigas de qualquer arquivo, caso seja necessário.",
+   "alegacao_sustentada": "permite recuperar versões mais antigas de qualquer arquivo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "só poderá ser alterado por meio de um processo formal de controle de alterações.",
+   "alegacao_sustentada": "processo formal de controle de alterações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "pipeline de integração e implantação contínuas (CI/CD), gerenciamento de interfaces de programação de aplicações (API) e automação de versões e orquestração",
+   "alegacao_sustentada": "pipeline de integração e implantação contínuas (CI/CD)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "implementados como parte de um pipeline de DevOps automatizado (ver seção 2.1.4), no qual a CM automatizada",
+   "alegacao_sustentada": "um pipeline de DevOps automatizado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "a recomendação consiste em integrar código novo com mais frequência e o quanto antes, se possível, diariamente.",
+   "alegacao_sustentada": "integrar código novo com mais frequência e o quanto antes, se possível, diariamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "os desenvolvedores sempre terão um artefato de criação pronto para ser implantado, e que passou por um processo de teste padronizado.",
+   "alegacao_sustentada": "artefato de criação pronto para ser implantado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A container is an ordinary process on your computer, such as a Node.js server, that runs in isolation.",
+   "alegacao_sustentada": "o contêiner é um processo comum do computador, executado em isolamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Instância armazenada de um contêiner que contém o conjunto de softwares necessários para rodar uma aplicação.",
+   "alegacao_sustentada": "conjunto de softwares necessários para rodar uma aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_engine",
+   "localizador": "Extração textual; caracteres 0–1717. Numeração impressa não presumida.",
+   "evidencia_literal": "The daemon creates and manages Docker objects, such as images, containers, networks, and volumes.",
+   "alegacao_sustentada": "o daemon cria e gerencia imagens, contêineres, redes e volumes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker utiliza as funcionalidades de isolamento de recursos do kernel Linux como cgroups e kernel namespaces, e a capacidade de unir o sistema de arquivos como OverlayFS e outros para permitir a execução independente de contêineres dentro de uma única instância Linux, evitando o custo de inicialização e manutenção de máquinas virtuais (VMs).",
+   "alegacao_sustentada": "evitando o custo de inicialização e manutenção de máquinas virtuais (VMs)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O(s) servidor(es) de processamento hospeda(m) os Pods, que são componentes de uma aplicação.",
+   "alegacao_sustentada": "os nós hospedam os Pods, descritos como componentes de uma aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada réplica é representada por um Pod, e os Pods são distribuídos entre os nós de um cluster.",
+   "alegacao_sustentada": "cada réplica de um Deployment é representada por um Pod"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Pod Security Standards define three different policies to broadly cover the security spectrum. These policies are cumulative and range from highly-permissive to highly-restrictive.",
+   "alegacao_sustentada": "três políticas cumulativas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "As of July 2021, Pod Security Policies are deprecated in favor of the built-in Pod Security Admission Controller.",
+   "alegacao_sustentada": "As Pod Security Policies estão deprecated (em desuso) desde julho de 2021"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Security Contexts configure Pods and Containers at runtime.",
+   "alegacao_sustentada": "configura Pods e contêineres em tempo de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes.",
+   "alegacao_sustentada": "só gerencia contêineres criados pelo Kubernetes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "IaC (Infraestrutura como código) usa a metodologia e o controle de versão do DevOps com um modelo descritivo para definir e implantar a infraestrutura, como […]",
+   "alegacao_sustentada": "usa a metodologia e o controle de versão do DevOps com um modelo descritivo para definir e implantar a infraestrutura",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para fazer alterações, a equipe edita a origem, não o destino.",
+   "alegacao_sustentada": "a equipe edita a origem, não o destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Os desenvolvedores e os administradores de sistema usam código para automatizar o sistema operacional e a configuração do host, as tarefas operacionais e muito […]",
+   "alegacao_sustentada": "usam código para automatizar o sistema operacional e a configuração do host",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Immutable Infrastructure refers to computer infrastructure (virtual machines, containers, network appliances) that cannot be changed once deployed.",
+   "alegacao_sustentada": "a infraestrutura de computação (máquinas virtuais, contêineres, appliances de rede) que não pode ser alterada depois de implantada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "DevSecOps significa incorporar segurança em todo o desenvolvimento de apps.",
+   "alegacao_sustentada": "DevSecOps incorpora segurança em todo o desenvolvimento de apps"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatizar tarefas repetitivas é fundamental para o DevSecOps, já que fazer verificações manuais de segurança no pipeline pode consumir muito tempo.",
+   "alegacao_sustentada": "Automatizar tarefas repetitivas é fundamental para o DevSecOps"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A existência desse servidor é fundamental para que esses desenvolvedores possam colaborar e para que os operadores saibam precisamente qual versão do sistema deve ser colocada em produção.",
+   "alegacao_sustentada": "para que os operadores saibam precisamente qual versão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "É possível reverter para uma baseline anterior para reproduzir resultados de testes anteriores.",
+   "alegacao_sustentada": "reverter para uma baseline anterior para reproduzir resultados de testes anteriores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um desenvolvedor passa muito tempo trabalhando de forma isolada, ele e o seu time podem depois ter uma grande dor de cabeça para integrar o código.",
+   "alegacao_sustentada": "quem trabalha isolado por muito tempo gera dor de cabeça na integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "implementados como parte de um pipeline de DevOps automatizado (ver seção 2.1.4), no qual a CM automatizada",
+   "alegacao_sustentada": "fazem parte de um pipeline de DevOps automatizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 50 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o gerenciamento de configuração (CM - Configuration Management) oferece uma disciplina para\nidentificar, controlar e rastrear produtos de trabalho",
+   "alegacao_sustentada": "CM (Configuration Management, gerenciamento de configuração)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Defina (e diferencie) os seguintes termos: integração contínua (continuous integration); entrega contínua (continuous delivery) e deployment contínuo (continuous deployment).",
+   "alegacao_sustentada": "A fonte pede para diferenciar os três termos contínuos (exercício)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "É uma forma de empacotamento de software que permite que este seja armazenado em um container registry, copiado para um sistema local e executado como uma aplicação.",
+   "alegacao_sustentada": "Uma aplicação pode ser empacotada como imagem de contêiner"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers fix this by packaging an app together with everything it needs to run, so it runs the same way on every machine that has Docker.",
+   "alegacao_sustentada": "empacotar a aplicação com tudo de que ela precisa faz com que rode da mesma forma em qualquer máquina com Docker"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute the Pipeline, or stage, inside a pod deployed on a Kubernetes cluster.",
+   "alegacao_sustentada": "um pipeline ou estágio pode executar dentro de um pod em um cluster Kubernetes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cluster Kubernetes consiste em um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas.",
+   "alegacao_sustentada": "o cluster é formado por nós que executam aplicações conteinerizadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada controlador tenta mover o estado atual do cluster mais perto do estado desejado.",
+   "alegacao_sustentada": "Os controladores buscam aproximar o estado atual do estado desejado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 6300–8866. Numeração impressa não presumida.",
+   "evidencia_literal": "O agente de execução (runtime) de contêiner é o software responsável por executar os contêineres.",
+   "alegacao_sustentada": "software responsável por executar os contêineres"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Starting with version 1.24, dockershim has been removed from Kubernetes.",
+   "alegacao_sustentada": "foi removido a partir da versão 1.24"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Minimally restrictive policy which prevents known privilege escalations.",
+   "alegacao_sustentada": "previne escalonamentos de privilégio conhecidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Heavily restricted policy, following current Pod hardening best practices.",
+   "alegacao_sustentada": "segue as melhores práticas atuais de endurecimento de Pods"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "só possam readicionar NET_BIND_SERVICE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "This combination of immutability and version control means that there is a durable audit log of every authorized change to a system.",
+   "alegacao_sustentada": "log de auditoria durável de cada mudança autorizada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "DevSecOps significa incorporar segurança em todo o desenvolvimento de apps.",
+   "alegacao_sustentada": "DevSecOps significa incorporar segurança em todo o desenvolvimento de apps"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatizar tarefas repetitivas é fundamental para o DevSecOps, já que fazer verificações manuais de segurança no pipeline pode consumir muito tempo.",
+   "alegacao_sustentada": "automatizar tarefas repetitivas é fundamental"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A existência desse servidor é fundamental para que esses desenvolvedores possam colaborar e para que os operadores saibam precisamente qual versão do sistema deve ser colocada em produção.",
+   "alegacao_sustentada": "os operadores sabem precisamente qual versão deve ser colocada em produção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers fix this by packaging an app together with everything it needs to run, so it runs the same way on every machine that has Docker.",
+   "alegacao_sustentada": "o contêiner empacota a aplicação com tudo de que ela precisa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada réplica é representada por um Pod, e os Pods são distribuídos entre os nós de um cluster.",
+   "alegacao_sustentada": "cada réplica é um Pod, distribuído entre os nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Privileged Pods disable most security mechanisms and must be disallowed.",
+   "alegacao_sustentada": "Pods privilegiados desabilitam a maior parte dos mecanismos de segurança e devem ser proibidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "If any of the listed containers fails to meet the requirements, the entire pod will fail validation.",
+   "alegacao_sustentada": "o Pod inteiro falha na validação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers are a good example of immutable infrastructure because persistent changes to containers can only be made by creating a new version of the container or recreating the existing container from its image.",
+   "alegacao_sustentada": "mudanças persistentes só ocorrem criando nova versão ou recriando a partir da imagem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes.",
+   "alegacao_sustentada": "não gerencia contêineres que não foram criados pelo Kubernetes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 6300–8866. Numeração impressa não presumida.",
+   "evidencia_literal": "O Kubernetes suporta diversos agentes de execução de contêineres: Docker, containerd, CRI-O, e qualquer implementação do Kubernetes CRI (Container Runtime Interface).",
+   "alegacao_sustentada": "qualquer implementação do CRI (Container Runtime Interface)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The dockershim is a component of Kubernetes version 1.23 and earlier. It allows the kubelet to communicate with Docker Engine.",
+   "alegacao_sustentada": "O dockershim era o componente que permitia ao kubelet falar com o Docker Engine"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Starting with version 1.24, dockershim has been removed from Kubernetes.",
+   "alegacao_sustentada": "deixou de existir a partir da versão 1.24"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Adding additional capabilities beyond those listed below must be disallowed.",
+   "alegacao_sustentada": "No Baseline, é vedado adicionar capabilities além de uma lista permitida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "o contêiner deve remover ALL e só pode readicionar NET_BIND_SERVICE"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

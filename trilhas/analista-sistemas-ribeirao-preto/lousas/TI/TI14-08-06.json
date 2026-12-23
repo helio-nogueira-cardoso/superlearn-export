@@ -1,0 +1,234 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-06",
+ "titulo": "Renomeação para compatibilidade",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Identificar incompatibilidade de aridade ou de domínios por posição antes de uma união, interseção ou diferença. Distinguir essa condição formal da padronização dos nomes por renomeação, seguindo a apresentação posicional dos slides.",
+ "escopo_coberto": "Com base nos slides do capítulo 2 (Database System Concepts, 7ª ed.): condições de validade de união, interseção e diferença (aridade e compatibilidade de domínios por posição); conceito de domínio; as duas formas de renomeação (ρx(E) e ρx(A1,...,An)(E)); qualificação de atributos no produto cartesiano; atribuição; tratamento de relações como conjuntos e irrelevância da ordem das tuplas. Exemplos com instâncias hipotéticas e política de domínio declarada como hipótese.",
+ "sintese_para_caderno": "Em união, interseção e diferença, os slides condicionam a validade a duas exigências: mesma aridade e domínios compatíveis em cada posição (a 2ª coluna de r com a 2ª coluna de s). Nomes de atributos não constam dessas exigências.\n\nA renomeação muda rótulos, não conteúdo. ρx(E) devolve o resultado de E sob o nome x, e ρx(A1,...,An)(E) explicita também nomes de atributos. Valores, domínios e cardinalidade permanecem os mesmos. Por isso, renomear padroniza nomes, mas não altera a compatibilidade entre domínios sob a política assumida.",
+ "explicacao_encadeada": "A pergunta prática é: o que impede duas relações de serem combinadas por união, interseção ou diferença? Nos slides, a união exige mesma aridade e domínios compatíveis. A compatibilidade é ilustrada posição a posição: a 2ª coluna de r deve tratar do mesmo tipo de valores que a 2ª coluna de s. A diferença repete as duas exigências, e a interseção as assume. A verificação, portanto, compara o tipo de valores em cada posição, e o nome de cada coluna não entra no critério enunciado. Daí surgem duas situações distintas. Rótulos diferentes sobre o mesmo tipo de valores satisfazem os critérios listados. Rótulos idênticos sobre domínios considerados incompatíveis pela política adotada não satisfazem esses critérios.\n\nA renomeação existe porque resultados de expressões não têm nome pelo qual possam ser referidos. A forma ρx(E) nomeia a relação resultante. Da forma ρx(A1,...,An)(E), o slide mostra apenas a notação. Ela é lida de modo coerente com a projeção, em que A1,...,Ak são nomes de atributos, e assim fixa os nomes das colunas. O domínio é o conjunto de valores permitidos para cada atributo. Trocar o rótulo de uma coluna não troca os valores que ela contém, e o tipo de valores na posição continua o mesmo. Conclusão: a renomeação permite padronizar a nomenclatura; na convenção posicional dos slides, nomes diferentes não eram, por si, uma incompatibilidade formal. Ela não corrige incompatibilidade entre domínios.\n\nO mesmo papel aparece fora das operações de conjuntos. No produto cartesiano, atributos homônimos são distinguidos prefixando o nome da relação de origem, como instructor.ID e teaches.ID. Quando a mesma relação ocorre duas vezes, esse prefixo seria idêntico nas duas ocorrências. Por inferência, é preciso distinguir as ocorrências por nomes diferentes; renomear ambas é uma opção, como ρa(instructor) × ρb(instructor). O predicado passa a usar a.salary e b.salary, preservando de qual ocorrência vem cada atributo. Também aqui a renomeação distingue referências sem alterar valores.\n\nProcedimento: (1) confira a aridade; (2) confira, posição a posição, se as colunas tratam do mesmo tipo de valores, segundo a política de domínio adotada; (3) se (1) ou (2) falhar, a renomeação não salva a expressão e a consulta precisa ser reformulada; (4) se ambas valerem, renomeie apenas para referir o resultado ou padronizar rótulos. Lembre que a diferença não é comutativa: r − s busca tuplas de r ausentes em s.",
+ "exemplo_resolvido": "Hipóteses: relações tratadas como conjuntos e sem valores nulos. A política de domínio adotada aqui é a seguinte: códigos de disciplina (texto como 'CS-101') formam um tipo de valores; anos (inteiros) formam outro; os dois são incompatíveis entre si. Instâncias hipotéticas: oferta_2017(course_id) = {('CS-101'), ('PHY-101')} e plano_2018(codigo) = {('PHY-101'), ('MU-199')}, ambas com uma coluna de códigos de disciplina. Queremos os códigos listados na oferta de 2017 ou no plano de 2018; estar no plano não é tratado como prova de oferta efetivamente realizada.\n\nPasso 1: as duas relações têm aridade 1, condição atendida. Passo 2: na posição 1, as duas colunas guardam códigos de disciplina, então, pela hipótese, os domínios são compatíveis. Os nomes course_id e codigo diferem, mas essa divergência não aparece entre as condições de validade. Há apenas diferença de rótulos a padronizar, não uma incompatibilidade formal nas condições listadas pelos slides.\n\nPasso 3: para que o resultado tenha um rótulo uniforme, escrevemos ρp(course_id)(plano_2018) = {('PHY-101'), ('MU-199')}. Os valores são os mesmos e as tuplas continuam duas; mudaram só o nome da relação e o da coluna. Passo 4: oferta_2017 ∪ ρp(course_id)(plano_2018) = {('CS-101'), ('PHY-101'), ('MU-199')}. São 3 tuplas, não 4: 'PHY-101' aparece uma única vez porque o resultado é um conjunto. A ordem de listagem é irrelevante.\n\nConsequência: com atribuição, Cursos ← ρCursosResultado(course_id)(oferta_2017 ∪ ρp(course_id)(plano_2018)) guarda o resultado na variável Cursos e explicita o nome course_id para sua coluna. Assim não se presume uma regra automática de nomes do resultado da união. Nas diferenças, oferta_2017 − ρp(course_id)(plano_2018) = {('CS-101')}, ao passo que ρp(course_id)(plano_2018) − oferta_2017 = {('MU-199')}. Os operandos são os mesmos, mas os resultados não.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que, igualando nomes por renomeação, as relações se tornam compatíveis. Contraexemplo, sob as mesmas hipóteses: r(course_id, year) = {('CS-101', 2017)} e s(year, course_id) = {(2018, 'PHY-101')}. Aplicando ρs2(course_id, year)(s), obtém-se {(2018, 'PHY-101')} com rótulos course_id, year. Os nomes coincidem com os de r, mas a posição 1 de r guarda códigos e a de s2 guarda anos. Pela política de domínio do exemplo, r ∪ s2 continua inválida. Pior: a renomeação passou a rotular anos como course_id sem alterar nenhum valor.\n\nCondição que muda a decisão: o tipo de valores em cada posição. Se s tivesse esquema (cod, ano), com códigos na posição 1 e anos na 2, os critérios estariam satisfeitos apesar dos nomes diferentes. Nesse caso, a renomeação seria opcional e serviria só para padronizar rótulos. Com anos na posição 1, a saída não é renomear, e sim reformular a consulta para alinhar posições. Os slides fornecidos não dizem se a lista de uma projeção reordena colunas, por isso esse ajuste fica registrado como lacuna.",
+ "lacunas": [
+  "Os slides não definem quais nomes de atributos tem o resultado de uma união, interseção ou diferença entre operandos com nomes distintos.",
+  "Para a forma ρx(A1,...,An)(E), o slide dá apenas a notação, sem enunciar sua semântica; a leitura como nomes de atributos é inferida da notação da projeção.",
+  "Não há critério formal de compatibilidade de domínios além do exemplo 'same type of values'; a política usada nos exemplos é hipótese.",
+  "Os slides não dizem se a lista de atributos da projeção reordena colunas, nem apresentam outra operação para alinhar posições.",
+  "Não são tratadas regras sobre renomear para um nome já existente, sobre sombreamento ou sobre equivalentes em SQL.",
+  "O efeito de valores nulos em operações de conjuntos fica fora do escopo; o slide apenas registra que null 'causes complications'."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "mesma aridade e domínios compatíveis em cada posição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "os slides condicionam a validade a duas exigências",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "ρx(E) devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a 2ª coluna de r deve tratar do mesmo tipo de valores que a 2ª coluna de s",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "A diferença repete as duas exigências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 23 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.25.",
+   "evidencia_literal": "attributes of r and s are compatible",
+   "alegacao_sustentada": "a interseção as assume"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "resultados de expressões não têm nome pelo qual possam ser referidos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "o slide mostra apenas a notação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Notation:\n                             Õ A1,A2,A3 ….Ak (r)\n                 where A1, A2, …, Ak are attribute names and r is a relation name.",
+   "alegacao_sustentada": "em que A1,...,Ak são nomes de atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "O domínio é o conjunto de valores permitidos para cada atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "atributos homônimos são distinguidos prefixando o nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "(1) confira a aridade; (2) confira, posição a posição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "r − s busca tuplas de r ausentes em s"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "códigos de disciplina (texto como 'CS-101') formam um tipo de valores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "as duas relações têm aridade 1, condição atendida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "pela hipótese, os domínios são compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "mudaram só o nome da relação e o da coluna"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "'PHY-101' aparece uma única vez porque o resultado é um conjunto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem de listagem é irrelevante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "guarda o resultado na variável Cursos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Os operandos são os mesmos, mas os resultados não."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a posição 1 de r guarda códigos e a de s2 guarda anos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "attribute domains of r and s must be compatible",
+   "alegacao_sustentada": "Condição que muda a decisão: o tipo de valores em cada posição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Os slides fornecidos não dizem se a lista de uma projeção reordena colunas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

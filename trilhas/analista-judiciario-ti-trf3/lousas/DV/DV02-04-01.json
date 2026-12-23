@@ -1,0 +1,418 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-04-01",
+ "titulo": "Arquitetura do cluster",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir os componentes da camada de gerenciamento e dos nós de um cluster Kubernetes, o papel de cada um e as confusões que a banca explora, para justificar alternativas de questões sobre arquitetura do cluster.",
+ "escopo_coberto": "Cobre apenas o que os trechos do Kubernetes (documentação de componentes e glossário em pt-BR) sustentam: definição de cluster, componentes da camada de gerenciamento (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager), componentes do nó (kubelet, kube-proxy, agente de execução de contêiner), alta disponibilidade e complementos citados. Não cobre instalação, rede em detalhe, segurança nem o item do edital que menciona Kubernetes, pois o trecho do edital fornecido foi cortado antes dele.",
+ "sintese_para_caderno": "Cluster: conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas. Todo cluster possui ao menos um servidor de processamento (worker node). Por quê: o nó hospeda os Pods, que são componentes de uma aplicação, e a camada de gerenciamento gerencia os nós e os Pods.\n\nCamada de gerenciamento (decide; seus componentes tomam as decisões globais): o kube-apiserver expõe a API do Kubernetes e é o front end da camada de gerenciamento (API, application programming interface; o SWEBOK a define em sentido genérico, para bibliotecas e frameworks); o etcd é o armazenamento chave-valor de todos os dados do cluster e a documentação recomenda ter um plano de backup; o kube-scheduler escolhe nó para Pods recém-criados ainda sem nó; o kube-controller-manager executa os processos de controlador.\n\nNós (executam; seus componentes rodam em todos os nós): kubelet: agente em cada nó que garante que os contêineres descritos nos PodSpecs estejam funcionando; kube-proxy: proxy de rede em cada nó que mantém regras de rede e implementa parte do conceito de Service; agente de execução (runtime) de contêiner: software que executa os contêineres (a fonte lista Docker, containerd, CRI-O e qualquer implementação do Kubernetes CRI, Container Runtime Interface). Confusão: o kube-proxy implementa só parte do conceito de Service, não o Service inteiro.\n\nConfusões da banca: o scheduler seleciona o nó; o kubelet mantém os contêineres em execução nele. O kubelet não gerencia contêineres que não foram criados pelo Kubernetes. Em instalações próprias ou em ambiente de aprendizagem no próprio computador, o cluster não possui cloud-controller-manager; ele vincula o cluster à API do provedor de nuvem. Controlador (ciclo de controle) não é o mesmo que kube-controller-manager: este é o componente que roda os controladores em um único processo.\n\nQuadro de memorização: kube-apiserver = front end da API; etcd = dados de todo o cluster, com backup recomendado; kube-scheduler = escolhe nó; kube-controller-manager = executa os processos de controlador; kubelet = garante os contêineres do Pod no nó; kube-proxy = regras de rede; cloud-controller-manager = elo com a nuvem, ausente em instalação própria.",
+ "explicacao_encadeada": "O cluster divide-se em duas camadas com papéis distintos. Segundo a fonte, os componentes da camada de gerenciamento tomam decisões globais sobre o cluster, como a alocação de Pods, e detectam e respondem a eventos; já os componentes do nó são executados em todos os nós, mantendo os Pods em execução. Memorize a distinção: decidir (gerenciamento) versus manter em execução (nó).\n\nO kube-apiserver é o front end da camada de gerenciamento e foi projetado para ser escalonado horizontalmente, ou seja, podem-se executar várias instâncias e distribuir o tráfego entre elas. Os controladores observam o estado partilhado do cluster através do apiserver e cada um tenta mover o estado atual do cluster mais perto do estado desejado. Logicamente, cada controlador está em um processo separado, mas para reduzir a complexidade, eles todos são compilados num único binário e executam em um processo único: o kube-controller-manager. Por isso a banca pode confundir controlador (o ciclo de controle) com kube-controller-manager (o componente que os agrupa). Para alocar um Pod, o kube-scheduler pondera requisitos de recursos, restrições, afinidade e antiafinidade, localidade de dados, interferência entre cargas de trabalho e prazos.\n\nEm produção, a disponibilidade vem da redundância: a camada de gerenciamento geralmente executa em múltiplos computadores e o cluster em múltiplos nós, fornecendo tolerância a falhas e alta disponibilidade. Para simplificar, os scripts de configuração normalmente iniciam todos os componentes da camada de gerenciamento na mesma máquina, sem contêineres de carga de trabalho do usuário nela; é conveniência, não obrigação, pois esses componentes podem ser executados em qualquer máquina do cluster. Separadamente, o etcd guarda todos os dados do cluster; a documentação recomenda ter um plano de backup para esses dados (a fonte não declara o motivo; a ligação entre os dois fatos é dedução didática).\n\nO cloud-controller-manager é o elo com o provedor de nuvem: executa apenas controladores específicos do provedor (nó, rota e serviço) e, em instalações próprias ou em ambiente de aprendizagem no próprio computador, o cluster não possui esse componente. Esse desacoplamento permite que provedores de nuvem desenvolvam recursos em ritmo diferente do projeto principal do Kubernetes.",
+ "exemplo_resolvido": "Situação autoral e ilustrativa: um órgão público monta um cluster em seus próprios servidores, com três máquinas para a camada de gerenciamento e cinco nós (esses números são do cenário e não mudam o raciocínio; as fontes não os preveem). Um Deployment, objeto da API que gerencia uma aplicação replicada, declara três réplicas, e a camada de gerenciamento deve reagir com a inicialização de um novo Pod quando o campo replicas de um Deployment não está atendido.\n\nRaciocínio passo a passo (sequência ilustrativa: as fontes não detalham o fluxo de escrita nem a ordem exata entre os componentes): (1) o kube-apiserver é o front end da camada de gerenciamento, por onde se acessa a API; (2) o controlador, que roda no kube-controller-manager, observa o estado pelo apiserver e age para aproximar o estado atual do desejado; (3) o kube-scheduler observa os Pods recém-criados e que ainda não foram atribuídos a um nó e seleciona um nó; (4) o kubelet do nó escolhido garante que os contêineres estejam sendo executados em um Pod; (5) o kube-proxy mantém regras de rede nos nós para permitir a comunicação com os pods; (6) como o ambiente é próprio, não há cloud-controller-manager.\n\nConsequência: se um nó parar de responder, quem trata é o controlador de nó, responsável por perceber e responder quando os nós caem. O controlador de deployments é um dos que correm dentro do kube-controller-manager, mas a fonte não detalha a sequência exata entre a queda do nó e a recriação do Pod.\n\nEstudo de caso discursivo: após uma falha de armazenamento, o administrador do órgão constata que o etcd do cluster perdeu seus dados e não há cópia. Explique o papel do etcd, a consequência da perda, o cuidado que deveria ter sido tomado e o papel do kube-apiserver. Resposta-modelo: - papel do etcd: armazenamento chave-valor consistente e de alta disponibilidade, usado como armazenamento de apoio do Kubernetes para todos os dados do cluster; - consequência (dedução didática): como o etcd guarda todos os dados do cluster, a perda atinge todos eles; - cuidado: a documentação recomenda ter um plano de backup dos dados do etcd; - kube-apiserver: é o front end da camada de gerenciamento e pode ter várias instâncias, o que escala o front end, mas a fonte trata o backup como recomendação separada.\n\nQuestão de fixação 1: Segundo a documentação do Kubernetes, o componente da camada de gerenciamento que observa os Pods recém-criados e ainda não atribuídos a um nó e seleciona um nó para executá-los é o (A) kubelet. (B) kube-proxy. (C) kube-scheduler. (D) etcd. (E) cloud-controller-manager. Gabarito: C, pois o kube-scheduler observa os Pods recém-criados e que ainda não foram atribuídos a um nó e seleciona um nó. A: o kubelet garante os contêineres em execução; B: é proxy de rede; D: é armazenamento; E: liga o cluster ao provedor de nuvem. Próximo passo: refaça a síntese, parágrafo 4, com as confusões scheduler × kubelet.\n\nQuestão de fixação 2: Em um cluster executado em instalações próprias, é correto afirmar que (A) o cluster possui obrigatoriamente cloud-controller-manager. (B) o kubelet gerencia qualquer contêiner da máquina. (C) o kube-scheduler executa os contêineres no nó. (D) o cluster não possui cloud-controller-manager. (E) o etcd atua como proxy de rede. Gabarito: D, pois em instalações próprias o cluster não possui gerenciador de controlador de nuvem. A contraria a fonte; B: o kubelet não gerencia contêineres que não foram criados pelo Kubernetes; C: o scheduler apenas seleciona o nó; E: o etcd é armazenamento. Próximo passo: revise o quadro de memorização.",
+ "erro_comum_e_contraexemplo": "Erro: dizer que o kube-scheduler executa o Pod. Contraexemplo: ele apenas seleciona o nó; quem garante que os contêineres estejam em execução no nó é o kubelet. A condição que muda a resposta é o estado do Pod: ainda não atribuído a nó (scheduler) ou já atribuído (kubelet).\n\nErro: supor que o kubelet gerencia qualquer contêiner da máquina. Contraexemplo: um contêiner iniciado manualmente, fora do Kubernetes, não é gerenciado por ele. A condição é a origem: o contêiner ter sido criado pelo Kubernetes.\n\nErro: afirmar que todo cluster tem cloud-controller-manager. Contraexemplo: em instalações próprias ou em ambiente de aprendizagem no próprio computador o cluster não possui esse componente. A condição é onde o cluster roda e se há integração com a API de um provedor de nuvem a fazer.",
+ "lacunas": [
+  "O trecho do edital fornecido termina antes do item que menciona Kubernetes; não se confirma aqui a redação exata do edital sobre o tema.",
+  "Nenhuma fonte fornecida define o próprio Kubernetes nem o termo 'plano de controle' além do uso como sinônimo implícito de camada de gerenciamento; não se afirma mais que isso.",
+  "Os trechos usados não definem em detalhe Service, PodSpec nem namespace; esses termos aparecem apenas como citados pelas fontes. O SWEBOK define API em sentido genérico e não descreve a API do Kubernetes.",
+  "Não há trecho sobre o fluxo de escrita no etcd pelo kube-apiserver, sobre a ordem exata entre controlador, scheduler e kubelet, nem sobre eleição de líder ou quórum do etcd; a sequência do exemplo é ilustrativa.",
+  "Detalhes de kube-proxy (modos), Pod Security Admission e rede do cluster não são sustentados pelos trechos usados. Docker e containerd aparecem apenas como itens listados pela fonte.",
+  "A fonte não declara o motivo da recomendação de backup do etcd; a ligação entre guardar todos os dados do cluster e o backup é dedução didática."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Arquitetura do cluster: decidir × executar",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Arquitetura do cluster\"))\n    n1[\"Cluster\"]\n      n2[\"Conjunto de nós\"]\n      n3[\"Ao menos um worker node\"]\n      n4[\"Nós hospedam Pods\"]\n    n5[\"Camada de gerenciamento (decide)\"]\n      n6[\"kube-apiserver: front end da API\"]\n      n7[\"etcd: dados de todo o cluster e backup recomendado\"]\n      n8[\"kube-scheduler: escolhe nó\"]\n      n9[\"kube-controller-manager: executa os controladores\"]\n    n10[\"Nó (executa)\"]\n      n11[\"kubelet: garante os contêineres dos PodSpecs\"]\n      n12[\"kube-proxy: regras de rede, parte do conceito de Service\"]\n      n13[\"Agente de execução de contêiner\"]\n    n14[\"Nuvem\"]\n      n15[\"cloud-controller-manager: vincula o cluster à API do provedor\"]\n      n16[\"Ausente em instalação própria ou ambiente de aprendizagem no próprio computador\"]\n    n17[\"Confusões\"]\n      n18[\"Scheduler seleciona, kubelet executa\"]\n      n19[\"Kubelet só gerencia o que o Kubernetes criou\"]\n      n20[\"Controlador × kube-controller-manager\"]",
+   "como_desenhar": "Escreva 'Arquitetura do cluster' no centro e trace cinco ramos. Em cada um, anote os componentes e a função de uma linha. Use cores diferentes para 'decide' e 'executa'.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-04",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cluster Kubernetes consiste em um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas. Todo cluster possui ao menos um servidor de processamento (worker node).",
+   "alegacao_sustentada": "Todo cluster possui ao menos um servidor de processamento (worker node)."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O(s) servidor(es) de processamento hospeda(m) os Pods, que são componentes de uma aplicação. A camada de gerenciamento gerencia os nós de processamento e os Pods no cluster.",
+   "alegacao_sustentada": "o nó hospeda os Pods, que são componentes de uma aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor da API é um componente da camada de gerenciamento do Kubernetes que expõe a API do Kubernetes. O servidor da API é o front end para a camada de gerenciamento do Kubernetes.",
+   "alegacao_sustentada": "o kube-apiserver expõe a API do Kubernetes e é o front end da camada de gerenciamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the",
+   "alegacao_sustentada": "API, application programming interface"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Armazenamento do tipo chave-valor consistente e de alta-disponibilidade, usado como armazenamento de apoio do Kubernetes para todos os dados do cluster.",
+   "alegacao_sustentada": "o etcd é o armazenamento chave-valor de todos os dados do cluster"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o seu cluster Kubernetes usa o etcd como seu armazenamento de apoio, certifique-se de ter um plano de backup para seus dados.",
+   "alegacao_sustentada": "a documentação recomenda ter um plano de backup"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "o kube-scheduler escolhe nó para Pods recém-criados ainda sem nó"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que executa os processos de controlador.",
+   "alegacao_sustentada": "o kube-controller-manager executa os processos de controlador"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet utiliza um conjunto de PodSpecs que são fornecidos por vários mecanismos e garante que os contêineres descritos nesses PodSpecs estejam funcionando corretamente.",
+   "alegacao_sustentada": "kubelet: agente em cada nó que garante que os contêineres descritos nos PodSpecs estejam funcionando"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "kube-proxy é um proxy de rede executado em cada nó no seu cluster, implementando parte do conceito de serviço do Kubernetes.",
+   "alegacao_sustentada": "implementa parte do conceito de Service"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 6300–8866. Numeração impressa não presumida.",
+   "evidencia_literal": "O Kubernetes suporta diversos agentes de execução de contêineres: Docker, containerd, CRI-O, e qualquer implementação do Kubernetes CRI (Container Runtime Interface).",
+   "alegacao_sustentada": "Container Runtime Interface"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes.",
+   "alegacao_sustentada": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você estiver executando o Kubernetes em suas próprias instalações ou em um ambiente de aprendizagem dentro de seu próprio PC, o cluster não possui um gerenciador de controlador de nuvem.",
+   "alegacao_sustentada": "o cluster não possui cloud-controller-manager"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "O gerenciador de controle de nuvem permite que você vincule seu cluster na API do seu provedor de nuvem, e separar os componentes que interagem com essa plataforma de nuvem a partir de componentes que apenas interagem com seu cluster.",
+   "alegacao_sustentada": "ele vincula o cluster à API do provedor de nuvem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Logicamente, cada controlador está em um processo separado, mas para reduzir a complexidade, eles todos são compilados num único binário e executam em um processo único.",
+   "alegacao_sustentada": "este é o componente que roda os controladores em um único processo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "kube-scheduler = escolhe nó"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os componentes da camada de gerenciamento tomam decisões globais sobre o cluster (por exemplo, alocação de Pods)",
+   "alegacao_sustentada": "os componentes da camada de gerenciamento tomam decisões globais sobre o cluster"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Os componentes do nó são executados em todos os nós, mantendo os Pods em execução e fornecendo o ambiente de execução do Kubernetes.",
+   "alegacao_sustentada": "os componentes do nó são executados em todos os nós, mantendo os Pods em execução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O kube-apiserver foi projetado para ser escalonado horizontalmente — ou seja, ele pode ser escalonado com a criação de mais instâncias.",
+   "alegacao_sustentada": "foi projetado para ser escalonado horizontalmente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Controladores observam o estado partilhado do cluster através do apiserver (parte do Camada de gerenciamento).",
+   "alegacao_sustentada": "Os controladores observam o estado partilhado do cluster através do apiserver"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada controlador tenta mover o estado atual do cluster mais perto do estado desejado.",
+   "alegacao_sustentada": "cada um tenta mover o estado atual do cluster mais perto do estado desejado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Logicamente, cada controlador está em um processo separado, mas para reduzir a complexidade, eles todos são compilados num único binário e executam em um processo único.",
+   "alegacao_sustentada": "Logicamente, cada controlador está em um processo separado, mas para reduzir a complexidade, eles todos são compilados num único binário e executam em um processo único"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os fatores levados em consideração para as decisões de alocação incluem: requisitos de recursos individuais e coletivos, restrições de hardware/software/política, especificações de afinidade e antiafinidade, localidade de dados, interferência entre cargas de trabalho, e prazos.",
+   "alegacao_sustentada": "localidade de dados, interferência entre cargas de trabalho e prazos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em ambientes de produção, a camada de gerenciamento geralmente executa em múltiplos computadores e um cluster geralmente executa múltiplos nós, fornecendo tolerância a falhas e alta disponibilidade.",
+   "alegacao_sustentada": "fornecendo tolerância a falhas e alta disponibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os componentes da camada de gerenciamento podem ser executados em qualquer máquina do cluster. Contudo, para simplificar, os scripts de configuração normalmente iniciam todos os componentes da camada de gerenciamento na mesma máquina",
+   "alegacao_sustentada": "esses componentes podem ser executados em qualquer máquina do cluster"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o seu cluster Kubernetes usa o etcd como seu armazenamento de apoio, certifique-se de ter um plano de backup para seus dados.",
+   "alegacao_sustentada": "a documentação recomenda ter um plano de backup para esses dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você estiver executando o Kubernetes em suas próprias instalações ou em um ambiente de aprendizagem dentro de seu próprio PC, o cluster não possui um gerenciador de controlador de nuvem.",
+   "alegacao_sustentada": "o cluster não possui esse componente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "o componente gerenciador de controle de nuvem permite que os provedores de nuvem desenvolvam e disponibilizem recursos em um ritmo diferente em comparação com o projeto principal do Kubernetes.",
+   "alegacao_sustentada": "permite que provedores de nuvem desenvolvam recursos em ritmo diferente do projeto principal do Kubernetes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Um objeto da API que gerencia uma aplicação replicada, geralmente executando Pods sem estado armazenado.",
+   "alegacao_sustentada": "objeto da API que gerencia uma aplicação replicada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "detectam e respondem aos eventos do cluster (por exemplo, inicialização de um novo Pod quando o campo replicas de um Deployment não está atendido)",
+   "alegacao_sustentada": "inicialização de um novo Pod quando o campo replicas de um Deployment não está atendido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor da API é um componente da camada de gerenciamento do Kubernetes que expõe a API do Kubernetes. O servidor da API é o front end para a camada de gerenciamento do Kubernetes.",
+   "alegacao_sustentada": "o kube-apiserver é o front end da camada de gerenciamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Controladores observam o estado partilhado do cluster através do apiserver (parte do Camada de gerenciamento).",
+   "alegacao_sustentada": "observa o estado pelo apiserver e age para aproximar o estado atual do desejado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "observa os Pods recém-criados e que ainda não foram atribuídos a um nó"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele garante que os contêineres estejam sendo executados em um Pod.",
+   "alegacao_sustentada": "garante que os contêineres estejam sendo executados em um Pod"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "kube-proxy mantém regras de rede nos nós. Estas regras de rede permitem a comunicação de rede com seus pods",
+   "alegacao_sustentada": "o kube-proxy mantém regras de rede nos nós"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Controlador de nó: responsável por perceber e responder quando os nós caem.",
+   "alegacao_sustentada": "responsável por perceber e responder quando os nós caem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo: o controlador de deployments, o controlador de daemonsets, o controlador de namespaces, e o controlador de volumes persistentes (persistent volumes) (e outros) todos correm dentro do kube-controller-manager.",
+   "alegacao_sustentada": "O controlador de deployments é um dos que correm dentro do kube-controller-manager"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Armazenamento do tipo chave-valor consistente e de alta-disponibilidade, usado como armazenamento de apoio do Kubernetes para todos os dados do cluster.",
+   "alegacao_sustentada": "armazenamento chave-valor consistente e de alta disponibilidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o seu cluster Kubernetes usa o etcd como seu armazenamento de apoio, certifique-se de ter um plano de backup para seus dados.",
+   "alegacao_sustentada": "a documentação recomenda ter um plano de backup dos dados do etcd"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O kube-apiserver foi projetado para ser escalonado horizontalmente — ou seja, ele pode ser escalonado com a criação de mais instâncias.",
+   "alegacao_sustentada": "é o front end da camada de gerenciamento e pode ter várias instâncias"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "o kube-scheduler observa os Pods recém-criados e que ainda não foram atribuídos a um nó e seleciona um nó"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você estiver executando o Kubernetes em suas próprias instalações ou em um ambiente de aprendizagem dentro de seu próprio PC, o cluster não possui um gerenciador de controlador de nuvem.",
+   "alegacao_sustentada": "em instalações próprias o cluster não possui gerenciador de controlador de nuvem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "ele apenas seleciona o nó"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes.",
+   "alegacao_sustentada": "não é gerenciado por ele"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você estiver executando o Kubernetes em suas próprias instalações ou em um ambiente de aprendizagem dentro de seu próprio PC, o cluster não possui um gerenciador de controlador de nuvem.",
+   "alegacao_sustentada": "em instalações próprias ou em ambiente de aprendizagem no próprio computador o cluster não possui esse componente"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

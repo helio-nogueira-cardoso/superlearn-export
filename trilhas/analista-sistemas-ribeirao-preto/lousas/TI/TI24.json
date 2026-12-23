@@ -1,0 +1,351 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI24",
+ "titulo": "Vírus, worm, cavalo de Troia, spyware, adware, keylogger, backdoor e rootkit",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-31",
+ "objetivo": "Classificar vírus, worm, cavalo de Troia, spyware, adware, keylogger, backdoor e rootkit por critérios explícitos: replicação, autonomia, dependência do usuário e função após a entrada. Relacionar essa classificação aos limites da detecção por assinatura e à decisão entre desinfetar e reconstruir um host comprometido.",
+ "escopo_coberto": "As fontes fornecidas sustentam os seguintes pontos:\n- definições e subcategorias de vírus, worm e cavalo de Troia (NIST SP 800-83r1, NIST SP 800-12r1 e Cartilha CERT.br 4.0);\n- spyware e seus tipos keylogger, screenlogger e adware, com a distinção entre uso legítimo e malicioso (Cartilha);\n- backdoor e rootkit (Cartilha e NIST SP 800-83r1);\n- tipos de trojan (Downloader, Dropper, Backdoor, Spy, Banker etc.);\n- ataques mistos e os limites das categorias clássicas;\n- ferramentas de ataque vistas como algo diferente de malware em sentido estrito;\n- detecção por assinatura, heurística, IPS e NBA (NIST IDPS 2007 e SP 800-83r1);\n- critérios para reconstruir o host em vez de desinfetá-lo.\n\nOs subtemas TI24-10 (persistência), TI24-11 (sinais de infecção) e TI24-12 (prevenção e contenção) aparecem só em parte.",
+ "sintese_para_caderno": "Classifique primeiro pelo mecanismo. O vírus se replica inserindo cópias em programas ou arquivos hospedeiros e costuma depender de ação do usuário. O worm também se replica, mas é autocontido e em geral se executa sozinho. O cavalo de Troia é autocontido, não se replica e aparenta ser benigno.\n\nDepois, classifique pela função. O spyware monitora o sistema e envia informações a terceiros; a Cartilha inclui keylogger e adware nessa família. O backdoor garante o retorno remoto do invasor. O rootkit esconde e assegura a presença do invasor ou de outro código.\n\nNa resposta ao incidente, lembre que antivírus e antispyware detectam sobretudo por assinaturas. A heurística ajuda contra ameaças desconhecidas, mas muitas vezes uma ameaça nova só é reconhecida depois que o fornecedor publica assinaturas e a atualização é instalada. Se arquivos de sistema foram substituídos por trojan, backdoor ou rootkit, reconstrua o host em vez de apenas desinfetar.",
+ "explicacao_encadeada": "O primeiro critério de classificação é a forma de replicação. O NIST define o vírus como código que se replica inserindo cópias de si em programas ou arquivos de dados hospedeiros, e acrescenta que ele costuma ser disparado por ação do usuário, como abrir um arquivo. O worm também se autorreplica, mas é autocontido e geralmente se executa sem intervenção do usuário. Ele se divide em worm de serviço de rede, que explora uma vulnerabilidade de serviço, e worm de envio em massa. Já o cavalo de Troia não se replica: ele depende de parecer benigno. Pela Cartilha, ele costuma ser um único arquivo que precisa ser executado explicitamente pela vítima. Mas essa não é a única via: trojans também podem ser instalados por atacantes que, depois de invadir um computador, alteram programas já existentes para que executem ações maliciosas (Cartilha). O NIST acrescenta que trojans substituem arquivos existentes por versões maliciosas ou adicionam novos arquivos maliciosos ao host.\n\nO segundo critério é o que o código faz depois de entrar. Nesse ponto o trojan aparece como veículo. A Cartilha descreve variantes que instalam outros códigos (Downloader, Dropper), que incluem backdoors (Trojan Backdoor) e que coletam dados com spyware (Trojan Spy, Trojan Banker). Spyware é o programa que monitora atividades e envia o que coletou a terceiros. O keylogger captura teclas digitadas, e sua ativação muitas vezes depende de uma ação prévia, como acessar um site de Internet Banking. O backdoor garante acesso futuro sem repetir a invasão. O rootkit esconde arquivos, processos e conexões e pode instalar backdoors. Juntos, eles formam uma cadeia: entrada, coleta ou controle, persistência e ocultação.\n\nAs fontes também mostram os limites dessa taxonomia. Para o NIST, um ataque misto (blended attack) combina vários métodos de infecção ou transmissão, e, como muitas amostras reúnem características de várias categorias, as categorias clássicas perderam utilidade para o tratamento de incidentes. Além disso, o SP 800-83r1 trata keyloggers, backdoors e rootkits como ferramentas de ataque. Essas ferramentas não têm capacidade própria de infecção e, a rigor, não são malware. A Cartilha, por outro lado, lista backdoor e rootkit entre os códigos maliciosos. Num exercício, informe qual fonte você está seguindo.\n\nA detecção também tem limites. Antivírus e antispyware usam principalmente assinaturas e recorrem à heurística para ameaças desconhecidas. Diante de uma ameaça nova, porém, muitas vezes só a reconhecem depois que o fornecedor publica assinaturas. Um sistema NBA (análise de comportamento de rede) pode perceber que um worm está se espalhando pelo tráfego anômalo, mas provavelmente não identifica qual worm é. Para isso serve o antivírus, desde que o worm não seja uma ameaça nova para a qual ainda não existam assinaturas.\n\nPor fim, a recuperação. O NIST recomenda reconstruir o host, em vez de apenas desinfetá-lo, quando há qualquer uma destas características: um ou mais atacantes obtiveram acesso de administrador; um acesso de administrador não autorizado ficou disponível a qualquer pessoa por meio de backdoor, de compartilhamento desprotegido criado por worm ou de outro meio; arquivos de sistema foram substituídos por trojan, backdoor, rootkit ou ferramentas de ataque; o host ficou instável depois da limpeza; ou há dúvida sobre a natureza e a extensão da infecção ou do acesso não autorizado. O malware ainda pode voltar por backups antigos ou por mídia removível.",
+ "exemplo_resolvido": "Situação (autoral): um funcionário recebe por e-mail um \"álbum de fotos\" e o executa. As fotos abrem normalmente. Dias depois, senhas bancárias são usadas por terceiros. O antivírus atualizado acusa um trojan, e a análise mostra que um serviço de acesso remoto foi alterado e que arquivos de sistema foram trocados.\n\nPasso 1, classificar a entrada. O arquivo cumpriu a função aparente, exigiu execução explícita e não há sinal de que tenha se replicado para outras máquinas. Isso aponta para cavalo de Troia, e não para vírus ou worm. É o padrão descrito na Cartilha: álbuns de fotos ou cartões virtuais que precisam ser executados explicitamente.\n\nPasso 2, classificar a carga. O roubo de credenciais bancárias é compatível com um Trojan Banker, que instala spyware ativado em sites de Internet Banking, possivelmente um keylogger. O serviço remoto alterado indica um backdoor. A troca de arquivos de sistema levanta a suspeita de rootkit, mas as fontes não permitem confirmá-lo só por esse sinal.\n\nPasso 3, decidir a recuperação. Arquivos de sistema substituídos por trojan, backdoor ou rootkit são, pelo NIST, critério suficiente para reconstruir o host, e não basta desinfetar. Consequência: a máquina é reconstruída a partir de uma imagem padrão. Os backups dela são tratados como suspeitos, porque restaurá-los pode trazer o malware de volta. As credenciais expostas devem ser trocadas, mas essa medida é uma inferência: o procedimento não está detalhado nas fontes.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que, se o antivírus removeu o malware, o incidente terminou. Contraexemplo: depois da limpeza, o host continua instável ou funciona mal. Para o NIST, isso indica que o malware não foi erradicado por completo ou que danificou arquivos ou configurações importantes. Nesse caso, o host deve ser reconstruído.\n\nA condição que muda a decisão é a ausência de todos os critérios de reconstrução: nenhum atacante obteve acesso de administrador; nenhum acesso de administrador não autorizado ficou disponível (por backdoor, compartilhamento desprotegido criado por worm ou outro meio); nenhum arquivo de sistema foi substituído; não há instabilidade depois da limpeza; e não há dúvida sobre a natureza e a extensão da infecção. Se nenhum deles estiver presente, erradicar o malware costuma bastar.\n\nSegundo erro: tratar todo adware ou spyware como malicioso por definição. A Cartilha admite uso legítimo, como o adware que patrocina software gratuito. O uso passa a ser malicioso quando compromete a privacidade, por exemplo quando a propaganda é direcionada pela navegação sem que o usuário saiba do monitoramento.",
+ "lacunas": [
+  "A seção da Cartilha sobre worm (4.2) e as seções 'Prevenção' (4.8) e 'Resumo comparativo' (4.9) aparecem só no sumário; o conteúdo não foi fornecido.",
+  "TI24-10: faltam mecanismos concretos de persistência (inicialização automática, registro, tarefas agendadas); as fontes falam apenas de backdoor e de serviços substituídos.",
+  "TI24-11: faltam sinais observáveis de infecção para o usuário e uma discussão de falsos diagnósticos além do risco de falso positivo em assinatura personalizada de IPS.",
+  "TI24-12: faltam medidas de prevenção (atualização, privilégio mínimo, cuidados com anexos) e etapas de contenção; as fontes cobrem sobretudo a decisão entre erradicar e reconstruir.",
+  "O adware é descrito apenas como tipo de spyware na Cartilha; não há definição própria do NIST nem detalhes técnicos.",
+  "Não há detalhamento técnico de como o rootkit se esconde (modo usuário ou núcleo) nem de ferramentas antirrootkit além da menção no índice remissivo.",
+  "As fontes não detalham o procedimento de troca de credenciais depois do roubo por keylogger."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI24-01",
+   "TI24-02",
+   "TI24-03",
+   "TI24-04",
+   "TI24-05",
+   "TI24-06",
+   "TI24-07",
+   "TI24-08",
+   "TI24-09",
+   "TI24-10",
+   "TI24-11",
+   "TI24-12"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A virus self-replicates by inserting copies of itself into host programs or data files.",
+   "alegacao_sustentada": "O vírus se replica inserindo cópias em programas ou arquivos hospedeiros e costuma depender de ação do usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 2100–3249. Numeração impressa não presumida.",
+   "evidencia_literal": "Trojan Horses. A Trojan horse is a self-contained, nonreplicating program that, while appearing",
+   "alegacao_sustentada": "O cavalo de Troia é autocontido, não se replica e aparenta ser benigno."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 137 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "screenlogger e adware são alguns tipos especı́ficos de spyware.",
+   "alegacao_sustentada": "a Cartilha inclui keylogger e adware nessa família"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "retorno de um invasor a um computador com-",
+   "alegacao_sustentada": "O backdoor garante o retorno remoto do invasor."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2528. Numeração impressa não presumida.",
+   "evidencia_literal": "conder e assegurar a presença de um invasor ou de outro código ma-",
+   "alegacao_sustentada": "O rootkit esconde e assegura a presença do invasor ou de outro código."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 89 na extração do PDF; caracteres 0–2548. Numeração impressa não presumida.",
+   "evidencia_literal": "Both antivirus and antispyware products detect threats primarily through signature-based analysis. To",
+   "alegacao_sustentada": "antivírus e antispyware detectam sobretudo por assinaturas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–3406. Numeração impressa não presumida.",
+   "evidencia_literal": "identify previously unknown threats, they also use heuristic techniques that examine activity for certain",
+   "alegacao_sustentada": "A heurística ajuda contra ameaças desconhecidas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "For a new threat, antivirus and antispyware software often cannot recognize it until the vendor",
+   "alegacao_sustentada": "muitas vezes uma ameaça nova só é reconhecida depois que o fornecedor publica assinaturas e a atualização é instalada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "System files were replaced by a Trojan horse, backdoor, rootkit, attacker tools, or other means.",
+   "alegacao_sustentada": "Se arquivos de sistema foram substituídos por trojan, backdoor ou rootkit, reconstrua o host em vez de apenas desinfetar."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Viruses are often triggered through user interaction, such as opening a file or running a program.",
+   "alegacao_sustentada": "ele costuma ser disparado por ação do usuário, como abrir um arquivo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 2100–3249. Numeração impressa não presumida.",
+   "evidencia_literal": "Worms. A worm is a self-replicating, self-contained program that usually executes itself without",
+   "alegacao_sustentada": "O worm também se autorreplica, mas é autocontido e geralmente se executa sem intervenção do usuário."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "programas, geralmente, consistem de um único arquivo e necessitam ser explicitamente executados",
+   "alegacao_sustentada": "ele costuma ser um único arquivo que precisa ser executado explicitamente pela vítima"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Trojans também podem ser instalados por atacantes que, após invadirem um computador, alteram",
+   "alegacao_sustentada": "trojans também podem ser instalados por atacantes que, depois de invadir um computador, alteram programas já existentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 2100–3249. Numeração impressa não presumida.",
+   "evidencia_literal": "with malicious versions or add new malicious files to hosts.",
+   "alegacao_sustentada": "O NIST acrescenta que trojans substituem arquivos existentes por versões maliciosas ou adicionam novos arquivos maliciosos ao host."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2528. Numeração impressa não presumida.",
+   "evidencia_literal": "Trojan Backdoor: inclui backdoors, possibilitando o acesso remoto do atacante ao computador.",
+   "alegacao_sustentada": "que incluem backdoors (Trojan Backdoor)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2291. Numeração impressa não presumida.",
+   "evidencia_literal": "Keylogger: capaz de capturar e armazenar as teclas digitadas pelo",
+   "alegacao_sustentada": "O keylogger captura teclas digitadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "permitindo que ele seja acessado remotamente, sem que haja necessidade de recorrer novamente aos",
+   "alegacao_sustentada": "O backdoor garante acesso futuro sem repetir a invasão."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Blended Attacks. A blended attack uses multiple infection or transmission methods. For",
+   "alegacao_sustentada": "um ataque misto (blended attack) combina vários métodos de infecção ou transmissão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "However, attacker tools have no infections capability on their own; they rely on malware or",
+   "alegacao_sustentada": "Essas ferramentas não têm capacidade própria de infecção e, a rigor, não são malware."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 129 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "especı́ficos de códigos maliciosos são: vı́rus, worm, bot, spyware, backdoor, cavalo",
+   "alegacao_sustentada": "A Cartilha, por outro lado, lista backdoor e rootkit entre os códigos maliciosos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "For a new threat, antivirus and antispyware software often cannot recognize it until the vendor",
+   "alegacao_sustentada": "muitas vezes só a reconhecem depois que o fornecedor publica assinaturas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–3406. Numeração impressa não presumida.",
+   "evidencia_literal": "NBA technology might identify that a worm is spreading based on unusual traffic flows, but it",
+   "alegacao_sustentada": "pode perceber que um worm está se espalhando pelo tráfego anômalo, mas provavelmente não identifica qual worm é"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T16:nist-ids-ips",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–3406. Numeração impressa não presumida.",
+   "evidencia_literal": "worm it is, if the threat is not a new one for which the antivirus software does not yet have signatures.",
+   "alegacao_sustentada": "desde que o worm não seja uma ameaça nova para a qual ainda não existam assinaturas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, organizations should rebuild any host that has any of the following incident characteristics,",
+   "alegacao_sustentada": "O NIST recomenda reconstruir o host, em vez de apenas desinfetá-lo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "One or more attackers gained administrator-level access to the host.",
+   "alegacao_sustentada": "um ou mais atacantes obtiveram acesso de administrador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "Unauthorized administrator-level access to the host was available to anyone through a backdoor,",
+   "alegacao_sustentada": "um acesso de administrador não autorizado ficou disponível a qualquer pessoa por meio de backdoor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "System files were replaced by a Trojan horse, backdoor, rootkit, attacker tools, or other means.",
+   "alegacao_sustentada": "arquivos de sistema foram substituídos por trojan, backdoor, rootkit ou ferramentas de ataque"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "There is doubt about the nature of and extent of the infection or any unauthorized access gained",
+   "alegacao_sustentada": "há dúvida sobre a natureza e a extensão da infecção ou do acesso não autorizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "malware might be captured in host backups; restoration of a backup could also restore the malware. Also,",
+   "alegacao_sustentada": "O malware ainda pode voltar por backups antigos ou por mídia removível."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ser apenas cartões virtuais animados, álbuns de fotos, jogos e protetores de tela, entre outros.",
+   "alegacao_sustentada": "um funcionário recebe por e-mail um \"álbum de fotos\" e o executa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 13 na extração do PDF; caracteres 2100–3249. Numeração impressa não presumida.",
+   "evidencia_literal": "Trojan Horses. A Trojan horse is a self-contained, nonreplicating program that, while appearing",
+   "alegacao_sustentada": "Isso aponta para cavalo de Troia, e não para vírus ou worm."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 45 na extração do PDF; caracteres 0–2528. Numeração impressa não presumida.",
+   "evidencia_literal": "Trojan Banker ou Bancos: coleta dados bancários do usuário, através da instalação de programas",
+   "alegacao_sustentada": "é compatível com um Trojan Banker, que instala spyware ativado em sites de Internet Banking"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "System files were replaced by a Trojan horse, backdoor, rootkit, attacker tools, or other means.",
+   "alegacao_sustentada": "Arquivos de sistema substituídos por trojan, backdoor ou rootkit são, pelo NIST, critério suficiente para reconstruir o host"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "malware might be captured in host backups; restoration of a backup could also restore the malware. Also,",
+   "alegacao_sustentada": "porque restaurá-los pode trazer o malware de volta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "The host is unstable or does not function properly after the malware has been eradicated by",
+   "alegacao_sustentada": "depois da limpeza, o host continua instável ou funciona mal"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "Unauthorized administrator-level access to the host was available to anyone through a backdoor,",
+   "alegacao_sustentada": "nenhum acesso de administrador não autorizado ficou disponível (por backdoor, compartilhamento desprotegido criado por worm ou outro meio)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T27:nist-800-83r1",
+   "localizador": "Posição 41 na extração do PDF; caracteres 2100–4155. Numeração impressa não presumida.",
+   "evidencia_literal": "If a malware incident does not have any of these characteristics, then it is typically sufficient to eradicate",
+   "alegacao_sustentada": "Se nenhum deles estiver presente, erradicar o malware costuma bastar."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T13:cert-cartilha",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2291. Numeração impressa não presumida.",
+   "evidencia_literal": "ser usado para fins maliciosos, quando as propagandas apresentadas",
+   "alegacao_sustentada": "quando a propaganda é direcionada pela navegação sem que o usuário saiba do monitoramento"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,288 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR05-02",
+ "titulo": "JavaScript, DOM e jQuery",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Reconhecer o que o JavaScript faz na página carregada e no DOM (Document Object Model), distinguir XSS armazenado de XSS baseado em DOM e prever a saída de uma chamada de função simples. A previsão de seletores e de trechos jQuery fica fora, por falta de fonte.",
+ "escopo_coberto": "Cobertura parcial: carregamento de arquivos JavaScript pelo navegador; o que um script pode alterar na página; AJAX (Asynchronous JavaScript and XML); parâmetros de URL (Uniform Resource Locator); XSS armazenado e baseado em DOM; e o exemplo da função leftPad. Não há base para sintaxe de seletores, métodos do DOM, eventos ou jQuery.",
+ "sintese_para_caderno": "JavaScript no navegador: a página HTML (Hypertext Markup Language), linguagem de marcação da página, costuma referenciar arquivos JavaScript, que são baixados por solicitações HTTP (HyperText Transfer Protocol) separadas. HTTP é o protocolo da conversa entre navegador e servidor.\n\nDOM (Document Object Model): modelo de objetos do documento. Por JavaScript é possível adicionar elementos, manipular o DOM e remover ou mudar a apresentação da página. Por quê importa: a tela pode deixar de corresponder ao que o servidor enviou.\n\nXSS (os trechos não expandem a sigla) é um ataque em que dado hostil chega ao navegador como parte da página. Armazenado: o servidor guarda o dado e depois o mostra a outros. Baseado em DOM: o código da página usa parâmetros da URL para gerar o conteúdo. A apostila fala em três tipos de XSS, mas os trechos disponíveis descrevem apenas estes dois. O terceiro é uma lacuna desta lousa: estude-o em outra fonte. Atenção: a simples presença de um parâmetro na URL não basta para classificar como baseado em DOM. O indício dado pela apostila é o código da própria página usar o parâmetro para gerar o conteúdo. Se o enunciado disser que é o servidor que usa o dado, não conclua que é DOM; há um terceiro tipo que os trechos não descrevem.\n\njQuery e seletores: o edital cobra jQuery, mas os trechos não trazem sintaxe. Estude essa parte em outra fonte antes de resolver questões sobre ela.",
+ "explicacao_encadeada": "O Edital 002/2026 lista, em Programação Web, as linguagens \"HTML, XML, DHTML, Javascript, JQuery, PHP, JSP, Servlets\". Esta lousa trata só da parte de JavaScript e DOM que os trechos sustentam.\n\nTudo começa no pedido da página. O navegador recebe o HTML, processa o documento, descobre referências a JavaScript e a CSS (folhas de estilo) e faz novos pedidos para baixá-los. A consequência: o script é um arquivo que chega ao computador do usuário e é processado no lado do cliente, junto com a página. Não confunda com a programação do lado do servidor, que responde às solicitações antes de o conteúdo chegar ao navegador.\n\nCarregado o script, ele pode agir sobre o DOM. A apostila de segurança cita a inclusão de novos elementos, como um campo de login, a manipulação de qualquer aspecto interno do DOM e a remoção ou modificação da apresentação. O mesmo poder que atualiza um aviso no portal permite a um atacante criar um formulário falso. Por isso a Cartilha de Segurança alerta que JavaScript pode redirecionar o usuário de um site legítimo para um falso.\n\nO JavaScript também permite o uso do XmlHttpRequest, tipicamente empregado por sites que usam a tecnologia AJAX (Asynchronous JavaScript and XML, isto é, JavaScript assíncrono e XML; a expansão de XML não consta nos trechos). A apostila o aponta como vetor comum de ataques XSS.\n\nOutra entrada de dados é a URL, o endereço do recurso. Em solicitações GET, o ponto de interrogação (?) separa o endereço dos parâmetros, o sinal de igual (=) liga nome e valor, e o \"E\" comercial (&) separa os pares. Como o usuário pode alterar esses valores e reenviá-los, a página não deve confiar neles.\n\nPara prevenir XSS, a regra é separar estritamente os dados não confiáveis do conteúdo ativo enviado ao navegador. Validar a entrada por lista de permitidos (\"whitelist\") ajuda, mas não é solução definitiva, porque a aplicação às vezes precisa aceitar caracteres especiais.",
+ "exemplo_resolvido": "Situação fictícia: o portal da câmara quer exibir o número de protocolo '42' alinhado em 5 posições e usa a função leftPad. Ela não é apresentada como recurso nativo da linguagem: era uma biblioteca distribuída pelo npm, repositório de pacotes JavaScript. Qual é o retorno de leftPad('42', 5)? Abaixo, cada ponto (·) representa um espaço em branco.\n\nPasso 1: a função preenche a string com brancos à esquerda. Passo 2: no exemplo da fonte, leftPad('foo', 5) devolve 'foo' com dois brancos; como 'foo' tem 3 caracteres, 3 + 2 = 5, de modo que o 5 indica o tamanho final. Passo 3: '42' tem 2 caracteres, logo 5 − 2 = 3 brancos. Resultado: '···42'.\n\nConsequência prática: se a câmara depender dessa biblioteca, mesmo indiretamente por meio de outra, a retirada dela do repositório pode interromper o sistema. Foi o que ocorreu em 2016, quando sistemas que dependiam do left-pad ficaram fora do ar por algumas horas.",
+ "erro_comum_e_contraexemplo": "Erro comum: \"todo XSS exige que o código hostil fique gravado no banco de dados do servidor\". Isso descreve o XSS armazenado, não todos os tipos.\n\nContraexemplo fictício: a busca do portal lê um parâmetro da URL e o usa, no código da própria página, para montar o título \"Resultados para...\". Um link adulterado explora esse ponto sem que a apostila exija gravação alguma: é o caso baseado em DOM. A condição que muda a resposta: se o dado for guardado pelo servidor e depois exibido a outros usuários, como num fórum, o caso é armazenado. Os tipos também podem aparecer combinados.\n\nSegunda confusão: achar que um parâmetro é confiável porque foi o próprio site que montou o link. O usuário pode alterá-lo e reenviá-lo.\n\nQUADRO DE MEMORIZAÇÃO\n• Script referenciado no HTML → baixado por pedido HTTP separado.\n• JavaScript → pode adicionar, alterar e remover na página.\n• São três tipos; aqui, só dois: armazenado e baseado em DOM.\n• Armazenado → grava no servidor e mostra depois.\n• Baseado em DOM → o código da própria página usa o parâmetro da URL para gerar conteúdo.\n• URL: ? inicia parâmetros; = liga nome e valor; & separa pares.\n• Prevenção → dado não confiável separado de conteúdo ativo.\n\nQuestão 1. Seguindo o comportamento do exemplo da fonte, leftPad('ab', 6) retorna (· = espaço):\nA) 'ab····'\nB) '····ab'\nC) '······ab'\nD) '··ab'\nE) 'ab'\n\nQuestão 2. O código de uma página usa um parâmetro recebido na URL para gerar dinamicamente seu conteúdo, e um atacante explora isso. O cenário corresponde a:\nA) XSS armazenado.\nB) acoplamento estrutural.\nC) solicitação HEAD.\nD) XSS baseado em DOM.\nE) exclusão de recurso por DELETE.\n\nQuestão 3. Em http://camara.example/busca?ano=2026&tipo=lei, é correto afirmar que:\nA) & inicia a lista de parâmetros.\nB) = separa um par do outro.\nC) ? separa o endereço dos parâmetros e & separa os pares.\nD) os valores não podem ser alterados pelo usuário.\nE) esse formato é o corpo de uma solicitação POST.\n\nGabarito comentado. 1-B: são 6 − 2 = 4 brancos, à esquerda; A erra o lado e C confunde tamanho final com quantidade de brancos. 2-D: o indício é o uso do parâmetro pelo código da página; A exigiria armazenamento. 3-C: A e B trocam as funções dos símbolos, D contraria o alerta de segurança e E confunde URL com o corpo do POST. Conte o que acertou e, como próximo passo, revise o par armazenado/DOM; depois busque uma fonte sobre seletores e jQuery, que esta lousa não cobre.",
+ "lacunas": [
+  "Terceiro tipo de XSS: a apostila fala em três tipos, mas os trechos disponíveis descrevem apenas o armazenado e o baseado em DOM. Estude o terceiro em outra fonte.",
+  "Seletores CSS e jQuery: os trechos só listam os títulos; não há sintaxe nem resultado de seletores.",
+  "jQuery: aparece apenas no edital; não há funções, eventos, AJAX com jQuery nem encadeamento.",
+  "Métodos e propriedades do DOM (seleção, criação e alteração de nós), árvore de nós e tratamento de eventos.",
+  "Semântica de JavaScript (tipos, coerção, escopo, hoisting, closures, laços, funções de seta): o guia traz só o sumário dos capítulos.",
+  "DHTML: citado no edital, sem definição nem expansão nos trechos.",
+  "Expansões de XSS, XML e npm não constam nos trechos; a única expansão de CSS fornecida tem outro sentido (client-stateless-server, estilo arquitetural), e não o de folhas de estilo.",
+  "O objetivo de prever o resultado de trechos com DOM e seletores não pode ser atendido com estas fontes."
+ ],
+ "diagramas": [
+  {
+   "titulo": "XSS armazenado x baseado em DOM",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Dado hostil\"] --> B{\"Por onde passa?\"}\n  B -->|\"Servidor guarda\"| C[\"Exibido a outros usuários\"]\n  C --> D[\"XSS armazenado\"]\n  B -->|\"Código da página usa parâmetro da URL\"| E[\"Página gera conteúdo dinamicamente\"]\n  E --> F[\"XSS baseado em DOM\"]\n  G[\"São três tipos: o terceiro não está descrito nos trechos\"]",
+   "como_desenhar": "Escreva 'Dado hostil' no topo e um losango com a pergunta. Abra dois ramos: à esquerda o caminho em que o servidor guarda o dado, à direita o caminho em que o código da página usa o parâmetro da URL, cada um terminando no nome do tipo. Ao lado, anote em uma caixa solta que são três tipos e que o terceiro não está descrito nos trechos.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Da solicitação da página ao script",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"HTML retornado\"] --> B[\"Navegador processa\"]\n  B --> C[\"Acha referência a JavaScript\"]\n  C --> D[\"Novo pedido HTTP\"]\n  D --> E[\"Script pode alterar o DOM\"]",
+   "como_desenhar": "Faça cinco caixas em linha, ou em coluna no caderno, ligadas por setas na ordem indicada.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR05",
+  "filhos": [
+   "PR05-02-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "uma página HTML geralmente faz referência a páginas JavaScript e CSS) e enviará solicitações HTTP separadas para baixar esses arquivos.",
+   "alegacao_sustentada": "costuma referenciar arquivos JavaScript, que são baixados por solicitações HTTP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 7381–7472. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Navegadores Web se comunicam com servidores Web usando o HyperTextTransfer Protocol (HTTP).",
+   "alegacao_sustentada": "HTTP é o protocolo da conversa entre navegador e servidor."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 14073–14106. Passagem que expande a sigla HTML.",
+   "evidencia_literal": "HTML — Hypertext Markup Language.",
+   "alegacao_sustentada": "a página HTML (Hypertext Markup Language)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso do javascript habilita o atacante a manipular qualquer aspecto da\npágina a ser renderizada",
+   "alegacao_sustentada": "Por JavaScript é possível adicionar elementos, manipular o DOM"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "ocorrem à página atacada que usa em\nseu código parâmetros passados na URL para gerar dinamicamente o seu conteúdo",
+   "alegacao_sustentada": "Baseado em DOM: o código da página usa parâmetros da URL para gerar o conteúdo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "os ataques XSS podem ser uma mistura ou uma combinação dos três\ntipos.",
+   "alegacao_sustentada": "A apostila fala em três tipos de XSS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "linguagens: HTML, XML, DHTML, Javascript, JQuery, PHP, JSP, Servlets.",
+   "alegacao_sustentada": "o edital cobra jQuery, mas os trechos não trazem sintaxe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "linguagens: HTML, XML, DHTML, Javascript, JQuery, PHP, JSP, Servlets.",
+   "alegacao_sustentada": "O Edital 002/2026 lista, em Programação Web, as linguagens"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando uma página HTML é retornada, ela é processada pelo navegador da web. Como parte do processamento, o navegador pode descobrir links para outros recursos […]",
+   "alegacao_sustentada": "O navegador recebe o HTML, processa o documento, descobre referências a JavaScript",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "incluindo a adição de novos elementos (como um espaço para login\nque encaminha credenciais para um site hostil)",
+   "alegacao_sustentada": "a inclusão de novos elementos, como um campo de login"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um exemplo de ataque envolvendo JavaScript consiste em redirecionar\n     usuários de um site legı́timo para um site falso",
+   "alegacao_sustentada": "JavaScript pode redirecionar o usuário de um site legítimo para um falso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "O javascript permi-\nte o uso do XmlHttpRequest, que é tipicamente usado por sites que usam a tecnologia AJAX",
+   "alegacao_sustentada": "O JavaScript também permite o uso do XmlHttpRequest"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 2158–2222. Passagem que expande a sigla AJAX.",
+   "evidencia_literal": "AJAX — Asynchronous JavaScript and XML.",
+   "alegacao_sustentada": "AJAX (Asynchronous JavaScript and XML, isto é, JavaScript assíncrono e XML"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Você sempre tem um ponto de interrogação (?) separando o resto da URL dos paramêtros de URL",
+   "alegacao_sustentada": "o ponto de interrogação (?) separa o endereço dos parâmetros"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 35708–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "Outra entrada de dados é a URL, o endereço do recurso."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "A Prevenção do XSS requer que a guarda de dados não confiáveis (obtidos dos usuários)\nseja estritamente separada do conteúdo ativo a ser enviado para o navegador.",
+   "alegacao_sustentada": "separar estritamente os dados não confiáveis do conteúdo ativo enviado ao navegador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 33600–36199. Numeração impressa não presumida.",
+   "evidencia_literal": "remover uma de suas bibliotecas do diretório npm, muito\nusado para armazenar e distribuir bibliotecas node.js/JavaScript.",
+   "alegacao_sustentada": "era uma biblioteca distribuída pelo npm, repositório de pacotes JavaScript"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 33600–36199. Numeração impressa não presumida.",
+   "evidencia_literal": "leftPad('foo', 5) iria retornar '  foo', ou\nseja, 'foo' com dois brancos à esquerda.",
+   "alegacao_sustentada": "leftPad('foo', 5) devolve 'foo' com dois brancos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 33600–36199. Numeração impressa não presumida.",
+   "evidencia_literal": "todos os sistemas que dependiam do left-pad —\nde forma direta ou indireta — ficaram fora do ar por algumas horas",
+   "alegacao_sustentada": "sistemas que dependiam do left-pad ficaram fora do ar por algumas horas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "XSS armazenado envolve o envenenamento do sítio legítimo por dado hostil, o subse-\nquente armazenamento desse dado hostil em arquivo, banco de dados",
+   "alegacao_sustentada": "Isso descreve o XSS armazenado, não todos os tipos."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "os ataques XSS podem ser uma mistura ou uma combinação dos três\ntipos.",
+   "alegacao_sustentada": "Os tipos também podem aparecer combinados."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Os paramêtros URL são inerentemente inseguros, pois podem ser alterados pelos usuários e reenviados.",
+   "alegacao_sustentada": "O usuário pode alterá-lo e reenviá-lo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "seja estritamente separada do conteúdo ativo a ser enviado para o navegador.",
+   "alegacao_sustentada": "Prevenção → dado não confiável separado de conteúdo ativo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 33600–36199. Numeração impressa não presumida.",
+   "evidencia_literal": "leftPad('foo', 5) iria retornar '  foo', ou\nseja, 'foo' com dois brancos à esquerda.",
+   "alegacao_sustentada": "Seguindo o comportamento do exemplo da fonte, leftPad('ab', 6) retorna"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2533. Numeração impressa não presumida.",
+   "evidencia_literal": "ocorrem à página atacada que usa em\nseu código parâmetros passados na URL para gerar dinamicamente o seu conteúdo",
+   "alegacao_sustentada": "usa um parâmetro recebido na URL para gerar dinamicamente seu conteúdo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Você sempre tem um ponto de interrogação (?) separando o resto da URL dos paramêtros de URL, um sinal de igual (=) separando cada nome de seu valor associado , […]",
+   "alegacao_sustentada": "C) ? separa o endereço dos parâmetros e & separa os pares.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "As solicitações POST adicionam novos recursos, cujos dados são codificados no corpo da solicitação.",
+   "alegacao_sustentada": "E confunde URL com o corpo do POST"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

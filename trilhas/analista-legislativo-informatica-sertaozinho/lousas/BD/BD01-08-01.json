@@ -1,0 +1,185 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-08-01",
+ "titulo": "Superchave como garantia de unicidade",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-12-21",
+ "objetivo": "Decidir se um conjunto de atributos K é superchave de uma relação R. O teste consiste em perguntar se duas tuplas distintas de alguma instância legal poderiam coincidir em K. A partir disso, distinguir superchave de chave candidata e de chave estrangeira, e prever o efeito de manter ou perder uma superchave numa projeção.",
+ "escopo_coberto": "As fontes sustentam cinco pontos: a definição de superchave quantificada sobre toda relação possível r(R); a chave candidata como superchave minimal; a chave primária como uma candidata escolhida; a chave estrangeira como exigência de que o valor apareça em outra relação; e a distinção entre esquema e instância. Sustentam também que relações são conjuntos e que a projeção remove linhas duplicadas. Os passos de inferência (superconjunto de superchave e projeção sem colapso) são deduções elementares de conjuntos, identificadas como tais no texto. Não são tratados aqui: nulos em atributos de chave, procedimentos formais de derivação de chaves e unicidade em resultados de junções.",
+ "sintese_para_caderno": "K é superchave de R quando os valores de K bastam para identificar uma única tupla em toda relação r(R) possível, e não só na instância que está à vista. Teste de caderno: existe alguma instância legal com duas tuplas distintas que coincidam em K? Se existir, K não é superchave.\n\nChave candidata é superchave minimal por inclusão: nenhum subconjunto próprio dela ainda garante unicidade. {ID} e {ID,name} são superchaves de instructor, mas, entre esses dois conjuntos, só {ID} é candidata. A chave primária é uma candidata escolhida. A chave estrangeira exige existência do valor na relação referenciada; essa condição, sozinha, não torna único o atributo na relação referenciante.",
+ "explicacao_encadeada": "O ponto de partida é distinguir esquema de instância. O esquema descreve a estrutura lógica, como instructor (ID, name, dept_name, salary); a instância é o retrato dos dados num instante. A definição de superchave fala de cada relação possível sobre o esquema. Por isso ela é uma afirmação sobre todas as instâncias legais, e não um resumo do que se observa hoje. Uma instância sem repetições é compatível com K ser superchave, mas não o demonstra; a resposta depende das restrições do domínio que tornam uma instância legal.\n\nPor que a superchave garante unicidade? Relações são conjuntos, logo não contêm duas tuplas idênticas. A superchave delimita um conjunto K de atributos para a garantia: se duas tuplas legais coincidem em K, elas são a mesma tupla. Disso decorre, por inferência elementar, que todo superconjunto K' de uma superchave K também é superchave: se t1 e t2 coincidem em K', coincidem em cada atributo de K, porque K ⊆ K'; logo t1 = t2. Pela contrapositiva, se um conjunto não é superchave, nenhum subconjunto dele é. É por isso que {ID,name} herda a condição de {ID}.\n\nA consequência operacional aparece na projeção, que apaga colunas não listadas e remove linhas duplicadas. Se a lista projetada contém alguma superchave, duas tuplas distintas da origem diferem em K e continuam distintas no resultado, sem colapso (inferência). Se nenhuma superchave é mantida, a contagem pode diminuir, mas não obrigatoriamente: depende da instância.\n\nA distinção com chave candidata é de minimalidade por inclusão: K é candidata se é superchave e nenhum subconjunto próprio dela é superchave. Isso não significa ter o menor número de atributos entre todas as chaves, pois uma relação pode ter candidatas de tamanhos diferentes. A primária é escolhida entre as candidatas, e os slides deixam o critério em aberto com a pergunta 'Which one?'.",
+ "exemplo_resolvido": "Situação autoral: matricula(aluno_id, disciplina, semestre, nota). Hipóteses: a relação é um conjunto, não há valores nulos, e vale uma regra de negócio assumida. Pela regra, um aluno pode repetir uma disciplina em semestres diferentes, mas tem no máximo uma matrícula por disciplina em cada semestre. Pergunta: {aluno_id, disciplina} é superchave? E {aluno_id, disciplina, semestre}?\n\nPasso 1, testar {aluno_id, disciplina}: basta construir duas tuplas legais distintas que coincidam nele. As tuplas (a1, BD, 2025-1, 4.0) e (a1, BD, 2025-2, 8.0) respeitam a regra e coincidem em aluno_id e disciplina. Logo esse conjunto não identifica tupla única em toda instância possível: não é superchave.\n\nPasso 2, testar K = {aluno_id, disciplina, semestre}. Pela regra assumida, duas matrículas legais com os mesmos três valores seriam a mesma matrícula. Assim, K é superchave por força da restrição, não da amostra.\n\nPasso 3, minimalidade: retirar semestre volta ao caso do passo 1. Retirar disciplina falha com (a1, BD, 2025-1, 4.0) e (a1, Cálculo, 2025-1, 6.0). Retirar aluno_id falha com (a1, BD, 2025-1, 4.0) e (a2, BD, 2025-1, 7.0). Os subconjuntos unitários e o conjunto vazio estão contidos nesses pares que falharam, portanto também falham. Conclusão: K é chave candidata.\n\nConsequência: Π aluno_id, disciplina, semestre (matricula) mantém uma superchave e preserva a quantidade de tuplas. Já sobre a instância do passo 1, Π aluno_id, disciplina (matricula) devolve só {(a1, BD)}: duas tuplas viram uma, porque a projeção elimina repetições.",
+ "erro_comum_e_contraexemplo": "Erro comum: declarar K superchave porque, na tabela à vista, os valores de K não se repetem. Contraexemplo: a instância {(a1, BD, 2025-1, 4.0), (a2, BD, 2025-1, 7.0)} não repete aluno_id. Porém, a instância legal {(a1, BD, 2025-1, 4.0), (a1, Cálculo, 2025-1, 6.0)} mostra que {aluno_id} não é superchave. A amostra sem repetição só é compatível com a hipótese; uma amostra legal com repetição a refuta.\n\nCondição que muda a decisão: se o domínio impuser que cada aluno tem no máximo uma matrícula registrada nessa relação, {aluno_id} passa a ser superchave. A primeira instância desse contraexemplo, com alunos a1 e a2, continua admissível; a segunda, com duas matrículas de a1, passa a violar a nova restrição. A decisão vem das restrições. Além disso, uma instância que viole uma chave já declarada é inadmissível; ela não serve de argumento contra a restrição.\n\nErro vizinho: tratar chave estrangeira como garantia de unicidade. A restrição exige que o valor da relação referenciante apareça na referenciada. dept_name em instructor referencia department, mas nada nessa regra impede, por inferência, dois instrutores do mesmo departamento.",
+ "lacunas": [
+  "Os trechos não dizem como valores nulos interagem com atributos de chave; afirmam apenas que null complica muitas operações.",
+  "Não há nos trechos um procedimento formal para derivar superchaves a partir de restrições do esquema; o teste aqui é por construção de instâncias legais sob regras assumidas.",
+  "O critério de escolha da chave primária entre as candidatas fica em aberto no slide ('Which one?').",
+  "Os trechos não tratam de quais superchaves continuam valendo no resultado de uma junção com várias correspondências; esse caso fica fora desta lousa.",
+  "As instâncias de instructor e o diagrama de esquema aparecem como imagens sem texto extraído e não foram usados.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI14-04-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "os valores de K bastam para identificar uma única tupla em toda relação r(R) possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Chave candidata é superchave minimal por inclusão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} e {ID,name} são superchaves de instructor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A chave estrangeira exige existência do valor na relação referenciada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "O esquema descreve a estrutura lógica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A definição de superchave fala de cada relação possível sobre o esquema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Relações são conjuntos, logo não contêm duas tuplas idênticas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "É por isso que {ID,name} herda a condição de {ID}"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "apaga colunas não listadas e remove linhas duplicadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "K é candidata se é superchave e nenhum subconjunto próprio dela é superchave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "One of the candidate keys is selected to be the primary key.",
+   "alegacao_sustentada": "A primária é escolhida entre as candidatas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "Hipóteses: a relação é um conjunto, não há valores nulos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "não identifica tupla única em toda instância possível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "K é superchave por força da restrição, não da amostra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "Passo 3, minimalidade: retirar semestre volta ao caso do passo 1"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "duas tuplas viram uma, porque a projeção elimina repetições"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "mostra que {aluno_id} não é superchave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{aluno_id} passa a ser superchave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "A restrição exige que o valor da relação referenciante apareça na referenciada"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,165 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-06",
+ "titulo": "Negação do predicado",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir a negação de um predicado de seleção na álgebra relacional, entendida como complemento dentro da relação de entrada, e delimitar o que as fontes permitem afirmar quando há valores nulos.",
+ "escopo_coberto": "As fontes sustentam quatro pontos. O conectivo ¬ pode aparecer em predicados de seleção. A seleção devolve tuplas de r que satisfazem o predicado. A diferença de conjuntos exige relações compatíveis e não é comutativa. A equivalência é definida sobre toda instância legal. Também sustentam que null pertence a todo domínio, indica valor desconhecido e complica operações, e que not exists pode ser reescrito como anti-semijunção. A identidade entre σ¬p(r) e r − σp(r) é apresentada aqui como inferência por pertencimento, válida sem nulos. As fontes não sustentam a avaliação de comparações com NULL em SQL; esse ponto fica fora do escopo e aparece nas lacunas.",
+ "sintese_para_caderno": "A negação atua sobre o predicado de seleção, não sobre o banco: σ¬p(r) devolve as tuplas completas de r que não satisfazem p. Sem nulos, cada tupla satisfaz p ou não o satisfaz. Por isso σ¬p(r) coincide com r − σp(r). O complemento é sempre relativo a r, nunca ao domínio inteiro.\n\nCom null, esse complemento deixa de estar garantido pelas fontes, porque o null indica valor desconhecido e complica a definição de várias operações. A forma como o SQL avalia NOT diante de NULL fica registrada como pendência, não como regra.",
+ "explicacao_encadeada": "Na seleção σp(r), o predicado p pode comparar atributos com constantes ou entre si, e pode ser composto com ∧, ∨ e ¬. Logo, ¬p continua sendo um predicado comum: σ¬p(r) tem o mesmo esquema de r e é um subconjunto de r. Atenção à leitura do PDF: na extração, o mesmo símbolo ¬ aparece também na operação de atribuição. Distinga pelo contexto: no índice de σ, é negação; entre uma variável e uma expressão, é atribuição.\n\nSegue uma inferência por pertencimento, válida sob a hipótese de que os atributos usados em p não têm nulos e de que o predicado é definido para todas as tuplas, sempre com resposta verdadeiro ou falso. Tome t ∈ r. Então p(t) é verdadeiro ou falso. Assim, t ∈ σ¬p(r) ⇔ t ∈ r e p(t) é falso ⇔ t ∈ r e t ∉ σp(r) ⇔ t ∈ r − σp(r). A diferença é legítima porque σp(r) preserva o esquema de r. O raciocínio vale para qualquer instância legal que respeite a hipótese, então trata-se de equivalência, não de coincidência observada em uma amostra.\n\nHá duas consequências práticas. Primeiro, a ordem dos operandos importa: r − σp(r) é o complemento, enquanto σp(r) − r é sempre vazio, porque σp(r) é subconjunto de r. A troca dos operandos, portanto, não preserva em geral o resultado. Segundo, negar um predicado composto exige negar o todo. ¬(p ∧ q) recusa apenas as tuplas que satisfazem ambos, o que é diferente de exigir ¬p e ¬q ao mesmo tempo.\n\nO passo frágil da inferência é a afirmação de que p(t) é verdadeiro ou falso. As fontes dizem que null pertence a todo domínio, indica valor desconhecido e complica a definição de muitas operações. Elas não dizem, porém, como se avalia uma comparação com null. Portanto, com nulos, não se pode afirmar que σp(r) e σ¬p(r) particionem r. O capítulo 16 traz uma negação no nível da consulta: not exists pode ser reescrito como anti-semijunção. Isso não autoriza estender a regra a not in nem a comparações com nulos.",
+ "exemplo_resolvido": "Hipóteses: as relações são conjuntos; docente(ID, depto, salario) não tem nulos; ID é tratado como chave por uma restrição assumida do esquema (a amostra não prova a chave). Instância: t1 = (1, Física, 95000), t2 = (2, Música, 70000), t3 = (3, Física, 80000). Objetivo: listar quem não é docente de Física com salário acima de 90000, isto é, calcular σ¬p(docente) com p = depto = Física ∧ salario > 90000.\n\nPasso a passo:\n- t1 dá verdadeiro ∧ verdadeiro = verdadeiro; p vale e ¬p falha.\n- t2 dá falso ∧ falso = falso; ¬p vale.\n- t3 dá verdadeiro ∧ falso = falso; ¬p vale.\n\nResultado: σ¬p(docente) = {(2, Música, 70000), (3, Física, 80000)}, com as tuplas completas.\n\nConferência pela diferença: σp(docente) = {t1}, logo docente − σp(docente) = {t2, t3}. É o mesmo resultado anterior, com operandos de mesmo esquema. Consequência: o docente 3, de Física, entra no resultado porque falha apenas na condição de salário.",
+ "erro_comum_e_contraexemplo": "Erro comum: tomando a = (depto = Física) e b = (salario > 90000), trocar ¬(a ∧ b) por ¬a ∧ ¬b. Contraexemplo na instância acima: σ¬(depto = Física) ∧ ¬(salario > 90000)(docente) devolve só {t2}. A tupla t3 desaparece, embora não satisfaça a ∧ b. A condição que muda a decisão é a presença de uma tupla que satisfaz exatamente uma das partes. Numa instância só com t1 e t2, as duas expressões coincidem, mas essa coincidência não prova equivalência, que exige o mesmo resultado em toda instância legal.\n\nSegundo erro: tratar σ¬p(r) como complemento de σp(r) também com nulos. Acrescente t4 = (4, Física, null). As fontes não definem se salario > 90000 é verdadeiro, falso ou outro estado para t4. Assim, não se pode dizer em qual dos dois resultados t4 aparece, nem que a união deles reconstitui docente. A decisão fica pendente até que a semântica de null em comparações seja estabelecida por fonte adequada.",
+ "lacunas": [
+  "As fontes não definem como o SQL avalia comparações com NULL nem como NOT se comporta diante delas; a comparação clássica versus SQL do objetivo catalogado fica, portanto, só parcialmente coberta.",
+  "A expressão 'null rejecting' (regra 16 do capítulo 16) aparece sem definição nos trechos.",
+  "O operador de anti-semijunção aparece apenas em um exemplo de reescrita de not exists, com símbolos corrompidos na extração; não há definição formal, ao contrário da semijunção.",
+  "Os trechos não tratam not in, nem sua relação com not exists na presença de nulos.",
+  "As leis de De Morgan não constam das fontes; o exemplo avaliou os predicados diretamente, tupla a tupla."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "devolve as tuplas completas de r que não satisfazem p"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "σ¬p(r) coincide com r − σp(r)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o null indica valor desconhecido e complica a definição de várias operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "pode ser composto com ∧, ∨ e ¬"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "The assignment operation is denoted by ¬ and works like assignment in\n                 a programming language.",
+   "alegacao_sustentada": "o mesmo símbolo ¬ aparece também na operação de atribuição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "A diferença é legítima porque σp(r) preserva o esquema de r"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "trata-se de equivalência, não de coincidência observada em uma amostra",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "σp(r) − r é sempre vazio, porque σp(r) é subconjunto de r",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The special value null is a member of every domain. Indicated that the\n                 value is “unknown”",
+   "alegacao_sustentada": "null pertence a todo domínio, indica valor desconhecido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 56 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.58.",
+   "evidencia_literal": "The query\n            select name\n            from instructor\n            where not exists (select *\n                            from teaches\n                  […]",
+   "alegacao_sustentada": "not exists pode ser reescrito como anti-semijunção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "Example: Find the instructors in Physics with a salary greater $90,000, we\n                 write:\n                       s dept_name=“Physics” Ù salary > […]",
+   "alegacao_sustentada": "p = depto = Física ∧ salario > 90000",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "com as tuplas completas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "docente − σp(docente) = {t2, t3}"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "exige o mesmo resultado em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "tratar σ¬p(r) como complemento de σp(r) também com nulos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "t1 dá verdadeiro ∧ verdadeiro = verdadeiro; p vale e ¬p falha."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,206 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-02",
+ "titulo": "Renomeação de atributos",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Mostrar o esquema de uma relação antes e depois de ρ e decidir como renomear atributos distingue referências, distinguindo ρx(E) de ρx(A1,...,An)(E) e separando o que a renomeação faz do que ela não faz.",
+ "escopo_coberto": "As fontes sustentam: o resultado de uma expressão algébrica não tem nome; ρ o nomeia; existe uma segunda forma com lista de nomes de atributos; o produto cartesiano gera um par de tuplas para cada combinação e desambigua atributos homônimos pelo nome da relação; a seleção pode comparar dois atributos; esquema e instância são conceitos distintos.\n\nA autojunção é construída didaticamente a partir das regras de nomeação e produto, sem alegar um exemplo explícito nos slides. Regras de sombreamento e erros de implementação, junção natural, SQL e comportamento de NULL ficam fora do escopo.",
+ "sintese_para_caderno": "Resultados de expressões não têm nome próprio; ρx(E) devolve o resultado de E sob o nome x, e ρx(A1,...,An)(E) acrescenta a lista de nomes dos atributos.\n\nEsquema é a estrutura lógica; instância é o retrato dos dados em um instante. Os slides apresentam ρ apenas como forma de nomear; por inferência, ela troca rótulos do esquema do resultado, sem selecionar, juntar ou remover tuplas.\n\nRenomear atributos serve para evitar homônimos: no produto cartesiano, instructor.ID e teaches.ID são separados pelo nome da relação de origem. Com duas ocorrências da mesma relação, o prefixo original seria igual; nomes distintos para as ocorrências ou nomes de atributos distintos permitem distinguir os papéis, por inferência dessas regras. O exemplo usa a segunda opção.",
+ "explicacao_encadeada": "A renomeação existe porque o resultado de uma expressão algébrica não tem nome referenciável. Um nome permite referir-se a esse resultado por um rótulo em outra parte da expressão; sem ele, ainda se pode usar a própria subexpressão aninhada. O slide declara esse propósito diretamente, e a forma ρx(E) o cumpre ao dar o nome x ao resultado de E.\n\nA segunda forma, ρx(A1,...,An)(E), vai além: além do nome da relação, lista os nomes dos atributos. Em termos de esquema, o antes é o cabeçalho de E, por exemplo instructor(ID, name, dept_name, salary); o depois é esse cabeçalho com os rótulos listados. Que a lista deva cobrir as n colunas de E é inferência da notação, pois os slides não a enunciam.\n\nA necessidade prática aparece no produto cartesiano, que constrói uma tupla do resultado para cada par possível, uma de cada relação. Se ambas trazem ID, o slide resolve prefixando o nome da relação. Quando o predicado precisa tratar duas ocorrências da mesma relação, esse prefixo não as separa; nomes de atributos distintos obtidos por ρ tornam o predicado inequívoco (inferência, sem regra explícita nas fontes).\n\nHá um limite. A seleção pode comparar dois atributos, então depende de nomes que identifiquem cada coluna. Já união e diferença, nos slides, exigem mesma aridade e domínios compatíveis por posição, sem mencionar nomes. Renomear não substitui essas exigências nem cria compatibilidade de domínio.",
+ "exemplo_resolvido": "Hipóteses: relações são conjuntos, valores não são nulos, e a instância hipotética de instructor(ID, name, dept_name, salary) é legal por suposição, com ID superchave, como no exemplo dos slides. Tuplas: (10, Ana, Fisica, 80000), (20, Bruno, Musica, 60000), (30, Carla, Fisica, 70000). Objetivo: listar os pares (p, i) em que p ganha mais que i.\n\nPasso 1, renomear: P = ρp(pid, pnome, pdept, psal)(instructor). O esquema antes é (ID, name, dept_name, salary); depois, (pid, pnome, pdept, psal). As três tuplas mantêm os mesmos valores, apenas rotulados de outro modo.\n\nPasso 2, produto: P × instructor forma 3 × 3 = 9 pares, e os oito nomes (pid, pnome, pdept, psal, ID, name, dept_name, salary) são distintos. Passo 3, seleção: σ psal > salary (P × instructor), que compara dois atributos. Satisfazem o predicado Ana×Bruno (80000 > 60000), Ana×Carla (80000 > 70000) e Carla×Bruno (70000 > 60000).\n\nResultado, com tuplas completas no esquema (pid, pnome, pdept, psal, ID, name, dept_name, salary): (10, Ana, Fisica, 80000, 20, Bruno, Musica, 60000); (10, Ana, Fisica, 80000, 30, Carla, Fisica, 70000); (30, Carla, Fisica, 70000, 20, Bruno, Musica, 60000). Consequência: sem a renomeação, o produto de instructor com ele mesmo teria atributos homônimos e o predicado não separaria os dois lados (inferência). A ordem das linhas é irrelevante, e o resultado vale só para esta instância hipotética.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que renomear atributos preserva tuplas perdidas ou torna distintas linhas iguais. Contraexemplo, com a instância acima: πdept_name(instructor) = {(Fisica), (Musica)}, 2 tuplas, porque linhas repetidas são removidas. Aplicar ρd(depto) a esse resultado mantém 2 tuplas e os mesmos valores, agora sob o rótulo depto.\n\nA condição que muda a decisão é o que a projeção mantém. Se ID, superchave de instructor por hipótese, entra na lista, πID,dept_name(instructor) mantém 3 tuplas (inferência: os valores de ID as distinguem), e a renomeação posterior também mantém 3. A contagem é decidida antes de ρ, pela projeção; a renomeação só muda rótulos.",
+ "lacunas": [
+  "Não há exemplo explícito de x.ID depois de ρx(E). A leitura de x como novo nome de relação e a qualificação por origem são inferências combinadas das regras; o exemplo principal evita depender dessa abreviação ao renomear os atributos.",
+  "Não há regra explícita para produto cartesiano de duas cópias da mesma relação sem renomear atributos.",
+  "Não há nos trechos fornecidos regra que diga se a lista A1,...,An de ρ deve ter exatamente a aridade de E; isso foi tratado como inferência da notação.",
+  "Em união, interseção e diferença, os slides tratam de aridade e domínios compatíveis por posição; o papel dos nomes de atributos nesses casos não é tratado.",
+  "Junção natural, SQL e comportamento de NULL não são definidos nos trechos usados e ficam fora do escopo."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "ρx(E) devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "ρx(A1,...,An)(E) acrescenta a lista de nomes dos atributos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "Esquema é a estrutura lógica; instância é o retrato dos dados em um instante."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "instância é o retrato dos dados em um instante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "no produto cartesiano, instructor.ID e teaches.ID são separados pelo nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "A renomeação existe porque o resultado de uma expressão algébrica não tem nome referenciável.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "A segunda forma, ρx(A1,...,An)(E), vai além"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "o antes é o cabeçalho de E, por exemplo instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "o produto cartesiano, que constrói uma tupla do resultado para cada par possível",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "o slide resolve prefixando o nome da relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "A seleção pode comparar dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "união e diferença, nos slides, exigem mesma aridade e domínios compatíveis por posição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "com ID superchave, como no exemplo dos slides"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "Passo 1, renomear: P = ρp(pid, pnome, pdept, psal)(instructor)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "P × instructor forma 3 × 3 = 9 pares",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "que compara dois atributos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem das linhas é irrelevante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Resultado, com tuplas completas no esquema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque linhas repetidas são removidas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "Se ID, superchave de instructor por hipótese, entra na lista"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A contagem é decidida antes de ρ, pela projeção"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

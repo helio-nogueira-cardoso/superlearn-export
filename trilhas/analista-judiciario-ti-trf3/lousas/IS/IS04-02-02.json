@@ -1,0 +1,342 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS04-02-02",
+ "titulo": "Caso: modelo de ML para triagem",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Resolver o caso de um modelo de ML (aprendizado de máquina) para triagem: escolher e justificar a métrica de avaliação e ligar a escolha às medidas de governança da Resolução CNJ nº 615/2025, em prosa de até 30 linhas.",
+ "escopo_coberto": "As fontes sustentam: classificação binária supervisionada, métricas derivadas de TP, FP, FN e TN (acurácia, recall, precisão, FPR, F1), efeito do desequilíbrio de classes e do limiar, e trechos da Resolução CNJ nº 615/2025 sobre avaliação de risco, vieses, dados de treinamento, explicabilidade e cadastro no Sinapses. O cenário de triagem é hipotético e autoral. Não há fonte sobre o caso concreto de triagem no TRF3.",
+ "sintese_para_caderno": "Siglas: TP = verdadeiros positivos; FP = falsos positivos; FN = falsos negativos (positivos reais classificados incorretamente como negativos); TN = verdadeiros negativos. Recall (taxa de verdadeiro positivo) mede a proporção dos positivos reais classificados corretamente como positivos. Quando usar: se os falsos negativos forem mais caros que os falsos positivos. Porquê: o FN é o positivo real perdido.\n\nPrecisão é TP/(TP+FP): a fração das previsões positivas que são realmente positivas. Use quando for muito importante que as previsões positivas sejam precisas. Não confunda com a FPR (taxa de falsos positivos), que é FP/(FP+TN) e olha só os negativos reais.\n\nAcurácia engana com classe rara: com 1% de positivos, prever sempre negativo dá 99% e o modelo é inútil. Exceção: com classes equilibradas, a acurácia serve como medida aproximada. Alternativa: F1, a média harmônica de precisão e recall, preferível à acurácia em classes desbalanceadas.\n\nGovernança (Res. CNJ 615/2025): o tribunal desenvolvedor ou contratante avalia o grau de risco (art. 9º, § 1º, \"deverá\"). O Comitê Nacional de Inteligência Artificial do Judiciário fixa os critérios (art. 9º, § 2º) e pode reclassificar (art. 9º, § 3º). Porquê: o risco depende do impacto nos direitos fundamentais, entre outros fatores. Confusão cobrada: quem avalia (tribunal) × quem fixa critérios e reclassifica (Comitê).",
+ "explicacao_encadeada": "O caso é de ML, o processo de treinar um software, chamado de modelo, para fazer previsões a partir de dados. A triagem é uma classificação binária: o modelo diz se algo pertence ou não a uma categoria. É supervisionada porque o treino usa exemplos rotulados. A avaliação compara as previsões com os rótulos reais, fornecendo ao modelo só os recursos. Por isso toda métrica nasce da comparação entre previsto e real, ou seja, de TP, FP, FN e TN.\n\nA escolha da métrica decorre do custo do erro e do equilíbrio das classes. A acurácia incorpora os quatro resultados, mas quando uma classe é rara ela esconde o fracasso. O recall responde à pergunta \"qual fração dos positivos reais foi detectada\". A precisão responde \"qual fração dos alertas era real\". A fonte indica que, se o falso negativo custa mais, otimiza-se o recall. Quando se quer equilíbrio entre precisão e recall, usa-se a F1, média harmônica das duas.\n\nO limiar entra como variável de decisão. Todas as métricas são calculadas em um único limite fixo e mudam quando ele muda. Subir o limiar tende a reduzir falsos positivos e aumentar falsos negativos, e o contrário vale ao baixá-lo. Por isso precisão e recall mostram relação inversa, e o relatório deve informar o limiar adotado junto com as métricas.\n\nA métrica não esgota a resposta no Judiciário. Segundo a Resolução CNJ nº 615/2025, o tribunal desenvolvedor ou contratante avalia o grau de risco da solução, preferencialmente nos testes e na homologação. Para alto risco, antes da produção, os dados de treinamento, validação e teste devem ser, sempre que tecnicamente possível, adequados, representativos e equilibrados. O tribunal também deve monitorar vieses e corrigir desvios. Os modelos devem ter explicabilidade, sempre que tecnicamente possível, e a solução deve ser cadastrada no Sinapses, que mantém o catálogo de sistemas de IA (inteligência artificial) do Judiciário.",
+ "exemplo_resolvido": "Cenário hipotético: um tribunal treina um classificador que marca como positiva a petição que exige prioridade. O modelo é supervisionado: aprende com exemplos rotulados. No teste, 20 de 1.000 petições são realmente prioritárias (2%).\n\nO modelo A obtém TP=15, FN=5, FP=30 e TN=950. Recall = 15/(15+5) = 0,75. A precisão é 15/(15+30), cerca de 0,33. A acurácia é 965/1000 = 96,5%. A FPR é 30/(30+950), cerca de 3,1%. O recall usa só os positivos reais no denominador, e é isso que o distingue da precisão.\n\nUm modelo que nunca marca nada teria acurácia de 98%, recall 0 e precisão NaN (0/0). Logo, a acurácia sozinha esconderia a falha. Se um servidor revisa cada alerta, o falso alarme custa pouco e o falso negativo custa muito. Então o modelo se otimiza para recall, com acurácia mínima aceitável. A consequência é aceitar queda de precisão e informá-la.\n\nQuestão discursiva (estudo de caso): justifique a métrica e as medidas de governança do modelo de triagem. Resposta-modelo: (1) classificação binária supervisionada; (2) classe positiva rara, logo a acurácia é enganosa; (3) priorizar recall se o FN for mais caro, reportando precisão e F1 junto; (4) registrar o limiar, porque as métricas mudam com ele; (5) o tribunal avalia o grau de risco; (6) monitorar vieses e corrigir desvios; (7) prever explicabilidade, sempre que tecnicamente possível; (8) cadastrar no Sinapses.",
+ "erro_comum_e_contraexemplo": "Erro comum: escolher o melhor modelo pela acurácia. Contraexemplo: com classes equilibradas, a acurácia serve como medida aproximada. A condição que muda a decisão é o desequilíbrio entre as classes ou a diferença de custo entre FN e FP.\n\nOutro erro: tratar o recall como métrica universal. Se os falsos positivos forem mais caros que os falsos negativos, a orientação da fonte passa à taxa de falso positivo. Além disso, subir o recall pelo limiar tende a reduzir a precisão, pela relação inversa entre ambas.\n\nConfusão de governança: achar que o Comitê Nacional de Inteligência Artificial do Judiciário avalia o risco de cada solução. Quem avalia é o tribunal desenvolvedor ou contratante. O Comitê fixa critérios e pode reclassificar, de ofício ou por provocação fundamentada.\n\nQuestão de fixação: um modelo gera 5 TP, 6 TN, 3 FP e 2 FN; o recall é: (A) 0,455; (B) 0,625; (C) 0,714; (D) 0,500; (E) 0,833. Gabarito C: 5/(5+2). Próximo passo de revisão: refazer o cálculo da precisão com os mesmos números e comparar os denominadores.",
+ "lacunas": [
+  "Os trechos não trazem o Anexo de Classificação de Riscos; não se pode afirmar se uma triagem seria de alto ou baixo risco.",
+  "O número do artigo sobre explicabilidade não aparece no trecho (o parágrafo precede o art. 23); por isso não é citado.",
+  "A sigla CNJ só aparece, nas fontes, no título da resolução; a expansão por extenso não consta nos trechos.",
+  "O trecho de língua portuguesa do curso traduz accuracy ora como acurácia, ora como precisão; a lousa usa acurácia.",
+  "O item 9.38 do edital vem da nota do catálogo, não de fonte; critérios de correção e espelho não foram sustentados.",
+  "Não há fonte sobre curva ROC, validação cruzada ou escolha prática do limiar."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Da escolha da métrica à governança no caso de triagem",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Triagem: classificação binária\"] --> B[\"Classe positiva rara?\"]\nB -->|\"sim\"| C[\"Acurácia engana\"]\nB -->|\"não\"| D[\"Acurácia: medida aproximada só se os custos forem parecidos\"]\nB -->|\"não\"| E[\"FN mais caro que FP?\"]\nC --> E\nE -->|\"sim\"| F[\"Priorizar recall\"]\nE -->|\"não\"| G[\"FP mais caro: FPR ou precisão; custos parecidos: F1\"]\nD --> H[\"Registrar o limiar\"]\nF --> H\nG --> H\nH --> I[\"Governança: risco, viés, explicabilidade, Sinapses\"]",
+   "como_desenhar": "Desenhe caixas de cima para baixo. Em \"Classe positiva rara?\", a seta \"sim\" vai a \"Acurácia engana\" e a seta \"não\" sai para dois destinos: a caixa \"Acurácia: medida aproximada só se os custos forem parecidos\" e a pergunta \"FN mais caro que FP?\" (a mesma que recebe a seta de \"Acurácia engana\"). Da pergunta de custo, \"sim\" leva a \"Priorizar recall\" e \"não\" leva a \"FP mais caro: FPR ou precisão; custos parecidos: F1\". Reúna as três saídas (acurácia aproximada, recall e FPR/precisão/F1) na caixa do limiar e termine na caixa de governança.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS04-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A taxa de verdadeiro positivo (TVP), ou a proporção de todos os positivos reais que foram classificados corretamente como positivos, também é conhecida como recall.",
+   "alegacao_sustentada": "Recall (taxa de verdadeiro positivo) mede a proporção dos positivos reais classificados corretamente como positivos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use quando os falsos negativos forem mais caros do que os falsos positivos.",
+   "alegacao_sustentada": "se os falsos negativos forem mais caros que os falsos positivos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Os falsos negativos são positivos reais que foram classificados incorretamente como negativos.",
+   "alegacao_sustentada": "FN = falsos negativos (positivos reais classificados incorretamente como negativos)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A precisão é a proporção de todas as classificações positivas do modelo que são realmente positivas.",
+   "alegacao_sustentada": "Precisão é TP/(TP+FP): a fração das previsões positivas que são realmente positivas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A taxa de falsos positivos (FPR) é a proporção de todos os negativos reais que foram classificados incorretamente como positivos, também conhecida como probabilidade de falso alarme.",
+   "alegacao_sustentada": "que é FP/(FP+TN) e olha só os negativos reais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em conjuntos de dados muito desequilibrados, em que uma classe aparece muito raramente, digamos, 1% das vezes, um modelo que prevê negativo 100% das vezes teria uma pontuação de 99% em precisão, apesar de ser inútil.",
+   "alegacao_sustentada": "com 1% de positivos, prever sempre negativo dá 99% e o modelo é inútil"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dado um conjunto de dados equilibrado, com números semelhantes de exemplos em ambas as classes, a acurácia pode servir como uma medida aproximada da qualidade do modelo.",
+   "alegacao_sustentada": "com classes equilibradas, a acurácia serve como medida aproximada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A pontuação F1 é a média harmônica (um tipo de média) de precisão e recall.",
+   "alegacao_sustentada": "F1, a média harmônica de precisão e recall"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º A avaliação deverá ser realizada pelo tribunal desenvolvedor ou",
+   "alegacao_sustentada": "o tribunal desenvolvedor ou contratante avalia o grau de risco (art. 9º, § 1º, \"deverá\")"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "diretrizes e os critérios de avaliação de risco a que se refere o § 1º, ouvidos os tribunais,",
+   "alegacao_sustentada": "fixa os critérios (art. 9º, § 2º)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "Classificação de Riscos, com base em fatores como o potencial impacto nos direitos",
+   "alegacao_sustentada": "o risco depende do impacto nos direitos fundamentais, entre outros fatores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_tipos",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em termos básicos, o ML é o processo de treinar um software, chamado de modelo, para fazer previsões úteis ou gerar conteúdo",
+   "alegacao_sustentada": "O caso é de ML, o processo de treinar um software, chamado de modelo, para fazer previsões a partir de dados."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_tipos",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Os modelos de classificação binária geram um valor de uma classe que contém apenas dois valores",
+   "alegacao_sustentada": "A triagem é uma classificação binária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_sup",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao avaliar um modelo, usamos um conjunto de dados rotulado, mas fornecemos apenas os recursos do conjunto de dados ao modelo.",
+   "alegacao_sustentada": "A avaliação compara as previsões com os rótulos reais, fornecendo ao modelo só os recursos."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use quando os falsos negativos forem mais caros do que os falsos positivos.",
+   "alegacao_sustentada": "A fonte indica que, se o falso negativo custa mais, otimiza-se o recall."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "ele responde à pergunta \"Qual fração de e-mails de spam é detectada por este modelo?\"",
+   "alegacao_sustentada": "O recall responde à pergunta \"qual fração dos positivos reais foi detectada\"."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Todas as métricas nesta seção são calculadas em um único limite fixo e mudam quando o limite muda.",
+   "alegacao_sustentada": "Todas as métricas são calculadas em um único limite fixo e mudam quando ele muda."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Como resultado, a precisão e o recall geralmente mostram uma relação inversa, em que a melhoria de um piora o outro.",
+   "alegacao_sustentada": "Por isso precisão e recall mostram relação inversa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "técnicas de inteligência artificial, com a finalidade de definir o seu grau de risco,",
+   "alegacao_sustentada": "o tribunal desenvolvedor ou contratante avalia o grau de risco da solução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–2334. Numeração impressa não presumida.",
+   "evidencia_literal": "validação e teste que sejam adequados, representativos e equilibrados, contendo",
+   "alegacao_sustentada": "sempre que tecnicamente possível, adequados, representativos e equilibrados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–2142. Numeração impressa não presumida.",
+   "evidencia_literal": "ou abusivos, por meio de monitoramento contínuo, com a análise de resultados e a",
+   "alegacao_sustentada": "O tribunal também deve monitorar vieses e corrigir desvios."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2229. Numeração impressa não presumida.",
+   "evidencia_literal": "mecanismos de explicabilidade, sempre que tecnicamente possível, de modo que suas",
+   "alegacao_sustentada": "Os modelos devem ter explicabilidade, sempre que tecnicamente possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2229. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 24. As soluções que adotam técnicas de inteligência artificial, tanto",
+   "alegacao_sustentada": "o Sinapses, que mantém o catálogo de sistemas de IA (inteligência artificial) do Judiciário"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_sup",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Para treinar um modelo, fornecemos a ele um conjunto de dados com exemplos rotulados.",
+   "alegacao_sustentada": "O modelo é supervisionado: aprende com exemplos rotulados."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "O recall considera todos os positivos reais, não todas as classificações corretas.",
+   "alegacao_sustentada": "O recall usa só os positivos reais no denominador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Um modelo que nunca prevê positivo, por exemplo, teria 0 TP e 0 FP. Portanto, o cálculo da precisão resultaria em NaN.",
+   "alegacao_sustentada": "Um modelo que nunca marca nada teria acurácia de 98%, recall 0 e precisão NaN (0/0)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse cenário, os falsos alarmes (FP) têm baixo custo, e os falsos negativos são muito caros. Portanto, faz sentido maximizar o recall, ou seja, a probabilidade de detecção.",
+   "alegacao_sustentada": "o falso alarme custa pouco e o falso negativo custa muito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S04:g_ml_tipos",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Modelos de classificação preveem a probabilidade de algo pertencer a uma categoria.",
+   "alegacao_sustentada": "(1) classificação binária supervisionada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–2142. Numeração impressa não presumida.",
+   "evidencia_literal": "ou abusivos, por meio de monitoramento contínuo, com a análise de resultados e a",
+   "alegacao_sustentada": "(6) monitorar vieses e corrigir desvios"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2229. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 24. As soluções que adotam técnicas de inteligência artificial, tanto",
+   "alegacao_sustentada": "(8) cadastrar no Sinapses"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dado um conjunto de dados equilibrado, com números semelhantes de exemplos em ambas as classes, a acurácia pode servir como uma medida aproximada da qualidade do modelo.",
+   "alegacao_sustentada": "Erro comum: escolher o melhor modelo pela acurácia."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use quando os falsos positivos forem mais caros do que os falsos negativos.",
+   "alegacao_sustentada": "Se os falsos positivos forem mais caros que os falsos negativos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Como resultado, a precisão e o recall geralmente mostram uma relação inversa, em que a melhoria de um piora o outro.",
+   "alegacao_sustentada": "pela relação inversa entre ambas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º A avaliação deverá ser realizada pelo tribunal desenvolvedor ou",
+   "alegacao_sustentada": "Quem avalia é o tribunal desenvolvedor ou contratante."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "ofício ou mediante provocação fundamentada, determinar a reclassificação do grau de",
+   "alegacao_sustentada": "de ofício ou por provocação fundamentada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "S04:g_ml_metricas",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Um modelo gera 5 TP, 6 TN, 3 FP e 2 FN. Calcule o recall.",
+   "alegacao_sustentada": "um modelo gera 5 TP, 6 TN, 3 FP e 2 FN; o recall é"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

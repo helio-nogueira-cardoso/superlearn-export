@@ -1,0 +1,313 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03-01-03",
+ "titulo": "Estratégias de integração: descendente e ascendente",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir integração descendente (top-down) e ascendente (bottom-up) pelo ponto de partida, pelo artefato de simulação (stub ou driver) e pelo que cada uma testa primeiro, para justificar alternativas de questões de TI.",
+ "escopo_coberto": "Cobre apenas o que os slides da Unicamp (Eliane Martins) e o syllabus Certified Tester Foundation Level sustentam: definição das duas estratégias, stubs e drivers, critério por grafo de dependências, integração por camadas e integração frequente. Não há, nas fontes, critério formal de escolha entre as estratégias, definição escrita de stub e driver, descrição de big-bang nem enunciados da banca. As questões de fixação e o exemplo são autorais.",
+ "sintese_para_caderno": "Descendente (“top-down”): começa pela unidade principal e integra aos poucos as subordinadas; usa stubs no lugar das unidades subordinadas; as interfaces de mais alto nível são testadas mais cedo; pode seguir em profundidade ou em largura. Razão: o que está no topo é exercitado primeiro.\n\nAscendente (“bottom-up”): começa pelas unidades subordinadas; usa drivers no lugar das unidades de controle; os algoritmos de mais baixo nível são testados antes de serem integrados ao resto do sistema. Confusão provável (as fontes não trazem pegadinhas da banca): trocar os termos. Stub substitui unidades subordinadas; driver substitui unidades de controle (leitura minha: o que está acima).\n\nQuadro de memorização: descendente = topo primeiro + stub; ascendente = base primeiro + driver; em camadas, cada camada é testada isoladamente e depois integrada por uma das duas estratégias. As fontes não indicam quem decide a estratégia.\n\nEstudo de caso discursivo: o módulo de controle está pronto e o de dados não; qual estratégia e qual artefato? Resposta-modelo: (1) integração descendente; (2) stub no lugar do módulo de dados; (3) interfaces de alto nível testadas cedo; (4) trocar o stub pelo módulo real quando ele existir. Ressalva: a escolha vem do raciocínio sobre o cenário; as fontes não trazem critério de escolha entre as estratégias.\n\nSiglas usadas: OO é programação orientada a objetos (object-oriented programming); no slide da descendente, em OO as classes de controle vêm primeiro. CI (Continuous Integration, Integração Contínua) é a prática em que se recomenda integrar o código de forma frequente, isto é, contínua; não é a ordem de integrar unidades sob teste.\n\nQuestão 1. Na integração descendente (“top-down”), conforme os slides da Unicamp: (A) começa pelas unidades subordinadas e usa drivers; (B) começa pela unidade principal e usa stubs no lugar das unidades subordinadas; (C) exige que as camadas sejam testadas só depois de integradas; (D) testa primeiro os algoritmos de mais baixo nível; (E) só pode ser feita em profundidade. Gabarito: B. Se marcou B, você acertou: é o ponto de partida e o simulador da descendente. A e D descrevem a ascendente; C contraria “Cada camada é testada isoladamente”; E erra porque a descendente pode ser feita em profundidade ou em largura. Próximo passo: reler o slide da integração descendente e refazer o desenho dos stubs.\n\nQuestão 2. Na integração ascendente (“bottom-up”), o artefato usado no lugar das unidades de controle e o que é testado antes de integrado ao resto do sistema são, respectivamente: (A) stubs; interfaces de mais alto nível; (B) drivers; algoritmos de mais baixo nível; (C) stubs; algoritmos de mais baixo nível; (D) drivers; interfaces de mais alto nível; (E) nenhum artefato; testes executados por hora. Gabarito: B. Se marcou B, você acertou: a ascendente usa drivers no lugar das unidades de controle e testa primeiro o baixo nível. A e C trocam o simulador, pois stubs pertencem à descendente; D leva o alto nível para a ascendente, mas é a descendente que o testa cedo; E remete à integração frequente, que é outro critério: “Executar testes de integração periodicamente (por hora, por dia,”. Próximo passo: refazer o quadro de memorização sem consultar.",
+ "explicacao_encadeada": "No syllabus Certified Tester Foundation Level, do International Software Testing Qualifications Board (ISTQB), o teste de integração de componentes (também chamado de teste de integração de unidades) concentra-se no teste das interfaces e interações entre os componentes. Segundo o texto, ele depende muito das abordagens da estratégia de integração, como bottom-up, top-down ou big-bang; big-bang é apenas citado, sem descrição nas fontes fornecidas. Leitura minha: por isso a estratégia não é detalhe, pois ela define a ordem em que as interfaces são exercitadas.\n\nO que distingue as duas estratégias é por onde se começa e o que se simula. Na descendente, parte-se da unidade principal e as unidades subordinadas ficam simuladas por stubs, de modo que as interfaces de alto nível são verificadas cedo. Na ascendente, parte-se das subordinadas e as unidades de controle ficam simuladas por drivers, de modo que os algoritmos de baixo nível são validados antes da integração ao resto. O slide “X usa Y” pergunta por onde começar para reduzir o número de stubs e por onde começar para reduzir o número de drivers; ele marca ServiçoFinanceiro com “Não é usada por nenhuma outra classe” (no desenho, o topo) e Dinheiro com “Não usa nenhuma outra classe” (a base). Dedução minha, a partir do slide: Dinheiro, que não usa nenhuma outra classe, não precisa de stub; ServiçoFinanceiro, que nenhuma outra classe usa, não precisa de driver. Logo, começar pela base reduz stubs e começar pelo topo reduz drivers.\n\nAlém das duas puras, as fontes listam outros desenhos. Pelo grafo de dependências, a cobertura de nós admite descendente, ascendente e mista (backbone), e a cobertura de arcos executa cada interação ao menos uma vez (integração por colaboração). Na integração por camadas, “cada camada é testada isoladamente” e depois se usa estratégia descendente ou ascendente para integrar as camadas; há ainda a integração frequente, com testes executados periodicamente. Não confunda com Integração Contínua (Continuous Integration ou CI), prática em que se recomenda integrar o código de forma frequente, isto é, contínua: o nome é parecido, mas o objeto é outro.",
+ "exemplo_resolvido": "Exemplo autoral e ilustrativo (não vem das fontes; só o formato “X usa Y” vem do slide): um sistema de consulta processual tem a classe ConsultaProcesso (controle), que usa ServicoPartes, que por sua vez usa RepositorioPartes. Os três não ficam prontos ao mesmo tempo, e é preciso decidir a ordem de integração.\n\nDescendente: começo por ConsultaProcesso; como ServicoPartes ainda não existe, um stub o substitui (as fontes não descrevem o que o stub devolve). Assim testo cedo a interface de mais alto nível. Depois troco o stub pelo serviço real e crio outro stub para o repositório.\n\nAscendente: começo por RepositorioPartes, que não usa ninguém; um driver faz o papel da unidade de controle que chamaria o repositório (aqui, ServicoPartes) e exercita as operações de RepositorioPartes, validando o acesso a dados antes de integrar. Consequência: a escolha muda onde o defeito aparece primeiro (na camada de controle ou no acesso a dados) e qual simulador escrevo, stub ou driver.",
+ "erro_comum_e_contraexemplo": "Erro comum: dizer que a integração descendente usa drivers e a ascendente usa stubs. Contraexemplo: segundo os slides da Unicamp, a descendente usa stubs no lugar das unidades subordinadas, e a ascendente usa drivers no lugar das unidades de controle. Dedução minha: por isso, o que falta abaixo vira stub e o que falta acima vira driver.\n\nOutro erro: tratar integração de testes como Integração Contínua. A condição que muda a resposta é o objeto: se o enunciado trata de integrar código ao repositório com frequência, é CI, pois CI recomenda integrar o código de forma frequente, isto é, contínua. Se trata da ordem de integrar unidades sob teste, é descendente ou ascendente.",
+ "lacunas": [
+  "As fontes não definem formalmente stub e driver; só mostram que stubs substituem unidades subordinadas e drivers substituem unidades de controle.",
+  "Big-bang aparece apenas citado no syllabus, sem descrição nas fontes fornecidas.",
+  "Não há critério explícito de escolha entre descendente e ascendente nem indicação de quem decide.",
+  "As fontes não trazem enunciados da banca nem pegadinhas específicas da Vunesp; as questões de fixação e o exemplo são autorais, elaborados a partir dos slides.",
+  "Os slides não expandem a sigla Unicamp nem definem backbone; os termos são apenas citados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Descendente × ascendente",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Estratégias de integração\"] --> B[\"Descendente (top-down)\"]\nA --> C[\"Ascendente (bottom-up)\"]\nB --> D[\"Começa na unidade principal\"]\nB --> E[\"Usa stubs\"]\nB --> F[\"Alto nível testado cedo\"]\nC --> G[\"Começa nas subordinadas\"]\nC --> H[\"Usa drivers\"]\nC --> I[\"Baixo nível testado antes\"]",
+   "como_desenhar": "Escreva o tema no topo, abra dois ramos (descendente e ascendente) e, sob cada um, três caixas: ponto de partida, simulador (stub ou driver) e o que é testado primeiro.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV03-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "usa stubs no lugar das unidades subordinadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–677. Numeração impressa não presumida.",
+   "evidencia_literal": "interfaces de mais alto nível são testadas mais cedo",
+   "alegacao_sustentada": "as interfaces de mais alto nível são testadas mais cedo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–677. Numeração impressa não presumida.",
+   "evidencia_literal": "• Pode ser feita em profundidade ou em largura",
+   "alegacao_sustentada": "pode seguir em profundidade ou em largura"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–727. Numeração impressa não presumida.",
+   "evidencia_literal": "• Utiliza drivers em lugar das",
+   "alegacao_sustentada": "usa drivers no lugar das unidades de controle"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–767. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada camada é testada isoladamente",
+   "alegacao_sustentada": "cada camada é testada isoladamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "(2) stub no lugar do módulo de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 53 na extração do PDF; caracteres 3281–3492. Passagem que expande a sigla OO.",
+   "evidencia_literal": "In object-oriented (OO) programming, a key",
+   "alegacao_sustentada": "OO é programação orientada a objetos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "• Em OO: classes de controle\n  primeiro",
+   "alegacao_sustentada": "em OO as classes de controle vêm primeiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "CI recomenda integrar o código de forma frequente, isto é, contínua.",
+   "alegacao_sustentada": "integrar o código de forma frequente, isto é, contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "começa pela unidade principal e usa stubs no lugar das unidades subordinadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–767. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada camada é testada isoladamente",
+   "alegacao_sustentada": "Cada camada é testada isoladamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–677. Numeração impressa não presumida.",
+   "evidencia_literal": "• Pode ser feita em profundidade ou em largura",
+   "alegacao_sustentada": "a descendente pode ser feita em profundidade ou em largura"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–727. Numeração impressa não presumida.",
+   "evidencia_literal": "• Utiliza drivers em lugar das",
+   "alegacao_sustentada": "a ascendente usa drivers no lugar das unidades de controle"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–724. Numeração impressa não presumida.",
+   "evidencia_literal": "Executar testes de integração periodicamente (por hora, por dia,",
+   "alegacao_sustentada": "Executar testes de integração periodicamente (por hora, por dia,"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "componentes depende muito das abordagens da estratégia de integração, como bottom-up, top-down ou",
+   "alegacao_sustentada": "depende muito das abordagens da estratégia de integração"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Integração de Componentes (também conhecido como Teste de Integração de Unidades)",
+   "alegacao_sustentada": "teste de integração de componentes (também chamado de teste de integração de unidades)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 66 na extração do PDF; caracteres 0–2327. Numeração impressa não presumida.",
+   "evidencia_literal": "©International Software Testing Qualifications Board",
+   "alegacao_sustentada": "do International Software Testing Qualifications Board"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "ficam simuladas por stubs"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–727. Numeração impressa não presumida.",
+   "evidencia_literal": "• Utiliza drivers em lugar das",
+   "alegacao_sustentada": "ficam simuladas por drivers"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 21 na extração do PDF; caracteres 0–848. Numeração impressa não presumida.",
+   "evidencia_literal": "Não é usada por nenhuma outra classe",
+   "alegacao_sustentada": "Não é usada por nenhuma outra classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 21 na extração do PDF; caracteres 0–848. Numeração impressa não presumida.",
+   "evidencia_literal": "← Não usa nenhuma outra classe",
+   "alegacao_sustentada": "Não usa nenhuma outra classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–423. Numeração impressa não presumida.",
+   "evidencia_literal": "Critérios baseados no grafo de dependências",
+   "alegacao_sustentada": "Pelo grafo de dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–767. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada camada é testada isoladamente",
+   "alegacao_sustentada": "cada camada é testada isoladamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–724. Numeração impressa não presumida.",
+   "evidencia_literal": "Executar testes de integração periodicamente (por hora, por dia,",
+   "alegacao_sustentada": "com testes executados periodicamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integração Contínua (Continuous Integration ou CI) é uma prática de desenvolvimento",
+   "alegacao_sustentada": "Integração Contínua (Continuous Integration ou CI)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "CI recomenda integrar o código de forma frequente, isto é, contínua.",
+   "alegacao_sustentada": "integrar o código de forma frequente, isto é, contínua"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 21 na extração do PDF; caracteres 0–848. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemplo de dependência: X usa Y",
+   "alegacao_sustentada": "só o formato “X usa Y” vem do slide"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "como ServicoPartes ainda não existe, um stub o substitui"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–677. Numeração impressa não presumida.",
+   "evidencia_literal": "interfaces de mais alto nível são testadas mais cedo",
+   "alegacao_sustentada": "Assim testo cedo a interface de mais alto nível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–727. Numeração impressa não presumida.",
+   "evidencia_literal": "• Utiliza drivers em lugar das",
+   "alegacao_sustentada": "um driver faz o papel da unidade de controle que chamaria o repositório"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–566. Numeração impressa não presumida.",
+   "evidencia_literal": "Utiliza stubs em lugar das unidades",
+   "alegacao_sustentada": "a descendente usa stubs no lugar das unidades subordinadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V09:unicamp_integracao",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–727. Numeração impressa não presumida.",
+   "evidencia_literal": "• Utiliza drivers em lugar das",
+   "alegacao_sustentada": "a ascendente usa drivers no lugar das unidades de controle"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "CI recomenda integrar o código de forma frequente, isto é, contínua.",
+   "alegacao_sustentada": "CI recomenda integrar o código de forma frequente, isto é, contínua"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

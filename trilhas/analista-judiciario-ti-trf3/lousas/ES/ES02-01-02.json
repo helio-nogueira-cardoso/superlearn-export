@@ -1,0 +1,471 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-01-02",
+ "titulo": "Liskov, segregação de interfaces e inversão de dependência",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir e aplicar os princípios de Substituição de Liskov, Segregação de Interfaces e Inversão de Dependências, usando as condições e os exemplos dos trechos, e separá-los de conceitos parecidos.",
+ "escopo_coberto": "Cobre as definições, condições e exemplos de Substituição de Liskov (seção 5.6.7), Segregação de Interfaces (seção 5.6.2) e Inversão de Dependências (seção 5.6.3) do cap. 5 da Engenharia de Software Moderna; o resumo de Robert C. Martin sobre os cinco princípios que a sigla SOLID designa (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion); e a distinção com inversão de controle, tratada num trecho de padrões de projeto. Não cobre: definição formal de “contrato”, covariância e contravariância, padrões de questões da banca, nem quem fiscaliza esses princípios.",
+ "sintese_para_caderno": "SOLID é sigla de cinco princípios de projeto (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion), cunhada por Robert Martin e Michael Feathers (E05:esm_solid). Ela deriva da letra inicial de cada princípio, em inglês. Quem mantém a sigla não consta dos trechos (ver lacunas). Neste recorte:\n- Substituição de Liskov: redefinições em subclasses não podem violar o contrato da base. Por quê: a substituição de métodos não deve ter impacto no comportamento do cliente. Quem aplica: as fontes não atribuem agente formal (quem decide ou fiscaliza).\n- Segregação de Interfaces: interfaces pequenas, coesas e específicas para cada tipo de cliente. Por quê: o objetivo é evitar que clientes dependam de métodos que não vão usar. Exemplo do trecho: a interface Funcionario, com getFGTS (contribuição mensal para o FGTS, sigla de Fundo de Garantia por Tempo de Serviço) e getSIAPE (número de matrícula de todo funcionário público federal; a expansão de SIAPE não consta dos trechos), viola o princípio.\n- Inversão de Dependências: o cliente deve depender de interface, e não de classe concreta, quando puder escolher. Robert C. Martin resume o princípio como “Depend on abstractions, not on concretions.” Por quê: abstrações são mais estáveis do que implementações concretas.\n\nFixação (exemplo autoral, sem fonte; gabarito A): uma interface Dispositivo tem apenas dois métodos. O primeiro, imprime(), é usado só por clientes Cx (de impressão); o segundo, digitaliza(), é usado só por clientes Cy (de digitalização). Cx e Cy são a notação do trecho para dois grupos de clientes. Assinale a correta.\nA) Viola a Segregação de Interfaces, pois clientes dependem de métodos que não usam. Justificativa: o trecho apresenta como exemplo de violação uma interface com dois conjuntos de métodos (Mx e My), cada um usado só por um grupo de clientes (Cx ou Cy); a interface deve ser quebrada em duas interfaces menores.\nB) Viola a Inversão de Dependências, pois o cliente depende de classe concreta. Justificativa: o enunciado não diz que o cliente depende de classe concreta.\nC) Viola a Substituição de Liskov, pois imprime() não pode ser redefinido. Justificativa: o enunciado não trata de subclasses nem de redefinição de método.\nD) Não viola princípio algum, pois a interface tem só dois métodos. Justificativa: o número de métodos não é o critério; o trecho dá a violação como exemplo (“por exemplo”), e o critério é o uso por clientes distintos, não o número de métodos.\nE) Viola o Aberto/Fechado, pois a interface não pode ser estendida. Justificativa: o enunciado não descreve extensão nem modificação da interface; ele trata do uso dos métodos por clientes.",
+ "explicacao_encadeada": "O Princípio de Substituição de Liskov parte de um método f que recebe objetos de subclasses B1, B2, …, Bn da classe base A e chama a.g(). A exigência é semântica, e não sintática: as redefinições de g() não podem violar o contrato da implementação original. No exemplo de getPrimo(n), o contrato cobre n de 1 a 1 milhão (1 <= n <= 1 milhão); uma subclasse que calcula só até 900 mil pode violar esse contrato, conforme o exemplo do trecho. Herança, portanto, exige preservar o comportamento prometido pelo contrato da base, e não apenas o nome do método.\n\nA Segregação de Interfaces é um caso particular de Responsabilidade Única voltado a interfaces: elas devem ser pequenas, coesas e específicas para cada tipo de cliente. O motivo é evitar que clientes dependam de métodos que não vão usar. No exemplo Funcionario, o método getFGTS trata da contribuição mensal para o FGTS (Fundo de Garantia por Tempo de Serviço), e apenas funcionários de empresas privadas, contratados em regime de CLT (a expansão de CLT não consta dos trechos), possuem conta nesse fundo. O método getSIAPE retorna o número de matrícula de todo funcionário público federal (a expansão de SIAPE não consta dos trechos), e apenas funcionários públicos possuem uma matrícula no SIAPE. A solução é uma interface base com getSalario e subinterfaces específicas por tipo de funcionário.\n\nA Inversão de Dependências manda o cliente depender de abstrações, e não de classes concretas, quando puder escolher. O motivo é que abstrações são mais estáveis do que implementações concretas: um cliente acoplado a I fica imune a mudanças na implementação dessa interface, como a troca de C1 por C2. No método g(Projetor projetor), se a variável local de f mudar de ProjetorLG para ProjetorSamsung, a implementação de g permanecerá válida, pois g recebe um tipo interface. Sempre que possível, declare o tipo List, e não uma implementação concreta como ArrayList ou LinkedList.",
+ "exemplo_resolvido": "Caso autoral (não consta das fontes): uma equipe mantém a interface Funcionario, com getSalario, getFGTS e getSIAPE, e um novo relatório só para servidores públicos passa a consumi-la. Passo 1: agrupe os métodos por cliente. getFGTS serve a quem tem conta no fundo; getSIAPE serve a servidores. Passo 2: confirme a violação, pois há dois conjuntos de métodos com clientes distintos. Passo 3: divida a interface. A base mantém getSalario, e a subinterface de servidores recebe getSIAPE. Consequência: o relatório deixa de depender de getFGTS, que não usa.\n\nPergunta discursiva (estudo de caso): explique por que uma subclasse pode quebrar o cliente mesmo com a assinatura preservada, e explique o que a Segregação de Interfaces faz com as dependências de um cliente.\nResposta-modelo:\n- Liskov: o cliente depende do contrato da base; se a subclasse calcula só até 900 mil em getPrimo(n), o cliente pode deixar de receber o resultado prometido.\n- Segregação: cada cliente depende apenas dos métodos que usa, por isso a interface é dividida por tipo de cliente.\n- Os dois princípios tratam da dependência do cliente: Liskov protege o comportamento prometido pela base; a Segregação limita os métodos dos quais o cliente depende.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que Liskov se resume a ter o mesmo nome e a mesma assinatura na subclasse. As fontes dizem que as condições são semânticas e não sintáticas. Contraexemplo do trecho: a subclasse redefine getPrimo(n) e calcula apenas números primos até 900 mil, o que pode violar o contrato 1 <= n <= 1 milhão.\n\nConfusão: Inversão de Dependências × Inversão de Controle. As fontes chamam de inversão de controle o recurso em que código antigo (método template na classe base) chama código novo das subclasses. Já a Inversão de Dependências manda que clientes dependam de interfaces, e a fonte a condiciona com “Se puder escolher, um cliente deve se acoplar a I e não a C1.” Os dois termos aparecem em trechos diferentes, com nomes diferentes; os trechos não dizem se um método template também aplica a Inversão de Dependências.",
+ "lacunas": [
+  "A expansão de CLT não consta dos trechos; a sigla aparece na fonte como “regime de CLT” e é mencionada nesta lousa apenas com essa declaração.",
+  "A expansão de SIAPE não consta dos trechos; usei apenas a definição que o texto dá (número de matrícula de todo funcionário público federal).",
+  "Quem mantém a sigla SOLID não consta dos trechos; os trechos dizem apenas que ela foi cunhada por Robert Martin e Michael Feathers.",
+  "As fontes não atribuem agente competente (quem decide ou quem fiscaliza) aos princípios deste recorte.",
+  "Definição formal de contrato, covariância e contravariância não constam dos trechos.",
+  "Padrão de questões da banca e gabarito de referência não constam dos trechos. A questão de fixação é autoral (sem fonte); o enunciado define a interface Dispositivo com exatamente dois métodos e os clientes Cx e Cy de cada um. O estudo de caso não avalia o aluno."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Inversão de Dependências: cliente depende de interface",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Cliente\"] -->|\"depende de\"| B[\"Interface I\"]\n  C[\"Classe C1\"] -->|\"implementa\"| B\n  D[\"Classe C2\"] -->|\"implementa\"| B",
+   "como_desenhar": "Desenhe o cliente em cima e a interface I embaixo. C1 e C2 apontam para I com a seta implementa. Trocar C1 por C2 não altera o cliente.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Três princípios do recorte",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Princípios SOLID (recorte)\"))\n    n1[\"Substituição de Liskov\"]\n      n2[\"Contrato semântico\"]\n      n3[\"Assinatura não basta\"]\n      n4[\"Ex.: getPrimo até 900 mil\"]\n    n5[\"Segregação de Interfaces\"]\n      n6[\"Interfaces pequenas\"]\n      n7[\"Específicas por cliente\"]\n      n8[\"Evitar métodos não usados\"]\n    n9[\"Inversão de Dependências\"]\n      n10[\"Depender de interface\"]\n      n11[\"Válido se puder escolher\"]\n      n12[\"Abstração mais estável\"]",
+   "como_desenhar": "Escreva a raiz no centro e três ramos. Em cada ramo, liste até três filhos curtos, copiados das frases da lousa.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link).",
+   "alegacao_sustentada": "cunhada por Robert Martin e Michael Feathers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela deriva da letra inicial de cada princípio, em inglês:",
+   "alegacao_sustentada": "Ela deriva da letra inicial de cada princípio, em inglês."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov prescreve que essas redefinições não podem violar o contrato da implementação original de g em A.",
+   "alegacao_sustentada": "não podem violar o contrato da base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, essa substituição de métodos não deve ter impacto no comportamento do cliente.",
+   "alegacao_sustentada": "a substituição de métodos não deve ter impacto no comportamento do cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio define que interfaces têm que ser pequenas, coesas e, mais importante ainda, específicas para cada tipo de cliente.",
+   "alegacao_sustentada": "interfaces pequenas, coesas e específicas para cada tipo de cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "evitar que clientes dependam de métodos que não vão usar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "retornar contribuição mensal para o FGTS (Fundo de Garantia por Tempo de Serviço)",
+   "alegacao_sustentada": "contribuição mensal para o FGTS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se puder escolher, um cliente deve se acoplar a I e não a C1.",
+   "alegacao_sustentada": "quando puder escolher"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T41:solid",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Depend on abstractions, not on concretions.",
+   "alegacao_sustentada": "Depend on abstractions, not on concretions."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "abstrações (isto é, interfaces) são mais estáveis do que implementações concretas (isto é, classes).",
+   "alegacao_sustentada": "abstrações são mais estáveis do que implementações concretas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma violação do princípio ocorre, por exemplo, quando uma interface possui dois conjuntos de métodos Mx e My.",
+   "alegacao_sustentada": "uma interface com dois conjuntos de métodos (Mx e My)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro conjunto é usado por clientes Cx (que então não usam os métodos My).",
+   "alegacao_sustentada": "Cx e Cy são a notação do trecho para dois grupos de clientes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro conjunto é usado por clientes Cx (que então não usam os métodos My).",
+   "alegacao_sustentada": "o critério é o uso por clientes distintos, não o número de métodos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "em vez de depender de classes concretas, clientes devem depender de interfaces.",
+   "alegacao_sustentada": "Viola a Inversão de Dependências, pois o cliente depende de classe concreta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "O método f pode ser chamado passando-se como parâmetros objetos de subclasses B1, B2, …, Bn da classe base A, como mostrado a seguir:",
+   "alegacao_sustentada": "recebe objetos de subclasses B1, B2, …, Bn da classe base A"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov determina as condições — semânticas e não sintáticas — que as subclasses devem atender para que um programa como o […]",
+   "alegacao_sustentada": "A exigência é semântica, e não sintática",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov prescreve que essas redefinições não podem violar o contrato da implementação original de g em A.",
+   "alegacao_sustentada": "as redefinições de g() não podem violar o contrato da implementação original"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Suponha ainda que o contrato do método getPrimo(n) especifique o seguinte: 1 <= n <= 1 milhão.",
+   "alegacao_sustentada": "o contrato cobre n de 1 a 1 milhão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse exemplo, uma possível violação do contrato de getPrimo(n) ocorre, por exemplo, se, em uma das classes, o algoritmo implementado calcule apenas números […]",
+   "alegacao_sustentada": "uma subclasse que calcula só até 900 mil pode violar esse contrato",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, essa substituição de métodos não deve ter impacto no comportamento do cliente.",
+   "alegacao_sustentada": "exige preservar o comportamento prometido pelo contrato da base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "ele é um caso particular de Responsabilidade Única com foco em interfaces.",
+   "alegacao_sustentada": "é um caso particular de Responsabilidade Única"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio define que interfaces têm que ser pequenas, coesas e, mais importante ainda, específicas para cada tipo de cliente.",
+   "alegacao_sustentada": "elas devem ser pequenas, coesas e específicas para cada tipo de cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "evitar que clientes dependam de métodos que não vão usar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "retornar contribuição mensal para o FGTS (Fundo de Garantia por Tempo de Serviço)",
+   "alegacao_sustentada": "o método getFGTS trata da contribuição mensal para o FGTS"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa interface viola o Princípio de Segregação de Interfaces, pois apenas funcionários de empresas privadas, contratados em regime de CLT, possuem uma conta no […]",
+   "alegacao_sustentada": "apenas funcionários de empresas privadas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "retornar SIAPE (isto é, o número de matrícula de todo funcionário público federal)",
+   "alegacao_sustentada": "O método getSIAPE retorna o número de matrícula de todo funcionário público federal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, apenas funcionários públicos possuem uma matrícula no SIAPE.",
+   "alegacao_sustentada": "apenas funcionários públicos possuem uma matrícula no SIAPE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma alternativa — que atende ao Princípio de Segregação de Interfaces — consiste em criar interfaces específicas",
+   "alegacao_sustentada": "A solução é uma interface base com getSalario e subinterfaces específicas por tipo de funcionário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "interface Funcionario { double getSalario(); ... }",
+   "alegacao_sustentada": "A solução é uma interface base com getSalario e subinterfaces específicas por tipo de funcionário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "abstrações (isto é, interfaces) são mais estáveis do que implementações concretas (isto é, classes).",
+   "alegacao_sustentada": "abstrações são mais estáveis do que implementações concretas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "quando um cliente se acopla a uma interface I ele fica imune a mudanças na implementação dessa interface.",
+   "alegacao_sustentada": "fica imune a mudanças na implementação dessa interface"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se isso vier a acontecer, a implementação de g permanecerá válida, pois ao usarmos um tipo interface estamos nos preparando para receber parâmetros de vários […]",
+   "alegacao_sustentada": "a implementação de g permanecerá válida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "void f() { ... ProjetorLG projetor = new ProjetorLG(); ... g(projetor); }",
+   "alegacao_sustentada": "se a variável local de f mudar de ProjetorLG para ProjetorSamsung"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sempre que possível, em código cliente desse pacote, declare variáveis, parâmetros ou atributos usando o tipo List",
+   "alegacao_sustentada": "Sempre que possível, declare o tipo List"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas implementações concretas (classes) para ela, como ArrayList, LinkedList e Vector",
+   "alegacao_sustentada": "uma implementação concreta como ArrayList ou LinkedList"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se puder escolher, um cliente deve se acoplar a I e não a C1.",
+   "alegacao_sustentada": "quando puder escolher"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma violação do princípio ocorre, por exemplo, quando uma interface possui dois conjuntos de métodos Mx e My.",
+   "alegacao_sustentada": "pois há dois conjuntos de métodos com clientes distintos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa interface viola o Princípio de Segregação de Interfaces, pois apenas funcionários de empresas privadas, contratados em regime de CLT, possuem uma conta no […]",
+   "alegacao_sustentada": "getFGTS serve a quem tem conta no fundo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "interface FuncionarioPublico extends Funcionario { int getSIAPE(); ... }",
+   "alegacao_sustentada": "a subinterface de servidores recebe getSIAPE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "o relatório deixa de depender de getFGTS, que não usa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, essa substituição de métodos não deve ter impacto no comportamento do cliente.",
+   "alegacao_sustentada": "o cliente depende do contrato da base"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse exemplo, uma possível violação do contrato de getPrimo(n) ocorre, por exemplo, se, em uma das classes, o algoritmo implementado calcule apenas números […]",
+   "alegacao_sustentada": "se a subclasse calcula só até 900 mil em getPrimo(n)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "cada cliente depende apenas dos métodos que usa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov determina as condições — semânticas e não sintáticas — que as subclasses devem atender para que um programa como o […]",
+   "alegacao_sustentada": "As fontes dizem que as condições são semânticas e não sintáticas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse método existe na classe base e é redefinido em todas as subclasses.",
+   "alegacao_sustentada": "a subclasse redefine getPrimo(n)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse exemplo, uma possível violação do contrato de getPrimo(n) ocorre, por exemplo, se, em uma das classes, o algoritmo implementado calcule apenas números […]",
+   "alegacao_sustentada": "calcula apenas números primos até 900 mil",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse exemplo, uma possível violação do contrato de getPrimo(n) ocorre, por exemplo, se, em uma das classes, o algoritmo implementado calcule apenas números […]",
+   "alegacao_sustentada": "o que pode violar o contrato 1 <= n <= 1 milhão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Métodos template permitem que código antigo chame código novo.",
+   "alegacao_sustentada": "chama código novo das subclasses"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ideia é então trocar (ou inverter) as dependências: em vez de depender de classes concretas, clientes devem depender de interfaces.",
+   "alegacao_sustentada": "manda que clientes dependam de interfaces"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se puder escolher, um cliente deve se acoplar a I e não a C1.",
+   "alegacao_sustentada": "Se puder escolher, um cliente deve se acoplar a I e não a C1."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

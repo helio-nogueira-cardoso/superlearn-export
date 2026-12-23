@@ -1,0 +1,280 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SG09-01",
+ "titulo": "Backup: completo, incremental, diferencial, RPO, RTO e regra 3-2-1",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Distinguir backup completo, incremental e diferencial, decidir quais conjuntos de cópia restaurar após uma falha e reconhecer o que uma política de backup deve definir.",
+ "escopo_coberto": "Cobre: conceito de backup e de restauração; os três tipos (completo, incremental e diferencial), com vantagens, custos e restauração; itens de uma política de backup; guarda fora do local, cópias redundantes e testes de recuperação.\n\nNão cobre: definição e cálculo de RPO e RTO (os trechos só trazem a expansão das siglas), a regra 3-2-1, e comandos, portas ou telas de ferramentas de backup.",
+ "sintese_para_caderno": "Edital: o tema aparece como \"Conceitos gerais sobre backup e sua implantação; tipos e políticas de backup\". Backup é a cópia periódica das informações para restauração posterior em caso de perda. Restauração (restore) é o caminho inverso.\n\nCompleto (full): copia todos os arquivos do disco ou da pasta selecionada. Incremental: copia o que foi criado ou alterado desde o último backup, de qualquer tipo. Diferencial: copia o que foi criado ou modificado desde o último backup completo.\n\nRestauração: com completo + incrementais, use o completo e os incrementais posteriores necessários, que podem ser vários. Com completo + diferenciais, use o completo e somente o último diferencial.\n\nPolítica de backup: define regras como tipo de mídia, período de retenção e frequência de execução. Teste a recuperação periodicamente e guarde cópia fora do local.",
+ "explicacao_encadeada": "Comece pela finalidade: a cópia existe para que se possa recuperar. Falhas de software, de hardware ou um acidente podem causar perda, e o processo inverso ao backup, a restauração, devolve as informações ao ambiente de produção. Por isso, backup não se confunde com preservação de documentos por longo prazo. A banca pode trocar esses dois conceitos.\n\nO backup completo grava tudo o que foi selecionado. A vantagem é localizar arquivos com facilidade, porque estão no mesmo conjunto de mídia. O custo é o tempo longo e, se várias gerações forem mantidas, o gasto de armazenamento com arquivos que quase não mudam, como os de sistema.\n\nO incremental reduz esse custo porque leva apenas o que mudou desde a última cópia, seja ela qual for. Ele usa melhor o armazenamento e leva menos tempo. A conta chega na restauração: podem ser necessárias mídias de várias operações.\n\nO diferencial usa outra referência: o último completo. Um arquivo alterado depois do completo volta a ser copiado em cada diferencial até o próximo completo. Assim, o volume cresce a cada dia e o diferencial demora mais que o incremental, mas continua mais rápido que o completo. Na restauração, pode exigir menos mídias, pois bastam o completo e o último diferencial. A confusão clássica é a referência: incremental olha para o último backup; diferencial, para o último completo.\n\nOs tipos podem ser combinados conforme o sistema e a exigência de recuperação, por exemplo completo no fim de semana e diferencial a cada noite. A política fixa a frequência mínima e o alcance das cópias segundo a criticidade dos dados e o ritmo com que chega informação nova. Deve indicar também o local de guarda, a nomeação dos arquivos, o rodízio de mídias e o transporte para fora do local.\n\nA guarda externa protege contra problemas no próprio prédio. Ao escolher o local, considere a distância e a chance de ele ser atingido pelo mesmo desastre. Em serviços de backup online, observe o tempo de envio e de recuperação: com pouca banda e muitos dados, a solução pode ficar impraticável.\n\nSobre as siglas do título: RPO significa Recovery Point Objective (objetivo de ponto de recuperação) e RTO significa Recovery Time Objective (objetivo de tempo de recuperação). Os trechos apenas expandem as siglas, portanto a definição e o cálculo de cada uma ficam como lacuna a estudar em outra fonte.",
+ "exemplo_resolvido": "Situação fictícia: o servidor de arquivos de uma câmara municipal tem backup completo de 200 gigabytes no domingo à noite. Na segunda, na terça e na quarta, há 10 gigabytes de arquivos novos por dia, que depois não mudam. A cópia roda à noite, e o disco falha na quinta de manhã.\nPlano A, incremental. Cada noite copia só o que mudou desde a cópia anterior: segunda 10, terça 10, quarta 10. Armazenado: 200 + 10 + 10 + 10 = 230 gigabytes. Para restaurar: completo de domingo, mais segunda, terça e quarta, ou seja, 4 conjuntos.\n\nPlano B, diferencial. Cada noite copia tudo o que mudou desde domingo: segunda 10, terça 10 + 10 = 20, quarta 20 + 10 = 30. Armazenado: 200 + 10 + 20 + 30 = 260 gigabytes. Para restaurar: completo de domingo mais o diferencial de quarta, ou seja, 2 conjuntos, somando 200 + 30 = 230 gigabytes.\n\nConsequência: nesta situação, o incremental ocupa 30 gigabytes a menos, e o diferencial restaura com 2 conjuntos em vez de 4. O que foi criado na quinta, depois da cópia de quarta, não está em nenhum conjunto. Antes de confiar no plano, a equipe deve testar a recuperação, para não descobrir na crise que os dados estão corrompidos ou que falta o programa de restauração.",
+ "erro_comum_e_contraexemplo": "Erro comum: \"no incremental, basta o completo mais a última cópia\". Contraexemplo: um arquivo muda na segunda e outro na terça, com incrementais nas duas noites. O incremental de terça não repete a mudança de segunda; sem a mídia de segunda, ela se perde. A condição que muda a resposta é o tipo: se as cópias fossem diferenciais, a de terça conteria as duas mudanças desde o completo.\n\nOutra armadilha: ter várias cópias no mesmo lugar não protege contra incêndio, inundação ou furto. A cartilha do CERT.br (CERT: Computer Emergency Response Team, equipe de resposta a emergências computacionais) sugere ao usuário ao menos dois locais entre casa, escritório e repositório remoto. Isso não é o enunciado da regra 3-2-1. E nunca recupere um backup se desconfiar que contém dados não confiáveis.\n\nQUADRO DE MEMORIZAÇÃO\nCompleto: tudo o que foi selecionado | cópia demorada | arquivos fáceis de localizar.\nIncremental: desde o último backup | cópia menor | restauração pode exigir várias mídias.\nDiferencial: desde o último completo | cresce a cada dia | completo + último diferencial.\nPolítica: mídia, retenção, frequência.\n\nQuestão 1. Há backup completo no domingo e incrementais nas noites de segunda, terça e quarta, com alterações em todos os dias. Para recuperar o diretório inteiro na quinta, são necessários:\n(A) somente o incremental de quarta.\n(B) o completo e o incremental de quarta.\n(C) o completo e os incrementais de segunda, terça e quarta.\n(D) somente o completo.\n(E) somente os três incrementais.\n\nQuestão 2. Em relação ao incremental, o backup diferencial tende a:\n(A) copiar apenas o alterado desde a cópia anterior.\n(B) demorar mais para copiar e poder exigir menos mídias na restauração.\n(C) dispensar o backup completo na restauração.\n(D) copiar sempre todos os arquivos selecionados.\n(E) diminuir de volume a cada dia após o completo.\n\nQuestão 3. Considere que o incremental copia o que foi criado ou alterado desde o último backup, de qualquer tipo. Houve completo no domingo, diferencial na segunda e incremental na terça. O arquivo X mudou só na segunda, e o Y, só na terça. A cópia de terça contém:\n(A) X e Y.\n(B) somente X.\n(C) todos os arquivos.\n(D) somente Y.\n(E) nenhum dos dois.\n\nGABARITO: 1-C, porque cada incremental guarda uma parte das mudanças. 2-B, porque o diferencial acumula desde o completo. 3-D, porque o incremental parte do último backup de qualquer tipo, aqui o diferencial de segunda. A resposta 3-D vale para essa definição (NIST); o comportamento de ferramentas específicas em esquemas mistos não está nas fontes desta lousa. NIST significa National Institute of Standards and Technology, o instituto de padrões e tecnologia dos Estados Unidos. Próximo passo: refaça a conta do exemplo sem consultar, desenhando os dois planos dia a dia.",
+ "lacunas": [
+  "RPO e RTO: os trechos só expandem as siglas; faltam definição, diferença entre elas e cálculo.",
+  "Regra 3-2-1: não há trecho que a enuncie.",
+  "Nenhum comando, porta, versão ou tela de ferramenta de backup (Windows Server ou Linux) consta nos trechos.",
+  "Outras modalidades e esquemas de rodízio de mídias não são detalhados.",
+  "A resposta 3-D vale para essa definição (NIST); o comportamento de ferramentas específicas em esquemas mistos não está nas fontes desta lousa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "O que restaurar em cada tipo",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Falha com perda de dados\"] --> B{\"Que cópias há após o completo?\"}\n  B -->|\"Nenhuma\"| C[\"Restaurar o completo\"]\n  B -->|\"Incrementais\"| D[\"Completo + incrementais necessários\"]\n  B -->|\"Diferenciais\"| E[\"Completo + último diferencial\"]",
+   "como_desenhar": "Escreva a falha no topo e, abaixo, a pergunta em um losango. Puxe três setas rotuladas (nenhuma, incrementais, diferenciais), cada uma até uma caixa com o que restaurar.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SG09",
+  "filhos": [
+   "SG09-01-01",
+   "SG09-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "Conceitos gerais sobre backup e sua implantação; tipos e políticas de backup.",
+   "alegacao_sustentada": "Conceitos gerais sobre backup e sua implantação; tipos e políticas de backup"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2535. Numeração impressa não presumida.",
+   "evidencia_literal": "siste na realização de cópias periódicas das informações para sua restauração",
+   "alegacao_sustentada": "Backup é a cópia periódica das informações para restauração posterior em caso de perda."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "A full backup captures all files on the disk or within the folder selected for backup.",
+   "alegacao_sustentada": "Completo (full): copia todos os arquivos do disco ou da pasta selecionada."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "Differential. A differential backup stores files that were created or modified since the last full",
+   "alegacao_sustentada": "Diferencial: copia o que foi criado ou modificado desde o último backup completo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "media than an incremental backup because only the full backup media and the last differential",
+   "alegacao_sustentada": "Com completo + diferenciais, use o completo e somente o último diferencial."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 64 na extração do PDF; caracteres 2100–2987. Numeração impressa não presumida.",
+   "evidencia_literal": "define as regras sobre a realização de cópias de segurança, como tipo de mı́dia\n       utilizada, perı́odo de retenção e frequência de execução.",
+   "alegacao_sustentada": "Política de backup: define regras como tipo de mídia, período de retenção e frequência de execução."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–2535. Numeração impressa não presumida.",
+   "evidencia_literal": "O procedimento de cópias de segurança não\npode ser confundido com uma estratégia de preservação de longo prazo.",
+   "alegacao_sustentada": "backup não se confunde com preservação de documentos por longo prazo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "A full backup captures all files on the disk or within the folder selected for backup.",
+   "alegacao_sustentada": "O backup completo grava tudo o que foi selecionado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "backup, regardless of backup type. Incremental backups afford more efficient use of storage",
+   "alegacao_sustentada": "Ele usa melhor o armazenamento e leva menos tempo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "incremental backups because the amount of data since the last full backup increases each day",
+   "alegacao_sustentada": "o volume cresce a cada dia e o diferencial demora mais que o incremental"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "requirements. For example, a full backup can be conducted on the weekend with differential backups",
+   "alegacao_sustentada": "Os tipos podem ser combinados conforme o sistema e a exigência de recuperação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2537. Numeração impressa não presumida.",
+   "evidencia_literal": "System data should be backed up regularly. Policies should specify the minimum frequency and scope of",
+   "alegacao_sustentada": "A política fixa a frequência mínima e o alcance das cópias segundo a criticidade dos dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2537. Numeração impressa não presumida.",
+   "evidencia_literal": "Geographic area: distance from the organization and the probability of the storage site being",
+   "alegacao_sustentada": "Ao escolher o local, considere a distância e a chance de ele ser atingido pelo mesmo desastre."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "observe o tempo estimado de transmissão de dados (tanto para realização do backup quanto",
+   "alegacao_sustentada": "Em serviços de backup online, observe o tempo de envio e de recuperação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 7,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 31 na extração do PDF; caracteres 2225–2261. Passagem que expande a sigla RPO.",
+   "evidencia_literal": "Recovery Point Objective (RPO).",
+   "alegacao_sustentada": "RPO significa Recovery Point Objective (objetivo de ponto de recuperação)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 7,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 31 na extração do PDF; caracteres 1631–1666. Passagem que expande a sigla RTO.",
+   "evidencia_literal": "Recovery Time Objective (RTO).",
+   "alegacao_sustentada": "RTO significa Recovery Time Objective (objetivo de tempo de recuperação)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "An incremental backup captures files that were created or changed since the last",
+   "alegacao_sustentada": "Cada noite copia só o que mudou desde a cópia anterior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "Differential. A differential backup stores files that were created or modified since the last full",
+   "alegacao_sustentada": "Cada noite copia tudo o que mudou desde domingo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "assegure-se de conseguir recuperar seus backups (a realização de testes periódicos pode evitar",
+   "alegacao_sustentada": "Antes de confiar no plano, a equipe deve testar a recuperação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "to recover a system from an incremental backup,\n         media from different backup operations may be required.",
+   "alegacao_sustentada": "O incremental de terça não repete a mudança de segunda; sem a mídia de segunda, ela se perde."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "duas das seguintes possibilidades: sua casa, seu escritório e um repositório remoto);",
+   "alegacao_sustentada": "sugere ao usuário ao menos dois locais entre casa, escritório e repositório remoto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 4585–4660. Passagem que expande a sigla CERT.",
+   "evidencia_literal": "CERT — Computer Emergency Readiness Team; Computer Emergency Response Team.",
+   "alegacao_sustentada": "CERT: Computer Emergency Response Team, equipe de resposta a emergências computacionais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "media than an incremental backup because only the full backup media and the last differential",
+   "alegacao_sustentada": "Diferencial: desde o último completo | cresce a cada dia | completo + último diferencial."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "file had changed each day, then the media for the full backup and for each day’s incremental",
+   "alegacao_sustentada": "com alterações em todos os dias. Para recuperar o diretório inteiro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 59 na extração do PDF; caracteres 0–2553. Numeração impressa não presumida.",
+   "evidencia_literal": "incremental backups because the amount of data since the last full backup increases each day",
+   "alegacao_sustentada": "Em relação ao incremental, o backup diferencial tende a:"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "backup, regardless of backup type. Incremental backups afford more efficient use of storage",
+   "alegacao_sustentada": "o incremental copia o que foi criado ou alterado desde o último backup, de qualquer tipo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 58 na extração do PDF; caracteres 2100–4336. Numeração impressa não presumida.",
+   "evidencia_literal": "backup, regardless of backup type. Incremental backups afford more efficient use of storage",
+   "alegacao_sustentada": "3-D, porque o incremental parte do último backup de qualquer tipo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R47:nist-continuidade",
+   "localizador": "Posição 4 na extração do PDF; caracteres 173–295. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "National Institute of Standards and Technology\n(NIST) promotes the U.S.",
+   "alegacao_sustentada": "NIST significa National Institute of Standards and Technology"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

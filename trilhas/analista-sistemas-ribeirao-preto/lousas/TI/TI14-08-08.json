@@ -1,0 +1,211 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-08",
+ "titulo": "Escopo de nomes intermediários",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Identificar, em cada ponto de uma expressão da álgebra relacional, quais nomes de atributos e de relações ainda existem, e corrigir referências a atributos removidos pela projeção ou renomeados, distinguindo essas mudanças da atribuição de um resultado a uma variável temporária.",
+ "escopo_coberto": "As fontes sustentam: composição de operadores (o argumento pode ser uma expressão), projeção que apaga colunas não listadas, seleção sobre tuplas, atribuição a variáveis temporárias, renomeação ρx(E) e ρx(A1,...,An)(E), qualificação de atributos no produto cartesiano e junção como seleção sobre produto. Os slides não trazem uma regra formal de escopo ou de ocultação de nomes. As afirmações de escopo abaixo são inferências a partir do que a projeção, a atribuição e a renomeação definem, e estão marcadas como tais.",
+ "sintese_para_caderno": "Princípio: o predicado de um operador só pode citar atributos do esquema da relação que ele recebe naquele ponto da expressão. Como a saída de uma expressão é uma relação, ela é a entrada do operador seguinte.\n\nProjeção apaga as colunas não listadas; uma seleção posterior não pode mais usá-las. Seleção mantém as tuplas que satisfazem o predicado, então filtrar antes de projetar conserva o atributo de filtro até o uso.\n\nNomes aparecem por declaração: ρx(E) dá nome ao resultado e ← guarda partes em variáveis temporárias; sem isso, o resultado de uma expressão não tem nome citável.",
+ "explicacao_encadeada": "A decisão deste recorte é conferir, a cada passo de uma expressão, quais nomes ainda são válidos. A álgebra permite compor operadores: no lugar do nome de uma relação, o argumento de um operador pode ser uma expressão que avalia a uma relação. Logo, o que um operador recebe é um valor intermediário, cujo esquema é o que sobrou das operações anteriores. Esta é uma inferência da composição, e não uma regra de escopo declarada nos slides.\n\nO caso típico de nome que desapareceu é a projeção. ΠA1,...,Ak(r) produz uma relação de k colunas, apagando as não listadas, e os slides ilustram isso eliminando dept_name de instructor. Se uma seleção sobre dept_name for aplicada ao resultado de ΠID,name,salary(instructor), o predicado cita um atributo que a relação recebida já não tem. Há duas correções: filtrar antes de projetar, como em Πname(σdept_name=“Physics”(instructor)), ou incluir dept_name na lista da projeção.\n\nNomes intermediários também nascem por declaração. Com ←, partes da expressão ficam em variáveis temporárias e a consulta vira uma sequência de atribuições seguida de uma expressão final; o nome só pode ser usado depois de atribuído (inferência da sequência). Com ρx(E), o resultado de E passa a ser citável como x enquanto operando nomeado da expressão composta; isso não deve ser confundido com executar uma atribuição que guarde o resultado em variável temporária. A forma ρx(A1,...,An)(E) acrescenta nomes de atributos e é distinta da primeira.\n\nNo produto cartesiano e na junção, o mesmo nome de atributo pode vir de duas relações. Os slides distinguem instructor.ID de teaches.ID, e a junção é definida como seleção sobre o produto, de modo que o predicado deve manter o qualificador. Ao usar a forma com lista de atributos, adotamos um nome novo para cada posição do esquema e passamos a citar esses nomes no operador seguinte: é uma inferência delimitada da operação de renomeação. Isso não formaliza regras gerais de ocultação de nomes de uma linguagem.",
+ "exemplo_resolvido": "Hipóteses: relações tratadas como conjuntos, valores não nulos, esquema instructor(ID, name, dept_name, salary). O ID serve só para ler as tuplas; a amostra não prova que seja chave. Instância hipotética: (10, Ana, Physics, 95000), (20, Bruno, Music, 80000), (30, Carla, Physics, 85000). Pergunta: nomes dos instrutores de Physics com salário acima de 90000.\n\nTentativa inválida: T ← Πname,salary(instructor), seguida de σdept_name=“Physics” ∧ salary>90000(T). T tem esquema (name, salary) e tuplas (Ana, 95000), (Bruno, 80000), (Carla, 85000). O atributo dept_name foi apagado, então o predicado cita um nome que não existe em T. Correção: P ← σdept_name=“Physics”(instructor) devolve as tuplas completas (10, Ana, Physics, 95000) e (30, Carla, Physics, 85000). Depois, Q ← σsalary>90000(P) devolve (10, Ana, Physics, 95000). Por fim, Πname(Q) = {(Ana)}. Os nomes P e Q são válidos porque foram atribuídos antes do uso.\n\nConsequência: escrever Πname(σdept_name=“Physics” ∧ salary>90000(instructor)) dispensa intermediários nomeados e também dá {(Ana)} nesta instância. A equivalência entre a seleção conjuntiva e a seleção aninhada vem do slide de consultas equivalentes, não da amostra. Não estendo essa garantia a outras reescritas.\n\nMudança efetiva dos nomes: U ← ρu(nome, salario)(Πname,salary(instructor)). A projeção fornece duas colunas; a lista de renomeação fornece dois nomes, um por posição. U tem esquema (nome, salario) e as tuplas (Ana, 95000), (Bruno, 80000), (Carla, 85000). σsalary>90000(U) cita o rótulo antigo, ausente desse esquema. A correção é σsalario>90000(U), que devolve {(Ana, 95000)}; Πnome sobre esse resultado devolve {(Ana)}. Essa aplicação usa a forma de renomeação apresentada na fonte, com correspondência posicional declarada, e preserva os valores.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que um atributo continua disponível porque existia na relação de origem, como em σdept_name=“Physics”(ΠID,name,salary(instructor)). A projeção apagou a coluna, e o nome pertence à relação original, não à intermediária.\n\nContraexemplo: σdept_name=“Physics”(Πname,dept_name(instructor)) é válida, porque dept_name está listado. Com a instância do exemplo, a projeção dá (Ana, Physics), (Bruno, Music), (Carla, Physics) e a seleção deixa (Ana, Physics) e (Carla, Physics). O que muda a decisão é o atributo constar no esquema da relação recebida, e não de onde ele veio. Se o objetivo for só os nomes, falta uma nova projeção depois da seleção.",
+ "lacunas": [
+  "Os slides não trazem regra formal de escopo ou de ocultação (shadowing) de nomes; as afirmações de escopo aqui são inferências da definição de projeção, atribuição e renomeação.",
+  "A forma com lista de atributos é apresentada sem exposição formal detalhada. O exemplo declara um nome por posição e usa somente os nomes resultantes; não extrapola regras de escopo, sombreamento ou resolução de nomes de SQL.",
+  "Não consta se uma variável de atribuição pode ser reutilizada ou redefinida na mesma sequência.",
+  "Junção natural não está definida nos trechos fornecidos; a análise se limita à junção por condição θ.",
+  "Casos de outer join e comportamento de NULL ficam pendentes e fora desta lousa.",
+  "Comportamento de SQL e de SGBDs não é coberto pelas fontes."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "Como a saída de uma expressão é uma relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "Projeção apaga as colunas não listadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Seleção mantém as tuplas que satisfazem o predicado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "sem isso, o resultado de uma expressão não tem nome citável",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "← guarda partes em variáveis temporárias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "o argumento de um operador pode ser uma expressão que avalia a uma relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "produz uma relação de k colunas, apagando as não listadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "os slides ilustram isso eliminando dept_name de instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "partes da expressão ficam em variáveis temporárias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "o resultado de E passa a ser citável como x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "o mesmo nome de atributo pode vir de duas relações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a junção é definida como seleção sobre o produto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "relações tratadas como conjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "O atributo dept_name foi apagado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "devolve as tuplas completas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "Os nomes P e Q são válidos porque foram atribuídos antes do uso."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "A equivalência entre a seleção conjuntiva e a seleção aninhada vem do slide de consultas equivalentes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "A projeção apagou a coluna"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "porque dept_name está listado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção deixa (Ana, Physics) e (Carla, Physics)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "A projeção fornece duas colunas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "a lista de renomeação fornece dois nomes, um por posição"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

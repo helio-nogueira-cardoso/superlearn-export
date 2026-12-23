@@ -1,0 +1,378 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI15-02",
+ "titulo": "Dependência funcional como regra",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir se uma dependência funcional A → B é regra assumida para o esquema (vale em todas as instâncias legais) ou apenas um padrão exibido por uma amostra de tuplas, e rastrear o efeito dessa decisão sobre chaves, fecho e verificação de atualizações.",
+ "escopo_coberto": "Sustentado pelos slides T10:dbbook-ch7 (Database System Concepts, 7ª edição): DF como restrição sobre relações legais; instância que satisfaz F versus F que vale em R; a coincidência name → ID; superchave e chave candidata; fecho F+ e fecho de atributos α+; o papel de F na verificação de atualizações; testes de BCNF e 3NF como aplicações.\n\nSustentado só de forma indireta: determinante composto (exemplos como CG → H), direção da dependência (contrastes entre dept_name → building e dept_name → salary) e violação (atualização desfeita; AC → D em F+). Não sustentado: dependência não significa cálculo, mudança de regra do domínio e a definição formal de DF por igualdade de valores em pares de tuplas.",
+ "sintese_para_caderno": "DF é restrição do domínio sobre as relações legais: o valor de um conjunto de atributos determina de forma única o valor de outro conjunto.\n\nSatisfazer não é valer: r satisfaz F se é legal sob F; F vale em R se todas as relações legais de R satisfazem F. Uma amostra pode satisfazer uma DF por acaso (name → ID em instructor).\n\nChave é caso particular: K é superchave se e somente se K → R; chave candidata exige, ainda, que nenhum subconjunto próprio de K seja superchave.\n\nProcedimento: F+ reúne as DFs implicadas por F (A → B e B → C dão A → C); α+ cresce acrescentando γ sempre que β → γ está em F e β ⊆ result; α é superchave se α+ contém todos os atributos de R.\n\nLimite: o atalho de conferir só F vale para a relação inteira, mas engana em peça de decomposição, onde AC → D, de F+, revela a violação.",
+ "explicacao_encadeada": "A dependência funcional nasce como regra do domínio, não como leitura de tabela: os slides a tratam como restrição sobre o conjunto de relações legais e chamam de instância legal aquela que satisfaz as restrições do mundo real. As tuplas são julgadas contra a regra.\n\nDisso decorre a distinção central. Uma relação r satisfaz F quando é legal sob F; F vale em R apenas quando todas as relações legais de R a satisfazem. A primeira afirmação trata de uma instância; a segunda, de todas as possíveis. Por isso, uma amostra que obedece a A → B não demonstra que A → B vale em R: o slide adverte que uma instância pode satisfazer uma DF sem que ela valha em todas as instâncias legais, e cita name → ID em instructor como coincidência.\n\nA ligação com chaves mostra o alcance da regra. K é superchave de R se e somente se K → R, e a chave candidata acrescenta que nenhum subconjunto próprio de K seja superchave. A DF, porém, é mais geral que a chave: expressa restrições que superchaves não expressam. No esquema in_dep, espera-se dept_name → building e não se espera dept_name → salary, expectativa sobre o domínio que nenhuma tabela preenchida estabelece sozinha.\n\nDado o F assumido, resta saber o que ele implica. O fecho F+ reúne todas as dependências logicamente implicadas por F: de A → B e B → C infere-se A → C. Para um conjunto α, o fecho α+ reúne os atributos determinados por α sob F e é calculado por um laço que, para cada β → γ em F com β já contido no resultado, acrescenta γ. Se α+ contém todos os atributos de R, α é superchave. Uma dependência fora de F+ não é consequência das regras assumidas, ainda que uma amostra a satisfaça.\n\nF também governa a manutenção. A cada atualização o sistema deve garantir que as DFs de F sejam satisfeitas no novo estado, desfazendo a atualização que violar alguma; por isso se testa um conjunto simplificado com o mesmo fecho de F. Nos testes de BCNF e 3NF basta conferir as DFs de F, e não todas as de F+; esse atalho tem limite em peças de decomposição, tratado no erro comum abaixo.",
+ "exemplo_resolvido": "Premissas autorais (não vêm das fontes): uma escola registra matricula_turma(aluno, turma, professor, sala), com F = {turma → professor, professor → sala}, regras fixadas pela direção. A amostra tem (Ana, T1, Rui, S1), (Bia, T1, Rui, S1), (Caio, T2, Lia, S2) e (Dora, T3, Mara, S3). Nela, aluno → turma e sala → professor se verificam, mas por acaso: a direção admite aluno em duas turmas e sala usada por dois professores.\n\nPasso 1, separar regra de coincidência: sala+ = {sala}, porque nenhuma DF de F tem lado esquerdo contido em {sala}; logo sala → professor não está em F+. Já turma → sala está em F+, pois de turma → professor e professor → sala segue turma → sala. O que a amostra exibe e F+ não implica fica como hipótese a confirmar com o domínio.\n\nPasso 2, chave: em (aluno, turma)+, result = {aluno, turma}; turma → professor acrescenta professor; professor → sala acrescenta sala. O resultado contém todos os atributos, então (aluno, turma) → R e o par é superchave. Minimalidade: aluno+ = {aluno} e turma+ = {turma, professor, sala}, nenhum igual a R; com n = 2, basta checar os subconjuntos de tamanho 1, e o par é chave candidata.\n\nPasso 3, consequência: inserir (Ana, T1, Lia, S2) viola turma → professor, pois T1 já tem Rui; como F deve ser satisfeita no novo estado, a atualização é desfeita. Inserir (Ana, T2, Lia, S2) satisfaz F (T2 → Lia; Lia → S2) e é aceita. Se aluno → turma fosse tomada como regra a partir da amostra, essa segunda inserção seria rejeitada indevidamente e {aluno} pareceria chave.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que A → B é regra do esquema porque todas as tuplas visíveis a respeitam. Isso confunde satisfazer em uma instância com valer em todas as instâncias legais.\n\nContraexemplo e condição que muda a decisão: no slide, uma instância de instructor pode satisfazer name → ID por acaso; na lousa, sala → professor vale na amostra e não está em F+. A decisão muda quando a dependência integra o F assumido pelo domínio ou é implicada por ele: se a direção declarar que cada aluno cursa uma só turma, aluno → turma entra em F, aluno+ passa a conter todos os atributos e {aluno} vira superchave. Decide a regra do domínio, não o número de tuplas concordantes.\n\nErro correlato: supor que um subesquema cumpre a BCNF porque nenhuma DF de F está contida em seus atributos. Contraexemplo dos slides: com F = {A → B, BC → D} e R2 = (A,C,D,E), nenhuma DF de F cabe em R2, mas AC → D, de F+, o reprova. O que muda o teste é o objeto avaliado: em R inteira basta F; em peça de decomposição, é preciso F+.",
+ "lacunas": [
+  "Definição formal de DF: os trechos não trazem a condição por pares de tuplas (mesmo valor em α implica mesmo valor em β); 'determina de forma única' é usado sem formalização, o que deixa a ligação entre DF e igualdade de valores (TI15-02-09) sem fonte direta.",
+  "Violação como contraexemplo (TI15-02-03): nenhum trecho exibe tuplas que violam uma DF; a lousa infere essa leitura a partir de 'satisfaz', 'vale' e da reversão de atualizações.",
+  "Dependência não significa cálculo (TI15-02-05): nenhum trecho trata de determinação sem fórmula ou função computável.",
+  "Mudança de regra do domínio (TI15-02-08): nenhum trecho trata de revisar F ao longo do tempo; a variação de aluno → turma no erro comum é apenas consequência do algoritmo de fecho aplicado a um F hipotético.",
+  "Direção da dependência (TI15-02-06): há apenas contrastes (dept_name → building versus dept_name → salary; i_ID → dept_name no exemplo de 3NF) e nenhuma afirmação explícita sobre a não simetria.",
+  "Determinante composto (TI15-02-04): aparece somente em exemplos (CG → H, s_ID, dept_name → i_ID, (AG)+), sem definição própria.",
+  "No trecho de in_dep, a segunda dependência esperada perdeu o símbolo de seta na extração ('ID  building'); por isso não foi usada.",
+  "O trecho de teste de 3NF não discute peças de decomposição; o aviso sobre F versus F+ em decomposição aparece apenas no trecho de BCNF.",
+  "Esquema, amostra e regras da escola no exemplo e no erro comum são autorais; nenhum trecho informa nível ou desempenho do estudante.",
+  "Não usados por estarem fora do subtema: 1NF, dependências multivaloradas, complexidade do teste de 3NF, preservação de dependências e testes completos de decomposição."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI15",
+  "filhos": [
+   "TI15-02-01",
+   "TI15-02-02",
+   "TI15-02-03",
+   "TI15-02-04",
+   "TI15-02-05",
+   "TI15-02-06",
+   "TI15-02-07",
+   "TI15-02-08",
+   "TI15-02-09",
+   "TI15-02-10"
+  ],
+  "pre_requisitos": [],
+  "relacionados": [
+   "TI14"
+  ]
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–717. Numeração impressa não presumida.",
+   "evidencia_literal": "determines uniquely the value for another set of attributes.",
+   "alegacao_sustentada": "o valor de um conjunto de atributos determina de forma única o valor de outro conjunto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that F holds on R if all legal relations on R",
+   "alegacao_sustentada": "F vale em R se todas as relações legais de R satisfazem F"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "Note: A specific instance of a relation schema may satisfy a",
+   "alegacao_sustentada": "Uma amostra pode satisfazer uma DF por acaso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "K is a superkey for relation schema R if and only if K → R",
+   "alegacao_sustentada": "K é superchave se e somente se K → R"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "K is a candidate key for R if and only if\n               • K → R, and\n               • for no α ⊂ K, α → R",
+   "alegacao_sustentada": "chave candidata exige, ainda, que nenhum subconjunto próprio de K seja superchave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–592. Numeração impressa não presumida.",
+   "evidencia_literal": "If A → B and B → C, then we can infer that A → C",
+   "alegacao_sustentada": "F+ reúne as DFs implicadas por F (A → B e B → C dão A → C)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–720. Numeração impressa não presumida.",
+   "evidencia_literal": "if β ⊆ result then result := result ∪ γ",
+   "alegacao_sustentada": "α+ cresce acrescentando γ sempre que β → γ está em F e β ⊆ result"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "2. verify that it includes all attributes of R, that is, it is a superkey of R.",
+   "alegacao_sustentada": "α é superchave se α+ contém todos os atributos de R"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "suffices to check only the dependencies in the given set F for",
+   "alegacao_sustentada": "o atalho de conferir só F vale para a relação inteira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "In fact, dependency AC → D in F+ shows R2 is not in BCNF.",
+   "alegacao_sustentada": "engana em peça de decomposição, onde AC → D, de F+, revela a violação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–717. Numeração impressa não presumida.",
+   "evidencia_literal": "Constraints on the set of legal relations.",
+   "alegacao_sustentada": "restrição sobre o conjunto de relações legais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–717. Numeração impressa não presumida.",
+   "evidencia_literal": "An instance of a relation that satisfies all such real-world",
+   "alegacao_sustentada": "chamam de instância legal aquela que satisfaz as restrições do mundo real"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "dependencies, we say that r satisfies F.",
+   "alegacao_sustentada": "Uma relação r satisfaz F quando é legal sob F"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that F holds on R if all legal relations on R",
+   "alegacao_sustentada": "F vale em R apenas quando todas as relações legais de R a satisfazem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "not hold on all legal instances.",
+   "alegacao_sustentada": "uma instância pode satisfazer uma DF sem que ela valha em todas as instâncias legais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "K is a superkey for relation schema R if and only if K → R",
+   "alegacao_sustentada": "K é superchave de R se e somente se K → R"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "K is a candidate key for R if and only if\n               • K → R, and\n               • for no α ⊂ K, α → R",
+   "alegacao_sustentada": "a chave candidata acrescenta que nenhum subconjunto próprio de K seja superchave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–717. Numeração impressa não presumida.",
+   "evidencia_literal": "A functional dependency is a generalization of the notion of a",
+   "alegacao_sustentada": "A DF, porém, é mais geral que a chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "Functional dependencies allow us to express constraints that",
+   "alegacao_sustentada": "expressa restrições que superchaves não expressam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 13 na extração do PDF; caracteres 0–867. Numeração impressa não presumida.",
+   "evidencia_literal": "but would not expect the following to hold:",
+   "alegacao_sustentada": "não se espera dept_name → salary"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–592. Numeração impressa não presumida.",
+   "evidencia_literal": "If A → B and B → C, then we can infer that A → C",
+   "alegacao_sustentada": "de A → B e B → C infere-se A → C"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–720. Numeração impressa não presumida.",
+   "evidencia_literal": "(denoted by α+) as the set of attributes that are functionally",
+   "alegacao_sustentada": "o fecho α+ reúne os atributos determinados por α sob F"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "2. verify that it includes all attributes of R, that is, it is a superkey of R.",
+   "alegacao_sustentada": "Se α+ contém todos os atributos de R, α é superchave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–592. Numeração impressa não presumida.",
+   "evidencia_literal": "The set of all functional dependencies logically implied by",
+   "alegacao_sustentada": "Uma dependência fora de F+ não é consequência das regras assumidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1162. Numeração impressa não presumida.",
+   "evidencia_literal": "dependencies in F are satisfied in the new database state.",
+   "alegacao_sustentada": "as DFs de F sejam satisfeitas no novo estado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1162. Numeração impressa não presumida.",
+   "evidencia_literal": "If an update violates any functional dependencies in the set F,",
+   "alegacao_sustentada": "desfazendo a atualização que violar alguma"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1162. Numeração impressa não presumida.",
+   "evidencia_literal": "testing a simplified set of functional dependencies that has the",
+   "alegacao_sustentada": "por isso se testa um conjunto simplificado com o mesmo fecho de F"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 62 na extração do PDF; caracteres 0–779. Numeração impressa não presumida.",
+   "evidencia_literal": "Need to check only FDs in F, need not check all FDs in F+.",
+   "alegacao_sustentada": "Nos testes de BCNF e 3NF basta conferir as DFs de F, e não todas as de F+"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "However, simplified test using only F is incorrect when testing a",
+   "alegacao_sustentada": "esse atalho tem limite em peças de decomposição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "Note: A specific instance of a relation schema may satisfy a",
+   "alegacao_sustentada": "Nela, aluno → turma e sala → professor se verificam, mas por acaso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–720. Numeração impressa não presumida.",
+   "evidencia_literal": "if β ⊆ result then result := result ∪ γ",
+   "alegacao_sustentada": "nenhuma DF de F tem lado esquerdo contido em {sala}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 12 na extração do PDF; caracteres 0–592. Numeração impressa não presumida.",
+   "evidencia_literal": "If A → B and B → C, then we can infer that A → C",
+   "alegacao_sustentada": "de turma → professor e professor → sala segue turma → sala"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "2. verify that it includes all attributes of R, that is, it is a superkey of R.",
+   "alegacao_sustentada": "O resultado contém todos os atributos, então (aluno, turma) → R e o par é superchave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–958. Numeração impressa não presumida.",
+   "evidencia_literal": "3. In general: check for each subset of size n-1",
+   "alegacao_sustentada": "com n = 2, basta checar os subconjuntos de tamanho 1"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1162. Numeração impressa não presumida.",
+   "evidencia_literal": "dependencies in F are satisfied in the new database state.",
+   "alegacao_sustentada": "como F deve ser satisfeita no novo estado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–1162. Numeração impressa não presumida.",
+   "evidencia_literal": "the system must roll back the update.",
+   "alegacao_sustentada": "a atualização é desfeita"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that F holds on R if all legal relations on R",
+   "alegacao_sustentada": "Isso confunde satisfazer em uma instância com valer em todas as instâncias legais."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 14 na extração do PDF; caracteres 0–1061. Numeração impressa não presumida.",
+   "evidencia_literal": "For example, a specific instance of instructor may, by",
+   "alegacao_sustentada": "uma instância de instructor pode satisfazer name → ID por acaso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–720. Numeração impressa não presumida.",
+   "evidencia_literal": "Given a set of attributes α, define the closure of α under F",
+   "alegacao_sustentada": "aluno+ passa a conter todos os atributos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1421. Numeração impressa não presumida.",
+   "evidencia_literal": "Neither of the dependencies in F contain only attributes from",
+   "alegacao_sustentada": "nenhuma DF de F cabe em R2, mas AC → D, de F+, o reprova"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch7",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–1087. Numeração impressa não presumida.",
+   "evidencia_literal": "Either test Ri for BCNF with respect to the restriction of F+ to Ri",
+   "alegacao_sustentada": "em peça de decomposição, é preciso F+"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

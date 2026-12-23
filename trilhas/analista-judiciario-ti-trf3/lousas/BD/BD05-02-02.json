@@ -1,0 +1,334 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-02-02",
+ "titulo": "Caso: painel estatístico com data warehouse",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Montar e justificar, em resposta discursiva curta, o desenho de um painel estatístico sobre data warehouse: separação entre operação e análise, carga, fatos e dimensões, chave substituta, histórico e agregados, com a clareza e a fundamentação que o item 9.38 do edital avalia.",
+ "escopo_coberto": "As fontes sustentam: definição e características do data warehouse (DW), carga e ETL, esquema em estrela (fato, dimensão, granularidade consistente, métricas aditivas), chave substituta, versionamento de dimensão e agregados. Não sustentam: um espelho oficial de respostas da Vunesp, uma definição formal de granularidade, nem o limite de 30 linhas (que consta só na nota do catálogo, não em fonte). Os critérios do item 9.38 vêm do edital.",
+ "sintese_para_caderno": "Regra: o data warehouse (DW) é construído para responder a questões do processo como um todo, e não a transações individuais. Fica separado dos sistemas transacionais (OLTP, OnLine Transaction Processing) e é consultado por aplicações OLAP (On-Line Analytical Processing). Confusão: OLTP registra eventos; OLAP analisa.\n\nEsquema em estrela: as tabelas de fatos armazenam observações ou eventos, e as tabelas de dimensão descrevem entidades de negócio; os fatos devem carregar dados em granularidade consistente. Confusão: fato (métrica analisada) × dimensão (parâmetro pelo qual a métrica é vista).\n\nChave substituta: identificador exclusivo adicionado à dimensão, que não é definido nos dados de origem. Porquê: ao versionar um membro, a mesma chave comercial aparece em várias linhas e deixa de ser exclusiva, então a chave substituta identifica cada versão. Confusão: chave substituta × chave comercial (como o código do cliente).\n\nAgregados: a forma mais eficiente de controlar a explosão de agregados, sem perder o benefício, é garantir que, em média, cada agregado resuma no mínimo 20 (de preferência mais) itens de nível básico. Porquê: o agregado multiplica linhas e aumenta a ocupação do DW. Exceção/risco: se ficam na mesma tabela de fatos, toda consulta deve restringir o campo Nível a um único valor, senão ocorre contagem dupla.",
+ "explicacao_encadeada": "O ponto de partida é separar operação e análise. O sistema transacional captura eventos individuais, e o DW é populado a partir dele. A carga é de longe a etapa mais complexa da implementação, pois traz dados de vários sistemas transacionais e envolve verificação, padronização, limpeza e transformação antes da carga. É nela que atua o ETL (Extração, Transformação e Carregamento), que alimenta periodicamente o DW.\n\nSobre essa base, o modelo dimensional representa os indicadores importantes (fatos ou métricas) e os parâmetros (dimensões) pelos quais eles são vistos. O relacionamento entre fato e dimensão se dá por chaves, e a tabela de fatos precisa de granularidade consistente. Nenhum trecho define granularidade formalmente; as fontes exigem que as tabelas de fatos carreguem dados em granularidade consistente e chamam de nível atômico o nível mais detalhado.\n\nA história exige chave própria, e as fontes tratam de dois cenários distintos. Pela apostila, chaves genéricas evitam um problema da chave de origem: se o endereço de um cliente muda e o código do cliente é a chave primária, não é possível inserir o mesmo cliente com novo endereço. Já pelo Microsoft Learn, quando o histórico importa, cria-se uma nova versão do membro, e os fatos antigos permanecem associados ao valor anterior; nesse versionamento a chave substituta é necessária porque a chave comercial não será exclusiva.\n\nPor fim, há custo e atualidade. Agregados podem acelerar consultas, mas aumentam drasticamente a taxa de ocupação: o exemplo fictício da apostila (730 milhões de linhas na tabela base e cerca de 2.122 milhões com sete níveis de agregados) registra aumento de cerca de 200% no tamanho do data warehouse. Além disso, o DW não está sincronizado em tempo real com os sistemas transacionais, o que pode ser aceitável ou inaceitável conforme a aplicação.",
+ "exemplo_resolvido": "Caso autoral: um tribunal fictício quer um painel mensal de processos baixados por unidade e por assunto. Passo 1: fixar a granularidade (uma linha por baixa) e escolher a métrica. Por analogia com a quantidade pedida do exemplo de pedidos da apostila, a quantidade baixada é aqui tratada como métrica aditiva (aplicação autoral, não afirmada pela fonte): métrica completamente aditiva faz sentido somar ao longo de qualquer dimensão, inclusive por mês.\n\nPasso 2: unidade e assunto viram tabelas de dimensão com chave substituta. Se uma unidade for reclassificada, cria-se nova versão da linha para que as baixas antigas continuem associadas à classificação anterior. Consequência: o painel mostra a história correta, e o código da unidade na origem não precisa ser único.\n\nPasso 3: se o painel ficar lento, avalia-se um agregado mensal por unidade. A apostila admite manter os agregados na tabela de fatos original ou separados por tipo de agregado; o campo Nível e a restrição a um único valor valem quando os agregados ficam nas tabelas originais. Nesse caso, toda consulta deve fixar um único Nível, sob pena de contagem dupla. Consequência: ganho de velocidade, com custo de armazenamento e risco de erro de soma se faltar o filtro.\n\nResposta discursiva, em tópicos: (a) DW separado do OLTP; (b) carga com ETL; (c) fatos e dimensões; (d) chave substituta e versões; (e) agregados com cautela; (f) limite: dados não estão em tempo real. A banca avalia clareza, coerência e objetividade, conforme o item 9.38.",
+ "erro_comum_e_contraexemplo": "Erro: tratar toda mudança de atributo da dimensão como sobrescrita. Contraexemplo: se o atributo é suplementar, como e-mail ou telefone, a linha é atualizada com os novos valores; se a análise histórica depende do valor antigo, como o vendedor que muda de região, cria-se nova versão. A condição que muda a decisão é a necessidade de preservar os fatos históricos.\n\nErro: somar qualquer coluna numérica. Contraexemplo: o preço unitário nunca deve ser somado, mas pode ser resumido por mínimo, máximo ou média. A condição é a natureza aditiva da métrica: valor do pedido e quantidade somam; taxa por unidade não.",
+ "lacunas": [
+  "A sigla SCD (dimensão de alteração lenta) não é expandida em nenhum trecho fornecido; por isso a lousa usa o nome por extenso, sem a sigla.",
+  "Nenhum trecho define granularidade formalmente; as fontes só exigem granularidade consistente nas tabelas de fatos e chamam de nível atômico o nível mais detalhado.",
+  "Não há espelho oficial de respostas nem critérios de pontuação da Vunesp; só o item 9.38 do edital.",
+  "O limite de 30 linhas consta só na nota do catálogo, não em fonte.",
+  "Os trechos sobre pipeline (AWS), métricas (scikit-learn) e AUC (NIST) não foram usados por não sustentarem o caso.",
+  "Os trechos não detalham outros tipos de alteração lenta além dos tipos descritos nem a modelagem em floco de neve."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do sistema transacional ao painel",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Sistemas transacionais (OLTP)\"] --> B[\"Carga: ETL\"]\nB --> C[\"Data warehouse\"]\nC --> D[\"Fatos (métricas)\"]\nC --> E[\"Dimensões (chave substituta)\"]\nD --> G[\"Painel / OLAP\"]\nE --> G\nD -.-> F[\"Agregados (opcional: se houver lentidão; um único Nível por consulta)\"]\nF -.-> G",
+   "como_desenhar": "Desenhe uma linha da esquerda para a direita: OLTP, carga ETL, data warehouse. Do DW saem dois ramos, fatos e dimensões, ligados diretamente ao painel OLAP. Desenhe Agregados como nó opcional, com seta tracejada a partir de Fatos e de volta ao painel, e a legenda: opcional, se houver lentidão; um único Nível por consulta.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "é construído para responder a questões do processo como um todo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes",
+   "alegacao_sustentada": "Fica separado dos sistemas transacionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 3390–3629. Passagem que expande a sigla OLTP.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "OLTP, OnLine Transaction Processing"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 386–592. Passagem que expande a sigla OLAP.",
+   "evidencia_literal": "para consultas e análises através de aplicações OLAP (On-Line Analytical Processing) e",
+   "alegacao_sustentada": "consultado por aplicações OLAP (On-Line Analytical Processing)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T73:w_etl",
+   "localizador": "Extração textual; caracteres 4071–4170. Passagem que expande a sigla DW.",
+   "evidencia_literal": "A fase de carregamento consiste na colocação dos dados no Data Warehouse (DW).",
+   "alegacao_sustentada": "o data warehouse (DW)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas de fatos armazenam observações ou eventos e podem ser ordens de venda, saldos de estoque, taxas de câmbio, temperaturas e muito mais.",
+   "alegacao_sustentada": "as tabelas de fatos armazenam observações ou eventos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Tabelas de dimensões descrevem as entidades de negócios – os itens que você modela.",
+   "alegacao_sustentada": "as tabelas de dimensão descrevem entidades de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é importante que as tabelas de fatos sempre carreguem dados em uma granularidade consistente.",
+   "alegacao_sustentada": "carregar dados em granularidade consistente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma chave substituta é um identificador exclusivo que você adiciona a uma tabela para dar suporte à modelagem de esquema em estrela.",
+   "alegacao_sustentada": "Chave substituta: identificador exclusivo adicionado à dimensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "A tabela também deve ter uma chave substituta porque a chave comercial (neste caso, ID do funcionário) não será exclusiva.",
+   "alegacao_sustentada": "ao versionar um membro, a mesma chave comercial aparece em várias linhas e deixa de ser exclusiva, então a chave substituta identifica cada versão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 117 na extração do PDF; caracteres 0–2571. Numeração impressa não presumida.",
+   "evidencia_literal": "é garantir que, em média, cada agregado resuma no mínimo 20 e, de preferência, 20 ou mais",
+   "alegacao_sustentada": "cada agregado resuma no mínimo 20 (de preferência mais) itens de nível básico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 117 na extração do PDF; caracteres 0–2571. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível a um único valor, caso contrário, ocorrerá contagem dupla, envolvendo valores",
+   "alegacao_sustentada": "ocorre contagem dupla"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Dentre todas as etapas citadas acima, a que envolve o processo de carga é de longe a mais",
+   "alegacao_sustentada": "A carga é de longe a etapa mais complexa da implementação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "complexa. Além de trazer os dados de vários sistemas transacionais diferentes, o processo",
+   "alegacao_sustentada": "pois traz dados de vários sistemas transacionais e envolve verificação, padronização, limpeza e transformação antes da carga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você se deparar com esses desafios, recomendamos que você primeiro desenvolva um data warehouse e processos de ETL (Extração, Transformação e Carregamento) para carregar periodicamente o data warehouse.",
+   "alegacao_sustentada": "ETL (Extração, Transformação e Carregamento)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "warehouse, representa os indicadores importantes para uma área de negócios, que são",
+   "alegacao_sustentada": "o modelo dimensional representa os indicadores importantes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é importante que as tabelas de fatos sempre carreguem dados em uma granularidade consistente.",
+   "alegacao_sustentada": "a tabela de fatos precisa de granularidade consistente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 116 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "enquanto que as outras dimensões ficam em seu nível atômico, mais detalhado",
+   "alegacao_sustentada": "chamam de nível atômico o nível mais detalhado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "se o endereço de um cliente muda e o código do cliente é a chave primária, não é possível inserir o mesmo cliente com novo endereço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um vendedor realoca a região, uma nova versão do vendedor deve ser criada para garantir que os fatos históricos permaneçam associados à região anterior.",
+   "alegacao_sustentada": "cria-se uma nova versão do membro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "A tabela também deve ter uma chave substituta porque a chave comercial (neste caso, ID do funcionário) não será exclusiva.",
+   "alegacao_sustentada": "nesse versionamento a chave substituta é necessária porque a chave comercial não será exclusiva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 116 na extração do PDF; caracteres 2100–4559. Numeração impressa não presumida.",
+   "evidencia_literal": "considerar que sua criação aumenta drasticamente a taxa de ocupação, aumentando",
+   "alegacao_sustentada": "aumentam drasticamente a taxa de ocupação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 116 na extração do PDF; caracteres 2100–4559. Numeração impressa não presumida.",
+   "evidencia_literal": "Total aproximado: 2.122 milhões",
+   "alegacao_sustentada": "730 milhões de linhas na tabela base e cerca de 2.122 milhões com sete níveis de agregados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 117 na extração do PDF; caracteres 0–2571. Numeração impressa não presumida.",
+   "evidencia_literal": "verificamos que o aumento foi de 200%.",
+   "alegacao_sustentada": "registra aumento de cerca de 200% no tamanho do data warehouse"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "periodicidade escolhida, fica claro que o data warehouse não está sincronizado em tempo real",
+   "alegacao_sustentada": "o DW não está sincronizado em tempo real com os sistemas transacionais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "completamente aditiva, quando faz sentido sumarizá-la adicionando seus valores ao longo de\nqualquer dimensão.",
+   "alegacao_sustentada": "métrica completamente aditiva faz sentido somar ao longo de qualquer dimensão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo de pedidos, o valor do pedido, a margem, o custo e a\nquantidade pedida são todas métricas completamente aditivas.",
+   "alegacao_sustentada": "a quantidade pedida do exemplo de pedidos da apostila"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um vendedor realoca a região, uma nova versão do vendedor deve ser criada para garantir que os fatos históricos permaneçam associados à região anterior.",
+   "alegacao_sustentada": "cria-se nova versão da linha para que as baixas antigas continuem associadas à classificação anterior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 117 na extração do PDF; caracteres 0–2571. Numeração impressa não presumida.",
+   "evidencia_literal": "É possível manter os fatos sumariados na mesma tabela fato original ou separados",
+   "alegacao_sustentada": "A apostila admite manter os agregados na tabela de fatos original ou separados por tipo de agregado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 117 na extração do PDF; caracteres 0–2571. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível a um único valor, caso contrário, ocorrerá contagem dupla, envolvendo valores",
+   "alegacao_sustentada": "toda consulta deve fixar um único Nível, sob pena de contagem dupla"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "9.38 Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "A banca avalia clareza, coerência e objetividade, conforme o item 9.38."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um endereço de email ou um número de telefone do cliente muda, a tabela de dimensões atualiza a linha de cliente com os novos valores.",
+   "alegacao_sustentada": "a linha é atualizada com os novos valores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele nunca deve ser somado, mas é apropriado resumir usando outras funções de agregação como min, max ou average.",
+   "alegacao_sustentada": "o preço unitário nunca deve ser somado, mas pode ser resumido por mínimo, máximo ou média"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo de pedidos, o valor do pedido, a margem, o custo e a\nquantidade pedida são todas métricas completamente aditivas.",
+   "alegacao_sustentada": "valor do pedido e quantidade somam"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

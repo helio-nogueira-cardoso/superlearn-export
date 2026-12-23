@@ -1,0 +1,250 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR02-07",
+ "titulo": "Tipos de dados, controle de fluxo e leitura de algoritmos",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Reconhecer no edital os itens sobre tipos de dados e controle de fluxo, acompanhar um pseudocódigo simples com condições, anotando o estado de cada variável, e calcular a Complexidade Ciclomática de uma função.",
+ "escopo_coberto": "Cobertura parcial. As fontes sustentam: os itens do edital; os nomes das construções de desvio e repetição listadas em um guia de JavaScript; os nomes de estruturas de dados citadas em outro edital da mesma banca; o cálculo da Complexidade Ciclomática; a diferença entre caso de uso e algoritmo; e regras condicionais escritas em linguagem natural, usadas aqui para montar um exemplo autoral.\n\nElas não definem os tipos elementares e estruturados nem explicam como cada laço executa.",
+ "sintese_para_caderno": "Edital de Sertãozinho: algoritmos e estruturas de dados e objetos; tipos de dados elementares e estruturados; estruturas de controle de fluxo. Programação estruturada aparece em seguida.\n\nNomes no guia de JavaScript:\n• Controle de fluxo e erro: if...else, switch, try/catch/throw.\n• Laços e iteração: for, while, do...while, break/continue, for..in, for..of.\nAtenção: essa separação é só a organização de tópicos do guia. Os laços não ficam fora do controle de fluxo: while e for também são comandos de decisão no fluxo.\n\nCC (Complexidade Ciclomática, métrica de McCabe para a dificuldade de manter e testar uma função) = comandos de decisão + 1. Exemplos de decisão: if, while, case, for. O mínimo é 1.\n\nEstruturas para reconhecer pelo nome (lista do edital do TRF3, Tribunal Regional Federal da 3ª Região, também Vunesp; o edital de Sertãozinho não as enumera): vetores, matrizes, listas, pilhas, filas, árvores e tabelas de espalhamento (hash).",
+ "explicacao_encadeada": "O edital põe no mesmo bloco os dados (tipos elementares e estruturados) e o caminho da execução (controle de fluxo). Ao ler um algoritmo, faça duas perguntas a cada linha: qual valor está guardado e qual linha vem depois. Os trechos não definem \"elementar\" nem \"estruturado\", então essa classificação fica para estudar em outra fonte.\n\nNo guia de JavaScript, if...else e switch aparecem sob controle de fluxo, enquanto for, while e do...while aparecem sob laços e iteração. A distinção útil é entre escolher um caminho e repetir um trecho. break/continue figura junto dos laços, e try/catch/throw, junto do tratamento de erro. O trecho é um sumário: dá os nomes, mas não o comportamento de cada comando. Atenção: essa separação é a organização de tópicos do guia. Não conclua que os laços ficam fora do controle de fluxo: while e for também são comandos de decisão, que entram na conta da Complexidade Ciclomática por abrirem caminhos no fluxo de controle.\n\nA Complexidade Ciclomática se apoia no grafo de fluxo de controle: os nodos são comandos e as arestas são os caminhos possíveis. Um if cria caminhos alternativos. Por isso, mais comandos de decisão significam código mais difícil de entender e testar. A conta simples dispensa desenhar o grafo: conte as decisões no código-fonte e some 1. McCabe sugere 10 como limite superior razoável, mas não mágico; não o trate como proibição.\n\nNão confunda algoritmo com caso de uso. O caso de uso é um documento textual de requisitos, em nível de abstração maior, que o usuário precisa entender. Por isso a recomendação é evitar nele comandos como \"se\" e \"repita até\". O pseudocódigo detalha o procedimento; o caso de uso descreve os passos de um ator para atingir um objetivo.\n\nHá ainda um falso parecido. Na Análise de Pontos de Função, técnica de medição do tamanho funcional de software, \"Tipo de Dados\" (DET, Data Element Type) é um atributo único, reconhecido pelo usuário e não repetido. Isso é uma unidade de contagem, não a classificação de tipos de uma linguagem de programação. Se o enunciado falar em medir tamanho funcional, o sentido é o da métrica.",
+ "exemplo_resolvido": "Situação fictícia: a Câmara quer liberar automaticamente o correio de um novo servidor. Regra 1: se faltam dados obrigatórios, impedir e marcar \"pendente\". Regra 2: se qualquer validação falhar, impedir e registrar a inconsistência.\n\nConvenção deste exemplo (autoral, não é norma): leia de cima para baixo; o que vem depois de \"então\" só executa se a condição for verdadeira; \"←\" guarda um valor.\nL1: liberar ← verdadeiro; status ← \"em análise\"\nL2: se faltam dados então liberar ← falso; status ← \"pendente\"\nL3: se alguma validação falha então liberar ← falso; registrar inconsistência\nL4: se liberar = verdadeiro então conceder acesso\n\nCaso A: dados completos, mas cadastro inativo (uma validação falha).\nL1: liberar = verdadeiro; status = \"em análise\".\nL2: condição falsa; nada muda.\nL3: condição verdadeira; liberar = falso e a inconsistência é registrada.\nL4: condição falsa; o acesso não é concedido. O status continua \"em análise\", porque nenhuma linha executada o alterou.\n\nCaso B: faltam dados e uma validação também falha. L2 muda o status para \"pendente\" e liberar para falso. L3 é um \"se\" separado, logo também é testada e registra a inconsistência. L4 não concede o acesso. Consequência: dois \"se\" independentes podem executar na mesma passagem.\n\nComplexidade do trecho: há três comandos de decisão (L2, L3 e L4). CC = 3 + 1 = 4. O valor é o mesmo nos casos A e B, porque a conta olha o código, e não os dados de uma execução.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a CC cresce com o número de repetições. Contraexemplo: uma rotina fictícia usa um único for para verificar a cópia de segurança de 200 caixas de correio. Há um comando de decisão, portanto CC = 2, e não 201. Com 500 caixas, o código é o mesmo e a CC continua 2.\n\nO que muda a decisão é o código. Se você acrescentar um if dentro desse for para testar se a cópia falhou, passam a ser dois comandos de decisão e CC = 3.\n\nQUADRO DE MEMORIZAÇÃO\n• Desvio: if...else, switch.\n• Repetição: for, while, do...while.\n• CC = decisões + 1; sem decisão, CC = 1.\n• 10 = sugestão de limite, não regra absoluta.\n• Caso de uso ≠ pseudocódigo.\n• Rastreio: anote linha, condição (verdadeira ou falsa) e variáveis.\n\nQuestão 1. Uma função tem um comando for e dois comandos if, sem outras decisões. Sua Complexidade Ciclomática é:\n(A) 1\n(B) 3\n(C) 4\n(D) 5\n(E) 10\n\nQuestão 2. Sobre a escrita de casos de uso, assinale a alternativa correta.\n(A) São algoritmos escritos em pseudocódigo.\n(B) Devem usar \"repita até\" em toda repetição.\n(C) Devem usar linguagem simples e direta, evitando comandos de algoritmo.\n(D) Devem indicar o botão que o ator pressiona.\n(E) Têm obrigatoriamente mais de nove passos no fluxo normal.\n\nQuestão 3. No pseudocódigo do exemplo, faltam dados obrigatórios, mas nenhuma validação falha. Ao final:\n(A) liberar é verdadeiro e o status é \"pendente\".\n(B) liberar é falso, o status é \"pendente\" e L3 não registra inconsistência.\n(C) liberar é falso e o status é \"em análise\".\n(D) o acesso é concedido e há registro de inconsistência.\n(E) liberar é verdadeiro e o status é \"em análise\".\n\nGabarito (responda antes de ler): 1-C, pois são 3 decisões + 1; a alternativa B esquece de somar 1. 2-C, porque o caso de uso fica acima do nível de um algoritmo. 3-B: L2 é verdadeira, L3 é falsa e L4 não concede o acesso. Próximo passo: refaça o rastreio nas quatro combinações de dados e validações e depois estude, em fonte própria, os tipos de dados e a execução de cada laço.",
+ "lacunas": [
+  "Definição e exemplos de tipos de dados elementares (inteiro, real, caractere, lógico) e estruturados: os trechos só citam os nomes das categorias no edital.",
+  "Funcionamento de if...else, switch, for, while, do...while, break e continue: o guia fornecido é apenas um sumário. Falta, por exemplo, a diferença de teste entre while e do...while.",
+  "Princípios da programação estruturada: o item é citado no edital, sem explicação.",
+  "Funcionamento de vetores, matrizes, listas, pilhas, filas, árvores e tabelas hash: só há os nomes, vindos de edital de outro concurso, que não define o conteúdo da prova de Sertãozinho.",
+  "Notação de pseudocódigo adotada pela banca e questões anteriores sobre o tema: não há fonte. A convenção do exemplo é autoral.",
+  "Contagem da Complexidade Ciclomática com condições compostas (e/ou) ou com else: o trecho não trata.",
+  "A expansão da sigla VUNESP não consta nos trechos; ela é a fundação que aplica a prova."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo do pseudocódigo de liberação do correio",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"L1: liberar = V, em análise\"] --> B{\"L2: faltam dados?\"}\n  B -->|\"sim\"| C[\"liberar = F, pendente\"]\n  B -->|\"não\"| D{\"L3: validação falha?\"}\n  C --> D\n  D -->|\"sim\"| E[\"liberar = F, registrar\"]\n  D -->|\"não\"| F{\"L4: liberar = V?\"}\n  E --> F\n  F -->|\"sim\"| G[\"conceder acesso\"]\n  F -->|\"não\"| H[\"fim\"]\n  G --> H",
+   "como_desenhar": "Desenhe de cima para baixo: retângulos para ações e losangos para as três decisões. Cada ramo 'sim' executa a ação e volta ao caminho principal. Marque V para verdadeiro e F para falso.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR02",
+  "filhos": [
+   "PR02-07-01",
+   "PR02-07-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "Algoritmos e estruturas de dados e objetos; tipos de dados elementares e estruturados; estruturas de controle de fluxo;",
+   "alegacao_sustentada": "tipos de dados elementares e estruturados; estruturas de controle de fluxo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R40:mdn-javascript",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Laços e iteração\n\nfor while do...while break/continue for..in for..of",
+   "alegacao_sustentada": "Laços e iteração: for, while, do...while, break/continue, for..in, for..of."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "Onde comandos de decisão podem ser if, while, case, for, etc.",
+   "alegacao_sustentada": "while e for também são comandos de decisão no fluxo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "CC = número de comandos de decisão em uma função + 1\nOnde comandos de decisão podem ser if, while, case, for, etc.",
+   "alegacao_sustentada": "comandos de decisão + 1. Exemplos de decisão: if, while, case, for."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Estruturas de dados: vetores, matrizes, listas, pilhas, filas, árvores e tabelas de espalhamento (hash).",
+   "alegacao_sustentada": "vetores, matrizes, listas, pilhas, filas, árvores e tabelas de espalhamento (hash)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "tipos de dados elementares e estruturados; estruturas de controle de fluxo;",
+   "alegacao_sustentada": "O edital põe no mesmo bloco os dados (tipos elementares e estruturados) e o caminho da execução (controle de fluxo)."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R40:mdn-javascript",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Controle de fluxo e manipulação de erro\n\nif...else\nswitch\ntry/catch/throw",
+   "alegacao_sustentada": "if...else e switch aparecem sob controle de fluxo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "Onde comandos de decisão podem ser if, while, case, for, etc.",
+   "alegacao_sustentada": "while e for também são comandos de decisão, que entram na conta da Complexidade Ciclomática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "os nodos representam os comandos de uma função ou método; e as arestas representam os possíveis fluxos de controle.",
+   "alegacao_sustentada": "os nodos são comandos e as arestas são os caminhos possíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap3",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Casos de uso não são algoritmos escritos em pseudo-código. O\nnível de abstração é maior do que aquele necessário em algoritmos.",
+   "alegacao_sustentada": "Não confunda algoritmo com caso de uso."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F27:sisp_roteiro23",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Data Element Type) é um atributo único, reconhecido pelo usuário e não repetido.",
+   "alegacao_sustentada": "é um atributo único, reconhecido pelo usuário e não repetido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G14:g_sisp_metricas3",
+   "localizador": "Posição 245 na extração do PDF; caracteres 0–1778. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso\nqualquer validação falhe, o sistema deve impedir a homologação e registrar a inconsistência.",
+   "alegacao_sustentada": "Regra 2: se qualquer validação falhar, impedir e registrar a inconsistência."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G14:g_sisp_metricas3",
+   "localizador": "Posição 245 na extração do PDF; caracteres 0–1778. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso existam dados obrigatórios ausentes ou desatualizados, o sistema deve impedir a\nhomologação e classificar o status como “pendente”",
+   "alegacao_sustentada": "se faltam dados então liberar ← falso; status ← \"pendente\""
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G14:g_sisp_metricas3",
+   "localizador": "Posição 245 na extração do PDF; caracteres 0–1778. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso\nqualquer validação falhe, o sistema deve impedir a homologação e registrar a inconsistência.",
+   "alegacao_sustentada": "condição verdadeira; liberar = falso e a inconsistência é registrada."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G14:g_sisp_metricas3",
+   "localizador": "Posição 245 na extração do PDF; caracteres 0–1778. Numeração impressa não presumida.",
+   "evidencia_literal": "o sistema deve impedir a\nhomologação e classificar o status como “pendente”",
+   "alegacao_sustentada": "L2 muda o status para \"pendente\" e liberar para falso."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "dado o código fonte de uma função, conte o número dos comandos listados acima e some 1.",
+   "alegacao_sustentada": "há três comandos de decisão (L2, L3 e L4). CC = 3 + 1 = 4."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "dado o código fonte de uma função, conte o número dos comandos listados acima e some 1.",
+   "alegacao_sustentada": "Há um comando de decisão, portanto CC = 2, e não 201."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "CC = número de comandos de decisão em uma função + 1",
+   "alegacao_sustentada": "passam a ser dois comandos de decisão e CC = 3"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "McCabe sugere que um limite superior razoável, mas não mágico para CC é 10.",
+   "alegacao_sustentada": "10 = sugestão de limite, não regra absoluta."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "Onde comandos de decisão podem ser if, while, case, for, etc.",
+   "alegacao_sustentada": "Uma função tem um comando for e dois comandos if, sem outras decisões."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap3",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "As ações de um caso de uso devem ser escritas em uma linguagem\nsimples e direta.",
+   "alegacao_sustentada": "Devem usar linguagem simples e direta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap3",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, evite os comandos se, repita até,\netc.",
+   "alegacao_sustentada": "evitando comandos de algoritmo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "G14:g_sisp_metricas3",
+   "localizador": "Posição 245 na extração do PDF; caracteres 0–1778. Numeração impressa não presumida.",
+   "evidencia_literal": "Caso existam dados obrigatórios ausentes ou desatualizados, o sistema deve impedir a\nhomologação",
+   "alegacao_sustentada": "faltam dados obrigatórios, mas nenhuma validação falha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "R43:engsoft-cap3",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "nível de abstração é maior do que aquele necessário em algoritmos.",
+   "alegacao_sustentada": "porque o caso de uso fica acima do nível de um algoritmo"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

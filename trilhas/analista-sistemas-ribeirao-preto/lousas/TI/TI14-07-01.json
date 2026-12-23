@@ -1,0 +1,176 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-01",
+ "titulo": "Lista de atributos preservados",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Determinar o esquema resultante de uma projeção: quais atributos permanecem, quantas colunas o resultado tem e em que condições tuplas podem desaparecer por duplicidade.",
+ "escopo_coberto": "Os slides do capítulo 2 de Database System Concepts (7ª ed.) sustentam a notação da projeção com lista de nomes de atributos e o resultado com k colunas, obtido apagando as não listadas. Sustentam também a remoção de duplicatas porque relações são conjuntos, a irrelevância da ordem das tuplas, a composição com seleção e a definição de superchave. Os trechos não sustentam a ordem das colunas na lista, o que ocorre quando a lista cita um atributo inexistente, nem o tratamento de NULL em projeções.",
+ "sintese_para_caderno": "A projeção com lista A1,...,Ak devolve uma relação com k colunas: as não listadas são apagadas. O esquema do resultado é exatamente a lista de atributos preservados.\n\nDepois de apagar colunas, linhas idênticas colapsam em uma só, pois relações são conjuntos. Por isso a quantidade de tuplas pode cair, e o esquema é uma questão separada da cardinalidade.\n\nSe a lista contém uma superchave, nenhuma tupla colapsa (inferência). Sem superchave na lista, a redução é possível, mas não obrigatória.",
+ "explicacao_encadeada": "O esquema resultante depende apenas da lista de atributos preservados. Na notação da fonte, A1, A2, …, Ak são nomes de atributos e r é uma relação; para calcular o esquema, lê-se a lista e confere-se que cada nome pertence ao esquema de r, por exemplo instructor (ID, name, dept_name, salary). A fonte ilustra eliminando dept_name, o que deixa ID, name e salary.\n\nEsquema e quantidade de tuplas são questões distintas. O esquema sai da lista; a quantidade sai dos valores que restam, porque linhas repetidas são removidas. Como a ordem das tuplas é irrelevante, dois resultados com as mesmas tuplas em ordens diferentes são a mesma relação.\n\nA superchave decide quando o colapso é impossível. Uma superchave identifica uma tupla única em cada relação possível; assim, se K está na lista, duas tuplas distintas diferem em K e continuam distintas após a projeção (inferência elementar, não citação literal). Isso vale apenas se K é superchave em toda instância legal, e não só na amostra. Sem superchave na lista, a projeção pode reduzir a quantidade, sem obrigatoriedade.\n\nNa composição, a projeção recebe uma expressão que avalia a uma relação. Em π name (σ dept_name=Physics (instructor)), a seleção devolve tuplas completas com o esquema original, e só então a projeção reduz o esquema a name. Por isso o atributo usado no predicado não precisa constar da lista final. A fonte não define a ordem das colunas listadas nem o tratamento de NULL.",
+ "exemplo_resolvido": "Hipóteses do exemplo: relações são conjuntos, valores não nulos, esquema instructor (ID, name, dept_name, salary), e {ID} assumido como superchave por declaração do exemplo, sem que a amostra a prove. Instância r: (10, Ana, Physics, 80000); (20, Bia, Physics, 80000); (30, Caio, Music, 70000); (40, Dora, Music, 70000). Pedido: esquema e resultado de π dept_name, salary (r).\n\nPasso 1: a lista é dept_name, salary; ID e name são apagados, então o esquema resultante tem k = 2 colunas: (dept_name, salary). Passo 2: sem essas colunas, as linhas ficam (Physics, 80000), (Physics, 80000), (Music, 70000), (Music, 70000). Passo 3: duplicatas removidas, resultando em {(Physics, 80000), (Music, 70000)}.\n\nConsequência: quatro tuplas viraram duas porque coincidiram nos pares (dept_name, salary) preservados. Nenhuma superchave foi mantida, o que retira a garantia de evitar esse colapso; só essa ausência não obrigaria a redução. Com a lista ID, salary (inclui a superchave assumida), o esquema é (ID, salary) e restam 4 tuplas, pois os IDs são distintos. Com name, salary os nomes da amostra também são distintos, mas isso é coincidência da amostra: name não foi declarado superchave.",
+ "erro_comum_e_contraexemplo": "Erro comum: supor que a projeção sempre devolve o mesmo número de tuplas, apenas com menos colunas. Contraexemplo, na instância do exemplo: π dept_name (r) = {(Physics), (Music)}, isto é, 2 tuplas a partir de 4, porque as linhas repetidas são removidas.\n\nCondição que muda a decisão: se a lista contém uma superchave válida em toda instância legal, o número de tuplas é preservado (inferência). A mera aparência de valores distintos numa amostra não basta para concluir isso. Também não se deduz a ausência de chave só porque a fonte não a menciona.",
+ "lacunas": [
+  "Os trechos não dizem se a ordem dos atributos na lista da projeção determina a ordem das colunas do resultado.",
+  "A lousa usa apenas nomes presentes no esquema de entrada. Tratamento de erros por atributo inexistente em uma implementação está fora do escopo.",
+  "O tratamento de NULL em projeção e eliminação de duplicatas não consta dos trechos; apenas se diz que o valor nulo complica muitas operações.",
+  "A semântica de multiconjuntos em SQL (SELECT sem DISTINCT) está fora do escopo desta lousa, que usa álgebra pura com conjuntos.",
+  "As instâncias do exemplo são hipotéticas; não vêm do PDF, e as chaves nelas são hipóteses declaradas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "k colunas: as não listadas são apagadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "linhas idênticas colapsam em uma só, pois relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Se a lista contém uma superchave, nenhuma tupla colapsa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Notation:\n                             Õ A1,A2,A3 ….Ak (r)\n                 where A1, A2, …, Ak are attribute names and r is a relation name.",
+   "alegacao_sustentada": "A1, A2, …, Ak são nomes de atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "A fonte ilustra eliminando dept_name"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque linhas repetidas são removidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Como a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma superchave identifica uma tupla única em cada relação possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "a projeção recebe uma expressão que avalia a uma relação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção devolve tuplas completas com o esquema original"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "esquema instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "relações são conjuntos, valores não nulos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "o esquema resultante tem k = 2 colunas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Passo 3: duplicatas removidas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Com a lista ID, salary (inclui a superchave assumida)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a projeção sempre devolve o mesmo número de tuplas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "se a lista contém uma superchave válida em toda instância legal"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,231 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-10",
+ "titulo": "Produto cartesiano",
+ "nivel": 2,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Explicar o produto cartesiano como a operação que forma todos os pares de tuplas de duas relações, deduzir o que isso implica (cardinalidade, esquema, resultado vazio, explosão de tuplas) e distinguir duas finalidades: enumerar todas as combinações ou filtrar correspondências com um predicado, como na junção por condição.",
+ "escopo_coberto": "As fontes sustentam: a definição do produto por pares de tuplas; a qualificação de atributos homônimos (instructor.ID e teaches.ID); a seleção por predicado; a definição da junção por condição como seleção sobre o produto; relações como conjuntos, com eliminação de duplicatas na projeção; a irrelevância da ordem das tuplas; a renomeação de resultados; a composição de operações; e exemplos de consultas equivalentes com junção.\n\nO que segue das fontes apenas por dedução (fórmula de cardinalidade, resultado vazio) é sinalizado como dedução. Ficam fora do escopo, e portanto não são afirmados: junção natural, junções externas, comportamento de SQL com multiplicidade ou NULL, custo de execução e políticas de SGBD.",
+ "sintese_para_caderno": "O produto cartesiano r × s forma uma tupla do resultado para cada par possível: uma tupla de r e uma de s, com os atributos dos dois lados reunidos.\n\nSobre relações finitas tratadas como conjuntos, a cardinalidade é |r|·|s|, e se r ou s for vazia não há pares e o resultado é vazio. Isso decorre da definição por pares; os slides não enunciam a fórmula nem o caso vazio.\n\nO produto não cria vínculo de negócio. O vínculo vem de um predicado: a junção por condição é definida como seleção aplicada ao produto, r ⋈θ s = σθ(r × s).\n\nAtributos de mesmo nome são qualificados pela relação de origem (instructor.ID, teaches.ID). A ordem das tuplas é irrelevante; renomear não muda valores nem cria unicidade.",
+ "explicacao_encadeada": "O ponto de partida é a definição: o produto cartesiano permite combinar informação de quaisquer duas relações, e cada tupla do resultado nasce de um par, com uma tupla de cada operando. Como as relações são conjuntos, a consequência sobre cardinalidade segue por dedução: cada tupla de r se combina com todas as de s, logo a contagem do resultado é o produto das contagens. Se um operando for vazio, nenhum par existe e o resultado é vazio. Os slides mostram a construção por pares, mas não enunciam a fórmula nem o caso vazio; ambos são consequências lógicas, não citações.\n\nA tupla combinada reúne os atributos dos dois lados. Quando um nome aparece nos dois esquemas, como ID, o resultado o qualifica com a relação de origem (instructor.ID e teaches.ID); sem isso haveria duas colunas ambíguas. A renomeação cumpre outro papel: dá nome ao resultado de uma expressão para que se possa referenciá-lo. Ela não altera os valores das tuplas nem garante unicidade. Já a ordem em que as tuplas aparecem é irrelevante, pois a relação é um conjunto. Os slides não afirmam nada sobre a ordem das colunas nem sobre a comutatividade do produto; isso fica como lacuna.\n\nO produto não examina nenhuma condição: ele emparelha tudo. Todas as combinações podem ser exatamente o que a pergunta de negócio pede. Quando se procuram apenas correspondências específicas, o produto sozinho não as distingue: é preciso explicitar o predicado que seleciona os pares desejados. A seleção devolve as tuplas completas que satisfazem o predicado, e a junção por condição é exatamente a combinação das duas operações: r ⋈θ s = σθ(r × s), com θ um predicado sobre atributos do esquema de r unido ao de s. Por isso o produto é a base da junção, mas, sem θ, o resultado é apenas o conjunto de todos os pares possíveis.\n\nComo o produto devolve todos os pares, resultados intermediários crescem de forma multiplicativa. Os slides não discutem custo. Mostram apenas que há formas equivalentes de escrever consultas, e que consultas equivalentes dão o mesmo resultado em qualquer banco, por exemplo aplicar a seleção sobre a junção ou antes dela. Mover a seleção só vale quando o predicado usa atributos de um único lado (no exemplo, dept_name pertence a instructor), e a equivalência foi mostrada para junção por condição, não para junção externa, que não consta nas fontes.\n\nComo o resultado de uma operação é uma relação, o produto pode ser composto com seleção e projeção. Procedimento: (1) conferir os esquemas dos dois operandos; (2) qualificar os atributos homônimos; (3) formar os pares; (4) aplicar θ quando se quer correspondência; (5) projetar os atributos desejados, lembrando que a projeção elimina tuplas repetidas. O produto isolado é legítimo quando todas as combinações são desejadas ou como etapa de uma junção; os slides sustentam explicitamente apenas o segundo uso.",
+ "exemplo_resolvido": "Hipóteses autorais: relações como conjuntos e valores não nulos. I(ID, nome) = {(10, Ana), (20, Bruno)} e T(ID, curso) = {(10, C1), (10, C2), (20, C3)}. Para a pergunta deste exemplo, um par conta como correspondência instrutor–curso quando I.ID = T.ID; essa condição é declarada, não descoberta pelo produto. Nenhuma restrição global de chave ou chave estrangeira é deduzida da amostra, que é apenas ilustrativa.\n\nPasso 1: I × T forma um par para cada combinação, logo 2 × 3 = 6 tuplas, com esquema (I.ID, nome, T.ID, curso). Os pares são (10,Ana,10,C1), (10,Ana,10,C2), (10,Ana,20,C3), (20,Bruno,10,C1), (20,Bruno,10,C2) e (20,Bruno,20,C3). As seis são distintas, o que confere com a contagem.\n\nPasso 2: aplicar σ I.ID = T.ID mantém (10,Ana,10,C1), (10,Ana,10,C2) e (20,Bruno,20,C3): 3 tuplas completas. As outras 3 são descartadas (3 + 3 = 6). Pela definição r ⋈θ s = σθ(r × s), o resultado coincide com I ⋈ I.ID = T.ID T.\n\nPasso 3, consequência: projetar apenas nome sobre o produto bruto dá {Ana, Bruno}, 2 tuplas, porque duplicatas somem; esse resultado não diz quem leciona o quê. Projetar nome e curso sobre o resultado da seleção dá {(Ana,C1), (Ana,C2), (Bruno,C3)}, 3 tuplas, que respondem à pergunta de negócio.",
+ "erro_comum_e_contraexemplo": "Erro: ler I × T como 'cursos de cada instrutor'. O produto emparelha tudo e não infere vínculo algum. No exemplo, a tupla (10,Ana,20,C3) existe no produto e associaria Ana a um curso cujo ID é 20; aceitá-la produziria uma informação falsa.\n\nContraexemplo e condição: a leitura só é correta depois de σ I.ID = T.ID, quando restam 3 das 6 tuplas. A condição que muda a decisão é o predicado sobre os atributos de ID dos dois lados. Sem o filtro, pares correspondentes e não correspondentes ficam misturados; outro predicado compatível com os domínios poderia selecionar outro conjunto de pares. Escolher θ é uma decisão de modelagem que o produto não toma.\n\nOutro erro é estender a reescrita para qualquer junção. As fontes mostram a equivalência entre aplicar a seleção sobre a junção ou antes dela apenas em consultas com junção por condição, e com predicado sobre atributos de um único lado. Para junção externa não há base nas fontes, e a regra não deve ser estendida.",
+ "lacunas": [
+  "As fontes não enunciam a fórmula |r × s| = |r|·|s|; ela é dedução da definição por pares, sob relações finitas tratadas como conjuntos.",
+  "O caso de relação vazia não é tratado literalmente nas fontes; é consequência da definição por pares.",
+  "Os trechos usados não desenvolvem custo físico. O crescimento multiplicativo do número de tuplas foi deduzido aqui da definição por pares; isso não estima custo de execução.",
+  "Junção natural não está definida nos trechos; a explicação se limita à junção por condição (theta).",
+  "Junções externas, multiplicidade de SQL (duplicatas), NULL em predicados e políticas de SGBD estão fora do escopo; as fontes só observam que null complica a definição de várias operações.",
+  "Os trechos não afirmam a ordem das colunas do resultado nem a comutatividade do produto.",
+  "A renomeação aparece apenas como atribuição de nome a um resultado e na forma com lista de atributos; seu uso para resolver conflitos no produto não é detalhado.",
+  "Não há relação estabelecida nos trechos entre chave estrangeira e produto cartesiano; os dados do exemplo são hipotéticos e não vêm do PDF."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14",
+  "filhos": [
+   "TI14-10-01",
+   "TI14-10-02",
+   "TI14-10-03",
+   "TI14-10-04",
+   "TI14-10-05",
+   "TI14-10-06",
+   "TI14-10-07",
+   "TI14-10-08",
+   "TI14-10-09",
+   "TI14-10-10"
+  ],
+  "pre_requisitos": [
+   "TI14-01"
+  ],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "forma uma tupla do resultado para cada par possível",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "não há pares e o resultado é vazio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a junção por condição é definida como seleção aplicada ao produto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "são qualificados pela relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "The Cartesian-product operation (denoted by X) allows us to combine\n                 information from any two relations.",
+   "alegacao_sustentada": "o produto cartesiano permite combinar informação de quaisquer duas relações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como as relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "o resultado o qualifica com a relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "dá nome ao resultado de uma expressão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção devolve as tuplas completas que satisfazem o predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "a junção por condição é exatamente a combinação das duas operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 31 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.33.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "consultas equivalentes dão o mesmo resultado em qualquer banco"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 31 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.33.",
+   "evidencia_literal": "There is more than one way to write a query in relational algebra.",
+   "alegacao_sustentada": "há formas equivalentes de escrever consultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "o produto pode ser composto com seleção e projeção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "a amostra, que é apenas ilustrativa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "forma um par para cada combinação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "As outras 3 são descartadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "Pela definição r ⋈θ s = σθ(r × s)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque duplicatas somem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto emparelha tudo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A condição que muda a decisão é o predicado sobre os atributos de ID dos dois lados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 31 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.33.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "As fontes mostram a equivalência entre aplicar a seleção sobre a junção ou antes dela"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

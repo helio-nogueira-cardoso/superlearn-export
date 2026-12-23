@@ -1,0 +1,623 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS04-02",
+ "titulo": "Identidade federada e IA aplicada",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver um estudo de caso de login único entre sistemas de um tribunal: identificar o problema central, propor identidade federada com o padrão Security Assertion Markup Language apoiada na norma de gestão de identidades do Judiciário, e justificar escolhas e riscos. Inclui noções de aprendizado de máquina supervisionado e o marco de uso de inteligência artificial no Judiciário.",
+ "escopo_coberto": "As fontes sustentam: definição de SSO e de identidade federada; papéis, fluxos e modos de federação do SAML V2.0; diretrizes da Portaria 162/2021 (Anexo VI) sobre login único, tipos de conta, autenticação, MFA, menor privilégio e segregação de funções; conceitos básicos de aprendizado supervisionado; e o dispositivo inicial da Resolução 615/2025 sobre IA no Judiciário. Não sustentam OAuth 2.0, OpenID Connect, LLM aplicado ao desenvolvimento nem critérios de avaliação de um modelo de triagem (ver lacunas).",
+ "sintese_para_caderno": "Single sign-on (SSO): solução tecnológica que permite acessar diversos aplicativos com uma única senha principal ou meio de identificação pessoal. Razão: o usuário digita a senha só no primeiro acesso e abre os demais aplicativos sem repetir a autenticação.\n\nIdentidade federada: a tarefa de autenticação é distribuída por múltiplos provedores de identidade, em domínios administrativos diferentes, que estabelecem relações de confiança entre si. Confusão cobrada: identidade federada não é conta compartilhada (ver parágrafo 7).\n\nSAML (Security Assertion Markup Language) define um framework para trocar informações de segurança entre parceiros de negócio; foi desenvolvido pelo comitê SSTC (Security Services Technical Committee) da OASIS (Organization for the Advancement of Structured Information Standards).\n\nPapéis no SSO web do SAML: o identity provider (IdP, provedor de identidade) autentica o usuário e o service provider (SP, provedor de serviço) confia nessa autenticação e cria uma sessão local; o SP pode usar a asserção, conforme suas políticas de acesso, para conceder o acesso.\n\nFluxos: no SP-initiated, o SP o envia ao IdP com uma requisição de autenticação quando o usuário tenta acessar recurso protegido sem sessão; no IdP-initiated, o usuário já se autenticou no IdP antes. SAML V2.0 suporta os dois, e o IdP pode emitir uma asserção que o SP usa para validar os direitos de acesso.\n\nPortaria 162/2021 do Conselho Nacional de Justiça, Anexo VI: a diretriz é usar login único para acesso a serviços de diretório e sistemas; a conta criada centralmente com autenticação federada é o método preferido, e a conta pode ser criada localmente quando a federação não é prática ou possível. Quem decide: cada órgão do Poder Judiciário, em normativo próprio.\n\nContas compartilhadas não são recomendadas, pois são insuficientes para responsabilização e auditoria. Conta de serviço (sistema que se autentica em outro, sem pessoa associada) deve ser criada com moderação, e não pode ser usada por pessoas, exceto no teste inicial.\n\nMenor privilégio: a autorização concede só os privilégios necessários à função. Segregação de funções: o aprovador administrativo e o técnico não podem ser a mesma pessoa, o que reduz conflito de interesses, fraude e erro. Quem gerencia: responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas.\n\nMFA (autenticação multifator) combina mais de um tipo de autenticação e geralmente dá garantia mais forte da identidade. Exceção: dispensa-se a autenticação para informação pública, conforme previsão legal e política de classificação de informações.\n\nMachine learning (ML) supervisionado: o conjunto de dados traz exemplos com recursos e um rótulo, e o modelo usa os atributos para prever o rótulo; bons conjuntos de dados são grandes e muito diversos.\n\nResolução 615/2025 do Conselho Nacional de Justiça (dispositivo inicial, 1º): estabelece normas para desenvolvimento, governança, auditoria, monitoramento e uso responsável de soluções com técnicas de inteligência artificial (IA) no Poder Judiciário, de modo seguro, transparente, isonômico e ético.\n\nQuadro de memorização: autenticação confirma que a pessoa ou dispositivo é quem afirma ser; autorização é a permissão para usar um recurso associado a uma conta. Confusão cobrada: autenticar não é autorizar.",
+ "explicacao_encadeada": "O problema central de um login único entre sistemas é que cada domínio guarda seu próprio estado de autenticação. Os produtos antigos de SSO usavam cookies do navegador, mas cookies não são transmitidos entre domínios; por isso, o estado de autenticação de um domínio não chega ao outro. O SAML resolve esse problema oferecendo uma gramática e um protocolo padronizados, independentes de fornecedor, para transferir informações sobre o usuário de um servidor web para outro. A razão prática é que parceiros costumam ter ambientes heterogêneos, o que torna impraticáveis protocolos proprietários.\n\nFederar exige acordo prévio, e o acordo responde a decisões de projeto. A identidade do usuário é federada quando os provedores concordam sobre identificadores ou atributos pelos quais se referirão a ele. Perguntas a resolver incluem se o usuário precisa consentir expressamente, se os identificadores serão dinâmicos ou pré-estabelecidos e se atributos serão trocados. O SAML V2.0 acrescentou mensagens para o estabelecimento e a gestão dinâmicos de identificadores, além de dois tipos de identificador com características de preservação de privacidade; antes, dependia-se de acordo fora da banda. Os modos descritos são vinculação de contas fora da banda, pseudônimo persistente, pseudônimo transitório (temporário, válido durante a sessão de SSO), atributos e término da federação. No pseudônimo persistente, o IdP federa a identidade local do usuário com a identidade dele no SP por meio de um identificador de nome SAML persistente (federação via Persistent Pseudonym Identifiers). No transitório, o identificador é temporário e vale só durante a sessão de SSO. Distinção cobrada: persistente × transitório.\n\nNo Judiciário, a decisão técnica se submete à norma de gestão de identidades. A Portaria 162/2021 do Conselho Nacional de Justiça, em seu Anexo VI, determina que os órgãos do Poder Judiciário efetuem a gestão de identidade e o controle de acessos de seus usuários, e que o regramento de cada órgão conste de normativo próprio. Entre as diretrizes estão processo e responsáveis para solicitar, gerenciar e revogar contas, com revogação preferencialmente de forma automática, e registro de trilhas de auditoria. A razão é a rastreabilidade: as trilhas permitem saber quais operações foram realizadas e em qual período.\n\nQuanto à IA e ao aprendizado de máquina, as fontes sustentam apenas o básico. No aprendizado supervisionado, os exemplos rotulados têm recursos e rótulo, enquanto os exemplos não rotulados têm recursos, mas não têm rótulos; o modelo criado prevê o rótulo a partir dos atributos. Uma fonte técnica sobre IA lembra que essas tecnologias permanecem vulneráveis a ataques que podem causar falhas espetaculares. Para o Judiciário, a resolução de 2025 condiciona a inovação a segurança, transparência, isonomia e ética, com estrita observância dos direitos fundamentais. Critérios de avaliação do modelo e desempenho de uma triagem não aparecem nas fontes (ver lacunas).",
+ "exemplo_resolvido": "Situação autoral: o Tribunal Alfa mantém o sistema de processos e o sistema de gestão de pessoas, cada um com base própria de usuários, e os servidores têm senhas diferentes em cada um. Problema central: identidades e autorizações locais duplicadas. Decisão pela norma: adotar login único com identidade centralizada e autenticação federada, pois a Portaria trata a conta central federada como o método preferido.\n\nRaciocínio passo a passo: (1) o sistema de processos passa a ser SP e o diretório central de identidades do tribunal passa a ser IdP; (2) o servidor tenta abrir um processo sem sessão; (3) o SP o envia ao IdP com requisição de autenticação; (4) o IdP autentica e emite uma asserção; (5) o SP valida os direitos de acesso e cria sessão local; (6) ao abrir o sistema de pessoas, o servidor não precisa se reautenticar, porque esse SP também confia no IdP.\n\nConsequências e riscos: (a) a norma pede empenho pela adoção de múltiplo fator de autenticação, pois a credencial passa a ser única; (b) o encerramento da sessão precisa ser considerado em todos os provedores; o SAML prevê o perfil de logout único, em que o SP informa ao usuário que ele saiu de todos os provedores (exemplo de SP-initiated Single Logout with Multiple SPs); (c) no desligamento do servidor, a revogação de contas de acesso deve ser, preferencialmente, de forma automática.\n\nQuestão discursiva curta: um tribunal mantém quatro sistemas com contas locais e senhas distintas; proponha solução de autenticação e justifique. Resposta-modelo em tópicos: • Problema: contas e autorizações locais dispersas. • Solução: login único com autenticação federada a partir de diretório corporativo central, com os sistemas como SP. • Fundamento: Anexo VI da Portaria 162/2021 do Conselho Nacional de Justiça. • Controles: menor privilégio, segregação de funções, trilhas de auditoria, revogação automática e múltiplo fator. • Exceção: conta local apenas quando a federação não for prática ou possível.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, para ter login único, basta compartilhar uma conta, ou que a federação elimina qualquer conta local. Contraexemplo: a Portaria diz que contas compartilhadas não são recomendadas, pois são insuficientes para responsabilização e auditoria. Condição que muda a decisão: se a federação não for prática ou possível no sistema ou dispositivo, a conta de usuário pode ser criada localmente, mas continua exclusivamente associada a uma pessoa específica.\n\nErro comum: achar que o IdP decide o que o usuário pode fazer em cada sistema. Contraexemplo: o IdP afirma que o usuário é conhecido, autenticou-se e tem certos atributos, mas o SP valida os direitos de acesso ao recurso protegido; na norma interna, a gestão das autorizações é responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas.\n\nQuestão de fixação. Segundo o Anexo VI da Portaria 162/2021 do Conselho Nacional de Justiça, sobre contas de serviço, é correto afirmar que: A) podem ser criadas livremente, sem documentar a finalidade. B) seus requisitos de senha podem ser menos rigorosos que os das contas de usuário. C) não podem ser usadas por pessoas para autenticação, exceto no teste inicial. D) dispensam revisão periódica. E) as de privilégios elevados dispensam monitoramento. Gabarito: C. Você acerta se associou conta de serviço a sistema que se autentica em outro, sem pessoa associada. Pegadinhas: em B, os requisitos de senha não devem ser menos rigorosos; em E, as contas com privilégios elevados devem ser monitoradas com atenção; em A, a criação é com moderação; em D, o uso deve ser revisado periodicamente. Próximo passo: reler os itens 4.1 a 4.4 e montar um quadro comparando conta de usuário, compartilhada, de serviço e privilegiada.",
+ "lacunas": [
+  "OAuth 2.0 e OpenID Connect: nenhum trecho fornecido define esses protocolos (o trecho do RFC 6749 só traz a expansão de uma sigla de cabeçalho); não foram explicados.",
+  "LLM: a fonte fornecida traz apenas a expansão 'large language model'; nada sobre seu uso no desenvolvimento de software.",
+  "Modelo de ML para triagem: as fontes cobrem só aprendizado supervisionado básico; faltam métricas, validação, viés e requisitos específicos para triagem.",
+  "Resolução 615/2025: só o dispositivo inicial (1º) foi fornecido; demais regras de governança, risco e auditoria de IA não são sustentadas.",
+  "SAML: bindings e mensagens foram citados apenas de passagem; assinatura, criptografia e perfis não foram detalhados.",
+  "Portaria 162/2021: siglas de frameworks de referência citados no texto (por exemplo, CIS Controls) não foram explicadas pelos trechos usados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo SP-initiated: login único entre sistemas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Usuário acessa recurso protegido no SP sem sessão\"] --> B[\"SP envia o usuário ao IdP com requisição de autenticação\"]\nB --> C[\"IdP autentica o usuário\"]\nC --> D[\"IdP emite asserção\"]\nD --> E[\"SP valida direitos de acesso\"]\nE --> F[\"SP cria sessão local\"]\nF --> G[\"Outro SP que confia no IdP: sem nova autenticação\"]",
+   "como_desenhar": "Desenhe caixas em coluna, ligadas por setas, na ordem: acesso ao SP, envio ao IdP, autenticação, asserção, validação pelo SP, sessão local. Ao fim, acrescente uma caixa mostrando que outro SP confiante no IdP dispensa nova autenticação.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS04",
+  "filhos": [
+   "IS04-02-01",
+   "IS04-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "SINGLE SIGN-ON(SSO) - é uma solução tecnológica que permite que diversos aplicativos com senhas de acesso diferentes possam ser acessados de forma transparente e segura pela utilização de uma única senha principal ou meio de identificação pessoal",
+   "alegacao_sustentada": "solução tecnológica que permite acessar diversos aplicativos com uma única senha principal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "o usuário digita apenas uma senha quando faz o primeiro acesso e depois vai abrindo os demais aplicativos sem necessidade de digitar a senha específica do aplicativo",
+   "alegacao_sustentada": "o usuário digita a senha só no primeiro acesso e abre os demais aplicativos sem repetir a autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "IDENTIDADE FEDERADA - modelo federado está fundamentado sobre a distribuição da tarefa de autenticação dos usuários por múltiplos provedores de identidade",
+   "alegacao_sustentada": "a tarefa de autenticação é distribuída por múltiplos provedores de identidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "os provedores de identidade estabelecem relações de confiança, de forma que uma identidade emitida por um provedor de identidade de um determinado domínio seja reconhecida por provedores de serviços de outros domínios",
+   "alegacao_sustentada": "estabelecem relações de confiança entre si"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) standard defines a framework for exchanging security information between online business partners.",
+   "alegacao_sustentada": "define um framework para trocar informações de segurança entre parceiros de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "It was developed by the Security Services Technical Committee (SSTC) of the standards organization OASIS",
+   "alegacao_sustentada": "foi desenvolvido pelo comitê SSTC (Security Services Technical Committee) da OASIS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 22016–22093. Passagem que expande a sigla OASIS.",
+   "evidencia_literal": "OASIS — Organization for the Advancement of Structured Information Standards.",
+   "alegacao_sustentada": "OASIS (Organization for the Advancement of Structured Information Standards)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "identity provider (IdP, provedor de identidade)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Since cars.example.co.uk trusts airline.example.com, it trusts that the user is valid and properly authenticated and thus creates a local session for the user.",
+   "alegacao_sustentada": "confia nessa autenticação e cria uma sessão local"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "A service provider could choose to use this information, depending on its access policies, to grant John Doe web SSO access to local resources.",
+   "alegacao_sustentada": "o SP pode usar a asserção, conforme suas políticas de acesso, para conceder o acesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "the SP will send the user to the IdP with an authentication request in order to have the user log in.",
+   "alegacao_sustentada": "o SP o envia ao IdP com uma requisição de autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML V2.0 supports both the IdP-initiated and SP-initiated flows.",
+   "alegacao_sustentada": "SAML V2.0 suporta os dois"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Once logged in, the IdP can produce an assertion that can be used by the SP to validate the user's access rights to the protected resource.",
+   "alegacao_sustentada": "o IdP pode emitir uma asserção que o SP usa para validar os direitos de acesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.4. Utilização de login único para acesso a serviços de diretório corporativo e",
+   "alegacao_sustentada": "a diretriz é usar login único para acesso a serviços de diretório e sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso da conta criada centralmente com autenticação federada é sempre o método",
+   "alegacao_sustentada": "a conta criada centralmente com autenticação federada é o método preferido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "localmente em um sistema ou dispositivo em que a federação não é prática ou possível.",
+   "alegacao_sustentada": "a conta pode ser criada localmente quando a federação não é prática ou possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2. Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "cada órgão do Poder Judiciário, em normativo próprio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "recomendado, pois são insuficientes para fins de responsabilização e auditoria.",
+   "alegacao_sustentada": "Contas compartilhadas não são recomendadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "associação a uma pessoa. Essas contas devem ser criadas com moderação e a",
+   "alegacao_sustentada": "deve ser criada com moderação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "ser usadas por pessoas para autenticação, exceto no teste inicial. Contas de serviço com",
+   "alegacao_sustentada": "não pode ser usada por pessoas, exceto no teste inicial"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "função a ser executada e nada mais. Observar esse princípio ajuda a garantir que os fluxos",
+   "alegacao_sustentada": "a autorização concede só os privilégios necessários à função"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "administrativo e de aprovador técnico não sejam exercidas pela mesma pessoa ou, quando",
+   "alegacao_sustentada": "o aprovador administrativo e o técnico não podem ser a mesma pessoa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "processo, diminui a oportunidade de conflito de interesses ou fraude e reduz o risco de",
+   "alegacao_sustentada": "reduz conflito de interesses, fraude e erro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.4. A autenticação multifator (MFA) envolve a combinação de mais de um tipo",
+   "alegacao_sustentada": "combina mais de um tipo de autenticação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.5. É dispensada a autenticação quando se tratar de informação pública,",
+   "alegacao_sustentada": "dispensa-se a autenticação para informação pública"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "S04:g_ml_sup",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Os atributos são os valores que um modelo supervisionado usa para prever o rótulo.",
+   "alegacao_sustentada": "o modelo usa os atributos para prever o rótulo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "S04:g_ml_sup",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Bons conjuntos de dados são grandes e muito diversos.",
+   "alegacao_sustentada": "bons conjuntos de dados são grandes e muito diversos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "S20:nist_ai100_2",
+   "localizador": "Posição 14 na extração do PDF; caracteres 1136–1319. Passagem que expande a sigla ML.",
+   "evidencia_literal": "AI and machine learning (ML) in different application domains, these technologies remain",
+   "alegacao_sustentada": "Machine learning (ML) supervisionado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 4 na extração do PDF; caracteres 181–633. Passagem que expande a sigla IA.",
+   "evidencia_literal": "a governança, a auditoria, o monitoramento e o uso responsável de soluções que adotam",
+   "alegacao_sustentada": "estabelece normas para desenvolvimento, governança, auditoria, monitoramento e uso responsável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 4 na extração do PDF; caracteres 181–633. Passagem que expande a sigla IA.",
+   "evidencia_literal": "técnicas de inteligência artificial (IA) no âmbito do Poder Judiciário, com o objetivo de",
+   "alegacao_sustentada": "técnicas de inteligência artificial (IA) no Poder Judiciário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 4 na extração do PDF; caracteres 181–633. Passagem que expande a sigla IA.",
+   "evidencia_literal": "promover a inovação tecnológica e a eficiência dos serviços judiciários de modo seguro,",
+   "alegacao_sustentada": "de modo seguro, transparente, isonômico e ético"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2410. Numeração impressa não presumida.",
+   "evidencia_literal": "5.1. A autenticação é o processo pelo qual um sistema ou serviço confirma que uma",
+   "alegacao_sustentada": "autenticação confirma que a pessoa ou dispositivo é quem afirma ser"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "6.1. Autorizações são a permissão implícita ou explícita para usar um recurso",
+   "alegacao_sustentada": "autorização é a permissão para usar um recurso associado a uma conta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "However, since browser cookies are never transmitted between DNS domains, the authentication state information in the cookies from one domain is never […]",
+   "alegacao_sustentada": "o estado de autenticação de um domínio não chega ao outro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML solves the MDSSO problem by providing a standard vendor-independent grammar and protocol for transferring information about a user from one web server to […]",
+   "alegacao_sustentada": "uma gramática e um protocolo padronizados, independentes de fornecedor",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "business partners usually have heterogeneous environments that make the use of proprietary protocols impractical for MDSSO",
+   "alegacao_sustentada": "parceiros costumam ter ambientes heterogêneos, o que torna impraticáveis protocolos proprietários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "a user's identity is said to be federated between a set of providers when there is an agreement between the providers on a set of identifiers and/or identity […]",
+   "alegacao_sustentada": "A identidade do usuário é federada quando os provedores concordam sobre identificadores ou atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Do users need to explicitly consent to establishment of the federated identity?",
+   "alegacao_sustentada": "se o usuário precisa consentir expressamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "First, new constructs and messages were added to support the dynamic establishment and management of federated name identifiers.",
+   "alegacao_sustentada": "acrescentou mensagens para o estabelecimento e a gestão dinâmicos de identificadores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Second, two new types of name identifiers were introduced with privacy-preserving characteristics.",
+   "alegacao_sustentada": "dois tipos de identificador com características de preservação de privacidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Transient Pseudonym Identifiers: A temporary identifier is used to federate between the IdP and the SP for the life of the user's web SSO […]",
+   "alegacao_sustentada": "pseudônimo transitório (temporário, válido durante a sessão de SSO)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Persistent Pseudonym Identifiers: An identity provider federates the user's local identity principal with the principal's identity at the […]",
+   "alegacao_sustentada": "o IdP federa a identidade local do usuário com a identidade dele no SP por meio de um identificador de nome SAML persistente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.1. Os órgãos do Poder Judiciário devem efetuar a gestão de identidade e o controle",
+   "alegacao_sustentada": "os órgãos do Poder Judiciário efetuem a gestão de identidade e o controle de acessos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2. Deve ser estabelecido, em normativo próprio, o regramento de cada órgão,",
+   "alegacao_sustentada": "o regramento de cada órgão conste de normativo próprio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "gerenciamento e revogação de contas de acesso, preferencialmente de forma automática;",
+   "alegacao_sustentada": "revogação preferencialmente de forma automática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "informação, quais operações foram realizadas e em qual período;",
+   "alegacao_sustentada": "quais operações foram realizadas e em qual período"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S04:g_ml_sup",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, os exemplos não rotulados têm recursos, mas não têm rótulos.",
+   "alegacao_sustentada": "os exemplos não rotulados têm recursos, mas não têm rótulos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S20:nist_ai100_2",
+   "localizador": "Posição 14 na extração do PDF; caracteres 1136–1319. Passagem que expande a sigla ML.",
+   "evidencia_literal": "vulnerable to attacks that can cause spectacular failures.",
+   "alegacao_sustentada": "essas tecnologias permanecem vulneráveis a ataques"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 4 na extração do PDF; caracteres 181–633. Passagem que expande a sigla IA.",
+   "evidencia_literal": "observância de seus direitos fundamentais.",
+   "alegacao_sustentada": "com estrita observância dos direitos fundamentais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.4. Utilização de login único para acesso a serviços de diretório corporativo e",
+   "alegacao_sustentada": "adotar login único com identidade centralizada e autenticação federada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso da conta criada centralmente com autenticação federada é sempre o método",
+   "alegacao_sustentada": "a Portaria trata a conta central federada como o método preferido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Once logged in, the IdP can produce an assertion that can be used by the SP to validate the user's access rights to the protected resource.",
+   "alegacao_sustentada": "o IdP autentica e emite uma asserção; (5) o SP valida os direitos de acesso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "which illustrates the fact that the user is not required to re-authenticate when directed over to the cars.example.co.uk site.",
+   "alegacao_sustentada": "o servidor não precisa se reautenticar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "3.2.9. Empenho pela adoção de múltiplo fator de autenticação;",
+   "alegacao_sustentada": "a norma pede empenho pela adoção de múltiplo fator de autenticação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Finally, the service provider sp1.example.com informs the user that they are logged out of all the providers.",
+   "alegacao_sustentada": "o SP informa ao usuário que ele saiu de todos os provedores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.2 SP-Initiated Single Logout with Multiple SPs 37",
+   "alegacao_sustentada": "exemplo de SP-initiated Single Logout with Multiple SPs"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2155. Numeração impressa não presumida.",
+   "evidencia_literal": "gerenciamento e revogação de contas de acesso, preferencialmente de forma automática;",
+   "alegacao_sustentada": "a revogação de contas de acesso deve ser, preferencialmente, de forma automática"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "Judiciário devem utilizar serviços de diretório corporativo, utilização das credenciais de",
+   "alegacao_sustentada": "diretório corporativo central"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "localmente em um sistema ou dispositivo em que a federação não é prática ou possível.",
+   "alegacao_sustentada": "Exceção: conta local apenas quando a federação não for prática ou possível."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "recomendado, pois são insuficientes para fins de responsabilização e auditoria.",
+   "alegacao_sustentada": "contas compartilhadas não são recomendadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "localmente em um sistema ou dispositivo em que a federação não é prática ou possível.",
+   "alegacao_sustentada": "a conta de usuário pode ser criada localmente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 83 na extração do PDF; caracteres 0–2083. Numeração impressa não presumida.",
+   "evidencia_literal": "4.1. Contas de usuário: estão exclusivamente associadas a uma pessoa específica.",
+   "alegacao_sustentada": "exclusivamente associada a uma pessoa específica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "The identity provider site (airline.example.com) asserts to the service provider site (cars.example.co.uk) that the user is known (by referring to the user by […]",
+   "alegacao_sustentada": "o IdP afirma que o usuário é conhecido, autenticou-se e tem certos atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Once logged in, the IdP can produce an assertion that can be used by the SP to validate the user's access rights to the protected resource.",
+   "alegacao_sustentada": "o SP valida os direitos de acesso ao recurso protegido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2101. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "ser usadas por pessoas para autenticação, exceto no teste inicial. Contas de serviço com",
+   "alegacao_sustentada": "não podem ser usadas por pessoas para autenticação, exceto no teste inicial"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "periodicamente. Além disso, os requisitos de senha para contas de serviço não devem ser",
+   "alegacao_sustentada": "os requisitos de senha não devem ser menos rigorosos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "privilégios elevados devem ser monitoradas com atenção.",
+   "alegacao_sustentada": "devem ser monitoradas com atenção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2362. Numeração impressa não presumida.",
+   "evidencia_literal": "associação a uma pessoa. Essas contas devem ser criadas com moderação e a",
+   "alegacao_sustentada": "a criação é com moderação"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

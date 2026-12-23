@@ -1,0 +1,450 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES05-03-02",
+ "titulo": "Diagrama de atividades",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Ler e desenhar diagramas de atividades pela notação e pela semântica dos nós de controle da Unified Modeling Language (UML) 2.5.1, distinguindo concorrência (fork e join) de alternativa (merge) e respondendo a questões no estilo Vunesp.",
+ "escopo_coberto": "Nós de controle da UML 2.5.1: inicial, finais de atividade e de fluxo, fork, join com joinSpec e merge, além da correspondência entre fragmentos combinados da visão geral de interação e nós de decisão, merge, fork e join. Nos trechos, a UML 2.5.1 aparece como especificação da notação; a definição geral da linguagem e de diagrama de atividades não consta. Não cobre DecisionNode, ações, raias nem arestas de objeto além do citado.",
+ "sintese_para_caderno": "Fork (ForkNode): divide um fluxo em fluxos concorrentes; uma aresta de entrada e, usualmente, duas ou mais de saída. Exceção: a multiplicidade de saída é \"usually\" (caso típico), enquanto a de entrada é \"must\" (única). Por quê: é o nó que abre a concorrência a partir de um único fluxo. Quem define: a especificação UML 2.5.1 (seção 15.7.17).\n\nJoin (JoinNode): tem uma única saída. Padrão, salvo joinSpec: oferta só com tokens em todas as arestas de entrada (\"and\"). Por quê: sem joinSpec, a regra é a de todas as entradas. Quem define a condição: o joinSpec, quando presente (seção 15.7.20).\n\nMerge (MergeNode): aceita um entre fluxos alternativos e não sincroniza concorrentes. Confusão típica: merge × join, que a banca explora ao trocar um pelo outro. Por quê: serve a alternativas, não a concorrência. Quem define: a especificação UML 2.5.1 (seção 15.7.21).\n\nVisão geral de interação: alternativa = Decision Node + Merge Node; paralelo = Fork Node + Join Node; laço = ciclos simples. Confusão típica: diagrama de atividades × visão geral de interação, em que o aninhamento é mais restrito.",
+ "explicacao_encadeada": "Na especificação Unified Modeling Language (UML) 2.5.1, a notação dos nós de controle organiza o fluxo do diagrama de atividades. O nó inicial (InitialNode) é um nó que \"offers a single control token when initially enabled\", ou seja, oferece um único token de controle quando habilitado, e não tem arestas de entrada. Os nós finais se distinguem pela notação: o final de atividade é um círculo cheio dentro de um círculo vazio, e o final de fluxo é um círculo com um X.\n\nO ForkNode \"splits a flow into multiple concurrent flows\", ou seja, divide um fluxo em fluxos concorrentes; deve ter uma única aresta de entrada e \"usually\" tem duas ou mais de saída, isto é, a multiplicidade de saída é o caso típico, não uma regra absoluta. O JoinNode tem uma única saída e, sem joinSpec, oferece token de saída somente quando há tokens em todas as arestas de entrada, o padrão \"and\"; quando o joinSpec existe, ele define a condição de oferta. A notação de ambos é a mesma linha, por isso a orientação do traço não os distingue.\n\nO MergeNode é o nó para alternativas: não sincroniza fluxos concorrentes, mas serve \"to accept one among several alternate flows\", isto é, aceita um entre vários fluxos alternativos. Suas arestas de entrada e de saída devem ser todas ObjectFlow ou todas ControlFlow. Na visão geral de interação, a correspondência é explícita: fragmento alternativo é representado por Decision Node e Merge Node; fragmento paralelo, por Fork Node e Join Node; laço, por ciclos simples. Nesses diagramas, ramificações e junções devem ser aninhadas corretamente, regra mais restritiva que a dos diagramas de atividades.",
+ "exemplo_resolvido": "Situação autoral: um pedido tem duas ações concorrentes, 'Verificar estoque' e 'Calcular frete', que devem terminar antes de 'Emitir nota'; depois, uma decisão 'aprovado' ou 'reprovado' se reencontra em 'Arquivar'. Passo 1: um fork, com uma aresta de entrada e duas de saída, abre as ações concorrentes. Passo 2: um join sem joinSpec reúne as duas; ele oferece saída só quando ambas chegam, e 'Emitir nota' começa com as duas concluídas. Passo 3: 'Arquivar' recebe caminhos alternativos, então usa-se merge, que aceita um entre os fluxos alternativos.\n\nConsequência: trocar o merge por join em 'Arquivar' faria o join esperar tokens nas duas arestas, que nunca chegam juntas, e nenhum token de saída seria oferecido; o fluxo ficaria sem saída. Pergunta de estudo de caso (discursiva curta): explique por que join e merge não são intercambiáveis, citando a regra de oferta de token. Resposta-modelo:\n- (a) join trata fluxos concorrentes e, sem joinSpec, exige tokens em todas as entradas;\n- (b) merge aceita um entre alternativos e não sincroniza;\n- (c) trocar um pelo outro bloqueia o fluxo, no join em alternativas, ou dispensa a sincronização, no merge em concorrentes.\n\nQuestão de fixação (estilo Vunesp, autoral): em um diagrama de atividades da UML 2.5.1, um JoinNode sem joinSpec: A) oferece token de saída quando recebe token em apenas uma aresta de entrada; B) oferece token de saída somente quando há tokens em todas as arestas de entrada; C) deve ter duas ou mais arestas de saída; D) pode ter várias saídas, pois não há restrição de cardinalidade; E) representa uma decisão entre caminhos alternativos. Gabarito: B. A contraria a regra de \"and\" sem joinSpec; C confunde a multiplicidade de saída do join com a do fork; D contraria a regra de saída única do join; E descreve a função de decisão e merge, não de join.",
+ "erro_comum_e_contraexemplo": "Erro comum: usar join para reunir caminhos alternativos de uma decisão. Contraexemplo: em uma decisão com ramos 'aprovado' e 'reprovado', só um ramo chega; com join sem joinSpec, o padrão exige tokens em todas as arestas de entrada, então nenhum token de saída é oferecido. O correto é merge, que aceita um entre os fluxos alternativos.\n\nCondição que muda a decisão: se o join tiver joinSpec, a regra passa a ser a condição nele definida, e não o padrão 'and'. Outra pegadinha: afirmar que o fork exige duas saídas. A especificação diz 'usually', então a multiplicidade de saída é caso típico; a aresta de entrada única é 'must'.\n\nPegadinha de notação: fork e join usam a mesma linha. Por isso, conte as arestas de entrada e de saída, não o traço.",
+ "lacunas": [
+  "Nenhum trecho define diagrama de atividades nem explica o que é a UML em geral; o título da fonte traz um prefixo de organização cuja expansão não consta nos trechos, e não a supri.",
+  "DecisionNode aparece apenas como título de figura (notação), sem descrição nem regras de aresta; por isso não foi explicado além da correspondência na visão geral de interação.",
+  "Os trechos mostram o desenho dos finais de atividade e de fluxo, mas não descrevem o efeito semântico de cada um; a distinção cobrada aqui é gráfica.",
+  "Ações (Action), ControlFlow e ObjectFlow em detalhe, e raias (ActivityPartition), aparecem só como citações de figura ou tabela, sem definição nos trechos.",
+  "Nenhum trecho trata de questões da Vunesp; a questão de fixação e o estudo de caso são autorais, apoiados apenas nos trechos da UML 2.5.1.",
+  "Os demais trechos (bulkhead, pontos de função, qualidade de produto, governança PDPJ-Br, ePING, CLASP) não tratam de diagramas de atividades e não foram usados."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fork e join: concorrência e sincronização",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Nó inicial\"] --> B[\"Fork: divide em fluxos concorrentes\"]\n  B --> C[\"Fluxo concorrente 1\"]\n  B --> D[\"Fluxo concorrente 2\"]\n  C --> E[\"Join: sem joinSpec espera todas as entradas\"]\n  D --> E\n  E --> F[\"Nó final de atividade\"]",
+   "como_desenhar": "Desenhe o nó inicial como círculo cheio no topo. Faça o fork como linha com uma aresta de entrada e duas de saída. Repita as duas ramificações e feche no join, que tem uma única saída. Termine no final de atividade, círculo cheio dentro de círculo vazio.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Nós de controle: mapa de consulta",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Nós de controle (UML 2.5.1)\"))\n    n1[\"Inicial\"]\n      n2[\"Círculo cheio\"]\n      n3[\"Sem arestas de entrada\"]\n    n4[\"Finais\"]\n      n5[\"Atividade: cheio dentro de vazio\"]\n      n6[\"Fluxo: círculo com X\"]\n    n7[\"Fork e Join\"]\n      n8[\"Fork: uma entrada, várias saídas\"]\n      n9[\"Join: uma saída\"]\n      n10[\"Join sem joinSpec: todas as entradas\"]\n    n11[\"Merge\"]\n      n12[\"Aceita um entre alternativos\"]\n      n13[\"Não sincroniza concorrentes\"]\n    n14[\"Visão de interação\"]\n      n15[\"Alternativa: Decision + Merge\"]\n      n16[\"Paralelo: Fork + Join\"]\n      n17[\"Laço: ciclos simples\"]",
+   "como_desenhar": "Escreva o tema no centro e os cinco ramos em volta, com os filhos curtos. Use o mapa para revisar qual nó corresponde a cada situação.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES05-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 465 na extração do PDF; caracteres 0–1329. Numeração impressa não presumida.",
+   "evidencia_literal": "An InitialNode is a ControlNode that offers a single control token when initially enabled.",
+   "alegacao_sustentada": "oferece um único token de controle quando habilitado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 465 na extração do PDF; caracteres 0–1329. Numeração impressa não presumida.",
+   "evidencia_literal": "An InitialNode has no incoming ActivityEdges.",
+   "alegacao_sustentada": "e não tem arestas de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "ActivityFinalNodes are notated as a solid circle within a hollow circle",
+   "alegacao_sustentada": "o final de atividade é um círculo cheio dentro de um círculo vazio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "FlowFinalNodes are noted as a circle with an “X” cross inside it.",
+   "alegacao_sustentada": "o final de fluxo é um círculo com um X"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 465 na extração do PDF; caracteres 0–1329. Numeração impressa não presumida.",
+   "evidencia_literal": "A ForkNode is a ControlNode that splits a flow into multiple concurrent flows.",
+   "alegacao_sustentada": "divide um fluxo em fluxos concorrentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "deve ter uma única aresta de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "\"usually\" tem duas ou mais de saída"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "A JoinNode has one outgoing ActivityEdge.",
+   "alegacao_sustentada": "O JoinNode tem uma única saída"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "oferece token de saída somente quando há tokens em todas as arestas de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "A ValueSpecification giving the condition under which the JoinNode will offer a token on its outgoing",
+   "alegacao_sustentada": "quando o joinSpec existe, ele define a condição de oferta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "The notation for both ForkNodes and JoinNodes is simply a line segment",
+   "alegacao_sustentada": "A notação de ambos é a mesma linha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not used to synchronize concurrent",
+   "alegacao_sustentada": "não sincroniza fluxos concorrentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "to accept one among several alternate flows.",
+   "alegacao_sustentada": "aceita um entre vários fluxos alternativos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "The ActivityEdges incoming to and outgoing from a MergeNode must be either all ObjectFlows or all",
+   "alegacao_sustentada": "Suas arestas de entrada e de saída devem ser todas ObjectFlow ou todas ControlFlow"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Alternative Combined Fragments are represented by a Decision Node and a corresponding Merge Node.",
+   "alegacao_sustentada": "fragmento alternativo é representado por Decision Node e Merge Node"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Parallel Combined Fragments are represented by a Fork Node and a corresponding Join Node.",
+   "alegacao_sustentada": "fragmento paralelo, por Fork Node e Join Node"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Branching and joining of branches must in Interaction Overview Diagrams be properly nested.",
+   "alegacao_sustentada": "ramificações e junções devem ser aninhadas corretamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "restrictive than in Activity Diagrams.",
+   "alegacao_sustentada": "regra mais restritiva que a dos diagramas de atividades"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 465 na extração do PDF; caracteres 0–1329. Numeração impressa não presumida.",
+   "evidencia_literal": "A ForkNode is a ControlNode that splits a flow into multiple concurrent flows.",
+   "alegacao_sustentada": "divide um fluxo em fluxos concorrentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "a multiplicidade de saída é \"usually\" (caso típico)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "oferta só com tokens em todas as arestas de entrada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "A ValueSpecification giving the condition under which the JoinNode will offer a token on its outgoing",
+   "alegacao_sustentada": "Quem define a condição: o joinSpec, quando presente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "to accept one among several alternate flows.",
+   "alegacao_sustentada": "aceita um entre fluxos alternativos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not used to synchronize concurrent",
+   "alegacao_sustentada": "não sincroniza concorrentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Alternative Combined Fragments are represented by a Decision Node and a corresponding Merge Node.",
+   "alegacao_sustentada": "alternativa = Decision Node + Merge Node"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Parallel Combined Fragments are represented by a Fork Node and a corresponding Join Node.",
+   "alegacao_sustentada": "paralelo = Fork Node + Join Node"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Loop Combined Fragments are represented by simple cycles.",
+   "alegacao_sustentada": "laço = ciclos simples"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 642 na extração do PDF; caracteres 0–2594. Numeração impressa não presumida.",
+   "evidencia_literal": "Branching and joining of branches must in Interaction Overview Diagrams be properly nested.",
+   "alegacao_sustentada": "o aninhamento é mais restrito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 465 na extração do PDF; caracteres 0–1329. Numeração impressa não presumida.",
+   "evidencia_literal": "A ForkNode is a ControlNode that splits a flow into multiple concurrent flows.",
+   "alegacao_sustentada": "Passo 1: um fork, com uma aresta de entrada e duas de saída"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "com uma aresta de entrada e duas de saída"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "ele oferece saída só quando ambas chegam"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "to accept one among several alternate flows.",
+   "alegacao_sustentada": "então usa-se merge, que aceita um entre os fluxos alternativos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "trocar o merge por join em 'Arquivar' faria o join esperar tokens"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "If no joinSpec is specified, then the JoinNode will offer an outgoing token if tokens are offered",
+   "alegacao_sustentada": "nenhum token de saída seria oferecido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "sem joinSpec, exige tokens em todas as entradas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not used to synchronize concurrent",
+   "alegacao_sustentada": "merge aceita um entre alternativos e não sincroniza"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "A JoinNode has one outgoing ActivityEdge.",
+   "alegacao_sustentada": "D contraria a regra de saída única do join"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "oferece token de saída somente quando há tokens em todas as arestas de entrada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "com join sem joinSpec, o padrão exige tokens em todas as arestas de entrada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "If no joinSpec is specified, then the JoinNode will offer an outgoing token if tokens are offered",
+   "alegacao_sustentada": "então nenhum token de saída é oferecido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "to accept one among several alternate flows.",
+   "alegacao_sustentada": "O correto é merge, que aceita um entre os fluxos alternativos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "A ValueSpecification giving the condition under which the JoinNode will offer a token on its outgoing",
+   "alegacao_sustentada": "Condição que muda a decisão: se o join tiver joinSpec"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 467 na extração do PDF; caracteres 0–1988. Numeração impressa não presumida.",
+   "evidencia_literal": "on all of its incoming ActivityEdges (an \"and\" condition).",
+   "alegacao_sustentada": "e não o padrão 'and'"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "afirmar que o fork exige duas saídas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge and\nusually has two or more outgoing ActivityEdges",
+   "alegacao_sustentada": "A especificação diz 'usually', então a multiplicidade de saída é caso típico"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "a ForkNode must have a single incoming ActivityEdge",
+   "alegacao_sustentada": "a aresta de entrada única é 'must'"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 431 na extração do PDF; caracteres 0–1690. Numeração impressa não presumida.",
+   "evidencia_literal": "The notation for both ForkNodes and JoinNodes is simply a line segment",
+   "alegacao_sustentada": "fork e join usam a mesma linha"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

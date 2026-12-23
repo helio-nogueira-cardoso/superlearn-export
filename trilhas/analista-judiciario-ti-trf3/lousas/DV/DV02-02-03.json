@@ -1,0 +1,618 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-02-03",
+ "titulo": "Jenkinsfile declarativo",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver questões sobre o Jenkinsfile declarativo: estrutura do bloco pipeline, agent, post, when, stages aninhados e o escape script, justificando cada alternativa pelo texto da documentação.",
+ "escopo_coberto": "Sintaxe declarativa conforme a página Pipeline Syntax do Jenkins: bloco pipeline, stages, steps, post, agent (opções comuns), when (ordem de avaliação), stages sequenciais e paralelos, failFast e o passo script. Contexto de CI/CD vem dos trechos da Red Hat. Não cobre matrix em detalhe, triggers, parameters, tools, input nem Shared Libraries.",
+ "sintese_para_caderno": "Estrutura: todo Declarative Pipeline válido fica dentro de um bloco pipeline { }. Por quê: a documentação exige que o nível superior do Pipeline seja um bloco, especificamente pipeline { }, e que todo Declarative Pipeline válido esteja dentro dele.\n\nSeções: a seção stages contém uma ou mais diretivas stage e concentra o grosso do trabalho. A seção steps define os passos de um stage. Por quê: recomenda-se ao menos uma diretiva stage para cada parte discreta da entrega contínua, como Build, Test e Deploy.\n\nPost: a seção post fica, por convenção, no fim do Pipeline. A condição cleanup roda depois de todas as outras condições de post, qualquer que seja o status. Por quê: ela é executada depois que toda outra condição de post foi avaliada.\n\nOrdem do when: por padrão o when é avaliado depois de entrar nas options do stage, se houver; o trecho também diz que ele não é avaliado antes do input, se houver um. Com beforeOptions true, as options só são entradas se o when for verdadeiro. beforeInput true tem precedência sobre beforeAgent true, e beforeOptions true tem precedência sobre ambos. Os trechos não descrevem o padrão em relação ao agent.\n\nStage e escape: um stage deve ter um, e somente um, entre steps, stages, parallel ou matrix. O passo script executa um bloco de Scripted Pipeline dentro do Declarative e funciona como válvula de escape; por isso, blocos script de tamanho ou complexidade não triviais devem ir para Shared Libraries.\n\nQuadro de memorização:\n- label: válida para node, docker e dockerfile, obrigatória só em node. Por quê: a documentação restringe a obrigatoriedade a node. Confusão: válida × obrigatória.\n- unsuccessful × failure: unsuccessful dispara quando o status não é success, enquanto failure dispara quando o status é failed. Por quê: unsuccessful é mais amplo. Confusão: tratar os dois como sinônimos.\n- when: beforeOptions vence beforeInput, que vence beforeAgent. Por quê: a documentação fixa essa precedência.\n- stage: um só entre steps, stages, parallel e matrix; parallel ou matrix não podem ser aninhados em stage já dentro de parallel ou matrix.",
+ "explicacao_encadeada": "CI/CD é a sigla de integração e entrega/implantação contínuas. O Jenkins é citado pela Red Hat como ferramenta de CI/CD projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo. CI (integração contínua) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado. CD (entrega e/ou implantação contínua) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código. Na documentação do Jenkins, o Pipeline suporta duas sintaxes desde a versão 2.5 do plugin Pipeline: Declarative e Scripted.\n\nTermos-base. Step (passo): os steps dizem ao Jenkins o que fazer e são o bloco básico das duas sintaxes. Stage: diretiva dentro da seção stages; recomenda-se ao menos uma para cada parte discreta do processo de entrega contínua, como Build, Test e Deploy. Agent: as opções de agent definem onde o Pipeline ou um stage executa, por exemplo dentro de um pod num cluster Kubernetes. Os trechos não definem node nem Jenkinsfile (ver lacunas).\n\nA distinção que a prova explora é de estilo e de controle de fluxo. Declarative é uma sintaxe mais simplificada e opinativa (a fonte usa opinionated sem defini-lo). Scripted é efetivamente uma DSL de propósito geral construída com Groovy; é executado em série, do topo do Jenkinsfile para baixo. Nele, o controle de fluxo repousa em expressões Groovy, como if/else, e o tratamento de erro usa try/catch/finally do Groovy. Ele é mais expressivo e flexível. A fonte não expande DSL nem define Groovy.\n\nDentro do declarativo, a decisão está nas seções. Em agent, a opção label é válida para node, docker e dockerfile, mas só é obrigatória para node. reuseNode é booleano, false por padrão (A boolean, false by default, na fonte). É válido para docker e dockerfile e só tem efeito em um agent de stage individual. A pegadinha é trocar obrigatória por válida ou ignorar o escopo do reuseNode.\n\nPara forçar o aborto de todos os stages paralelos quando um deles falhar, usa-se failFast true no stage que contém o parallel, ou a opção parallelsAlwaysFailFast() no pipeline. As fontes não descrevem o comportamento padrão.",
+ "exemplo_resolvido": "Situação: uma equipe tem um stage Deploy que usa options com lock para reservar um ambiente de teste e tem when { branch 'testing' }, mas a build roda em outra branch.\n\nRaciocínio: por padrão o when é avaliado depois de entrar nas options do stage. Então a entrada nas options, com o lock, ocorreria antes da checagem da branch. Ao acrescentar beforeOptions true ao when, a condição é avaliada primeiro e as options só são entradas se ela for verdadeira.\n\nConsequência: com beforeOptions true, a branch diferente de testing não reserva o ambiente. Se o mesmo stage também tivesse beforeInput true, beforeOptions true tem precedência sobre beforeInput true e beforeAgent true, e continuaria decidindo a ordem.\n\nQuestão 1. Segundo a documentação do pipeline declarativo do Jenkins, é correto afirmar que\nA) o nível superior do Pipeline pode ser um bloco stages, sem o bloco pipeline.\nB) todo Declarative Pipeline válido deve estar dentro de um bloco pipeline { }.\nC) a seção post deve ser, obrigatoriamente, o primeiro bloco do Pipeline.\nD) o passo script é obrigatório em todo stage declarativo.\nE) a seção stages deve conter exatamente um stage.\nGabarito: B. A está errada porque o nível superior deve ser o bloco pipeline { }. C está errada porque post fica, por convenção, no fim do Pipeline. D está errada porque o passo script deve ser desnecessário na maioria dos casos. E está errada porque stages contém uma ou mais diretivas stage.\n\nQuestão 2. Sobre a opção label do agent no pipeline declarativo, é correto afirmar que\nA) é válida somente para docker.\nB) é válida para node, docker e dockerfile e é obrigatória para node.\nC) é obrigatória para docker e dockerfile.\nD) é um booleano, false por padrão.\nE) só tem efeito em um agent de stage individual.\nGabarito: B. A e C erram o escopo: label é válida para node, docker e dockerfile e só é obrigatória para node. D e E descrevem reuseNode, que só tem efeito em agent de stage individual.\n\nQuestão 3. Na seção post, a condição que executa seus passos depois de todas as outras condições terem sido avaliadas, independentemente do status do Pipeline ou do stage, é\nA) changed.\nB) fixed.\nC) regression.\nD) cleanup.\nE) unsuccessful.\nGabarito: D. cleanup roda depois que toda outra condição de post foi avaliada. fixed exige execução bem-sucedida após uma anterior que falhou ou ficou instável. regression exige status failure, unstable ou aborted após uma execução anterior bem-sucedida. changed depende de o status de conclusão diferir do da execução anterior. unsuccessful depende de o status não ser success.\n\nQuestão 4. Sobre a ordem de avaliação da condição when de um stage, é correto afirmar que\nA) beforeAgent true tem precedência sobre beforeOptions true.\nB) beforeInput true tem precedência sobre beforeOptions true.\nC) por padrão, o when é avaliado depois de entrar nas options do stage, se houver.\nD) beforeOptions true faz as options serem entradas antes de o when ser avaliado.\nE) beforeAgent true tem precedência sobre beforeInput true.\nGabarito: C. A e B invertem a precedência, pois beforeOptions true tem precedência sobre as demais. D contradiz beforeOptions true, que avalia o when primeiro. E inverte a regra: beforeInput true tem precedência sobre beforeAgent true.\n\nQuestão 5. Sobre stages sequenciais e paralelos no pipeline declarativo, é correto afirmar que\nA) um stage pode ter steps e parallel ao mesmo tempo.\nB) é possível aninhar um parallel dentro de um stage que já está dentro de outro parallel.\nC) failFast true, adicionado ao stage que contém o parallel, força o aborto de todos os stages paralelos quando qualquer um deles falhar.\nD) parallelsAlwaysFailFast() é um passo que só pode ser usado dentro de script.\nE) um stage dentro de parallel não pode usar agent, tools nem when.\nGabarito: C. A está errada porque um stage deve ter um, e somente um, entre steps, stages, parallel ou matrix. B está errada porque não é possível aninhar parallel ou matrix em stage já aninhado em parallel ou matrix. D está errada porque parallelsAlwaysFailFast() é uma opção da definição do pipeline. E está errada porque o stage interno pode usar agent, tools, when e demais recursos.\n\nEstudo de caso discursivo. Uma equipe mantém um Jenkinsfile declarativo com as etapas Build, Test e Deploy. Os testes devem rodar em dois agents em paralelo e ser abortados se um deles falhar; o Deploy só deve ocorrer na branch production; e há um bloco script de 80 linhas. Pergunta: como estruturar o Jenkinsfile e quais ajustes a documentação recomenda? Resposta-modelo:\n- Envolver tudo em um bloco pipeline { }, pois o nível superior deve ser esse bloco.\n- Declarar a seção stages com um stage para cada parte: Build, Test e Deploy.\n- No Deploy, usar when { branch 'production' }.\n- No Test, usar parallel com um stage por agent e failFast true no stage que contém o parallel, ou parallelsAlwaysFailFast() nas options.\n- Mover o script de 80 linhas para Shared Libraries, pois blocos script de tamanho ou complexidade não triviais devem ir para lá.\n- Colocar post no fim do Pipeline, conforme a convenção.",
+ "erro_comum_e_contraexemplo": "Erro: achar que parallel ou matrix podem ser aninhados em qualquer nível. Válido: stage sequencial contendo parallel (Example 24). Inválido: um stage dentro de um parallel ou matrix que contenha outro parallel ou matrix. Esse stage interno pode usar agent, tools, when etc., mas não outro parallel ou matrix.\n\nErro: tratar unsuccessful como sinônimo de failure. Failure dispara quando a execução tem status failed, enquanto unsuccessful dispara quando o status não é success. A condição que muda a decisão é o status real da execução, como failed, unstable ou aborted.",
+ "lacunas": [
+  "Os trechos não definem Jenkinsfile, node, Groovy, Docker, Kubernetes nem Shared Libraries; esses nomes aparecem só como termos da documentação e não foram explicados. Também não definem Pipeline em frase própria.",
+  "A fonte usa DSL (general-purpose DSL) sem expandir a sigla; o glossário do NIST traz DSL como Digital Subscriber Line, sentido que não se aplica aqui. A fonte também usa opinionated sem defini-lo.",
+  "Os trechos não trazem o texto completo das seções agent, options, parameters, triggers, tools, input e matrix.",
+  "Não há trecho sobre o comportamento padrão de when em relação ao agent, apenas sobre options e input.",
+  "As fontes não descrevem o comportamento padrão de stages paralelos quando um deles falha; só dizem como forçar o aborto."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Jenkinsfile declarativo: o que a prova cobra",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Jenkinsfile declarativo\"))\n    n1[\"Estrutura\"]\n      n2[\"bloco pipeline { }\"]\n      n3[\"stages com stage\"]\n      n4[\"steps\"]\n      n5[\"post no fim\"]\n    n6[\"agent\"]\n      n7[\"label: obrigatório só em node\"]\n      n8[\"reuseNode: false por padrão\"]\n    n9[\"when\"]\n      n10[\"beforeAgent\"]\n      n11[\"beforeInput\"]\n      n12[\"beforeOptions vence todos\"]\n    n13[\"stage\"]\n      n14[\"um só: steps, stages, parallel ou matrix\"]\n      n15[\"failFast true\"]\n    n16[\"post\"]\n      n17[\"cleanup por último\"]\n      n18[\"unsuccessful ≠ failure\"]",
+   "como_desenhar": "Escreva Jenkinsfile declarativo no centro e trace cinco ramos: Estrutura, agent, when, stage e post. Em cada ramo, anote os itens curtos, mantendo a ordem de precedência do when (beforeOptions, beforeInput, beforeAgent).",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The top-level of the Pipeline must be a block, specifically: pipeline { }.",
+   "alegacao_sustentada": "a documentação exige que o nível superior do Pipeline seja um bloco, especificamente pipeline { }"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "All valid Declarative Pipelines must be enclosed within a pipeline block, for example:",
+   "alegacao_sustentada": "todo Declarative Pipeline válido fica dentro de um bloco pipeline { }"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Containing a sequence of one or more stage directives, the stages section is where the bulk of the \"work\" described by a Pipeline will be located.",
+   "alegacao_sustentada": "a seção stages contém uma ou mais diretivas stage e concentra o grosso do trabalho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The steps section defines a series of one or more steps to be executed in a given stage directive.",
+   "alegacao_sustentada": "A seção steps define os passos de um stage."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "At a minimum, it is recommended that stages contain at least one stage directive for each discrete part of the continuous delivery process, such as Build, Test, and Deploy.",
+   "alegacao_sustentada": "recomenda-se ao menos uma diretiva stage para cada parte discreta da entrega contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Conventionally, the post section should be placed at the end of the Pipeline.",
+   "alegacao_sustentada": "a seção post fica, por convenção, no fim do Pipeline"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Run the steps in this post condition after every other post condition has been evaluated, regardless of the Pipeline or stage’s status.",
+   "alegacao_sustentada": "A condição cleanup roda depois de todas as outras condições de post, qualquer que seja o status."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "By default, the when condition for a stage will be evaluated after entering the options for that stage, if any are defined.",
+   "alegacao_sustentada": "por padrão o when é avaliado depois de entrar nas options do stage, se houver"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "not be evaluated before the input, if one is defined. However, this can be changed by specifying the beforeInput option within the when block.",
+   "alegacao_sustentada": "ele não é avaliado antes do input, se houver um"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "If beforeOptions is set to true, the when condition will be evaluated first, and the options will only be entered if the when condition evaluates to true.",
+   "alegacao_sustentada": "as options só são entradas se o when for verdadeiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "beforeInput true takes precedence over beforeAgent true.",
+   "alegacao_sustentada": "beforeInput true tem precedência sobre beforeAgent true"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "beforeOptions true takes precedence over beforeInput true and beforeAgent true.",
+   "alegacao_sustentada": "beforeOptions true tem precedência sobre ambos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "A stage must have one and only one of steps, stages, parallel, or matrix.",
+   "alegacao_sustentada": "um stage deve ter um, e somente um, entre steps, stages, parallel ou matrix"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "The script step takes a block of Scripted Pipeline and executes that in the Declarative Pipeline.",
+   "alegacao_sustentada": "O passo script executa um bloco de Scripted Pipeline dentro do Declarative"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "script blocks of non-trivial size and/or complexity should be moved into Shared Libraries instead.",
+   "alegacao_sustentada": "blocos script de tamanho ou complexidade não triviais devem ir para Shared Libraries"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This option is valid for node, docker, and dockerfile, and is required for node.",
+   "alegacao_sustentada": "válida para node, docker e dockerfile, obrigatória só em node"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s or stage’s run has not a \"success\" status.",
+   "alegacao_sustentada": "unsuccessful dispara quando o status não é success, enquanto failure dispara quando o status é failed"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "O propósito da abordagem de CI/CD, sigla em inglês para integração e entrega/implantação contínuas, é otimizar e acelerar o ciclo de vida de desenvolvimento de […]",
+   "alegacao_sustentada": "CI/CD é a sigla de integração e entrega/implantação contínuas.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Jenkins, projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo.",
+   "alegacao_sustentada": "O Jenkins é citado pela Red Hat como ferramenta de CI/CD projetado para lidar com tudo, desde um simples servidor de CI até um hub de CD completo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.",
+   "alegacao_sustentada": "CI (integração contínua) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código.",
+   "alegacao_sustentada": "CD (entrega e/ou implantação contínua) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As of version 2.5 of the Pipeline plugin, Pipeline supports two discrete syntaxes - Declarative and Scripted.",
+   "alegacao_sustentada": "o Pipeline suporta duas sintaxes desde a versão 2.5 do plugin Pipeline: Declarative e Scripted"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Basically, steps tell Jenkins what to do and serve as the basic building block for both Declarative and Scripted Pipeline syntax.",
+   "alegacao_sustentada": "os steps dizem ao Jenkins o que fazer e são o bloco básico das duas sintaxes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "At a minimum, it is recommended that stages contain at least one stage directive for each discrete part of the continuous delivery process, such as Build, Test, and Deploy.",
+   "alegacao_sustentada": "recomenda-se ao menos uma para cada parte discreta do processo de entrega contínua, como Build, Test e Deploy"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "A string. The label or label condition on which to run the Pipeline or individual stage.",
+   "alegacao_sustentada": "as opções de agent definem onde o Pipeline ou um stage executa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute the Pipeline, or stage, inside a pod deployed on a Kubernetes cluster.",
+   "alegacao_sustentada": "por exemplo dentro de um pod num cluster Kubernetes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Declarative Pipeline presents a more simplified and opinionated syntax on top of the Pipeline sub-systems.",
+   "alegacao_sustentada": "Declarative é uma sintaxe mais simplificada e opinativa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Unlike Declarative, Scripted Pipeline is effectively a general-purpose DSL [1] built with Groovy.",
+   "alegacao_sustentada": "Scripted é efetivamente uma DSL de propósito geral construída com Groovy"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Scripted Pipeline is serially executed from the top of a Jenkinsfile downwards, like most traditional scripts in Groovy or other languages.",
+   "alegacao_sustentada": "é executado em série, do topo do Jenkinsfile para baixo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Providing flow control, therefore, rests on Groovy expressions, such as the if/else conditionals, for example:",
+   "alegacao_sustentada": "o controle de fluxo repousa em expressões Groovy, como if/else"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Handling behaviors on-error must make use of the try/catch/finally blocks in Groovy, for example:",
+   "alegacao_sustentada": "o tratamento de erro usa try/catch/finally do Groovy"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "which means it can be a very expressive and flexible tool with which one can author continuous delivery pipelines.",
+   "alegacao_sustentada": "Ele é mais expressivo e flexível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This option is valid for node, docker, and dockerfile, and is required for node.",
+   "alegacao_sustentada": "a opção label é válida para node, docker e dockerfile, mas só é obrigatória para node"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "A boolean, false by default. If true, run the container on the node specified at the top-level of the Pipeline, in the same workspace, rather than on a new node entirely.",
+   "alegacao_sustentada": "reuseNode é booleano, false por padrão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This option is valid for docker and dockerfile, and only has an effect when used on an agent for an individual stage.",
+   "alegacao_sustentada": "só tem efeito em um agent de stage individual"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "In addition, you can force your parallel stages to all be aborted when any one of them fails, by adding failFast true to the stage containing the parallel. Another option for adding failfast is adding an option to the pipeline definition: parallelsAlwaysFailFast().",
+   "alegacao_sustentada": "usa-se failFast true no stage que contém o parallel, ou a opção parallelsAlwaysFailFast() no pipeline"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "when { beforeOptions true branch 'testing' } options { lock label: 'testing-deploy-envs', quantity: 1, variable: 'deployEnv' }",
+   "alegacao_sustentada": "usa options com lock para reservar um ambiente de teste e tem when { branch 'testing' }"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "By default, the when condition for a stage will be evaluated after entering the options for that stage, if any are defined.",
+   "alegacao_sustentada": "por padrão o when é avaliado depois de entrar nas options do stage"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "If beforeOptions is set to true, the when condition will be evaluated first, and the options will only be entered if the when condition evaluates to true.",
+   "alegacao_sustentada": "as options só são entradas se ela for verdadeira"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "beforeOptions true takes precedence over beforeInput true and beforeAgent true.",
+   "alegacao_sustentada": "beforeOptions true tem precedência sobre beforeInput true e beforeAgent true"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The top-level of the Pipeline must be a block, specifically: pipeline { }.",
+   "alegacao_sustentada": "o nível superior deve ser o bloco pipeline { }"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Conventionally, the post section should be placed at the end of the Pipeline.",
+   "alegacao_sustentada": "post fica, por convenção, no fim do Pipeline"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "For most use-cases, the script step should be unnecessary in Declarative Pipelines",
+   "alegacao_sustentada": "o passo script deve ser desnecessário na maioria dos casos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Containing a sequence of one or more stage directives, the stages section is where the bulk of the \"work\" described by a Pipeline will be located.",
+   "alegacao_sustentada": "stages contém uma ou mais diretivas stage"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This option is valid for node, docker, and dockerfile, and is required for node.",
+   "alegacao_sustentada": "label é válida para node, docker e dockerfile e só é obrigatória para node"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This option is valid for docker and dockerfile, and only has an effect when used on an agent for an individual stage.",
+   "alegacao_sustentada": "só tem efeito em agent de stage individual"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Run the steps in this post condition after every other post condition has been evaluated, regardless of the Pipeline or stage’s status.",
+   "alegacao_sustentada": "cleanup roda depois que toda outra condição de post foi avaliada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s run is successful and the previous run failed or was unstable.",
+   "alegacao_sustentada": "fixed exige execução bem-sucedida após uma anterior que falhou ou ficou instável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s or status is failure, unstable, or aborted and the previous run was successful.",
+   "alegacao_sustentada": "regression exige status failure, unstable ou aborted após uma execução anterior bem-sucedida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s run has a different completion status from its previous run.",
+   "alegacao_sustentada": "changed depende de o status de conclusão diferir do da execução anterior"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s or stage’s run has not a \"success\" status.",
+   "alegacao_sustentada": "unsuccessful depende de o status não ser success"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "By default, the when condition for a stage will be evaluated after entering the options for that stage, if any are defined.",
+   "alegacao_sustentada": "por padrão, o when é avaliado depois de entrar nas options do stage, se houver"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "beforeOptions true takes precedence over beforeInput true and beforeAgent true.",
+   "alegacao_sustentada": "beforeOptions true tem precedência sobre as demais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "If beforeOptions is set to true, the when condition will be evaluated first, and the options will only be entered if the when condition evaluates to true.",
+   "alegacao_sustentada": "beforeOptions true, que avalia o when primeiro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "beforeInput true takes precedence over beforeAgent true.",
+   "alegacao_sustentada": "beforeInput true tem precedência sobre beforeAgent true"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "In addition, you can force your parallel stages to all be aborted when any one of them fails, by adding failFast true to the stage containing the parallel. Another option for adding failfast is adding an option to the pipeline definition: parallelsAlwaysFailFast().",
+   "alegacao_sustentada": "força o aborto de todos os stages paralelos quando qualquer um deles falhar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "A stage must have one and only one of steps, stages, parallel, or matrix.",
+   "alegacao_sustentada": "um stage deve ter um, e somente um, entre steps, stages, parallel ou matrix"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "However, a stage directive within a parallel or matrix block can use all other functionality of a stage, including agent, tools, when, etc.",
+   "alegacao_sustentada": "o stage interno pode usar agent, tools, when e demais recursos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The top-level of the Pipeline must be a block, specifically: pipeline { }.",
+   "alegacao_sustentada": "Envolver tudo em um bloco pipeline { }, pois o nível superior deve ser esse bloco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "At a minimum, it is recommended that stages contain at least one stage directive for each discrete part of the continuous delivery process, such as Build, Test, and Deploy.",
+   "alegacao_sustentada": "Declarar a seção stages com um stage para cada parte: Build, Test e Deploy"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "stage('Example Deploy') { when { branch 'production' } steps { echo 'Deploying' } }",
+   "alegacao_sustentada": "No Deploy, usar when { branch 'production' }."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 42000–44599. Numeração impressa não presumida.",
+   "evidencia_literal": "In addition, you can force your parallel stages to all be aborted when any one of them fails, by adding failFast true to the stage containing the parallel. Another option for adding failfast is adding an option to the pipeline definition: parallelsAlwaysFailFast().",
+   "alegacao_sustentada": "failFast true no stage que contém o parallel, ou parallelsAlwaysFailFast() nas options"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "script blocks of non-trivial size and/or complexity should be moved into Shared Libraries instead.",
+   "alegacao_sustentada": "Mover o script de 80 linhas para Shared Libraries"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Conventionally, the post section should be placed at the end of the Pipeline.",
+   "alegacao_sustentada": "Colocar post no fim do Pipeline, conforme a convenção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "It is not possible to nest a parallel or matrix block within a stage directive if that stage directive is nested within a parallel or matrix block itself.",
+   "alegacao_sustentada": "um stage dentro de um parallel ou matrix que contenha outro parallel ou matrix"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "However, a stage directive within a parallel or matrix block can use all other functionality of a stage, including agent, tools, when, etc.",
+   "alegacao_sustentada": "Esse stage interno pode usar agent, tools, when etc., mas não outro parallel ou matrix."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "stage('Parallel In Sequential') { parallel { stage('In Parallel 1')",
+   "alegacao_sustentada": "stage sequencial contendo parallel (Example 24)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s or stage’s run has a \"failed\" status, typically denoted by red in the web UI.",
+   "alegacao_sustentada": "Failure dispara quando a execução tem status failed"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V04:jenkins_syntax",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Only run the steps in post if the current Pipeline’s or stage’s run has not a \"success\" status.",
+   "alegacao_sustentada": "unsuccessful dispara quando o status não é success"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

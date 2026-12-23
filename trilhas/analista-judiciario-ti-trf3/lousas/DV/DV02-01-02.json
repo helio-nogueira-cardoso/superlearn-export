@@ -1,0 +1,509 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-01-02",
+ "titulo": "Repositórios",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir multirepos de monorepos, entender o fluxo local e remoto do Git (init, clone, commit, pull, push), separar Git de GitHub (fork e pull request) e saber quando o rebase é aceitável.",
+ "escopo_coberto": "As fontes sustentam: multirepos × monorepos (vantagens e custo), sistema de controle de versões distribuído, init, clone, commit local, pull, push, push -u de branch, GitHub, fork, pull request e a orientação do Pro Git sobre rebase × merge. Não sustentam questões da Vunesp nem detalhes de merge, branches, integração contínua ou segurança de repositórios. Esses temas ficam fora desta lousa.",
+ "sintese_para_caderno": "Regra: multirepos mantêm um repositório por projeto ou sistema; monorepos mantêm um único repositório com os projetos em diretórios. Quem decide é a organização, que precisa decidir os repositórios que vai criar no seu sistema de controle de versões. Por quê: o monorepo dá fonte única de verdade, mas exige ferramentas de navegação.\n\nVantagens do monorepo: fonte única de verdade, mudanças atômicas e refactorings em larga escala. Custo: ferramentas para navegar em grandes bases, porque cada desenvolvedor guarda todos os arquivos localmente.\n\nGit é sistema distribuído: o commit nasce no repositório local, inclusive offline. Pull traz commits do repositório central e push envia os commits locais a ele. Confusão clássica: inverter o sentido de pull e push.\n\nGitHub não é o Git: é um serviço de hospedagem de código que usa o Git. Fork é o mecanismo do GitHub para clonar repositórios remotos, criando uma cópia na conta do contribuinte. Por quê: quem não tem permissão de push faz fork e solicita um pull request. Quem decide: cabe aos desenvolvedores do repositório original revisar e, se for o caso, aceitar. Não confunda pull (traz commits para o repositório local) com pull request (pedido de contribuição ao repositório original).\n\nMemorize: init cria repositório vazio; clone faz init e copia os commits do remoto; rebase só em commits ainda não enviados.",
+ "explicacao_encadeada": "Um sistema de controle de versões gerencia repositórios, e cabe à organização decidir quais criar. A decisão tradicional é um repositório por projeto ou sistema (multirepos). A alternativa, adotada com mais frequência por grandes empresas, é um único repositório em que cada projeto vira um diretório (monorepos). No monorepo, o diretório raiz contém os subdiretórios dos sistemas, e não repositórios separados.\n\nAs razões do monorepo são técnicas. Com um único repositório não há dúvida sobre onde está a versão mais atualizada de um arquivo. Além disso, uma mudança que afeta dois sistemas cabe em um só commit, enquanto em multirepos pode exigir dois. O mesmo vale para renomear uma função utilitária usada por todos os sistemas. O preço é que cada desenvolvedor carrega em seu repositório local todos os arquivos de todos os sistemas, o que exige ferramentas para navegar na base.\n\nEm um sistema distribuído como o Git, cada desenvolvedor trabalha de forma independente, até offline, fazendo commits no repositório local. Por isso o commit é rápido e leve. Para começar, init cria um repositório vazio, enquanto clone chama init e copia os commits de um repositório remoto. O clone é indicado quando o projeto já está em andamento. A sincronização com o repositório central usa pull, que traz commits novos para o local, e push, que envia os commits locais.\n\nGitHub é um serviço de hospedagem que usa o Git, de modo que a empresa pode alugar o serviço em vez de manter o seu próprio sistema distribuído. Segundo a fonte, existem serviços semelhantes ao GitHub providos por outras empresas, como GitLab e BitBucket. Fork é o mecanismo que o GitHub oferece para clonar repositórios remotos, criando uma cópia na conta do usuário. O fork, específico do GitHub, resolve o caso de quem não tem permissão de push: faz-se o push na cópia e abre-se um pull request destinado ao repositório original, cujos desenvolvedores revisam e, se for o caso, aceitam.\n\nQuanto ao rebase, o Pro Git não elege vencedor. O histórico pode ser visto como registro fiel do que aconteceu, e então o merge o preserva. Pode também ser visto como uma história a contar com clareza, e então o rebase a reescreve. Cabe à equipe decidir. A regra prática do livro é limpar com rebase o trabalho local antes de enviar e nunca fazer rebase do que já foi enviado.",
+ "exemplo_resolvido": "Situação: uma empresa fictícia mantém os sistemas faturas e clientes, ambos com a função utilitária formatarDocumento, que será renomeada. Em multirepos, os dois sistemas ficam em repositórios distintos, então a mudança afeta dois sistemas e pode exigir dois commits. Em monorepo, faturas e clientes são subdiretórios do mesmo repositório e um único commit pode realizar a mudança.\n\nDepois, uma desenvolvedora externa quer sugerir uma correção. Raciocínio: como não é membro da organização, não tem permissão de push no repositório. Logo, faz fork na conta dela, clona o fork, cria um branch, faz add, commit e push nele e abre um pull request destinado ao repositório original. A decisão de aceitar é dos desenvolvedores do repositório original.\n\nConsequência: antes de enviar, ela pode fazer rebase dos commits locais; depois do push, não deve reescrevê-los, pois o livro manda nunca fazer rebase do que já foi enviado.\n\nOutro exemplo, o de Bob: ele criou o branch g-novo e quer compartilhá-lo com Alice. O primeiro envio é git push -u origin g-novo, em que origin é o nome que o Git dá ao repositório remoto. O parâmetro -u indica que, no futuro, ele vai querer sincronizar os dois repositórios por meio de um pull (a letra vem de upstream). Nos envios seguintes, pode-se omitir o -u.",
+ "erro_comum_e_contraexemplo": "Erro: tratar GitHub como sinônimo de Git, ou fork como sinônimo de clone. Contraexemplo: o Git é código aberto, de linha de comando e instalável gratuitamente em qualquer máquina; o GitHub é um serviço de hospedagem de código que usa o sistema Git. Fork é a operação feita na interface do GitHub, que cria uma cópia do repositório remoto na conta do usuário. Clone é o comando git que copia os commits de um repositório remoto para a máquina local.\n\nErro: concluir que rebase é sempre melhor, ou sempre proibido. Contraexemplo: rebase dos commits locais antes do envio é aceitável; mudar o que já foi enviado não é. A condição é o trabalho já ter sido enviado (pushed) a algum lugar.\n\nFixação. Uma organização guarda todos os sistemas em um único repositório, cada um em um diretório. É correto afirmar que essa organização: (A) precisa de um repositório por sistema; (B) pode renomear, com um único commit, uma função utilitária usada em todos os sistemas; (C) fica impedida de reusar código; (D) dispensa ferramentas de navegação, pois cada desenvolvedor baixa só o seu sistema; (E) passa a ter várias fontes de verdade sobre versões. Gabarito: B. Quem marcou B acertou: monorepos incentivam o reúso e o compartilhamento de código, e uma mudança que afeta vários sistemas pode ser feita em um único commit. A descreve multirepos, que têm um repositório para cada projeto ou sistema; C contraria o incentivo ao reúso; D contraria o fato de cada desenvolvedor ter todos os arquivos de todos os sistemas no repositório local; E contraria a fonte única de verdade. Próximo passo: refazer de memória a comparação multirepos × monorepos.\n\nCaso discursivo: uma pessoa sem permissão de push quer propor uma mudança a um projeto no GitHub. Descreva o procedimento. Resposta-modelo: (1) fazer fork pela interface do GitHub; (2) clonar o fork; (3) criar branch, fazer add, commit e push no fork; (4) abrir pull request para o repositório original; (5) os desenvolvedores do original revisam e aceitam, se for o caso.",
+ "lacunas": [
+  "As fontes usam as siglas VCS e DVCS sem trazer a expansão literal; por isso a lousa usa a expressão por extenso, sistema de controle de versões (distribuído).",
+  "Sobre GitLab e BitBucket, a fonte diz apenas que são serviços semelhantes ao GitHub providos por outras empresas; não há definição mais detalhada.",
+  "Não há trecho sobre merge, resolução de conflitos, estratégias de branching ou integração contínua; esses temas ficam fora da lousa.",
+  "Não há trecho sobre controles de acesso e segurança de repositórios além do que o fork e o push implicam.",
+  "Os trechos não trazem questões ou padrões de cobrança da Vunesp; as questões acima são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Multirepos × monorepos e o fluxo do Git",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Repositórios\"))\n    n1[\"Multirepos\"]\n      n2[\"Um repositório por sistema\"]\n      n3[\"Mudança em 2 sistemas pode exigir 2 commits\"]\n    n4[\"Monorepos\"]\n      n5[\"Um repositório, projetos em diretórios\"]\n      n6[\"Fonte única de verdade\"]\n      n7[\"Mudança atômica\"]\n      n8[\"Exige ferramentas de navegação\"]\n    n9[\"Git distribuído\"]\n      n10[\"Commit local, até offline\"]\n      n11[\"init cria vazio\"]\n      n12[\"clone copia commits\"]\n      n13[\"pull traz, push envia\"]\n    n14[\"GitHub\"]\n      n15[\"Serviço de hospedagem\"]\n      n16[\"Fork na própria conta\"]\n      n17[\"Pull request ao original\"]\n    n18[\"Rebase\"]\n      n19[\"Local antes do envio: ok\"]\n      n20[\"Já enviado: nunca\"]",
+   "como_desenhar": "Escreva Repositórios no centro e trace cinco ramos. Em cada ramo, anote os itens curtos listados, na mesma ordem da síntese.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Fluxo de contribuição sem permissão de push",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Sem permissão de push\"] --> B[\"Fork na própria conta\"]\nB --> C[\"Clone do fork\"]\nC --> D[\"Branch, add, commit e push no fork\"]\nD --> E[\"Pull request ao repositório original\"]\nE --> F[\"Desenvolvedores do original revisam e aceitam\"]",
+   "como_desenhar": "Desenhe seis caixas em coluna, ligadas por setas de cima para baixo, na ordem: sem permissão de push, fork, clone do fork, branch/add/commit/push no fork, pull request ao original, revisão e aceite pelos desenvolvedores do original.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Monorepos: VCS gerencia um único repositório. Projetos são diretórios desse repositório.",
+   "alegacao_sustentada": "monorepos mantêm um único repositório com os projetos em diretórios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Um VCS gerencia repositórios. Assim, uma organização precisa decidir os repositórios que vai criar em seu VCS.",
+   "alegacao_sustentada": "a organização, que precisa decidir os repositórios que vai criar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Isto é, com monorepos, existe uma única fonte de verdade sobre versões do código fonte.",
+   "alegacao_sustentada": "o monorepo dá fonte única de verdade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, monorepos requerem ferramentas para navegar em grandes bases de código.",
+   "alegacao_sustentada": "mas exige ferramentas de navegação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Mudanças são sempre atômicas. Com multirepos, dois commits podem ser necessários para implementar uma única mudança, caso ela afete dois sistemas.",
+   "alegacao_sustentada": "mudanças atômicas e refactorings em larga escala"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, monorepos requerem ferramentas para navegar em grandes bases de código. O motivo é que cada desenvolvedor terá em seu repositório local todos os arquivos de todos os sistemas da organização.",
+   "alegacao_sustentada": "ferramentas para navegar em grandes bases"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pull atualiza o repositório local com novos commits disponíveis no repositório central. Por sua vez, um push faz a operação contrária, isto é, ele envia para o repositório central os commits mais recentes realizados pelo desenvolvedor em seu repositório local.",
+   "alegacao_sustentada": "Pull traz commits do repositório central e push envia os commits locais a ele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "é um serviço de hospedagem de código que usa o Git"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Fork é o mecanismo que o GitHub oferece para clonar repositórios remotos, isto é, repositórios armazenados pelo próprio GitHub.",
+   "alegacao_sustentada": "Fork é o mecanismo do GitHub para clonar repositórios remotos, criando uma cópia na conta do contribuinte"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "como Carol não é membro da organização ASERG/UFMG, ela não tem permissão para realizar push nesse repositório",
+   "alegacao_sustentada": "quem não tem permissão de push faz fork e solicita um pull request"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 29400–31456. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, caberá aos desenvolvedores do repositório original, como Bob e Alice, revisar e, se for o caso, aceitar o pull request.",
+   "alegacao_sustentada": "cabe aos desenvolvedores do repositório original revisar e, se for o caso, aceitar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pull atualiza o repositório local com novos commits disponíveis no repositório central.",
+   "alegacao_sustentada": "pull (traz commits para o repositório local)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 29400–31456. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, fork é um mecanismo que, quando combinado com pull requests, viabiliza que um projeto de código aberto receba contribuições de outros desenvolvedores.",
+   "alegacao_sustentada": "pull request (pedido de contribuição ao repositório original)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O segundo comando — clone — primeiro chama init para criar um repositório vazio. Em seguida, ele copia para esse repositório todos os commits de um repositório remoto, passado como parâmetro.",
+   "alegacao_sustentada": "clone faz init e copia os commits do remoto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 14700–16954. Numeração impressa não presumida.",
+   "evidencia_literal": "faça o rebase das alterações locais antes de enviar (pushing) para limpar o seu trabalho, mas nunca faça o rebase de nada que você já tenha enviado (pushed) para algum lugar.",
+   "alegacao_sustentada": "rebase só em commits ainda não enviados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma decisão tradicional consiste em criar um repositório para cada projeto ou sistema da organização.",
+   "alegacao_sustentada": "cabe à organização decidir quais criar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, soluções baseadas em um único repositório estão sendo adotadas com mais frequência, principalmente por grandes empresas, como Google, Facebook e Microsoft.",
+   "alegacao_sustentada": "adotada com mais frequência por grandes empresas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Com multirepos, dois commits podem ser necessários para implementar uma única mudança, caso ela afete dois sistemas. Com monorepos, a mesma mudança pode ser realizada por meio de um único commit.",
+   "alegacao_sustentada": "uma mudança que afeta dois sistemas cabe em um só commit"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "monorepos requerem ferramentas para navegar em grandes bases de código. O motivo é que cada desenvolvedor terá em seu repositório local todos os arquivos de todos os sistemas da organização.",
+   "alegacao_sustentada": "o que exige ferramentas para navegar na base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada desenvolvedor pode trabalhar de forma independente e até mesmo offline em sua máquina cliente, realizando commits no seu repositório.",
+   "alegacao_sustentada": "cada desenvolvedor trabalha de forma independente, até offline"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Commits são executados em menos tempo, isto é, eles são operações mais rápidas e leves. O motivo é que eles são realizados no repositório local de cada máquina.",
+   "alegacao_sustentada": "Por isso o commit é rápido e leve"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O comando init cria um repositório vazio. O segundo comando — clone — primeiro chama init para criar um repositório vazio. Em seguida, ele copia para esse repositório todos os commits de um repositório remoto, passado como parâmetro.",
+   "alegacao_sustentada": "clone chama init e copia os commits de um repositório remoto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, devemos usar clone quando vamos trabalhar em um projeto que já está em andamento e que já possui commits em um repositório central.",
+   "alegacao_sustentada": "O clone é indicado quando o projeto já está em andamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Um pull atualiza o repositório local com novos commits disponíveis no repositório central. Por sua vez, um push faz a operação contrária, isto é, ele envia para o repositório central os commits mais recentes realizados pelo desenvolvedor em seu repositório local.",
+   "alegacao_sustentada": "pull, que traz commits novos para o local, e push, que envia os commits locais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "GitHub é um serviço de hospedagem que usa o Git"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, em vez de manter internamente um DVCS, uma empresa desenvolvedora de software pode alugar esse serviço do GitHub.",
+   "alegacao_sustentada": "a empresa pode alugar o serviço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Apesar de o GitHub ser o mais popular, existem serviços semelhantes providos por outras empresas, como GitLab e BitBucket.",
+   "alegacao_sustentada": "existem serviços semelhantes ao GitHub providos por outras empresas, como GitLab e BitBucket"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Fork é o mecanismo que o GitHub oferece para clonar repositórios remotos, isto é, repositórios armazenados pelo próprio GitHub.",
+   "alegacao_sustentada": "Fork é o mecanismo que o GitHub oferece para clonar repositórios remotos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Se fizermos um fork do repositório torvalds/linux será criado uma cópia desse repositório na nossa conta do GitHub, chamado, por exemplo, mtov/linux.",
+   "alegacao_sustentada": "criando uma cópia na conta do usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "São explicados também os conceitos de forks e pull requests, os quais são específicos do GitHub.",
+   "alegacao_sustentada": "O fork, específico do GitHub"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 29400–31456. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, caberá aos desenvolvedores do repositório original, como Bob e Alice, revisar e, se for o caso, aceitar o pull request.",
+   "alegacao_sustentada": "cujos desenvolvedores revisam e, se for o caso, aceitam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 14700–16954. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode obter o melhor dos dois mundos: faça o rebase das alterações locais antes de enviar (pushing) para limpar o seu trabalho, mas nunca faça o rebase de nada que você já tenha enviado (pushed) para algum lugar.",
+   "alegacao_sustentada": "nunca fazer rebase do que já foi enviado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Com multirepos, dois commits podem ser necessários para implementar uma única mudança, caso ela afete dois sistemas.",
+   "alegacao_sustentada": "pode exigir dois commits"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, suponha a renomeação de uma função utilitária que é usada em todos os sistemas da organização. Com monorepos, essa renomeação pode ser realizada com um único commit.",
+   "alegacao_sustentada": "um único commit pode realizar a mudança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "como Carol não é membro da organização ASERG/UFMG, ela não tem permissão para realizar push nesse repositório",
+   "alegacao_sustentada": "como não é membro da organização, não tem permissão de push no repositório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 29400–31456. Numeração impressa não presumida.",
+   "evidencia_literal": "Como o repositório é um fork, ela terá agora uma opção extra: destinar o pull request para o repositório original.",
+   "alegacao_sustentada": "abre um pull request destinado ao repositório original"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 14700–16954. Numeração impressa não presumida.",
+   "evidencia_literal": "faça o rebase das alterações locais antes de enviar (pushing) para limpar o seu trabalho",
+   "alegacao_sustentada": "antes de enviar, ela pode fazer rebase dos commits locais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 14700–16954. Numeração impressa não presumida.",
+   "evidencia_literal": "mas nunca faça o rebase de nada que você já tenha enviado (pushed) para algum lugar.",
+   "alegacao_sustentada": "depois do push, não deve reescrevê-los"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemplo: Suponha que Bob criou um branch, chamado g-novo, para implementar uma nova funcionalidade. Ele realizou alguns commits nesse branch e agora gostaria de compartilhá-lo com Alice",
+   "alegacao_sustentada": "ele criou o branch g-novo e quer compartilhá-lo com Alice"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse comando realiza o push do branch corrente (g-novo) para o repositório remoto, chamado pelo git de origin.",
+   "alegacao_sustentada": "origin é o nome que o Git dá ao repositório remoto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "O parâmetro -u indica que, no futuro, vamos querer sincronizar os dois repositórios por meio de um pull (a letra do parâmetro vem da palavra upstream).",
+   "alegacao_sustentada": "O parâmetro -u indica que, no futuro, ele vai querer sincronizar os dois repositórios por meio de um pull"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos comandos seguintes, pode-se omitir o -u, isto é, usar apenas git push origin g-novo.",
+   "alegacao_sustentada": "Nos envios seguintes, pode-se omitir o -u"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "GitHub é um serviço de hospedagem de código que usa o sistema Git para prover controle de versões.",
+   "alegacao_sustentada": "o GitHub é um serviço de hospedagem de código que usa o sistema Git"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o Linux, o Git é um sistema de código aberto, que pode ser gratuitamente instalado em qualquer máquina. O Git é também um sistema de linha de comando.",
+   "alegacao_sustentada": "o Git é código aberto, de linha de comando e instalável gratuitamente em qualquer máquina"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Um fork é realizado via interface do GitHub. Na página de qualquer repositório, existe um botão para realizar essa operação.",
+   "alegacao_sustentada": "Fork é a operação feita na interface do GitHub"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Se fizermos um fork do repositório torvalds/linux será criado uma cópia desse repositório na nossa conta do GitHub, chamado, por exemplo, mtov/linux.",
+   "alegacao_sustentada": "cria uma cópia do repositório remoto na conta do usuário"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em seguida, ele copia para esse repositório todos os commits de um repositório remoto, passado como parâmetro.",
+   "alegacao_sustentada": "Clone é o comando git que copia os commits de um repositório remoto para a máquina local"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:progit_rebase",
+   "localizador": "Extração textual; caracteres 14700–16954. Numeração impressa não presumida.",
+   "evidencia_literal": "faça o rebase das alterações locais antes de enviar (pushing) para limpar o seu trabalho, mas nunca faça o rebase de nada que você já tenha enviado (pushed) para algum lugar.",
+   "alegacao_sustentada": "rebase dos commits locais antes do envio é aceitável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Monorepos incentivam o reúso e compartilhamento de código, pois os desenvolvedores têm acesso mais rápido a qualquer arquivo, de qualquer sistema.",
+   "alegacao_sustentada": "monorepos incentivam o reúso e o compartilhamento de código"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Com multirepos, dois commits podem ser necessários para implementar uma única mudança, caso ela afete dois sistemas. Com monorepos, a mesma mudança pode ser realizada por meio de um único commit.",
+   "alegacao_sustentada": "uma mudança que afeta vários sistemas pode ser feita em um único commit"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 14700–17298. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma decisão tradicional consiste em criar um repositório para cada projeto ou sistema da organização.",
+   "alegacao_sustentada": "que têm um repositório para cada projeto ou sistema"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "O motivo é que cada desenvolvedor terá em seu repositório local todos os arquivos de todos os sistemas da organização.",
+   "alegacao_sustentada": "D contraria o fato de cada desenvolvedor ter todos os arquivos de todos os sistemas no repositório local"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Isto é, com monorepos, existe uma única fonte de verdade sobre versões do código fonte.",
+   "alegacao_sustentada": "E contraria a fonte única de verdade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_git",
+   "localizador": "Extração textual; caracteres 29400–31456. Numeração impressa não presumida.",
+   "evidencia_literal": "Por último, Carol deve ir na página do seu fork no GitHub e solicitar a criação de um pull request.",
+   "alegacao_sustentada": "abrir pull request para o repositório original"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,433 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR04-02",
+ "titulo": "Clean Architecture",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Aplicar a Regra de Dependência da Clean Architecture: saber para onde podem apontar as dependências de código-fonte, como o fluxo de controle é conciliado com elas e o que pode cruzar uma fronteira.",
+ "escopo_coberto": "Cobre apenas o que o texto de Robert C. Martin (The Clean Architecture, 2012) sustenta: objetivo comum das arquiteturas em camadas, Regra de Dependência, inversão de dependências no exemplo controller, caso de uso e presenter, dados que cruzam fronteiras e a menção de Clean Architecture no edital. Não cobre a descrição completa das camadas nem as demais arquiteturas citadas.",
+ "sintese_para_caderno": "Regra: as dependências de código-fonte só podem apontar para dentro, e nada em um círculo interno conhece algo de um círculo externo. Por quê: assim as regras de negócio ficam isoladas de frameworks, interface de usuário (UI) e banco de dados.\n\nConceito: os círculos externos são mecanismos e os internos são políticas. Entidades encapsulam regras de negócio da empresa inteira.\n\nExceção aparente: quando o fluxo de controle vai para fora, aplica-se a inversão de dependências, com a interface no círculo interno e a implementação no externo. Confusão que a banca explora: fluxo de controle × direção da dependência de código.\n\nDados na fronteira: passam estruturas simples e isoladas, na forma mais conveniente ao círculo interno, e não entidades nem linhas de banco. Por quê: a estrutura do círculo externo obrigaria o interno a conhecer o externo.\n\nEdital: Clean Architecture aparece entre os padrões arquiteturais, ao lado de SOLID (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion Principles), sigla cunhada por Robert Martin e Michael Feathers. As fontes não indicam agente competente que decida; tratam de princípio de projeto.\n\nQuadro de memorização: seta de código-fonte sempre para dentro, porque o interno não pode conhecer o externo; fora são mecanismos e dentro são políticas, porque quanto mais para dentro, mais alto nível o software. Quem decide: as fontes não designam agente; trata-se de regra de projeto.",
+ "explicacao_encadeada": "A Clean Architecture, na exposição de Robert C. Martin, reúne arquiteturas parecidas que partilham o mesmo objetivo: a separação de preocupações, obtida pela divisão do software em camadas, com ao menos uma camada para regras de negócio e outra para interfaces. O resultado esperado é um sistema independente de frameworks, testável, independente da interface de usuário (UI), independente do banco de dados e sem conhecimento do mundo externo.\n\nO mecanismo que faz isso funcionar é a Regra de Dependência: as dependências de código-fonte só apontam para dentro. Os círculos concêntricos representam áreas do software; quanto mais para dentro, mais alto nível, sendo os externos mecanismos e os internos políticas. A regra alcança nomes (funções, classes, variáveis ou qualquer entidade nomeada declarada fora não pode ser citada pelo código de dentro) e também formatos de dados, sobretudo os gerados por um framework externo.\n\nA dificuldade aparece quando o controle precisa sair para fora: o fluxo começa no controller, passa pelo caso de uso e termina no presenter, enquanto as dependências de código apontam para os casos de uso. Essa contradição aparente é entre o fluxo de controle (que sai do caso de uso para o presenter) e a Regra de Dependência (que veda a dependência para fora). A solução é o Princípio da Inversão de Dependências (Dependency Inversion Principle): o caso de uso chama uma interface (Use Case Output Port) no círculo interno, e o presenter, no círculo externo, a implementa. Em linguagem como Java, arranjam-se interfaces e herança para que a dependência se oponha ao fluxo de controle no ponto certo da fronteira, aproveitando o polimorfismo dinâmico; a mesma técnica serve para todas as fronteiras. As fontes fornecidas não trazem definição formal do princípio além dessa descrição de uso.\n\nOs dados também obedecem à regra. Cruzam a fronteira estruturas simples e isoladas, como structs básicas ou argumentos de função, sempre na forma mais conveniente ao círculo interno. Passar a estrutura devolvida por um framework de banco faria o círculo interno conhecer algo do externo.\n\nConsequência prática: ao seguir a regra, o sistema se torna intrinsecamente testável, pois as regras de negócio podem ser testadas sem interface de usuário (UI), banco, servidor web ou outro elemento externo.",
+ "exemplo_resolvido": "Situação autoral: num sistema fictício de consulta de andamento processual, a classe do caso de uso ConsultarAndamento importa a classe LinhaProcessoBanco, gerada pelo framework de banco, e chama diretamente a classe FormatadorDePagina, da camada web.\n\nPasso 1: o caso de uso está no círculo interno e menciona nomes de dois círculos externos, o que viola a regra. Passo 2: a chamada ao formatador vira chamada a uma interface de saída declarada no círculo interno, implementada pelo presenter. Passo 3: a linha do banco não entra no caso de uso; o que cruza a fronteira é uma estrutura simples e isolada, na forma mais conveniente ao círculo interno.\n\nConsequência: o caso de uso passa a ser testável sem interface, banco ou servidor web, e a página pode ser trocada por uma saída de console sem mudar a regra de negócio. O fluxo de controle continua indo do controller ao presenter; mudou apenas a direção da dependência de código.\n\nEstudo de caso discursivo: a equipe quer trocar o banco sem reescrever regras de negócio. Explique como a Clean Architecture permite isso. Resposta-modelo: (a) as regras de negócio ficam em círculo interno que não conhece o banco; (b) as dependências de código apontam só para dentro; (c) o acesso ao banco fica no círculo externo e se liga ao interno pela mesma técnica de inversão (a mesma técnica é usada para cruzar todas as fronteiras); (d) os dados cruzam a fronteira como estruturas simples, não linhas de banco; (e) resultado: substituir o banco sem afetar as regras, pois a fonte cita o banco como exemplo de elemento substituível: \"You can swap out Oracle or SQL Server, for Mongo, BigTable, CouchDB, or something else\".",
+ "erro_comum_e_contraexemplo": "Erro: achar que a dependência de código segue o fluxo de controle e que, se o caso de uso precisa chamar o presenter, pode importá-lo. Contraexemplo: a chamada direta violaria a regra; o caso de uso chama a interface do círculo interno e o presenter a implementa. Condição que muda a decisão: se o nome está declarado em círculo externo, a menção direta é vedada; se a interface está no círculo interno, a dependência é válida.\n\nSegundo erro: passar ao caso de uso a estrutura de linha devolvida pelo framework de banco, por comodidade. Contraexemplo: uma estrutura simples, montada no formato do círculo interno. Condição: formato gerado por framework externo não cruza a fronteira; estrutura isolada e simples cruza.\n\nQuestão de fixação: segundo a Regra de Dependência, (A) dependências de código podem apontar para fora se o fluxo de controle for respeitado; (B) nada em círculo interno pode mencionar nome declarado em círculo externo; (C) o caso de uso deve chamar diretamente o presenter; (D) linhas do banco devem ser passadas ao círculo interno; (E) frameworks ficam no círculo mais interno. Gabarito: B. Retorno: se marcou B, você acertou, pois a regra veda a menção de nomes externos por círculos internos. A é errada porque confunde fluxo de controle com dependência de código. C é errada porque a chamada direta ao presenter violaria a regra; o caso de uso chama a interface. D é errada porque a linha do banco não deve ser passada para dentro. E é errada porque o framework web é parte externa do sistema, tratada como mecanismo dos círculos externos. Próximo passo: redesenhar o exemplo do presenter marcando fluxo e dependência com setas distintas.",
+ "lacunas": [
+  "Os trechos não trazem a descrição completa das camadas (casos de uso, adaptadores de interface, frameworks e drivers); a das Entidades está truncada.",
+  "Hexagonal Architecture e Onion Architecture são só citadas como similares; não há definição em trecho.",
+  "Fronteiras e independência (ES02-03-02) estão cobertas só pelo exemplo do presenter e pelos dados na fronteira.",
+  "Nenhum trecho designa agente competente nem traz critério de prova da Vunesp para o tema.",
+  "O vínculo entre Clean Architecture e SOLID se limita à menção do Princípio da Inversão de Dependências e à listagem no edital.",
+  "Nenhum trecho fornecido traz definição formal do Princípio da Inversão de Dependências além da descrição de uso (interfaces, herança e polimorfismo dinâmico) no texto de Martin.",
+  "Os trechos sobre REST, OASIS, bulkhead e métricas não tratam de Clean Architecture e não foram usados.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (ES02-03), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de controle × dependência de código na fronteira",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nC[\"Controller (externo)\"] -->|\"fluxo de controle\"| U[\"Caso de uso (interno)\"]\nU -->|\"chama\"| P[\"Interface de saída (interna)\"]\nR[\"Presenter (externo)\"] -.->|\"implementa\"| P\nC -.->|\"depende de\"| U",
+   "como_desenhar": "Desenhe duas colunas, externo à esquerda e à direita, e o caso de uso e a interface de saída no centro. Use setas cheias para o fluxo e tracejadas para a dependência de código, com todas as tracejadas apontando para dentro.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR04",
+  "filhos": [
+   "PR04-02-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "This rule says that source code dependencies can only point inwards . Nothing in an inner circle can know anything at all about something in an outer circle.",
+   "alegacao_sustentada": "as dependências de código-fonte só podem apontar para dentro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Testable. The business rules can be tested without the UI, Database, Web Server, or any other external element.",
+   "alegacao_sustentada": "as regras de negócio ficam isoladas de frameworks, interface de usuário (UI) e banco de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The outer circles are mechanisms. The inner circles are policies.",
+   "alegacao_sustentada": "os círculos externos são mecanismos e os internos são políticas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Entities encapsulate Enterprise wide business rules.",
+   "alegacao_sustentada": "Entidades encapsulam regras de negócio da empresa inteira."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "We usually resolve this apparent contradiction by using the Dependency Inversion Principle .",
+   "alegacao_sustentada": "aplica-se a inversão de dependências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The important thing is that isolated, simple, data structures are passed across the boundaries.",
+   "alegacao_sustentada": "passam estruturas simples e isoladas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "That would violate The Dependency Rule because it would force an inner circle to know something about an outer circle.",
+   "alegacao_sustentada": "a estrutura do círculo externo obrigaria o interno a conhecer o externo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 52 na extração do PDF; caracteres 4200–5615. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões arquiteturais: SOLID, SOA, Clean Architecture e Microsserviços.",
+   "alegacao_sustentada": "Clean Architecture aparece entre os padrões arquiteturais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link).",
+   "alegacao_sustentada": "sigla cunhada por Robert Martin e Michael Feathers"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Single Responsibility Principle\nOpen/Closed Principle\nLiskov Substitution Principle\nInterface Segregation Principle\nDependency Inversion Principle",
+   "alegacao_sustentada": "Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion Principles"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "This rule says that source code dependencies can only point inwards . Nothing in an inner circle can know anything at all about something in an outer circle.",
+   "alegacao_sustentada": "seta de código-fonte sempre para dentro, porque o interno não pode conhecer o externo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, the further in you go, the higher level the software becomes. The outer circles are mechanisms. The inner circles are policies.",
+   "alegacao_sustentada": "quanto mais para dentro, mais alto nível o software"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "They all have the same objective, which is the separation of concerns. They all achieve this separation by dividing the software into layers. Each has at least […]",
+   "alegacao_sustentada": "a separação de preocupações, obtida pela divisão do software em camadas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Independent of Database. You can swap out Oracle or SQL Server, for Mongo, BigTable, CouchDB, or something else. Your business rules are not bound to the […]",
+   "alegacao_sustentada": "independente do banco de dados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The overriding rule that makes this architecture work is The Dependency Rule . This rule says that source code dependencies can only point inwards .",
+   "alegacao_sustentada": "as dependências de código-fonte só apontam para dentro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "In general, the further in you go, the higher level the software becomes. The outer circles are mechanisms. The inner circles are policies.",
+   "alegacao_sustentada": "os externos mecanismos e os internos políticas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "By the same token, data formats used in an outer circle should not be used by an inner circle, especially if those formats are generate by a framework in an […]",
+   "alegacao_sustentada": "também formatos de dados, sobretudo os gerados por um framework externo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "It begins in the controller, moves through the use case, and then winds up executing in the presenter. Note also the source code dependencies. Each one of them […]",
+   "alegacao_sustentada": "o fluxo começa no controller, passa pelo caso de uso e termina no presenter",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "We usually resolve this apparent contradiction by using the Dependency Inversion Principle .",
+   "alegacao_sustentada": "Essa contradição aparente é entre o fluxo de controle"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "So we have the use case call an interface (Shown here as Use Case Output Port) in the inner circle, and have the presenter in the outer circle implement it.",
+   "alegacao_sustentada": "o caso de uso chama uma interface (Use Case Output Port) no círculo interno"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "In a language like Java, for example, we would arrange interfaces and inheritance relationships such that the source code dependencies oppose the flow of […]",
+   "alegacao_sustentada": "arranjam-se interfaces e herança para que a dependência se oponha ao fluxo de controle",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "We take advantage of dynamic polymorphism to create source code dependencies that oppose the flow of control so that we can conform to The Dependency Rule no […]",
+   "alegacao_sustentada": "aproveitando o polimorfismo dinâmico",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The same technique is used to cross all the boundaries in the architectures.",
+   "alegacao_sustentada": "a mesma técnica serve para todas as fronteiras"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "So when we pass data across a boundary, it is always in the form that is most convenient for the inner circle.",
+   "alegacao_sustentada": "sempre na forma mais conveniente ao círculo interno"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "That would violate The Dependency Rule because it would force an inner circle to know something about an outer circle.",
+   "alegacao_sustentada": "faria o círculo interno conhecer algo do externo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "By separating the software into layers, and conforming to The Dependency Rule , you will create a system that is intrinsically testable, with all the benefits […]",
+   "alegacao_sustentada": "o sistema se torna intrinsecamente testável",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Testable. The business rules can be tested without the UI, Database, Web Server, or any other external element.",
+   "alegacao_sustentada": "as regras de negócio podem ser testadas sem interface de usuário (UI), banco, servidor web ou outro elemento externo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Nothing in an inner circle can know anything at all about something in an outer circle.",
+   "alegacao_sustentada": "a classe do caso de uso ConsultarAndamento importa a classe LinhaProcessoBanco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "this call must not be direct because that would violate The Dependency Rule : No name in an outer circle can be mentioned by an inner circle.",
+   "alegacao_sustentada": "menciona nomes de dois círculos externos, o que viola a regra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "So we have the use case call an interface (Shown here as Use Case Output Port) in the inner circle, and have the presenter in the outer circle implement it.",
+   "alegacao_sustentada": "a chamada ao formatador vira chamada a uma interface de saída declarada no círculo interno"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The important thing is that isolated, simple, data structures are passed across the boundaries.",
+   "alegacao_sustentada": "o que cruza a fronteira é uma estrutura simples e isolada, na forma mais conveniente ao círculo interno"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "So when we pass data across a boundary, it is always in the form that is most convenient for the inner circle.",
+   "alegacao_sustentada": "na forma mais conveniente ao círculo interno"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A Web UI could be replaced with a console UI, for example, without changing the business rules.",
+   "alegacao_sustentada": "a página pode ser trocada por uma saída de console sem mudar a regra de negócio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "It begins in the controller, moves through the use case, and then winds up executing in the presenter.",
+   "alegacao_sustentada": "O fluxo de controle continua indo do controller ao presenter"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Independent of Database. You can swap out Oracle or SQL Server, for Mongo, BigTable, CouchDB, or something else. Your business rules are not bound to the […]",
+   "alegacao_sustentada": "as regras de negócio ficam em círculo interno que não conhece o banco",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The same technique is used to cross all the boundaries in the architectures.",
+   "alegacao_sustentada": "a mesma técnica é usada para cruzar todas as fronteiras"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The important thing is that isolated, simple, data structures are passed across the boundaries.",
+   "alegacao_sustentada": "os dados cruzam a fronteira como estruturas simples, não linhas de banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Independent of Database. You can swap out Oracle or SQL Server, for Mongo, BigTable, CouchDB, or something else. Your business rules are not bound to the […]",
+   "alegacao_sustentada": "substituir o banco sem afetar as regras",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "However, this call must not be direct because that would violate The Dependency Rule : No name in an outer circle can be mentioned by an inner circle.",
+   "alegacao_sustentada": "a chamada direta violaria a regra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "So we have the use case call an interface (Shown here as Use Case Output Port) in the inner circle, and have the presenter in the outer circle implement it.",
+   "alegacao_sustentada": "o caso de uso chama a interface do círculo interno e o presenter a implementa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "For example, many database frameworks return a convenient data format in response to a query. We might call this a RowStructure. We don’t want to pass that row […]",
+   "alegacao_sustentada": "formato gerado por framework externo não cruza a fronteira",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The important thing is that isolated, simple, data structures are passed across the boundaries.",
+   "alegacao_sustentada": "estrutura isolada e simples cruza"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "In particular, the name of something declared in an outer circle must not be mentioned by the code in the an inner circle.",
+   "alegacao_sustentada": "nada em círculo interno pode mencionar nome declarado em círculo externo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "However, this call must not be direct because that would violate The Dependency Rule : No name in an outer circle can be mentioned by an inner circle.",
+   "alegacao_sustentada": "a chamada direta ao presenter violaria a regra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "For example, many database frameworks return a convenient data format in response to a query. We might call this a RowStructure. We don’t want to pass that row […]",
+   "alegacao_sustentada": "a linha do banco não deve ser passada para dentro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "G10:clean_arch",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "When any of the external parts of the system become obsolete, like the database, or the web framework, you can replace those obsolete elem",
+   "alegacao_sustentada": "o framework web é parte externa do sistema"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

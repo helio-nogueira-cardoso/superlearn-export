@@ -1,0 +1,450 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02-03-02",
+ "titulo": "A06 a A10",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir as categorias A06, A07, A09 e A10 do OWASP (Open Web Application Security Project) Top 10:2021, a lista de categorias de risco de aplicações web usada como fonte, o controle que cada uma pede e as pegadinhas, para resolver questões no estilo Vunesp e justificar cada alternativa.",
+ "escopo_coberto": "As fontes sustentam: A06 (componentes vulneráveis e desatualizados), A07 (falhas de identificação e autenticação), A09 (falhas de registro e monitoramento) e A10 (SSRF), além de trechos da Portaria 162/2021 do CNJ (autenticação, autorização, logs) e do glossário de segurança da informação. A categoria A08 não tem texto próprio nas fontes e fica fora. A05 aparece só por referência cruzada.",
+ "sintese_para_caderno": "A06 – componentes vulneráveis e desatualizados: a regra é manter inventário contínuo das versões de componentes do cliente e do servidor, dentro de um processo de gestão de patches. Porquê: os componentes rodam com os mesmos privilégios da aplicação, então a falha deles tem impacto grave. Confusão da banca: A06 trata de versão e patch; configuração insegura é A05.\n\nA07 – identificação e autenticação: implementar autenticação multifator (MFA) sempre que possível, porque ela barra credential stuffing, força bruta e reuso de credenciais roubadas. Exceção normativa: a autenticação é dispensada para informação pública, conforme previsão legal e política de classificação (Portaria 162/2021 do Conselho Nacional de Justiça, Anexo VI, item 5.3.5). A exceção vem da Portaria CNJ 162/2021, não do OWASP: vale só para informação pública, conforme previsão legal e política de classificação de informações, e o trecho do OWASP A07 fornecido não traz essa dispensa. Autorização é outra coisa: o gerenciamento é responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas.\n\nA09 – registro e monitoramento: eventos auditáveis, como logins, logins falhos e transações de alto valor, devem ser registrados e monitorados, senão a violação não é detectada. A10 – SSRF (Server-Side Request Forgery): ocorre quando a aplicação busca recurso remoto sem validar a URL (Uniform Resource Locator) informada pelo usuário; a defesa é lista de permissão positiva, não lista de bloqueio.",
+ "explicacao_encadeada": "Em A06, a exposição nasce do atraso e do desconhecimento: quando a aplicação de patches é tarefa mensal ou trimestral sob controle de mudança, a organização fica dias ou meses exposta a falhas já corrigidas. Por isso a fonte pede inventário contínuo e monitoramento de Common Vulnerability and Exposures (CVE) e da National Vulnerability Database (NVD), além de vigiar bibliotecas sem manutenção. Quem decide: cada organização, que deve manter plano contínuo de monitoramento, triagem e atualização.\n\nEm A07, a lista de fraquezas é o que a prova cobra: credential stuffing (o atacante possui lista de usuários e senhas válidos), força bruta, senhas padrão ou fracas, MFA ausente ou ineficaz, identificador de sessão exposto na URL (Uniform Resource Locator) ou reutilizado após o login e sessões não invalidadas no logout. Na Portaria 162/2021 do CNJ (Anexo VI, item 5.3), a autenticação se divide em algo que você sabe (senha, PIN ou padrão), algo que você tem e algo que você é. Pela Portaria (item 5.3.4), MFA combina mais de um tipo e a combinação de apenas dois tipos é chamada de autenticação de dois fatores (2FA); o glossário define MFA como dois ou mais fatores e 2FA como dois meios de identificação. Portanto, 2FA é a forma de MFA com exatamente dois tipos. Pegadinha: senha e PIN (personal identification number, segredo memorizado tipicamente só de dígitos decimais) são do mesmo tipo, portanto não formam MFA. O glossário de segurança da informação das fontes acrescenta um quarto fator, onde o usuário está.\n\nA09 trata de detecção e resposta: eventos auditáveis precisam gerar registro, e logs apenas armazenados localmente, sem limiares de alerta nem escalonamento, deixam a violação invisível. A Portaria 162/2021 do Conselho Nacional de Justiça (CNJ) complementa com a medida de agregar logs em sistema central (item 6.5) e prevê implantar SIEM (Security Information and Event Management) ou ferramenta analítica de logs, para correlação e análise de logs (item 6.6 da tabela de controles).\n\nA10, SSRF (Server-Side Request Forgery), ocorre quando a aplicação busca um recurso remoto sem validar a URL fornecida pelo usuário, o que permite forçá-la a enviar requisição a destino inesperado mesmo atrás de firewall ou lista de controle de acesso de rede (ACL, network access control list). A defesa é em profundidade: segmentar o acesso a recursos remotos em redes separadas, impor esquema, porta e destino por lista de permissão positiva e não enviar respostas brutas ao cliente. A mesma fonte proíbe mitigar SSRF só por lista de bloqueio ou expressão regular, porque atacantes têm listas de payloads e habilidade para contorná-las. Os registros de fluxos aceitos e bloqueados nos firewalls conectam A10 a A09.",
+ "exemplo_resolvido": "Situação autoral: um sistema de peticionamento de tribunal tem a função 'importar documento por link'; o servidor roda em nuvem e usa uma biblioteca sem atualização há anos. Passo 1: o servidor baixa o que a URL indicar, sem validação, o que caracteriza A10 (SSRF). Passo 2: um atacante informa o endereço de metadados da nuvem e lê informações sensíveis; a fonte descreve exatamente esse cenário de acesso ao armazenamento de metadados de serviços em nuvem.\n\nPasso 3: a correção prioriza lista de permissão positiva com esquema, porta e destino aprovados, sem devolver resposta bruta ao cliente e com registro dos fluxos bloqueados. Passo 4: a biblioteca desatualizada é achado separado de A06, resolvido com inventário de versões e patch. Consequência: dois controles distintos para duas categorias, e os logs permitem detectar novas tentativas (A09).\n\nQuadro de memorização: A06 = inventário e patch; A07 = MFA, sem credencial padrão, sessão invalidada; A09 = registrar e alertar; A10 = lista de permissão, nunca só lista de bloqueio. Questão: segundo o OWASP Top 10:2021, para prevenir SSRF o desenvolvedor deve (A) usar apenas lista de bloqueio; (B) confiar em expressão regular; (C) impor esquema, porta e destino por lista de permissão positiva; (D) enviar respostas brutas ao cliente; (E) manter redirecionamentos habilitados. Gabarito C: o texto manda impor esquema, porta e destino por lista de permissão positiva. A e B contrariam a proibição de mitigar por lista de bloqueio ou expressão regular; D contraria 'Do not send raw responses to clients'; E contraria a orientação de desabilitar redirecionamentos.\n\nEstudo de caso discursivo: um tribunal registra logins só no servidor da aplicação, usa apenas senha e mantém credencial padrão de administrador. Resposta-modelo: (1) A07: não implantar com credenciais padrão, sobretudo de administrador; implementar MFA onde possível, para barrar credential stuffing e força bruta; implementar verificação de senhas fracas; invalidar sessões no logout e por inatividade; (2) A09: registrar logins, logins falhos e transações de alto valor; monitorar os logs; agregar em sistema central (Portaria 162/2021, item 6.5), correlacionar em SIEM e definir limiares de alerta e escalonamento; (3) autorização é responsabilidade compartilhada entre a área de tecnologia da informação e os gestores de sistemas.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que SSRF se resolve com lista de bloqueio ou expressão regular, ou que o firewall já protege. Contraexemplo: o SSRF atinge sistemas protegidos por firewalls ou ACLs, e a lista de bloqueio é contornável. Condição que muda a decisão: quando a aplicação só fala com aplicações identificadas e confiáveis, usa-se lista de permissão; quando pode enviar requisições a qualquer endereço externo, a lista de permissão fica indisponível. Nesse caso, a fonte admite lista de bloqueio apenas como último recurso, com as faixas mínimas listadas. Ela continua contornável e não deve ser a única mitigação; deve vir com as demais camadas (segmentação, não devolver resposta bruta, desabilitar redirecionamentos).\n\nErro: chamar qualquer segundo passo de MFA. Contraexemplo: senha e PIN são ambos algo que você sabe, logo um só tipo. Condição que muda a decisão: se a senha for combinada com token de hardware, certificado ou autenticador de software (algo que você tem), há dois tipos e a Portaria chama a combinação de 2FA; o glossário trata MFA como dois ou mais fatores.",
+ "lacunas": [
+  "A08 (falhas de integridade de software e dados) não tem texto nas fontes; só aparece como referência cruzada.",
+  "As fontes não definem CVE, NVD nem CWE (Common Weakness Enumerations) além da expansão e do uso (monitorar vulnerabilidades dos componentes); também não dizem quem os mantém nem quem mantém o OWASP Top 10.",
+  "As fontes não definem SIEM além da expansão da sigla e da finalidade citada (correlação e análise de logs).",
+  "As fontes fornecidas não trazem definição de firewall; o termo é usado apenas como aparece nos trechos (sistemas protegidos por firewall, registro de fluxos).",
+  "Não há questões reais da Vunesp nas fontes; a questão objetiva e o caso discursivo são autorais.",
+  "A expansão da sigla GSI não consta nos trechos; por isso o glossário é citado só como glossário de segurança da informação."
+ ],
+ "diagramas": [
+  {
+   "titulo": "OWASP Top 10:2021 – A06, A07, A09 e A10",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"OWASP A06–A10\"))\n    n1[\"A06 Componentes vulneráveis\"]\n      n2[\"Inventário contínuo de versões\"]\n      n3[\"Gestão de patches\"]\n      n4[\"Monitorar CVE e NVD\"]\n      n5[\"Componentes sem manutenção\"]\n    n6[\"A07 Identificação e autenticação\"]\n      n7[\"MFA quando possível\"]\n      n8[\"Sem credencial padrão\"]\n      n9[\"Sessão invalidada\"]\n      n10[\"Senha + PIN = um tipo só\"]\n    n11[\"A09 Registro e monitoramento\"]\n      n12[\"Registrar eventos auditáveis\"]\n      n13[\"Alertas e escalonamento\"]\n      n14[\"Logs centrais e SIEM\"]\n    n15[\"A10 SSRF\"]\n      n16[\"URL sem validação\"]\n      n17[\"Lista de permissão positiva\"]\n      n18[\"Segmentar redes\"]\n      n19[\"Não enviar resposta bruta\"]",
+   "como_desenhar": "Escreva OWASP A06–A10 no centro e trace quatro ramos, um por categoria. Em cada ramo, anote os controles de memorização. Deixe uma observação à parte: A08 não coberta nas fontes.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS02-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "There should be a patch management process in place to:",
+   "alegacao_sustentada": "a regra é manter inventário contínuo das versões de componentes do cliente e do servidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Components typically run with the same privileges as",
+   "alegacao_sustentada": "os componentes rodam com os mesmos privilégios da aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Where possible, implement multi-factor authentication to prevent",
+   "alegacao_sustentada": "implementar autenticação multifator (MFA) sempre que possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "É dispensada a autenticação quando se tratar de informação pública,",
+   "alegacao_sustentada": "a autenticação é dispensada para informação pública"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "É dispensada a autenticação quando se tratar de informação pública,",
+   "alegacao_sustentada": "vale só para informação pública, conforme previsão legal e política de classificação de informações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "responsabilidade compartilhada da área de tecnologia da informação e dos gestores de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Auditable events, such as logins, failed logins, and high-value",
+   "alegacao_sustentada": "eventos auditáveis, como logins, logins falhos e transações de alto valor, devem ser registrados e monitorados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SSRF flaws occur whenever a web application is fetching a remote",
+   "alegacao_sustentada": "ocorre quando a aplicação busca recurso remoto sem validar a URL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Do not mitigate SSRF via the use of a deny list or regular expression.",
+   "alegacao_sustentada": "a defesa é lista de permissão positiva, não lista de bloqueio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "happens in environments when patching is a monthly or quarterly task",
+   "alegacao_sustentada": "quando a aplicação de patches é tarefa mensal ou trimestral sob controle de mudança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Exposures (CVE) and National Vulnerability Database (NVD) for",
+   "alegacao_sustentada": "monitoramento de Common Vulnerability and Exposures (CVE) e da National Vulnerability Database (NVD)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Every organization must ensure an ongoing plan for monitoring, triaging,",
+   "alegacao_sustentada": "que deve manter plano contínuo de monitoramento, triagem e atualização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Exposes session identifier in the URL.",
+   "alegacao_sustentada": "identificador de sessão exposto na URL (Uniform Resource Locator)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 35869–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "identificador de sessão exposto na URL (Uniform Resource Locator)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.1. Algo que você sabe: as formas mais comuns são senha, pin ou padrão;",
+   "alegacao_sustentada": "algo que você sabe (senha, PIN ou padrão)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "combinação de apenas dois dos tipos é chamada de autenticação de dois fatores (2FA).",
+   "alegacao_sustentada": "a combinação de apenas dois tipos é chamada de autenticação de dois fatores (2FA)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "AUTENTICAÇÃO DE MULTIFATORES (MFA) - utilização de dois ou mais fatores de autenticação para concessão de acesso a um sistema.",
+   "alegacao_sustentada": "o glossário define MFA como dois ou mais fatores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "AUTENTICAÇÃO DE DOIS FATORES (2 FACTOR AUTHENTICATION) - processo de segurança que exige que os usuários forneçam dois meios de identificação antes de acessarem suas contas;",
+   "alegacao_sustentada": "2FA como dois meios de identificação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 23877–24033. Passagem que expande a sigla PIN.",
+   "evidencia_literal": "PIN — personal identification number. Definição: A memorized secret typically consisting of only decimal digits.",
+   "alegacao_sustentada": "PIN (personal identification number, segredo memorizado tipicamente só de dígitos decimais)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "e onde o usuário está (quando o acesso só pode ser feito em uma máquina específica, cujo acesso é restrito);",
+   "alegacao_sustentada": "acrescenta um quarto fator, onde o usuário está"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Appropriate alerting thresholds and response escalation processes",
+   "alegacao_sustentada": "sem limiares de alerta nem escalonamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2541. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantir que os logs apropriados sejam agregados em um sistema central de gerenciamento de",
+   "alegacao_sustentada": "agregar logs em sistema central (item 6.5)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2541. Numeração impressa não presumida.",
+   "evidencia_literal": "Implantar Security Information and Event Management (SIEM) ou ferramenta analítica de logs",
+   "alegacao_sustentada": "prevê implantar SIEM (Security Information and Event Management) ou ferramenta analítica de logs"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SSRF flaws occur whenever a web application is fetching a remote",
+   "alegacao_sustentada": "ocorre quando a aplicação busca um recurso remoto sem validar a URL fornecida pelo usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Segment remote resource access functionality in separate networks to",
+   "alegacao_sustentada": "segmentar o acesso a recursos remotos em redes separadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Attackers have payload lists, tools, and skills to bypass deny lists.",
+   "alegacao_sustentada": "atacantes têm listas de payloads e habilidade para contorná-las"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Log all accepted *and* blocked network flows on firewalls",
+   "alegacao_sustentada": "Os registros de fluxos aceitos e bloqueados nos firewalls conectam A10 a A09"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SSRF flaws occur whenever a web application is fetching a remote",
+   "alegacao_sustentada": "o servidor baixa o que a URL indicar, sem validação, o que caracteriza A10 (SSRF)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Access metadata storage of cloud services – Most cloud",
+   "alegacao_sustentada": "um atacante informa o endereço de metadados da nuvem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Enforce the URL schema, port, and destination with a positive allow",
+   "alegacao_sustentada": "a correção prioriza lista de permissão positiva com esquema, porta e destino aprovados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a06",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the software is vulnerable, unsupported, or out of date. This",
+   "alegacao_sustentada": "a biblioteca desatualizada é achado separado de A06"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Enforce the URL schema, port, and destination with a positive allow",
+   "alegacao_sustentada": "Gabarito C: o texto manda impor esquema, porta e destino por lista de permissão positiva"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Do not send raw responses to clients",
+   "alegacao_sustentada": "D contraria 'Do not send raw responses to clients'"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Do not ship or deploy with any default credentials, particularly for",
+   "alegacao_sustentada": "não implantar com credenciais padrão, sobretudo de administrador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Where possible, implement multi-factor authentication to prevent",
+   "alegacao_sustentada": "implementar MFA onde possível, para barrar credential stuffing e força bruta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Implement weak password checks, such as testing new or changed",
+   "alegacao_sustentada": "implementar verificação de senhas fracas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a07",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Does not correctly invalidate Session IDs. User sessions or",
+   "alegacao_sustentada": "invalidar sessões no logout e por inatividade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Auditable events, such as logins, failed logins, and high-value",
+   "alegacao_sustentada": "registrar logins, logins falhos e transações de alto valor; monitorar os logs"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a09",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Appropriate alerting thresholds and response escalation processes",
+   "alegacao_sustentada": "definir limiares de alerta e escalonamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2541. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantir que os logs apropriados sejam agregados em um sistema central de gerenciamento de",
+   "alegacao_sustentada": "agregar em sistema central (Portaria 162/2021, item 6.5)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–2541. Numeração impressa não presumida.",
+   "evidencia_literal": "Implantar Security Information and Event Management (SIEM) ou ferramenta analítica de logs",
+   "alegacao_sustentada": "correlacionar em SIEM"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhada da área de tecnologia da informação e dos gestores de sistemas.",
+   "alegacao_sustentada": "autorização é responsabilidade compartilhada entre a área de tecnologia da informação e os gestores de sistemas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a10",
+   "localizador": "Extração textual; caracteres 2100–4697. Numeração impressa não presumida.",
+   "evidencia_literal": "Attackers can use SSRF to attack systems protected behind web",
+   "alegacao_sustentada": "o SSRF atinge sistemas protegidos por firewalls ou ACLs"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S02:owasp_ssrf",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Application can send requests to ANY external IP address or domain name: Case when allowlist approach is unavailable.",
+   "alegacao_sustentada": "quando pode enviar requisições a qualquer endereço externo, a lista de permissão fica indisponível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S02:owasp_ssrf",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "When unavoidable, block these minimum ranges:",
+   "alegacao_sustentada": "a fonte admite lista de bloqueio apenas como último recurso, com as faixas mínimas listadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S02:owasp_ssrf",
+   "localizador": "Extração textual; caracteres 21000–23600. Numeração impressa não presumida.",
+   "evidencia_literal": "Deny-lists are bypass-prone. Prefer allow-lists.",
+   "alegacao_sustentada": "Ela continua contornável e não deve ser a única mitigação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.1. Algo que você sabe: as formas mais comuns são senha, pin ou padrão;",
+   "alegacao_sustentada": "senha e PIN são ambos algo que você sabe, logo um só tipo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_anexo6",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–1788. Numeração impressa não presumida.",
+   "evidencia_literal": "5.3.2. Algo que você tem: as formas mais comuns são token de hardware,",
+   "alegacao_sustentada": "se a senha for combinada com token de hardware, certificado ou autenticador de software"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "AUTENTICAÇÃO DE MULTIFATORES (MFA) - utilização de dois ou mais fatores de autenticação para concessão de acesso a um sistema.",
+   "alegacao_sustentada": "o glossário trata MFA como dois ou mais fatores"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

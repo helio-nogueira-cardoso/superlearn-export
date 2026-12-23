@@ -1,0 +1,319 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES04-03-02",
+ "titulo": "Processos e logs",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir processo (forma de executar e de particionar, conforme as fontes) de log (registro de eventos e prova), aplicando o fator VI, o fator XI, a regra 2.1.7 da ePING (sigla não expandida nos trechos fornecidos; o trecho a identifica como Documento de Referência, versão 2018, sobre interoperabilidade de governo) e o padrão bulkhead. O Twelve-Factor App é um conjunto de doze fatores para aplicações que rodam como serviço, escrito por Adam Wiggins, segundo o trecho.",
+ "escopo_coberto": "As fontes sustentam: títulos dos fatores VI, VIII, XI e XII do Twelve-Factor App; o item 2.1.7 da ePING sobre logs e o item 2.1.2 sobre nível de proteção; o uso de processos no padrão bulkhead e a análise de logs de servidor web em busca excessiva; e o sentido de processo elementar na contagem de pontos de função. Não sustentam o detalhamento interno dos fatores, formatos, retenção de logs nem conceitos de sistema operacional.",
+ "sintese_para_caderno": "Fator VI do Twelve-Factor App (texto de Adam Wiggins): executar a aplicação como um ou mais processos que não armazenam estado. O trecho traz só o enunciado; a razão técnica não consta nele.\n\nFator XI: tratar logs como fluxo de eventos. Fator XII: executar tarefas de administração como processos pontuais. Fator VIII: dimensionar por um modelo de processo.\n\nePING 2.1.7: os sistemas devem possuir registros históricos (logs) para auditorias e provas materiais. Sincronismo de tempo centralizado é imprescindível; a assinatura digital dos registros vale apenas \"se possível\". Os trechos não expandem a sigla ePING nem dizem quem fiscaliza.\n\nIsolamento (bulkhead): consumidores podem ser particionados com processos, pools de threads e semáforos; serviços, em máquinas virtuais, contêineres ou processos separados. Porquê: como cada instância é isolada, a sobrecarga do Cliente 1 não afeta os Clientes 2 e 3.\n\nQuadro de memorização: VI = processo sem estado; XI = log como fluxo de eventos; XII = admin pontual; ePING 2.1.7 = log para auditoria. Confusão cobrada: processo de execução × processo elementar (menor unidade de atividade significativa para o usuário).",
+ "explicacao_encadeada": "Nas fontes, processo aparece como a forma de executar a aplicação (fator VI) e de dimensioná-la (fator VIII). No bulkhead, é um dos mecanismos de partição, ao lado de pools de threads e semáforos. As fontes não definem processo em sentido de sistema operacional.\n\nA escolha do mecanismo pesa custo e isolamento: contêineres oferecem equilíbrio entre isolamento de recursos e sobrecarga baixa, e a fonte orienta considerar o nível de isolamento, o custo, o desempenho e a capacidade de gerenciamento.\n\nLogs cumprem papéis distintos nas fontes. Na arquitetura, o fator XI os trata como fluxo de eventos. Na operação, a fonte Azure Architecture Center manda analisar os logs de eventos do servidor web diante de erros de busca excessiva, que podem aparecer como erros HTTP 500 (Erro interno do servidor) ou HTTP 503 (Serviço indisponível). No governo, a ePING (sigla não expandida nos trechos; o trecho a identifica como Documento de Referência, versão 2018) os liga a auditoria e prova material. Os trechos não conectam esses três textos entre si.\n\nCuidado com homônimos: no Roteiro de Métricas de Software do SISP (Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal), processo elementar é a menor unidade de atividade significativa para o usuário, conceito de medição funcional, não de execução. A contagem de pontos de função segue a Análise de Pontos de Função (APF), método padrão para a medição de projetos de desenvolvimento e de manutenção de sistemas. O Manual de Práticas de Contagem de Pontos de Função (CPM) é publicado pelo International Function Point Users Group (IFPUG) e define as regras de contagem.\n\nOutro homônimo: na Resolução 324/2020 do Conselho Nacional de Justiça (CNJ), que instituiu o Guia de Alinhamento Estratégico de Implantação da Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br), \"processos\" são judiciais e administrativos, sujeitos a Tabelas de Temporalidades. As fontes fornecidas não definem as atribuições do CNJ além disso.",
+ "exemplo_resolvido": "Situação autoral: o serviço de consulta processual de um tribunal atende três integradores. O Integrador 1 dispara chamadas em excesso e sobrecarrega o serviço. Passo 1: analisar os logs de eventos do servidor web, que provavelmente contêm informações mais detalhadas sobre as causas e as circunstâncias dos erros. Passo 2: atribuir cada integrador a uma instância separada, para que a sobrecarga fique contida. Observação: o cenário é autoral; a fonte associa HTTP 500/503 ao antipadrão de busca excessiva, sem ligá-los diretamente ao bulkhead.\n\nPasso 3: se o órgão seguir a ePING, manter registros históricos com sincronismo de tempo centralizado e mecanismos de autenticidade, se possível com assinatura digital. Consequência: o Integrador 1 degrada apenas a própria instância e os logs servem à auditoria; o sincronismo é imprescindível, mas a assinatura digital é condicionada a \"se possível\".\n\nFixação: segundo a ePING, sobre logs e proteção, está correto: (A) a assinatura digital é sempre obrigatória; (B) o sincronismo de tempo centralizado é imprescindível; (C) logs dispensam auditoria; (D) logs valem só para sistemas sem estado; (E) o nível de proteção varia com o meio. Gabarito B (item 2.1.7). A erra por ignorar o \"se possível\". C erra: o item liga logs a auditorias. D erra: o item não restringe logs a sistemas sem estado. E erra: o item 2.1.2 manda manter os dados com o mesmo nível de proteção, independentemente do meio. Próximo passo de revisão: reler os itens 2.1.2 e 2.1.7 lado a lado.\n\nDiscursiva curta: um serviço sofre degradação por um único cliente; proponha medidas. Resposta-modelo: (a) isolar consumidores em instâncias, contêineres ou processos separados; (b) analisar os logs de eventos do servidor web; (c) manter logs com tempo centralizado e autenticidade; (d) monitorar cada partição.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que a ePING exige assinatura digital em todo log. Contraexemplo: o item 2.1.7 usa \"se possível, com assinatura digital\"; o que é imprescindível é o sincronismo de tempo centralizado. A condição que muda a decisão é a expressão \"se possível\" aplicada só à assinatura.\n\nErro: tratar \"processo elementar\" como processo do sistema operacional ou como cada tela. Contraexemplo: cada aba de uma tela não representa uma transação completa e não é, isolada, um processo elementar. Muda a decisão o critério da fonte: ser a menor unidade significativa ao usuário, autocontida e que deixe o negócio consistente.",
+ "lacunas": [
+  "Os trechos do Twelve-Factor App trazem só os títulos dos fatores; não explicam o motivo da ausência de estado nem como emitir ou rotear logs.",
+  "Nenhum trecho define processo ou thread no sentido de sistema operacional; o uso em bulkhead é apenas citado.",
+  "A sigla ePING não é expandida nos trechos, e eles não indicam quem fiscaliza o item 2.1.7.",
+  "Não há trecho sobre formato, retenção ou nível de severidade de logs.",
+  "Os trechos não definem formalmente bulkhead; descrevem o isolamento por exemplo.",
+  "Nenhum trecho define HTTP; a expansão Hypertext Transfer Protocol aparece apenas no título de uma referência da OpenAPI, sem explicar o que é o protocolo.",
+  "As fontes fornecidas não definem as atribuições do CNJ além de ele ter instituído o Guia de Alinhamento Estratégico da PDPJ-Br."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Processos e logs: mapa de revisão",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Processos e logs\"))\n    n1[\"Twelve-Factor\"]\n      n2[\"VI: processos sem estado\"]\n      n3[\"VIII: concorrência por processo\"]\n      n4[\"XI: logs como fluxo\"]\n      n5[\"XII: admin pontual\"]\n    n6[\"ePING 2.1.7\"]\n      n7[\"Logs para auditoria e prova\"]\n      n8[\"Tempo centralizado imprescindível\"]\n      n9[\"Assinatura: se possível\"]\n    n10[\"Bulkhead\"]\n      n11[\"Processos, pools, semáforos\"]\n      n12[\"Máquinas virtuais, contêineres, processos\"]\n      n13[\"Falha fica isolada\"]\n    n14[\"Diagnóstico\"]\n      n15[\"Logs do servidor web\"]\n      n16[\"Erros HTTP 500 e 503\"]\n    n17[\"Homônimo\"]\n      n18[\"Processo elementar: unidade para o usuário\"]",
+   "como_desenhar": "Escreva 'Processos e logs' no centro e trace cinco ramos com os rótulos acima. Em cada ramo, anote os filhos em uma linha curta.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute a aplicação como um ou mais processos que não armazenam estado",
+   "alegacao_sustentada": "executar a aplicação como um ou mais processos que não armazenam estado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Trate logs como fluxo de eventos",
+   "alegacao_sustentada": "Fator XI: tratar logs como fluxo de eventos."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Dimensione por um modelo de processo",
+   "alegacao_sustentada": "Fator VIII: dimensionar por um modelo de processo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Executar tarefas de administração/gerenciamento como processos pontuais",
+   "alegacao_sustentada": "Fator XII: executar tarefas de administração como processos pontuais."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas devem possuir registros históricos (logs) para permitir auditorias e provas\nmateriais, sendo imprescindível a adoção de um sistema de sincronismo de tempo centralizado",
+   "alegacao_sustentada": "os sistemas devem possuir registros históricos (logs) para auditorias e provas materiais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você particionar consumidores em bulkheads, considere usar processos, pools de threads e semáforos.",
+   "alegacao_sustentada": "consumidores podem ser particionados com processos, pools de threads e semáforos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o Cliente 1 sobrecarregar sua instância, os Clientes 2 e 3 não serão afetados.",
+   "alegacao_sustentada": "como cada instância é isolada, a sobrecarga do Cliente 1 não afeta os Clientes 2 e 3"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Um Processo Elementar é a menor unidade de atividade que é significativa para o(s)\nusuário(s).",
+   "alegacao_sustentada": "processo elementar (menor unidade de atividade significativa para o usuário)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute a aplicação como um ou mais processos que não armazenam estado",
+   "alegacao_sustentada": "processo aparece como a forma de executar a aplicação (fator VI)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T36:twelve",
+   "localizador": "Extração textual; caracteres 2100–4086. Numeração impressa não presumida.",
+   "evidencia_literal": "Dimensione por um modelo de processo",
+   "alegacao_sustentada": "e de dimensioná-la (fator VIII)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você particionar consumidores em bulkheads, considere usar processos, pools de threads e semáforos.",
+   "alegacao_sustentada": "um dos mecanismos de partição, ao lado de pools de threads e semáforos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Contêineres oferecem um bom equilíbrio de isolamento de recursos com uma sobrecarga razoavelmente baixa.",
+   "alegacao_sustentada": "contêineres oferecem equilíbrio entre isolamento de recursos e sobrecarga baixa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "considere o nível de isolamento oferecido pela tecnologia e o impacto em termos de custo, desempenho e capacidade de gerenciamento.",
+   "alegacao_sustentada": "a fonte orienta considerar o nível de isolamento, o custo, o desempenho e a capacidade de gerenciamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_extraneous",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas falhas podem retornar erros HTTP 500 (Erro interno do servidor) ou HTTP 503 (Serviço indisponível). Analise os logs de eventos para o servidor Web",
+   "alegacao_sustentada": "manda analisar os logs de eventos do servidor web diante de erros de busca excessiva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas devem possuir registros históricos (logs) para permitir auditorias e provas\nmateriais",
+   "alegacao_sustentada": "os liga a auditoria e prova material"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "Um Processo Elementar é a menor unidade de atividade que é significativa para o(s)\nusuário(s).",
+   "alegacao_sustentada": "processo elementar é a menor unidade de atividade significativa para o usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 26 na extração do PDF; caracteres 1827–1926. Passagem que expande a sigla SISP.",
+   "evidencia_literal": "SISP: Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal.",
+   "alegacao_sustentada": "SISP (Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 11 na extração do PDF; caracteres 430–753. Passagem que expande a sigla APF.",
+   "evidencia_literal": "A Análise de Pontos de Função (APF) é um método padrão para a medição",
+   "alegacao_sustentada": "Análise de Pontos de Função (APF), método padrão para a medição de projetos de desenvolvimento e de manutenção de sistemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 9 na extração do PDF; caracteres 110–313. Passagem que expande a sigla IFPUG.",
+   "evidencia_literal": "publicado pelo International Function Point Users Group (IFPUG), define as regras de",
+   "alegacao_sustentada": "é publicado pelo International Function Point Users Group (IFPUG) e define as regras de contagem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N24:cnj_pdpj_guia",
+   "localizador": "Posição 6 na extração do PDF; caracteres 26–238. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "foi instituído pelo\n       Conselho Nacional de Justiça (CNJ) na Portaria da Presidência n.",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ), que instituiu o Guia de Alinhamento Estratégico de Implantação da Plataforma Digital do Poder Judiciário Brasileiro (PDPJ-Br)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N18:cnj_res324",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "observarão as Tabelas de Temporalidades das áreas meio e fim dos",
+   "alegacao_sustentada": "sujeitos a Tabelas de Temporalidades"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E08:ms_extraneous",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Analise os logs de eventos para o servidor Web, que provavelmente contêm informações mais detalhadas sobre as causas e as circunstâncias dos erros.",
+   "alegacao_sustentada": "analisar os logs de eventos do servidor web, que provavelmente contêm informações mais detalhadas sobre as causas e as circunstâncias dos erros"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada cliente é atribuído a uma instância de serviço separada. O Cliente 1 faz muitas solicitações e sobrecarrega sua instância.",
+   "alegacao_sustentada": "atribuir cada integrador a uma instância separada, para que a sobrecarga fique contida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E08:ms_extraneous",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas falhas podem retornar erros HTTP 500 (Erro interno do servidor) ou HTTP 503 (Serviço indisponível).",
+   "alegacao_sustentada": "a fonte associa HTTP 500/503 ao antipadrão de busca excessiva"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "mecanismos que garantam a autenticidade dos registros armazenados,\nse possível, com assinatura digital.",
+   "alegacao_sustentada": "mecanismos de autenticidade, se possível com assinatura digital"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sendo imprescindível a adoção de um sistema de sincronismo de tempo centralizado",
+   "alegacao_sustentada": "(B) o sincronismo de tempo centralizado é imprescindível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas devem possuir registros históricos (logs) para permitir auditorias e provas\nmateriais",
+   "alegacao_sustentada": "C erra: o item liga logs a auditorias."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os dados e informações devem ser mantidos com o mesmo nível de proteção,",
+   "alegacao_sustentada": "o item 2.1.2 manda manter os dados com o mesmo nível de proteção, independentemente do meio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao particionar serviços em bulkheads, considere implantá-los em máquinas virtuais, contêineres ou processos separados.",
+   "alegacao_sustentada": "isolar consumidores em instâncias, contêineres ou processos separados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 20 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sendo imprescindível a adoção de um sistema de sincronismo de tempo centralizado",
+   "alegacao_sustentada": "o que é imprescindível é o sincronismo de tempo centralizado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "cada aba de uma tela não representa uma\ntransação completa",
+   "alegacao_sustentada": "cada aba de uma tela não representa uma transação completa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2579. Numeração impressa não presumida.",
+   "evidencia_literal": "O Processo Elementar deve ser autocontido e deixar o negócio da aplicação",
+   "alegacao_sustentada": "ser a menor unidade significativa ao usuário, autocontida e que deixe o negócio consistente"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

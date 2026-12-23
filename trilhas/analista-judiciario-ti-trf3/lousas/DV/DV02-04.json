@@ -1,0 +1,563 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-04",
+ "titulo": "Kubernetes",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Reconhecer os componentes do cluster Kubernetes, os objetos de carga de trabalho e o mecanismo de Pod Security Standards aplicado pelo Pod Security Admission, e prever o que acontece quando um Deployment viola o nível configurado no namespace.",
+ "escopo_coberto": "Sustentado pelas fontes: papéis da camada de gerenciamento (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager) e dos componentes do nó (kubelet, kube-proxy, agente de execução); definição de Pod, Deployment, DaemonSet, StatefulSet e demais objetos de carga de trabalho; os três perfis dos Pod Security Standards, os modos enforce, audit e warn do Pod Security Admission, as isenções e a relação com a antiga PodSecurityPolicy. Não coberto: o conteúdo completo de cada controle de Baseline e Restricted, Services, volumes, controle de acesso e o que o edital detalha sobre Kubernetes (nenhum trecho do edital sobre o tema foi fornecido).",
+ "sintese_para_caderno": "Cluster: conjunto de nós que executam aplicações conteinerizadas; a fonte afirma que \"Todo cluster possui ao menos um servidor de processamento (worker node)\". Por quê: os nós hospedam os Pods, e a camada de gerenciamento gerencia nós e Pods. Confusão cobrada: a camada de gerenciamento decide e administra; o nó executa a carga.\n\nCamada de gerenciamento: kube-apiserver, etcd, kube-scheduler, kube-controller-manager e cloud-controller-manager (este incorpora a lógica de controle específica da nuvem e liga o cluster à API do provedor de nuvem; em instalações próprias ou em PC de estudo, o cluster não o possui). Por quê: ela toma decisões globais sobre o cluster, como a alocação de Pods. O etcd guarda todos os dados do cluster, por isso a fonte manda \"certifique-se de ter um plano de backup para seus dados\".\n\nNós: kubelet, kube-proxy e agente de execução de contêiner. Limite: \"O kubelet não gerencia contêineres que não foram criados pelo Kubernetes\". Confusão cobrada: o kube-scheduler escolhe o nó; o kubelet apenas garante, no nó, os contêineres do Pod.\n\nCargas de trabalho: o glossário afirma que \"Vários objetos principais que representam diferentes tipos ou partes de uma carga de trabalho incluem os objetos DaemonSet, Deployment, Job, ReplicaSet, e StatefulSet\". O Pod é o menor e mais simples objeto Kubernetes; o DaemonSet garante uma cópia do Pod em um conjunto de nós, caso típico de coletores de log e agentes de monitoramento.\n\nPod Security Standards: três políticas (privileged, baseline e restricted), cumulativas, da mais permissiva à mais restritiva. Por quê: cobrem o espectro de segurança com progressão linear, e não há perfil entre Privileged e Baseline porque privilégios acima do Baseline são específicos de cada aplicação. Confusão cobrada: Standards são as políticas; quem as aplica é o Pod Security Admission.\n\nPod Security Admission: aplica as restrições no nível do namespace, na criação dos Pods, por modo. enforce rejeita o Pod; audit registra anotação no log de auditoria; warn emite aviso ao usuário, e nos dois últimos a violação é permitida. Quem decide: quem define os rótulos do namespace.\n\nExceção decisiva: o modo enforce não se aplica aos recursos de carga de trabalho, como Deployment ou Job, apenas aos Pods resultantes. Por quê: o Pod é criado indiretamente pelo controlador a partir do template; audit e warn valem para ambos, para detectar violações cedo.\n\nQuadro de memorização: Deployment = Pods sem estado armazenado; StatefulSet = carga que exige estado armazenado. kube-scheduler escolhe o nó; kubelet mantém os contêineres. Perfis: privileged < baseline < restricted em restrição. enforce rejeita; audit e warn só sinalizam.",
+ "explicacao_encadeada": "A arquitetura do cluster separa quem decide de quem executa. Os servidores de processamento hospedam os Pods, e a camada de gerenciamento gerencia os nós de processamento e os Pods no cluster. Em produção, a camada de gerenciamento geralmente executa em múltiplos computadores e o cluster em múltiplos nós, o que fornece tolerância a falhas e alta disponibilidade. Para simplificar, porém, os scripts de configuração normalmente iniciam todos os componentes da camada de gerenciamento na mesma máquina, e contêineres com cargas de trabalho do usuário não rodam nela.\n\nO funcionamento é um ciclo de controle. O glossário diz que cada controlador \"tenta mover o estado atual do cluster mais perto do estado desejado\". Se o campo replicas de um Deployment não está atendido, a camada de gerenciamento inicia um novo Pod; o kube-scheduler então observa Pods ainda não atribuídos e seleciona um nó, e o kubelet garante que os contêineres do Pod rodem. A comunicação passa pela API do Kubernetes. API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações; no glossário do Kubernetes, a API é a que permite a usuários, componentes do cluster e componentes externos se comunicarem e consultarem ou manipularem o estado dos objetos. Assim, o kubectl, ferramenta de linha de comando, usa a API do Kubernetes para criar, inspecionar, atualizar e excluir objetos.\n\nNo plano da segurança, o ponto de decisão é a admissão. Um admission controller é código que intercepta requisições ao servidor da API antes da persistência do objeto, e o Pod Security Admission é o controlador nativo que aplica os Pod Security Standards. As restrições valem por namespace, quando os Pods são criados, e o rótulo escolhido define a ação do plano de controle diante de uma potencial violação. Como o namespace pode configurar um, alguns ou todos os modos, com níveis diferentes por modo, é possível rejeitar em um nível e apenas avisar em outro mais rígido.\n\nEntre os perfis, a gradação é concreta. O Privileged é definido pela ausência de restrições, e um Pod nele pode contornar o isolamento típico de contêineres. O Baseline busca facilidade de adoção para cargas comuns e impede escalonamentos de privilégio conhecidos. O Restricted segue as práticas atuais de endurecimento de Pods. No controle de seccomp, o Baseline só proíbe o perfil explicitamente Unconfined, enquanto o Restricted proíbe o Unconfined e também a ausência de perfil. Quanto a capabilities, o Restricted exige descartar ALL e só permite readicionar NET_BIND_SERVICE. As fontes não definem seccomp nem capabilities; trate-os apenas como controles citados nos textos.",
+ "exemplo_resolvido": "Situação autoral: o namespace fictício \"folha\" recebe o modo enforce no nível baseline e o modo warn no nível restricted. Isso é permitido porque o namespace pode configurar um nível diferente para cada modo. Uma equipe cria um Deployment cujo template de Pod não define perfil de seccomp.\n\nRaciocínio passo a passo. Primeiro, o modo enforce não se aplica ao Deployment, mas os modos audit e warn sim, então o usuário recebe um aviso de que o template violaria o nível restricted e a criação prossegue. Segundo, o controlador do recurso de carga de trabalho cria os Pods a partir do template, e só agora o enforce avalia cada Pod. Terceiro, no nível baseline só é proibido o seccomp explicitamente Unconfined, então a ausência de perfil não reprova o Pod e ele é admitido.\n\nConsequência: o Pod roda, e a equipe tem o aviso para corrigir o template. Para bloquear de fato, o rótulo de enforce teria de apontar para restricted; aí o Pod sem perfil seria rejeitado, porque no Restricted \"Both the Unconfined profile and the absence of a profile are prohibited\". A correção seria definir o perfil seccomp com um dos valores permitidos, RuntimeDefault ou Localhost.",
+ "erro_comum_e_contraexemplo": "Erro: supor que o enforce no namespace impede a criação de um Deployment que viole o nível. Contraexemplo: no namespace com enforce em baseline, um Deployment cujo template de Pod define seccomp explicitamente como Unconfined é aceito pela API, com aviso se warn estiver ativo. O enforce só atua depois, e rejeita cada Pod criado pelo controlador. A condição que muda a decisão é o tipo de objeto avaliado: o enforce não é aplicado aos recursos de carga de trabalho, só aos Pods resultantes, enquanto audit e warn alcançam ambos.\n\nErro: isentar a conta de serviço do controlador para destravar a criação de Pods. Contraexemplo: isentar um usuário final só o dispensa ao criar Pods diretamente, não ao criar um recurso de carga de trabalho; já isentar a conta do controlador dispensaria implicitamente qualquer usuário que possa criar o recurso correspondente. A condição é que as isenções devem ser enumeradas explicitamente, por usuário, classe de execução ou namespace.\n\nErro: tratar a PodSecurityPolicy como mecanismo vigente ou confundi-la com o Pod Security Admission. Contraexemplo: a fonte informa que PodSecurityPolicy was deprecated as of Kubernetes v1.21, and removed in v1.25, e que o Pod Security Admission está com Stable since Kubernetes v1.25. A condição é a versão do cluster: quem roda versão mais antiga e quer migrar para uma versão sem PodSecurityPolicies deve ler a orientação de migração para o controlador de admissão nativo.",
+ "lacunas": [
+  "Seccomp, capabilities (incluindo NET_BIND_SERVICE) e namespace não são definidos nos trechos; aparecem só como controles ou termos usados pelos textos.",
+  "Não há trecho com a lista completa de controles do Baseline e do Restricted; só HostProcess, seccomp, capabilities, sysctls e /proc foram parcialmente vistos.",
+  "Services, volumes, kube-proxy em detalhe, controle de acesso (RBAC, sigla que nenhum trecho fornecido expande ou define) e rede não são cobertos pelos trechos fornecidos.",
+  "Nenhum trecho do edital detalha o que a Vunesp cobra sobre Kubernetes; o escopo aqui segue apenas a documentação fornecida.",
+  "O formato exato dos rótulos de namespace do Pod Security Admission está corrompido na extração (o marcador de modo foi perdido); por isso não é reproduzido.",
+  "As questões de fixação de cinco alternativas e a questão discursiva com resposta-modelo não cabem nos campos de saída pedidos; o quadro de memorização está no parágrafo 8 da síntese."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do Deployment ao Pod: onde cada modo age",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Deployment criado no namespace\"] --> B[\"audit e warn avaliam o Deployment\"]\nB --> C[\"Controlador cria Pods do template\"]\nC --> D[\"enforce avalia cada Pod\"]\nD -->|\"viola o nível\"| E[\"Pod rejeitado\"]\nD -->|\"não viola\"| F[\"Pod admitido\"]\nF --> G[\"kube-scheduler escolhe o nó\"]\nG --> H[\"kubelet mantém os contêineres\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, de cima para baixo. Na caixa 'enforce avalia cada Pod', saem duas setas rotuladas: 'viola o nível' para 'Pod rejeitado' e 'não viola' para 'Pod admitido', que segue para o kube-scheduler e depois para o kubelet.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    }
+   ]
+  },
+  {
+   "titulo": "Perfis dos Pod Security Standards",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\nA[\"Privileged: ausência de restrições\"] --> B[\"Baseline: impede escalonamentos conhecidos\"]\nB --> C[\"Restricted: práticas atuais de endurecimento\"]",
+   "como_desenhar": "Desenhe três caixas em linha, da esquerda para a direita, com setas de Privileged para Baseline e para Restricted. Escreva embaixo da seta 'mais restritivo' e anote, em Restricted, que seccomp ausente também é proibido.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02",
+  "filhos": [
+   "DV02-04-01",
+   "DV02-04-02",
+   "DV02-04-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cluster Kubernetes consiste em um conjunto de servidores de processamento, chamados nós, que executam aplicações conteinerizadas. Todo cluster possui ao menos um servidor de processamento (worker node).",
+   "alegacao_sustentada": "Todo cluster possui ao menos um servidor de processamento (worker node)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um componente da camada de gerenciamento do Kubernetes que incorpora a lógica de controle específica da nuvem. O gerenciador de controle de nuvem permite que você vincule seu cluster na API do seu provedor de nuvem",
+   "alegacao_sustentada": "este incorpora a lógica de controle específica da nuvem e liga o cluster à API do provedor de nuvem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você estiver executando o Kubernetes em suas próprias instalações ou em um ambiente de aprendizagem dentro de seu próprio PC, o cluster não possui um gerenciador de controlador de nuvem.",
+   "alegacao_sustentada": "em instalações próprias ou em PC de estudo, o cluster não o possui"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os componentes da camada de gerenciamento tomam decisões globais sobre o cluster (por exemplo, alocação de Pods)",
+   "alegacao_sustentada": "ela toma decisões globais sobre o cluster, como a alocação de Pods"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Armazenamento do tipo chave-valor consistente e de alta-disponibilidade, usado como armazenamento de apoio do Kubernetes para todos os dados do cluster.",
+   "alegacao_sustentada": "O etcd guarda todos os dados do cluster"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o seu cluster Kubernetes usa o etcd como seu armazenamento de apoio, certifique-se de ter um plano de backup para seus dados.",
+   "alegacao_sustentada": "certifique-se de ter um plano de backup para seus dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes.",
+   "alegacao_sustentada": "O kubelet não gerencia contêineres que não foram criados pelo Kubernetes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "o kube-scheduler escolhe o nó"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Vários objetos principais que representam diferentes tipos ou partes de uma carga de trabalho incluem os objetos DaemonSet, Deployment, Job, ReplicaSet, e StatefulSet.",
+   "alegacao_sustentada": "Vários objetos principais que representam diferentes tipos ou partes de uma carga de trabalho incluem os objetos DaemonSet, Deployment, Job, ReplicaSet, e StatefulSet"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "O menor e mais simples objeto Kubernetes. Um Pod representa um conjunto de contêineres em execução no seu cluster.",
+   "alegacao_sustentada": "O Pod é o menor e mais simples objeto Kubernetes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante que uma cópia de um Pod esteja sendo executada em um conjunto de nós em um cluster.",
+   "alegacao_sustentada": "o DaemonSet garante uma cópia do Pod em um conjunto de nós"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Usado para instalar daemons do sistema como coletores de log e agentes de monitoramento que normalmente devem ser executados em todos os nós.",
+   "alegacao_sustentada": "caso típico de coletores de log e agentes de monitoramento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Pod Security Standards define three different policies to broadly cover the security spectrum. These policies are cumulative and range from highly-permissive to highly-restrictive.",
+   "alegacao_sustentada": "três políticas (privileged, baseline e restricted), cumulativas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "The three profiles defined here have a clear linear progression from most secure (Restricted) to least secure (Privileged), and cover a broad set of workloads. Privileges required above the Baseline policy are typically very application specific, so we do not offer a standard profile in this niche.",
+   "alegacao_sustentada": "não há perfil entre Privileged e Baseline porque privilégios acima do Baseline são específicos de cada aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Kubernetes offers a built-in Pod Security admission controller to enforce the Pod Security Standards.",
+   "alegacao_sustentada": "quem as aplica é o Pod Security Admission"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "enforce rejeita o Pod; audit registra anotação no log de auditoria; warn emite aviso ao usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger the addition of an audit annotation to the event recorded in the audit log, but are otherwise allowed.",
+   "alegacao_sustentada": "audit registra anotação no log de auditoria"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Kubernetes defines a set of labels that you can set to define which of the predefined Pod Security Standard levels you want to use for a namespace.",
+   "alegacao_sustentada": "Quem decide: quem define os rótulos do namespace"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "To help catch violations early, both the audit and warning modes are applied to the workload resources. However, enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "o modo enforce não se aplica aos recursos de carga de trabalho"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Pods are often created indirectly, by creating a workload object such as a Deployment or Job.",
+   "alegacao_sustentada": "o Pod é criado indiretamente pelo controlador a partir do template"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Um objeto da API que gerencia uma aplicação replicada, geralmente executando Pods sem estado armazenado.",
+   "alegacao_sustentada": "Deployment = Pods sem estado armazenado; StatefulSet = carga que exige estado armazenado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 16800–19399. Numeração impressa não presumida.",
+   "evidencia_literal": "Para cargas de trabalho que exigem o estado armazenado, considere usar um StatefulSet.",
+   "alegacao_sustentada": "StatefulSet = carga que exige estado armazenado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O(s) servidor(es) de processamento hospeda(m) os Pods, que são componentes de uma aplicação. A camada de gerenciamento gerencia os nós de processamento e os Pods no cluster.",
+   "alegacao_sustentada": "a camada de gerenciamento gerencia os nós de processamento e os Pods no cluster"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em ambientes de produção, a camada de gerenciamento geralmente executa em múltiplos computadores e um cluster geralmente executa múltiplos nós, fornecendo tolerância a falhas e alta disponibilidade.",
+   "alegacao_sustentada": "o que fornece tolerância a falhas e alta disponibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Contudo, para simplificar, os scripts de configuração normalmente iniciam todos os componentes da camada de gerenciamento na mesma máquina, e contêineres com cargas de trabalho do usuário não rodam nesta máquina.",
+   "alegacao_sustentada": "os scripts de configuração normalmente iniciam todos os componentes da camada de gerenciamento na mesma máquina"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada controlador tenta mover o estado atual do cluster mais perto do estado desejado.",
+   "alegacao_sustentada": "tenta mover o estado atual do cluster mais perto do estado desejado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "inicialização de um novo Pod quando o campo replicas de um Deployment não está atendido",
+   "alegacao_sustentada": "Se o campo replicas de um Deployment não está atendido, a camada de gerenciamento inicia um novo Pod"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Componente da camada de gerenciamento que observa os Pods recém-criados e que ainda não foram atribuídos a um nó, e seleciona um nó para executá-los.",
+   "alegacao_sustentada": "o kube-scheduler então observa Pods ainda não atribuídos e seleciona um nó"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_componentes",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Um agente que é executado em cada nó no cluster. Ele garante que os contêineres estejam sendo executados em um Pod.",
+   "alegacao_sustentada": "o kubelet garante que os contêineres do Pod rodem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "The HTTP API that lets users, cluster components, and external components communicate with one another and query or manipulate the state of Kubernetes objects.",
+   "alegacao_sustentada": "a API é a que permite a usuários, componentes do cluster e componentes externos se comunicarem e consultarem ou manipularem o estado dos objetos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode usar kubectl para criar, inspecionar, atualizar e excluir objetos Kubernetes.",
+   "alegacao_sustentada": "o kubectl, ferramenta de linha de comando, usa a API do Kubernetes para criar, inspecionar, atualizar e excluir objetos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A piece of code that intercepts requests to the Kubernetes API server prior to persistence of the object.",
+   "alegacao_sustentada": "Um admission controller é código que intercepta requisições ao servidor da API antes da persistência do objeto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Kubernetes offers a built-in Pod Security admission controller to enforce the Pod Security Standards.",
+   "alegacao_sustentada": "o Pod Security Admission é o controlador nativo que aplica os Pod Security Standards"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Pod security restrictions are applied at the namespace level when pods are created.",
+   "alegacao_sustentada": "As restrições valem por namespace, quando os Pods são criados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The label you select defines what action the control plane takes if a potential violation is detected",
+   "alegacao_sustentada": "o rótulo escolhido define a ação do plano de controle diante de uma potencial violação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A namespace can configure any or all modes, or even set a different level for different modes.",
+   "alegacao_sustentada": "o namespace pode configurar um, alguns ou todos os modos, com níveis diferentes por modo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Privileged policy is defined by an absence of restrictions.",
+   "alegacao_sustentada": "O Privileged é definido pela ausência de restrições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "the Pod you define is able to bypass typical container isolation mechanisms.",
+   "alegacao_sustentada": "um Pod nele pode contornar o isolamento típico de contêineres"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The Baseline policy is aimed at ease of adoption for common containerized workloads while preventing known privilege escalations.",
+   "alegacao_sustentada": "O Baseline busca facilidade de adoção para cargas comuns e impede escalonamentos de privilégio conhecidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Heavily restricted policy, following current Pod hardening best practices.",
+   "alegacao_sustentada": "O Restricted segue as práticas atuais de endurecimento de Pods"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Seccomp profile must not be explicitly set to Unconfined.",
+   "alegacao_sustentada": "o Baseline só proíbe o perfil explicitamente Unconfined"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Both the Unconfined profile and the absence of a profile are prohibited.",
+   "alegacao_sustentada": "o Restricted proíbe o Unconfined e também a ausência de perfil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+   "alegacao_sustentada": "o Restricted exige descartar ALL e só permite readicionar NET_BIND_SERVICE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A namespace can configure any or all modes, or even set a different level for different modes.",
+   "alegacao_sustentada": "o namespace pode configurar um nível diferente para cada modo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "To help catch violations early, both the audit and warning modes are applied to the workload resources. However, enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "o modo enforce não se aplica ao Deployment, mas os modos audit e warn sim"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+   "alegacao_sustentada": "o usuário recebe um aviso de que o template violaria o nível restricted e a criação prossegue"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The workload object defines a Pod template and a controller for the workload resource creates Pods based on that template.",
+   "alegacao_sustentada": "o controlador do recurso de carga de trabalho cria os Pods a partir do template"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Seccomp profile must not be explicitly set to Unconfined.",
+   "alegacao_sustentada": "no nível baseline só é proibido o seccomp explicitamente Unconfined"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "Para bloquear de fato, o rótulo de enforce teria de apontar para restricted"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Both the Unconfined profile and the absence of a profile are prohibited.",
+   "alegacao_sustentada": "aí o Pod sem perfil seria rejeitado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Seccomp profile must be explicitly set to one of the allowed values.",
+   "alegacao_sustentada": "definir o perfil seccomp com um dos valores permitidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "However, enforce mode is not applied to workload resources, only to the resulting pod objects.",
+   "alegacao_sustentada": "o enforce não é aplicado aos recursos de carga de trabalho, só aos Pods resultantes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V03:k8s_pss",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Seccomp profile must not be explicitly set to Unconfined.",
+   "alegacao_sustentada": "define seccomp explicitamente como Unconfined"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Policy violations will cause the pod to be rejected.",
+   "alegacao_sustentada": "rejeita cada Pod criado pelo controlador"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Most pods are created by a controller in response to a workload resource, meaning that exempting an end user will only exempt them from enforcement when creating pods directly, but not when creating a workload resource.",
+   "alegacao_sustentada": "isentar um usuário final só o dispensa ao criar Pods diretamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Controller service accounts (such as system:serviceaccount:kube-system:replicaset-controller) should generally not be exempted, as doing so would implicitly exempt any user that can create the corresponding workload resource.",
+   "alegacao_sustentada": "isentar a conta do controlador dispensaria implicitamente qualquer usuário que possa criar o recurso correspondente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Exemptions must be explicitly enumerated.",
+   "alegacao_sustentada": "as isenções devem ser enumeradas explicitamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "PodSecurityPolicy was deprecated as of Kubernetes v1.21, and removed in v1.25.",
+   "alegacao_sustentada": "PodSecurityPolicy was deprecated as of Kubernetes v1.21, and removed in v1.25"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Feature state: Stable since Kubernetes v1.25",
+   "alegacao_sustentada": "Stable since Kubernetes v1.25"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V08:k8s_psa",
+   "localizador": "Extração textual; caracteres 4200–6295. Numeração impressa não presumida.",
+   "evidencia_literal": "If you are running an older version of Kubernetes and want to upgrade to a version of Kubernetes that does not include PodSecurityPolicies, read migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller.",
+   "alegacao_sustentada": "quem roda versão mais antiga e quer migrar para uma versão sem PodSecurityPolicies deve ler a orientação de migração"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

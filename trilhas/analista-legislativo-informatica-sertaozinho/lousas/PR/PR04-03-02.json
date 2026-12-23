@@ -1,0 +1,330 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR04-03-02",
+ "titulo": "Problema N+1 em APIs",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Reconhecer o problema N+1 em APIs como caso de E/S com ruídos, justificar a correção por consulta única e saber o limite dessa correção (busca excessiva), para resolver questões no estilo Vunesp.",
+ "escopo_coberto": "Cobre apenas o que as fontes do Azure Architecture Center (antipadrões E/S com ruídos e Busca excessiva) e do guia de design de API RESTful da Microsoft Learn sustentam: definição do N+1 em uma frase, o exemplo de consultas em laço, sintomas, diagnóstico, correção e o limite da busca excessiva. Não cobre soluções específicas de outras tecnologias, nem normas ou editais.",
+ "sintese_para_caderno": "Conceito: o problema N+1 ocorre quando um O/RM busca implicitamente um registro filho por vez, de modo que uma operação lógica vira uma série de consultas ao banco. Por quê: a fonte o trata como caso de E/S com ruídos. Vocabulário: E/S e O/RM aparecem nas fontes sem expansão nem definição; da fonte só se sabe que o O/RM pode buscar implicitamente um registro filho por vez e que chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação.\n\nCusto: cada solicitação de E/S tem sobrecarga significativa, e o efeito cumulativo de várias operações pode diminuir a velocidade do sistema.\n\nCorreção: empacotar dados em menos solicitações; no exemplo da fonte, uma única consulta com Include substitui o laço. Exceção: não buscar mais do que o necessário.\n\nQuadro de memorização, confusões da banca: N+1 (consultas filhas repetidas) × busca excessiva (dados demais, muitas vezes por sobrecompensação) × API tagarela (muitos recursos pequenos que exigem várias solicitações do cliente) × GET por propriedade de User, que é outra causa de E/S com ruídos (série de solicitações HTTP), distinta do N+1, associado pela fonte à busca de registros filhos por um O/RM. As fontes não indicam agente competente que decida a correção.",
+ "explicacao_encadeada": "Delimitação e vocabulário: as fontes tratam o N+1 dentro do antipadrão de E/S com ruídos, sem seção própria; esta lousa cobre só isso. Segundo o SWEBOK versão 3.0, uma API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis para os usuários de uma biblioteca ou framework escreverem suas aplicações.\n\nMecanismo: o exemplo da fonte consulta a subcategoria, depois os produtos dela e, para cada produto, uma nova consulta de histórico de preços; cada passada do laço é uma ida ao banco. Quando um O/RM faz isso sozinho, a busca fica implícita e o problema é mascarado, o que explica por que o N+1 passa despercebido no código. A fonte não explica a origem do nome N+1; não a deduza na prova.\n\nCusto e diagnóstico: chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação, por isso muitas consultas pequenas pesam. Os sintomas são alta latência e baixa taxa de transferência; a fonte recomenda monitorar a produção, fazer teste de carga de cada operação lenta e coletar telemetria das solicitações de acesso a dados.\n\nCorreção e limite: a fonte manda reduzir solicitações empacotando dados em solicitações maiores e menos numerosas; em API, um único GET que retorna o User substitui um GET por propriedade. O GET por propriedade de User é outra causa de E/S com ruídos (série de solicitações HTTP), distinta do N+1, que a fonte associa à busca de registros filhos por um O/RM. O limite é a busca excessiva: recuperar mais dados do que o necessário, muitas vezes por sobrecompensação do E/S com ruídos, e o objeto grande pode aumentar a latência e os custos de largura de banda. Por isso a escolha exige equilibrar o número de chamadas e o volume de dados que o cliente não precisa.",
+ "exemplo_resolvido": "Situação autoral: um endpoint devolve uma subcategoria com 40 produtos, junto do histórico de preços de cada um. O código, como no exemplo da fonte, consulta a subcategoria, consulta os produtos e, dentro de um laço, consulta o histórico de cada produto.\n\nRaciocínio: são 1 consulta da subcategoria, 1 dos produtos e 40 de preços, totalizando 42 idas ao banco para uma única resposta. Como cada solicitação de E/S tem sobrecarga, o sintoma esperado é alta latência; confirma-se com monitoração e teste de carga.\n\nConsequência da correção: trocar o laço por uma única consulta com Include reduz as 42 idas a uma só. Se o cliente só precisa de nome e identificador, projete esses campos e pagine, porque trazer tudo é busca excessiva.\n\nEstudo de caso discursivo: uma API lenta faz um GET por propriedade de User e um laço de consultas por filho. Resposta-modelo: (1) nomear o antipadrão de E/S com ruídos e o N+1 do O/RM; (2) citar sintomas: alta latência e baixa taxa de transferência; (3) propor uma consulta única e um único GET retornando o User; (4) ressalvar a busca excessiva, com projeção de campos e paginação.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que a cura do N+1 é sempre trazer tudo de uma vez. Contraexemplo da fonte: buscar os detalhes completos de todos os produtos e descartar campos na memória é busca excessiva. A condição que muda a decisão é o que a operação precisa: só os dados necessários, projetados no banco.\n\nErro: dizer que um GET por propriedade é incorreto. A fonte afirma que não há nada tecnicamente errado nele; o problema surge porque a maioria dos clientes precisa de várias propriedades de cada User. A condição que decide é o padrão de uso dos clientes.\n\nQuestão de fixação: um código consulta uma subcategoria, lista seus produtos e, em laço, consulta o histórico de cada produto, de forma explícita ou implícita via O/RM. Segundo as fontes, esse padrão:\nA) decorre de manter estado de sessão entre solicitações.\nB) é corrigido expondo cada tabela do banco como coleção de recursos.\nC) é corrigido buscando os dados relacionados em uma única consulta.\nD) só ocorre quando o O/RM busca explicitamente todos os registros de uma vez.\nE) é corrigido movendo a agregação do banco para a memória do aplicativo.\nGabarito: C. Se marcou C, acertou: a correção é a consulta única, não a exposição das tabelas (B), nem a agregação em memória (E). D está errada: a fonte mostra o problema de forma explícita, em laço, e diz que um O/RM pode mascará-lo quando busca implicitamente um registro filho por vez. A busca explícita de todos os registros de uma vez não é condição para o N+1. Próximo passo: reler o antipadrão de E/S com ruídos e a busca excessiva.",
+ "lacunas": [
+  "As fontes não expandem as siglas O/RM e E/S nem definem O/RM; aparecem apenas como usadas no texto, e a lousa só descreve o que a fonte diz sobre elas.",
+  "Nenhum trecho fornecido expande a sigla SWEBOK nem diz quem a mantém; a lousa cita apenas a definição de API que o trecho traz.",
+  "Nenhum trecho explica a origem do nome N+1 nem a contagem de consultas; o 42 do exemplo é conta autoral.",
+  "Entity Framework, Include e LINQ aparecem só em código de exemplo, sem definição nos trechos; a lousa não os trata como conteúdo.",
+  "As siglas HTTP e GET não são definidas em trecho utilizável nesta lousa; GET é usado apenas como nome do método de leitura citado nos exemplos da fonte.",
+  "As fontes não citam soluções além de consulta única, GET agregado, cache e buffer; outras técnicas ficam fora do escopo.",
+  "Não há trecho sobre agente competente (quem decide ou fiscaliza) nem sobre como a Vunesp cobra o tema.",
+  "Não foram fornecidas questões reais da banca; a questão de fixação e o caso discursivo são autorais.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (ES02-04-03), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do laço de consultas à consulta única",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Consulta subcategoria\"] --> B[\"Consulta produtos\"]\nB --> C[\"Laço: 1 consulta por produto\"]\nC --> D[\"Muitas idas ao banco\"]\nD --> E[\"Alta latência\"]\nE --> F[\"Consulta única com Include\"]\nF --> G[\"Limite: busca excessiva\"]",
+   "como_desenhar": "Desenhe sete caixas em coluna, ligadas por setas na ordem indicada: do laço de consultas ao sintoma, depois à correção e, por fim, ao limite da correção.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse exemplo mostra o problema explicitamente, mas, às vezes, um O/RM pode mascarar o problema se ele busca implicitamente um registro filho por vez. Isso é conhecido como o problema N+1.",
+   "alegacao_sustentada": "um O/RM busca implicitamente um registro filho por vez"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação.",
+   "alegacao_sustentada": "chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada solicitação de E/S normalmente tem uma sobrecarga significativa e o efeito cumulativo de várias operações de E/S pode diminuir a velocidade do sistema.",
+   "alegacao_sustentada": "o efeito cumulativo de várias operações pode diminuir a velocidade do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Busque dados de um banco de dados como uma única consulta, em vez de várias consultas menores.",
+   "alegacao_sustentada": "uma única consulta com Include substitui o laço"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente é um resultado de sobrecompensação para o antipadrão de E/S com Ruídos.",
+   "alegacao_sustentada": "busca excessiva (dados demais, muitas vezes por sobrecompensação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "APIs Web que expõem um grande número de recursos pequenos são conhecidas como APIs Web tagarelas.",
+   "alegacao_sustentada": "API tagarela (muitos recursos pequenos que exigem várias solicitações do cliente)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Implementando uma única operação lógica como uma série de solicitações HTTP",
+   "alegacao_sustentada": "outra causa de E/S com ruídos (série de solicitações HTTP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse exemplo mostra o problema explicitamente, mas, às vezes, um O/RM pode mascarar o problema se ele busca implicitamente um registro filho por vez. Isso é conhecido como o problema N+1.",
+   "alegacao_sustentada": "as fontes tratam o N+1 dentro do antipadrão de E/S com ruídos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G21:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "uma API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis para os usuários de uma biblioteca ou framework escreverem suas aplicações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para cada produto, consulte os dados de preços da ProductPriceListHistory tabela.",
+   "alegacao_sustentada": "para cada produto, uma nova consulta de histórico de preços"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse exemplo mostra o problema explicitamente, mas, às vezes, um O/RM pode mascarar o problema se ele busca implicitamente um registro filho por vez.",
+   "alegacao_sustentada": "a busca fica implícita e o problema é mascarado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação.",
+   "alegacao_sustentada": "chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sintomas de E/S com ruídos incluem uma alta latência e baixa taxa de transferência.",
+   "alegacao_sustentada": "Os sintomas são alta latência e baixa taxa de transferência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute o teste de carga de cada operação identificada na etapa anterior.",
+   "alegacao_sustentada": "fazer teste de carga de cada operação lenta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Reduza o número de solicitações de E/S empacotando os dados em solicitações maiores e menos.",
+   "alegacao_sustentada": "empacotando dados em solicitações maiores e menos numerosas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de métodos GET separados para cada propriedade, há um único método GET que retorna o User.",
+   "alegacao_sustentada": "em API, um único GET que retorna o User substitui um GET por propriedade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Implementando uma única operação lógica como uma série de solicitações HTTP",
+   "alegacao_sustentada": "outra causa de E/S com ruídos (série de solicitações HTTP), distinta do N+1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso geralmente é um resultado de sobrecompensação para o antipadrão de E/S com Ruídos.",
+   "alegacao_sustentada": "recuperar mais dados do que o necessário, muitas vezes por sobrecompensação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "A recuperação de objeto grande pode aumentar a latência de uma solicitação e gerar custos adicionais de largura de banda.",
+   "alegacao_sustentada": "o objeto grande pode aumentar a latência e os custos de largura de banda"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para cada produto, consulte os dados de preços da ProductPriceListHistory tabela.",
+   "alegacao_sustentada": "consulta a subcategoria, consulta os produtos e, dentro de um laço, consulta o histórico de cada produto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada solicitação de E/S normalmente tem uma sobrecarga significativa e o efeito cumulativo de várias operações de E/S pode diminuir a velocidade do sistema.",
+   "alegacao_sustentada": "Como cada solicitação de E/S tem sobrecarga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Execute o teste de carga de cada operação identificada na etapa anterior.",
+   "alegacao_sustentada": "confirma-se com monitoração e teste de carga"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Busque dados de um banco de dados como uma única consulta, em vez de várias consultas menores.",
+   "alegacao_sustentada": "trocar o laço por uma única consulta com Include"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de obter todas as colunas de uma tabela e, em seguida, filtrá-las, selecione no banco de dados as colunas de que você precisa.",
+   "alegacao_sustentada": "projete esses campos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "faria sentido paginar os resultados",
+   "alegacao_sustentada": "pagine, porque trazer tudo é busca excessiva"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sintomas de E/S com ruídos incluem uma alta latência e baixa taxa de transferência.",
+   "alegacao_sustentada": "citar sintomas: alta latência e baixa taxa de transferência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de métodos GET separados para cada propriedade, há um único método GET que retorna o User.",
+   "alegacao_sustentada": "propor uma consulta única e um único GET retornando o User"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "buscar os detalhes completos de todos os produtos. Em seguida, ele filtra os resultados para retornar apenas um subconjunto dos campos, descartando o restante.",
+   "alegacao_sustentada": "buscar os detalhes completos de todos os produtos e descartar campos na memória é busca excessiva"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "buscar apenas os dados necessários para a operação que está sendo executada.",
+   "alegacao_sustentada": "só os dados necessários, projetados no banco"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Embora não haja nada tecnicamente errado com essa abordagem, a maioria dos clientes provavelmente precisará obter várias propriedades para cada User",
+   "alegacao_sustentada": "não há nada tecnicamente errado nele"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Busque dados de um banco de dados como uma única consulta, em vez de várias consultas menores.",
+   "alegacao_sustentada": "buscando os dados relacionados em uma única consulta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite criar APIs que espelham a estrutura interna de um banco de dados.",
+   "alegacao_sustentada": "expondo cada tabela do banco como coleção de recursos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_extraneous",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Da mesma forma, execute uma agregação no banco de dados e não na memória do aplicativo.",
+   "alegacao_sustentada": "movendo a agregação do banco para a memória do aplicativo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F26:ms_chatty",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse exemplo mostra o problema explicitamente, mas, às vezes, um O/RM pode mascarar o problema se ele busca implicitamente um registro filho por vez.",
+   "alegacao_sustentada": "um O/RM pode mascará-lo quando busca implicitamente um registro filho por vez"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

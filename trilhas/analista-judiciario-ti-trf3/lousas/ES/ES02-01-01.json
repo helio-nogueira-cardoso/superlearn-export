@@ -1,0 +1,423 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES02-01-01",
+ "titulo": "Responsabilidade única e aberto/fechado",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir o Princípio da Responsabilidade Única do Princípio Aberto/Fechado, aplicar cada um a um caso de código e justificar alternativas de questões sobre o tema.",
+ "escopo_coberto": "As fontes sustentam a definição dos dois princípios, a relação da Responsabilidade Única com a coesão, a separação entre apresentação e regra de negócio, os mecanismos de extensão (herança, funções de mais alta operação, padrões de projeto) e o limite do Aberto/Fechado. Não sustentam o enunciado de questões reais da Vunesp, nem o conteúdo dos outros princípios do SOLID além de sua menção nominal e da relação da Segregação de Interfaces com a Responsabilidade Única.",
+ "sintese_para_caderno": "Responsabilidade Única: toda classe deve ter uma única responsabilidade, entendida como motivo para modificar a classe. Por isso é aplicação direta da coesão.\n\nAberto/Fechado: uma classe deve estar fechada para modificações e aberta para extensões. O objetivo é ter classes flexíveis, adaptáveis a cenários novos sem alterar o código-fonte.\n\nCinco dos sete princípios listados são conhecidos como SOLID, sigla cunhada por Robert Martin e Michael Feathers, formada pela letra inicial de cada princípio em inglês: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion. A tabela da fonte também lista Prefira Composição a Herança e Demeter, que não estão entre os cinco citados.\n\nQuem decide: o projetista da classe, que deve antecipar os pontos de extensão. Sem ponto de extensão, a classe não acomoda a extensão.\n\nQuadro de memorização:\n• Regra: única responsabilidade, único interesse e coesão são recomendações equivalentes na fonte.\n• Por quê: a coesão facilita a implementação, o entendimento e a manutenção de uma classe, além do reúso e do teste.\n• Aberto/Fechado: estender sem modificar o código-fonte; quem decide é o projetista, que antecipa os pontos de extensão.\n• Confusão 1: Segregação de Interfaces é caso particular de Responsabilidade Única com foco em interfaces.\n• Confusão 2: coesão (um serviço por classe) não é acoplamento (uma classe depender de outras); a fonte reúne as duas recomendações: maximizar a coesão e minimizar o acoplamento.",
+ "explicacao_encadeada": "Os princípios de projeto do capítulo, entre eles estes dois, têm um ponto em comum: assegurar que a solução encontrada possa ser mantida e evoluída com sucesso, no futuro. Os maiores problemas com projetos de software costumam ocorrer após a implementação, quando o sistema precisa ser mantido. A fonte descreve uma tendência de a manutenção ficar gradativamente mais lenta, custosa e arriscada, e lembra que a principal regra sobre requisitos de software é que eles mudam com frequência. Por isso o projeto precisa facilitar manutenções futuras, e não só resolver o problema de hoje.\n\nA Responsabilidade Única parte da coesão e redefine \"responsabilidade\" como motivo para modificar. Um corolário desse princípio recomenda separar apresentação de regras de negócio. Cada uma evolui por razões distintas, e é por isso que ficam em classes diferentes.\n\nO Aberto/Fechado resolve o aparente paradoxo prevendo extensões: o projetista pode se valer de recursos como herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto. Ponto de extensão é o recurso (herança, função de mais alta ordem ou padrão de projeto) que o projetista oferece para customizar a classe. Há um limite. Não é possível a uma classe acomodar todos os possíveis tipos de extensões que podem aparecer, mas só aqueles para os quais há ponto de extensão. O porquê do limite: o princípio requer que o projetista de uma classe antecipe os seus pontos de extensão, então só as extensões antecipadas ficam abertas.\n\nSobre os padrões que a fonte cita como recursos de extensão: Template Method tem por objetivo definir o esqueleto de um algoritmo em uma operação, postergando a definição de alguns passos para subclasses. Nos exercícios do capítulo de padrões, a descrição \"Permite parametrizar os algoritmos usados por uma classe\" corresponde a Strategy, e a descrição \"Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados\" corresponde a Abstract Factory (o exercício pede ao aluno o nome, então a correspondência é leitura nossa). Funções de mais alta ordem aparecem na fonte apenas como sinônimo de funções lambda, sem definição própria: é lacuna.\n\nNa fonte, ao propor um cache para a pesquisa de livros, a separação em outra classe é justificada porque \"queremos manter a classe coesa e aderente ao Princípio da Responsabilidade Única\". Assim, o cache fica fora de BookSearch.",
+ "exemplo_resolvido": "Situação autoral: uma classe Pauta tem o método fechaNotas, que calcula a média da turma e a imprime no console. Esse método possui duas responsabilidades: calcular e exibir, caso análogo ao de calculaIndiceDesistencia na fonte. Cada uma muda por motivo distinto (regra de aprovação × formato da mensagem).\n\nPasso a passo: (1) identificar os motivos de mudança; (2) criar uma classe de interface que apenas imprime; (3) deixar na Pauta só a regra de negócio, que retorna o valor. Consequência: a solução permite reusar a classe de negócio com outras classes de interface, como uma tela web.\n\nExtensão (leitura autoral a partir da fonte): na fonte, o código de calcTotalBolsas terá que ser adaptado quando surge AlunoDoutorado. Segundo a fonte, calcTotalBolsas não está aberta (não está preparada para acomodar extensões) nem fechada (não é imune a alterações no seu código). Com ponto de extensão (herança, lambda, padrão de projeto), a extensão não exige alterar o código existente (leitura nossa).\n\nEstudo de caso discursivo: um sistema ordena nomes e o cliente passa a exigir ordenação por tamanho. Explique a aplicação do Aberto/Fechado. Resposta-modelo: • entregar um Comparator, sem editar a classe; • a classe lida com o novo requisito mantendo o seu código fechado; • limite: só há extensão onde o projetista previu ponto de extensão.",
+ "erro_comum_e_contraexemplo": "Erro: achar que \"uma única responsabilidade\" significa ter um único método. O critério é o motivo de modificação. Contraexemplo: a classe Stack, com empty, pop, push e size, é coesa porque todos os métodos implementam operações de uma Pilha. Inversamente, um único método pode violar o princípio: calculaIndiceDesistencia calculava e imprimia (duas responsabilidades). A condição que muda a decisão é todos os métodos servirem ao mesmo serviço.\n\nErro: supor que Aberto/Fechado torna a classe extensível em tudo. Contraexemplo: Collections segue o princípio quanto ao critério de comparação, que se customiza com um Comparator. Mas os clientes não podem alterar e customizar o algoritmo de ordenação (versão do MergeSort). Nesse aspecto, o método sort não atende ao Aberto/Fechado. A condição é existir ponto de extensão para aquele aspecto.\n\nFixação 1: segundo a fonte, o princípio que determina que a classe esteja fechada para modificações e aberta para extensões é o: (A) Responsabilidade Única; (B) Aberto/Fechado; (C) Segregação de Interfaces; (D) Demeter; (E) Substituição de Liskov. Gabarito: B. Justificativas: B é a definição do Aberto/Fechado, que exige uma classe fechada para modificações e aberta para extensões. A está errada porque, na Responsabilidade Única, responsabilidade é motivo para modificar a classe, não fechamento a modificações. C está errada porque trata de interfaces pequenas, coesas e específicas para cada tipo de cliente. D está errada porque recomenda que os métodos de uma classe falem apenas com seus amigos. E está errada porque explicita regras para redefinição de métodos de classes base em classes filhas.\n\nFixação 2: no contexto do Princípio da Responsabilidade Única, \"responsabilidade\" significa: (A) qualquer método público da classe; (B) motivo para modificar uma classe; (C) ponto de extensão oferecido pelo projetista; (D) acesso a uma interface com o usuário; (E) dependência de outra classe. Gabarito: B. Justificativas: B é a definição da fonte: responsabilidade, no contexto do princípio, significa motivo para modificar uma classe. A está errada porque a classe Stack tem vários métodos e é coesa. C está errada porque ponto de extensão é conceito do Aberto/Fechado, em que o projetista o antecipa. D está errada porque apresentação é só um dos interesses que o corolário manda separar das regras de negócio. E está errada porque dependência entre classes é acoplamento, propriedade distinta da coesão.\n\nRetorno: se marcou B nas duas questões, você acertou o núcleo da matéria: a primeira é a definição do Aberto/Fechado (seção 5.6.6 da fonte) e a segunda a da Responsabilidade Única (seção 5.6.1). Se errou, volte à alternativa escolhida: A da primeira troca motivo de modificação por fechamento, C é Segregação de Interfaces, D é Demeter e E é Liskov. Próximo passo de revisão: refazer o exemplo Disciplina/Console e o exemplo calcTotalBolsas e escrever de memória a resposta-modelo do estudo de caso.",
+ "lacunas": [
+  "As fontes não trazem enunciados ou gabaritos de provas da Vunesp, nem tratam de como bancas exploram o tema; as questões acima são autorais.",
+  "Os princípios de Inversão de Dependências, Demeter e Substituição de Liskov aparecem só de passagem, sem aprofundamento; a Segregação de Interfaces é citada apenas na relação com a Responsabilidade Única.",
+  "A fonte cita funções de mais alta ordem apenas como sinônimo de funções lambda, sem definição própria.",
+  "A fonte só atribui a Robert Martin e Michael Feathers a autoria da sigla SOLID, sem apresentá-los.",
+  "Os exercícios do capítulo de padrões descrevem Strategy e Abstract Factory sem rotulá-los; a correspondência entre nome e descrição é leitura nossa.",
+  "Não há trecho que trate de métricas de coesão para este recorte."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Responsabilidade Única × Aberto/Fechado",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Responsabilidade Única e Aberto/Fechado\"))\n    n1[\"Responsabilidade Única\"]\n      n2[\"Motivo para modificar\"]\n      n3[\"Aplicação da coesão\"]\n      n4[\"Separar apresentação e regra de negócio\"]\n    n5[\"Aberto/Fechado\"]\n      n6[\"Fechada para modificações\"]\n      n7[\"Aberta para extensões\"]\n      n8[\"Herança, lambda, padrões de projeto\"]\n    n9[\"Limite\"]\n      n10[\"Só há extensão onde há ponto de extensão\"]\n      n11[\"Projetista antecipa\"]\n    n12[\"Premissa\"]\n      n13[\"Manutenção fica lenta, custosa e arriscada\"]\n      n14[\"Requisitos mudam\"]",
+   "como_desenhar": "Escreva o tema no centro e trace quatro ramos: dois para os princípios, um para o limite do Aberto/Fechado e um para a premissa da manutenção. Anote os filhos curtos em cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES02-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse princípio é uma aplicação direta da ideia de coesão. Ele propõe o seguinte: toda classe deve ter uma única responsabilidade. Mais ainda, responsabilidade, […]",
+   "alegacao_sustentada": "toda classe deve ter uma única responsabilidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "defende algo que pode parecer paradoxal: uma classe deve estar fechada para modificações e aberta para extensões.",
+   "alegacao_sustentada": "uma classe deve estar fechada para modificações e aberta para extensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Cinco dos princípios que vamos estudar são conhecidos como Princípios SOLID, que é uma sigla cunhada por Robert Martin e Michael Feathers (link). Ela deriva da […]",
+   "alegacao_sustentada": "sigla cunhada por Robert Martin e Michael Feathers",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Single Responsibility Principle\nOpen/Closed Principle\nLiskov Substitution Principle\nInterface Segregation Principle\nDependency Inversion Principle",
+   "alegacao_sustentada": "Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation e Dependency Inversion"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento\nPrefira Composição a Herança\nDemeter\nOcultamento de Informação",
+   "alegacao_sustentada": "A tabela da fonte também lista Prefira Composição a Herança e Demeter"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "o projetista da classe, que deve antecipar os pontos de extensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, as seguintes recomendações são equivalentes: (1) uma classe deve ter uma única responsabilidade; (2) uma classe deve implementar um único interesse; […]",
+   "alegacao_sustentada": "única responsabilidade, único interesse e coesão são recomendações equivalentes na fonte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Facilita a implementação de uma classe, bem como o seu entendimento e manutenção.\nFacilita a alocação de um único responsável por manter uma classe.\nFacilita o […]",
+   "alegacao_sustentada": "a coesão facilita a implementação, o entendimento e a manutenção de uma classe, além do reúso e do teste",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o princípio anterior, esse princípio é uma aplicação da ideia de coesão. Melhor dizendo, ele é um caso particular de Responsabilidade Única com foco […]",
+   "alegacao_sustentada": "Segregação de Interfaces é caso particular de Responsabilidade Única com foco em interfaces",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Frequentemente, as recomendações sobre acoplamento e coesão são reunidas em uma única recomendação:\nMaximize a coesão das classes e minimize o acoplamento […]",
+   "alegacao_sustentada": "a fonte reúne as duas recomendações: maximizar a coesão e minimizar o acoplamento",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "quem decide é o projetista, que antecipa os pontos de extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "eles não visam apenas resolver um problema, mas também assegurar que a solução encontrada possa ser mantida e evoluída com sucesso, no futuro.",
+   "alegacao_sustentada": "assegurar que a solução encontrada possa ser mantida e evoluída com sucesso, no futuro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Os maiores problemas com projetos de software costumam ocorrer após a implementação, quando o sistema precisa ser mantido. Normalmente, existe uma tendência de […]",
+   "alegacao_sustentada": "Os maiores problemas com projetos de software costumam ocorrer após a implementação, quando o sistema precisa ser mantido.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembre-se que a principal regra sobre requisitos de software é que eles mudam com frequência.",
+   "alegacao_sustentada": "a principal regra sobre requisitos de software é que eles mudam com frequência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Um corolário desse princípio recomenda separar apresentação de regras de negócio. Portanto, um sistema deve possuir classes de apresentação",
+   "alegacao_sustentada": "Um corolário desse princípio recomenda separar apresentação de regras de negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Para isso, o projetista pode se valer de recursos como herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto, como Abstract Factory, […]",
+   "alegacao_sustentada": "o projetista pode se valer de recursos como herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, não é possível a uma classe acomodar todos os possíveis tipos de extensões que podem aparecer. Mas apenas aqueles para os quais são oferecidos pontos […]",
+   "alegacao_sustentada": "Não é possível a uma classe acomodar todos os possíveis tipos de extensões que podem aparecer",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "o princípio requer que o projetista de uma classe antecipe os seus pontos de extensão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Template Method tem por objetivo definir o esqueleto de um algoritmo em uma operação, postergando a definição de alguns passos para subclasses.",
+   "alegacao_sustentada": "definir o esqueleto de um algoritmo em uma operação, postergando a definição de alguns passos para subclasses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Permite parametrizar os algoritmos usados por uma classe.",
+   "alegacao_sustentada": "Permite parametrizar os algoritmos usados por uma classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados.",
+   "alegacao_sustentada": "Oferece uma interface ou classe abstrata para criação de uma família de objetos relacionados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "herança, funções de mais alta ordem (ou funções lambda) e padrões de projeto, como Abstract Factory, Template Method e Strategy.",
+   "alegacao_sustentada": "Funções de mais alta ordem aparecem na fonte apenas como sinônimo de funções lambda"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O motivo é que queremos manter a classe coesa e aderente ao Princípio da Responsabilidade Única.",
+   "alegacao_sustentada": "queremos manter a classe coesa e aderente ao Princípio da Responsabilidade Única"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "O método calculaIndiceDesistencia da classe Disciplina possui duas responsabilidades: calcular o índice de desistência de uma disciplina e imprimi-lo no […]",
+   "alegacao_sustentada": "possui duas responsabilidades",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Dentre outros benefícios, essa solução permite reusar a classe de negócio com outras classes de interface, como classes de interface gráfica, interface web, […]",
+   "alegacao_sustentada": "permite reusar a classe de negócio com outras classes de interface",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se amanhã tivermos que criar mais uma subclasse de Aluno, por exemplo, AlunoDoutorado, o código de calcTotalBolsas terá que ser adaptado.",
+   "alegacao_sustentada": "o código de calcTotalBolsas terá que ser adaptado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, a função não está preparada para acomodar extensões (isto é, ela não está aberta), nem imune a alterações no seu código (isto é, ela também não está […]",
+   "alegacao_sustentada": "não está aberta (não está preparada para acomodar extensões)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, a classe Collections se mostrou aberta a lidar com esse novo requisito, mas mantendo o seu código fechado, isto é, o código fonte da classe não teve […]",
+   "alegacao_sustentada": "mantendo o seu código fechado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Trata-se de uma classe coesa, pois todos os seus métodos implementam operações importantes em uma estrutura de dados do tipo Pilha.",
+   "alegacao_sustentada": "é coesa porque todos os métodos implementam operações de uma Pilha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "O método calculaIndiceDesistencia da classe Disciplina possui duas responsabilidades: calcular o índice de desistência de uma disciplina e imprimi-lo no […]",
+   "alegacao_sustentada": "calculaIndiceDesistencia calculava e imprimia (duas responsabilidades)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas para isso precisamos implementar um objeto Comparator, que irá comparar as strings pelo seu tamanho, como no seguinte código:",
+   "alegacao_sustentada": "que se customiza com um Comparator"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, os clientes da classe não podem alterar e customizar esse algoritmo, tendo que se contentar com a implementação default que é oferecida. Logo, sob o […]",
+   "alegacao_sustentada": "os clientes não podem alterar e customizar o algoritmo de ordenação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "defende algo que pode parecer paradoxal: uma classe deve estar fechada para modificações e aberta para extensões.",
+   "alegacao_sustentada": "B é a definição do Aberto/Fechado, que exige uma classe fechada para modificações e aberta para extensões"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Mais ainda, responsabilidade, no contexto do princípio, significa motivo para modificar uma classe.",
+   "alegacao_sustentada": "na Responsabilidade Única, responsabilidade é motivo para modificar a classe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio define que interfaces têm que ser pequenas, coesas e, mais importante ainda, específicas para cada tipo de cliente.",
+   "alegacao_sustentada": "trata de interfaces pequenas, coesas e específicas para cada tipo de cliente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 50400–53000. Numeração impressa não presumida.",
+   "evidencia_literal": "Costuma-se dizer que o Princípio de Demeter recomenda que os métodos de uma classe devem falar apenas com seus amigos, isto é, com métodos da própria classe ou […]",
+   "alegacao_sustentada": "recomenda que os métodos de uma classe falem apenas com seus amigos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio de Substituição de Liskov explicita regras para redefinição de métodos de classes base em classes filhas.",
+   "alegacao_sustentada": "explicita regras para redefinição de métodos de classes base em classes filhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Mais ainda, responsabilidade, no contexto do princípio, significa motivo para modificar uma classe.",
+   "alegacao_sustentada": "responsabilidade, no contexto do princípio, significa motivo para modificar uma classe"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Trata-se de uma classe coesa, pois todos os seus métodos implementam operações importantes em uma estrutura de dados do tipo Pilha.",
+   "alegacao_sustentada": "a classe Stack tem vários métodos e é coesa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "O Princípio Aberto/Fechado requer que o projetista de uma classe antecipe os seus pontos de extensão.",
+   "alegacao_sustentada": "ponto de extensão é conceito do Aberto/Fechado, em que o projetista o antecipa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "Um corolário desse princípio recomenda separar apresentação de regras de negócio. Portanto, um sistema deve possuir classes de apresentação",
+   "alegacao_sustentada": "apresentação é só um dos interesses que o corolário manda separar das regras de negócio"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Frequentemente, as recomendações sobre acoplamento e coesão são reunidas em uma única recomendação:\nMaximize a coesão das classes e minimize o acoplamento […]",
+   "alegacao_sustentada": "dependência entre classes é acoplamento, propriedade distinta da coesão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 52500–55100. Numeração impressa não presumida.",
+   "evidencia_literal": "5.6.6 Princípio Aberto/Fechado 🔗\nEsse princípio, originalmente proposto por Bertrand Meyer ainda na década de 80 (link), defende algo que pode parecer paradoxal",
+   "alegacao_sustentada": "a definição do Aberto/Fechado (seção 5.6.6 da fonte)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "5.6.1 Princípio da Responsabilidade Única 🔗\nEsse princípio é uma aplicação direta da ideia de coesão.",
+   "alegacao_sustentada": "a da Responsabilidade Única (seção 5.6.1)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

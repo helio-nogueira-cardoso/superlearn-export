@@ -1,0 +1,464 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-02",
+ "titulo": "Junções e subconsultas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Escolher o tipo de junção e a posição do filtro (ON ou WHERE), escrever subconsultas e entender como a seletividade entra na estimativa de custo de uma junção.",
+ "escopo_coberto": "As fontes sustentam: tipos de junção (CROSS, INNER, LEFT, RIGHT, FULL), ON, USING e NATURAL, a diferença entre ON e WHERE, alias, subconsultas no FROM e no WHERE, LATERAL, a equivalência entre junção e subconsulta no DELETE e a estimativa de linhas de uma junção por igualdade via seletividade (PostgreSQL). Não sustentam: EXISTS, ANY e ALL (só aparecem em exemplos truncados), índices, leitura de plano de execução, GROUP BY, HAVING, funções de janela e Microsoft SQL Server.",
+ "sintese_para_caderno": "Em SQL (Structured Query Language, a linguagem do modelo relacional), CROSS JOIN gera o produto cartesiano (N * M linhas). INNER JOIN é o padrão e mantém só os pares que satisfazem a condição. LEFT, RIGHT e FULL implicam junção externa, que acrescenta linhas com nulos. Por quê: a condição de junção define quais linhas “casam”. Pegadinha: INNER e OUTER são palavras opcionais, então LEFT JOIN já é junção externa.\n\nON × USING × NATURAL. ON aceita qualquer expressão booleana. USING exige colunas de mesmo nome e exibe cada par uma só vez. NATURAL usa todas as colunas homônimas e é o mais arriscado, porque uma coluna nova de mesmo nome passa a ser combinada. Sem colunas em comum, NATURAL JOIN se comporta como CROSS JOIN.\n\nON × WHERE. Em INNER JOIN a posição da condição é indiferente. Em junção externa, a restrição no ON age antes da junção e a do WHERE age depois, e o resultado muda. Junção externa só pode ser escrita na cláusula FROM.\n\nSubconsulta em FROM (tabela derivada): deve estar entre parênteses. O padrão SQL exige alias; o PostgreSQL permite omitir AS e o alias, mas escrevê-lo é boa prática por portabilidade.\n\nSubconsulta em WHERE: c1 IN (SELECT c1 FROM t2) filtra por conjunto. No DELETE, a fonte mostra que WHERE ... IN (subconsulta) tem a mesma ideia de uma junção com USING e que, em “in some cases”, a junção é mais fácil de escrever ou mais rápida; a fonte não afirma que a troca vale em todo SELECT. Pegadinha: DELETE ... USING (junção) não é sintaxe padrão; a forma padrão usa IN com subconsulta.\n\nLATERAL permite que a subconsulta no FROM referencie colunas de itens anteriores. Sem LATERAL, cada subconsulta é avaliada de forma independente.\n\nSeletividade: linhas estimadas = cardinalidade do produto cartesiano × seletividade. Em igualdade sem lista de valores mais comuns e com valores todos distintos (n_distinct = -1), a seletividade é (1 − nulos do lado 1) × (1 − nulos do lado 2) dividida pelo número de linhas da maior relação; no caso não único o valor é escalado, e a fonte não detalha como. É estimativa do planejador, não contagem real.\n\nCobrança no edital: ele lista, entre as consultas avançadas, “junções (JOINs), subconsultas, funções de agregação e de janela”. Esta lousa cobre as duas primeiras e a seletividade.",
+ "explicacao_encadeada": "Em SGBD (Sistema de Gerenciamento de Banco de Dados) relacional, opção padrão desde a década de 80, a junção reúne dados de tabelas separadas. Uma tabela de junção é derivada de duas outras tabelas segundo as regras do tipo de junção. As junções podem ser encadeadas ou aninhadas, e sem parênteses, o aninhamento é da esquerda para a direita.\n\nA diferença entre INNER e as junções externas está no que sobra. O LEFT OUTER JOIN executa primeiro uma junção interna e depois acrescenta, para cada linha de T1 sem par em T2, uma linha com nulos nas colunas de T2, de modo que T1 aparece ao menos uma vez inteira. O RIGHT é o converso, e o FULL faz as duas adições. O tutorial confirma: a tabela à esquerda tem cada linha na saída ao menos uma vez, e a da direita só mostra as linhas que casam.\n\nA pergunta de prova costuma estar em onde a condição entra. Uma condição WHERE mantém a linha só se for verdadeira; se for falsa ou nula, a linha é descartada. Aplicada depois de uma junção externa, sobre coluna do lado opcional, ela remove as linhas preenchidas com nulos. No exemplo da fonte, a restrição no ON devolve 3 linhas e a mesma restrição no WHERE deixa apenas 1.\n\nUma subconsulta no FROM gera uma tabela derivada. O exemplo da fonte equivale a FROM table1 AS alias_name, mas os casos que não se reduzem a junção simples surgem quando a subconsulta envolve agrupamento ou agregação. No DELETE, a fonte mostra que WHERE ... IN (subconsulta) tem a mesma ideia de uma junção com USING, e que em “in some cases” a junção é mais fácil de escrever ou mais rápida. A fonte não afirma que a troca vale em todo SELECT.\n\nPara estimar o tamanho de uma junção por igualdade, o planejador multiplica a cardinalidade do produto cartesiano pela seletividade. Na fonte, com 50 linhas externas, 10000 internas e seletividade 0,0001, a estimativa é 50. Esse 0,0001 vem do caso sem lista de valores mais comuns e com valores todos distintos (n_distinct = -1); no caso não único o valor é escalado, e a fonte não detalha como. A cardinalidade interna usada é o tamanho não modificado da tabela. A decomposição de tabelas para evitar redundância tem esse custo: “Certas consultas requerem mais processamento (junções).”",
+ "exemplo_resolvido": "Situação autoral: a tabela varas (id, nome) e a tabela processos (id, vara_id, situacao). O relatório deve listar todas as varas, inclusive as sem processo ativo. Passo 1: as varas sem par precisam sobreviver, então varas fica à esquerda de um LEFT JOIN. Um INNER JOIN descartaria justamente as linhas que se quer ver.\n\nPasso 2: o filtro situacao = 'ativo' recai sobre a tabela da direita. Escrito no WHERE, as varas sem par terão situacao nula, a condição não será verdadeira e a linha será descartada. O relatório perde as varas sem processo ativo.\n\nPasso 3: escrito no ON, o filtro é processado antes da junção e as varas sem processo ativo permanecem, com nulos. Para listar só elas, acrescenta-se WHERE p.id IS NULL, padrão que a fonte usa para achar fabricantes sem produtos. Consequência: a posição do filtro decide se o relatório mostra as varas vazias.\n\nQuestão de fixação. Para listar todas as linhas de t1, mesmo sem correspondente em t2, mantendo em t2 apenas value = 'xxx', usa-se: (A) INNER JOIN com WHERE t2.value = 'xxx'; (B) LEFT JOIN com ON t1.num = t2.num AND t2.value = 'xxx'; (C) LEFT JOIN com ON t1.num = t2.num e WHERE t2.value = 'xxx'; (D) CROSS JOIN com WHERE t2.value = 'xxx'; (E) NATURAL INNER JOIN. Gabarito B: se você marcou B, acertou, porque o ON age antes da junção e preserva as linhas de t1. A e C eliminam as linhas sem par. Próximo passo: refazer o exemplo t1/t2 da fonte e conferir as 3 linhas do resultado.\n\nEstudo de caso (discursiva curta): um relatório de varas e processos passou a listar menos varas depois que um filtro foi movido do ON para o WHERE. Explique a causa e a correção. Resposta-modelo: (a) a junção é externa e preserva a tabela da esquerda; (b) o WHERE avalia depois da junção e descarta linhas cuja condição é falsa ou nula; (c) o filtro deve voltar ao ON; (d) para auditar varas vazias, usar IS NULL; (e) preferir USING ou ON a NATURAL.",
+ "erro_comum_e_contraexemplo": "Erro: tratar ON e WHERE como intercambiáveis em qualquer junção. Contraexemplo: com t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx' o resultado tem 3 linhas. Com ON t1.num = t2.num WHERE t2.value = 'xxx' tem 1 linha. A equivalência vale só para INNER JOIN. Na junção externa, o ON acrescenta as linhas sem par e o WHERE descarta as linhas cuja condição é falsa ou nula.\n\nErro: derivar as linhas estimadas de 50 × 1, isto é, linhas externas vezes linhas por varredura de índice interna. Contraexemplo: a fonte usa (50 * 10000) * 0,0001 = 50. O valor coincide, mas a base é o tamanho não modificado da tabela interna. O que decide é a combinação de seletividade e cardinalidades, não o custo de cada varredura.\n\nErro: usar o alias de dentro de uma junção fora do alias aplicado ao resultado dela. Contraexemplo: FROM my_table AS a JOIN your_table AS b é válido com SELECT a.*, mas se a junção inteira recebe o alias c, o alias a deixa de existir. A condição que muda a decisão é onde o alias é aplicado: à tabela ou ao resultado da junção.",
+ "lacunas": [
+  "As fontes não trazem uma definição conceitual de seletividade; só mostram como ela é calculada (frações de nulos, linhas das relações) e usada na estimativa de linhas.",
+  "EXISTS, ANY e ALL aparecem só em exemplos truncados; as fontes não os definem.",
+  "Subconsulta correlacionada: as fontes mostram exemplos, mas não trazem a definição conceitual.",
+  "Índices, plano de execução e demais estratégias de otimização não são sustentados; só a estimativa de seletividade de junção por igualdade.",
+  "GROUP BY, HAVING e funções de janela, também cobrados no edital, ficam fora desta lousa.",
+  "Microsoft SQL Server não é coberto; as fontes de junção são do PostgreSQL.",
+  "Nenhuma fonte descreve padrões de questões da Vunesp sobre este tema.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD03-02), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Onde colocar o filtro numa junção",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Preciso manter linhas sem par?\"]\nA -->|\"não\"| B[\"INNER JOIN: ON ou WHERE equivalem\"]\nA -->|\"sim\"| C[\"LEFT, RIGHT ou FULL JOIN\"]\nC --> D[\"Filtro sobre a tabela do lado opcional\"]\nD -->|\"no ON\"| E[\"Age antes da junção: linhas sem par permanecem\"]\nD -->|\"no WHERE\"| F[\"Age depois: falso ou nulo é descartado\"]\nC --> G[\"Achar linhas sem par: WHERE coluna IS NULL\"]",
+   "como_desenhar": "Desenhe a pergunta inicial no topo e duas setas (não e sim). No ramo sim, coloque o tipo de junção externa e, abaixo, duas caixas: filtro no ON (age antes) e filtro no WHERE (age depois). Ao lado, uma caixa com IS NULL para achar linhas sem par.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02",
+  "filhos": [
+   "BD02-02-01",
+   "BD02-02-02",
+   "BD02-02-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "For every possible combination of rows from T1 and T2 (i.e., a Cartesian product), the joined table will contain a row consisting of all columns in T1 followed by all columns in T2. If the tables have N and M rows respectively, the joined table will have N * M rows.",
+   "alegacao_sustentada": "CROSS JOIN gera o produto cartesiano (N * M linhas)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The words INNER and OUTER are optional in all forms. INNER is the default; LEFT, RIGHT, and FULL imply an outer join.",
+   "alegacao_sustentada": "LEFT, RIGHT e FULL implicam junção externa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "NATURAL is considerably more risky since any schema changes to either relation that cause a new matching column name to be present will cause the join to combine that new column as well.",
+   "alegacao_sustentada": "NATURAL usa todas as colunas homônimas e é o mais arriscado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "If there are no common column names, NATURAL JOIN behaves like CROSS JOIN.",
+   "alegacao_sustentada": "Sem colunas em comum, NATURAL JOIN se comporta como CROSS JOIN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The ON clause is the most general kind of join condition: it takes a Boolean value expression of the same kind as is used in a WHERE clause.",
+   "alegacao_sustentada": "ON aceita qualquer expressão booleana"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "For outer joins there is no choice: they must be done in the FROM clause.",
+   "alegacao_sustentada": "Junção externa só pode ser escrita na cláusula FROM"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Subqueries specifying a derived table must be enclosed in parentheses.",
+   "alegacao_sustentada": "deve estar entre parênteses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "According to the SQL standard, a table alias name must be supplied for a subquery. PostgreSQL allows AS and the alias to be omitted, but writing one is good practice in SQL code that might be ported to another system.",
+   "alegacao_sustentada": "O padrão SQL exige alias"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "SELECT ... FROM fdt WHERE c1 IN (SELECT c1 FROM t2)",
+   "alegacao_sustentada": "c1 IN (SELECT c1 FROM t2)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "What is essentially happening here is a join between films and producers, with all successfully joined films rows being marked for deletion.",
+   "alegacao_sustentada": "tem a mesma ideia de uma junção com USING"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "In some cases the join style is easier to write or faster to execute than the sub-select style.",
+   "alegacao_sustentada": "a junção é mais fácil de escrever ou mais rápida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "This syntax is not standard. A more standard way to do it is:",
+   "alegacao_sustentada": "DELETE ... USING (junção) não é sintaxe padrão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Subqueries appearing in FROM can be preceded by the key word LATERAL. This allows them to reference columns provided by preceding FROM items. (Without LATERAL, each subquery is evaluated independently and so cannot cross-reference any other FROM item.)",
+   "alegacao_sustentada": "LATERAL permite que a subconsulta no FROM referencie colunas de itens anteriores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "The number of rows that the join is likely to emit is calculated as the cardinality of the Cartesian product of the two inputs, multiplied by the selectivity:",
+   "alegacao_sustentada": "linhas estimadas = cardinalidade do produto cartesiano × seletividade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "In this case there is no MCV information for unique2 and all the values appear to be unique (n_distinct = -1), so we use an algorithm that relies on the row count estimates for both relations",
+   "alegacao_sustentada": "com valores todos distintos (n_distinct = -1)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "selectivity = (1 - null_frac1) * (1 - null_frac2) / max(num_rows1, num_rows2) = (1 - 0) * (1 - 0) / max(10000, 10000) = 0.0001",
+   "alegacao_sustentada": "a seletividade é (1 − nulos do lado 1) × (1 − nulos do lado 2) dividida pelo número de linhas da maior relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "divide by the row count of the larger relation (this value does get scaled in the non-unique case)",
+   "alegacao_sustentada": "no caso não único o valor é escalado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Consultas avançadas: junções (JOINs), subconsultas, funções de agregação e de janela.",
+   "alegacao_sustentada": "junções (JOINs), subconsultas, funções de agregação e de janela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 3 na extração do PDF; caracteres 1352–1520. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "software fez o SGBD (Sistema de Gerenciamento de Banco de Dados) relacional se",
+   "alegacao_sustentada": "Em SGBD (Sistema de Gerenciamento de Banco de Dados) relacional, opção padrão desde a década de 80"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A joined table is a table derived from two other (real or derived) tables according to the rules of the particular join type. Inner, outer, and cross-joins are available.",
+   "alegacao_sustentada": "Uma tabela de junção é derivada de duas outras tabelas segundo as regras do tipo de junção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Joins of all types can be chained together, or nested: either or both T1 and T2 can be joined tables. Parentheses can be used around JOIN clauses to control the join order. In the absence of parentheses, JOIN clauses nest left-to-right.",
+   "alegacao_sustentada": "sem parênteses, o aninhamento é da esquerda para a direita"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "First, an inner join is performed. Then, for each row in T1 that does not satisfy the join condition with any row in T2, a joined row is added with null values in columns of T2. Thus, the joined table always has at least one row for each row in T1.",
+   "alegacao_sustentada": "O LEFT OUTER JOIN executa primeiro uma junção interna"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "This is the converse of a left join: the result table will always have a row for each row in T2.",
+   "alegacao_sustentada": "O RIGHT é o converso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Also, for each row of T2 that does not satisfy the join condition with any row in T1, a joined row with null values in the columns of T1 is added.",
+   "alegacao_sustentada": "o FULL faz as duas adições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G06:pg_join",
+   "localizador": "Extração textual; caracteres 4200–6688. Numeração impressa não presumida.",
+   "evidencia_literal": "This query is called a left outer join because the table mentioned on the left of the join operator will have each of its rows in the output at least once, whereas the table on the right will only have those rows output that match some row of the left table.",
+   "alegacao_sustentada": "a tabela à esquerda tem cada linha na saída ao menos uma vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "If the result of the condition is true, the row is kept in the output table, otherwise (i.e., if the result is false or null) it is discarded.",
+   "alegacao_sustentada": "Uma condição WHERE mantém a linha só se for verdadeira; se for falsa ou nula, a linha é descartada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx 2 | b | | 3 | c | | (3 rows)",
+   "alegacao_sustentada": "a restrição no ON devolve 3 linhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num WHERE t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx (1 row)",
+   "alegacao_sustentada": "a mesma restrição no WHERE deixa apenas 1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "This example is equivalent to FROM table1 AS alias_name. More interesting cases, which cannot be reduced to a plain join, arise when the subquery involves grouping or aggregation.",
+   "alegacao_sustentada": "os casos que não se reduzem a junção simples surgem quando a subconsulta envolve agrupamento ou agregação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "What is essentially happening here is a join between films and producers, with all successfully joined films rows being marked for deletion.",
+   "alegacao_sustentada": "tem a mesma ideia de uma junção com USING"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "In some cases the join style is easier to write or faster to execute than the sub-select style.",
+   "alegacao_sustentada": "a junção é mais fácil de escrever ou mais rápida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "rows = (outer_cardinality * inner_cardinality) * selectivity = (50 * 10000) * 0.0001 = 50",
+   "alegacao_sustentada": "o planejador multiplica a cardinalidade do produto cartesiano pela seletividade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "In this case there is no MCV information for unique2 and all the values appear to be unique (n_distinct = -1), so we use an algorithm that relies on the row count estimates for both relations",
+   "alegacao_sustentada": "sem lista de valores mais comuns e com valores todos distintos (n_distinct = -1)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "divide by the row count of the larger relation (this value does get scaled in the non-unique case)",
+   "alegacao_sustentada": "no caso não único o valor é escalado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Notice that we showed inner_cardinality as 10000, that is, the unmodified size of tenk2.",
+   "alegacao_sustentada": "A cardinalidade interna usada é o tamanho não modificado da tabela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Certas consultas requerem mais processamento (junções).",
+   "alegacao_sustentada": "Certas consultas requerem mais processamento (junções)."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, the joined table always has at least one row for each row in T1.",
+   "alegacao_sustentada": "varas fica à esquerda de um LEFT JOIN"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "If the result of the condition is true, the row is kept in the output table, otherwise (i.e., if the result is false or null) it is discarded.",
+   "alegacao_sustentada": "a condição não será verdadeira e a linha será descartada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join.",
+   "alegacao_sustentada": "escrito no ON, o filtro é processado antes da junção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "SELECT m.name FROM manufacturers m LEFT JOIN LATERAL get_product_names(m.id) pname ON true WHERE pname IS NULL;",
+   "alegacao_sustentada": "padrão que a fonte usa para achar fabricantes sem produtos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "This is because a restriction placed in the ON clause is processed before the join, while a restriction placed in the WHERE clause is processed after the join.",
+   "alegacao_sustentada": "o ON age antes da junção e preserva as linhas de t1"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "If the result of the condition is true, the row is kept in the output table, otherwise (i.e., if the result is false or null) it is discarded.",
+   "alegacao_sustentada": "o WHERE avalia depois da junção e descarta linhas cuja condição é falsa ou nula"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "USING is reasonably safe from column changes in the joined relations since only the listed columns are combined.",
+   "alegacao_sustentada": "preferir USING ou ON a NATURAL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num AND t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx 2 | b | | 3 | c | | (3 rows)",
+   "alegacao_sustentada": "o resultado tem 3 linhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "=> SELECT * FROM t1 LEFT JOIN t2 ON t1.num = t2.num WHERE t2.value = 'xxx'; num | name | num | value -----+------+-----+------- 1 | a | 1 | xxx (1 row)",
+   "alegacao_sustentada": "Com ON t1.num = t2.num WHERE t2.value = 'xxx' tem 1 linha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The join condition of an inner join can be written either in the WHERE clause or in the JOIN clause.",
+   "alegacao_sustentada": "A equivalência vale só para INNER JOIN"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "The ON or USING clause of an outer join is not equivalent to a WHERE condition, because it results in the addition of rows (for unmatched input rows) as well as the removal of rows in the final result.",
+   "alegacao_sustentada": "o ON acrescenta as linhas sem par e o WHERE descarta as linhas cuja condição é falsa ou nula"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "It might appear from inspection of the EXPLAIN output that the estimate of join rows comes from 50 * 1, that is, the number of outer rows times the estimated number of rows obtained by each inner index scan on tenk2. But this is not the case",
+   "alegacao_sustentada": "derivar as linhas estimadas de 50 × 1"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F01:pg_rowest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Notice that we showed inner_cardinality as 10000, that is, the unmodified size of tenk2.",
+   "alegacao_sustentada": "a base é o tamanho não modificado da tabela interna"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "When an alias is applied to the output of a JOIN clause, the alias hides the original name(s) within the JOIN.",
+   "alegacao_sustentada": "usar o alias de dentro de uma junção fora do alias aplicado ao resultado dela"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F11:pg_joins",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "is not valid; the table alias a is not visible outside the alias c.",
+   "alegacao_sustentada": "o alias a deixa de existir"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

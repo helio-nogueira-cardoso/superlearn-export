@@ -1,0 +1,594 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS02",
+ "titulo": "Segurança da informação, criptografia e desenvolvimento seguro",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Encadear confidencialidade, integridade e disponibilidade, criptografia e desenvolvimento seguro (com a falha criptográfica A02 do OWASP Top 10:2021), e aplicar essa cadeia a um caso de tribunal, apontando as distinções que a prova explora.",
+ "escopo_coberto": "As fontes sustentam: definições do glossário de segurança da informação e da Portaria do CNJ (confidencialidade, integridade, segurança cibernética); noções de criptografia simétrica, assimétrica, hash e assinatura digital (Cartilha do CERT.br e glossário); a descrição do item A02:2021 do OWASP Top 10 (Cryptographic Failures); noções de software seguro, security by design e DevSecOps; e artigos 28 a 31 da Resolução CNJ nº 615/2025 sobre criptografia, isolamento e compartilhamento de dados. Não cobrem os demais itens do OWASP Top 10, certificação digital, tamanhos de chave nem a distinção formal entre anonimização e pseudonimização. Ver lacunas.",
+ "sintese_para_caderno": "Regra: segurança da informação são ações para assegurar disponibilidade, integridade, confidencialidade e autenticidade. Confidencialidade impede a revelação a quem não é autorizado nem credenciado; integridade exige que a informação não seja modificada ou destruída de forma não autorizada ou acidental; disponibilidade, no software, é estar operacional e acessível a usuários autorizados. Porquê: cada propriedade protege contra um dano diferente. Confusão: o glossário lista quatro propriedades, e a segurança cibernética é só a parte digital da segurança da informação.\n\nCriptografia, quadro: simétrica = mesma chave para cifrar e decifrar, usada sobretudo para confidencialidade; assimétrica = par de chaves, uma pública divulgável e uma privada secreta. Porquê: a assimétrica é mais lenta, por isso o ideal é o uso combinado (simétrica cifra o conteúdo, assimétrica compartilha a chave de sessão). Confusão: hash gera resultado único de tamanho fixo; segundo a Cartilha do CERT.br, serve para verificar integridade e gerar assinaturas digitais, e a assinatura digital comprova autenticidade e integridade. Hash de senha é outro uso, vindo do OWASP A02 (próximo bloco).\n\nOWASP (Open Web Application Security Project) Top 10:2021, item A02 Cryptographic Failures (falhas criptográficas): o foco é a falha em criptografia ou a sua ausência, não o sintoma amplo de exposição de dados. Prevenção mínima: classificar os dados, não guardar dado sensível sem necessidade, cifrar em repouso e usar cifra autenticada. Porquê: dado que não é retido não pode ser roubado. Senhas: o OWASP recomenda funções de hash adaptativas e salgadas, com fator de trabalho. Rainbow table é uma tabela de hashes pré-calculados, que expõe hashes sem salt (cenário #3); salt e fator de trabalho (work factor, delay factor) são citados, mas não definidos nos trechos (ver lacunas).\n\nJudiciário (Resolução do Conselho Nacional de Justiça nº 615/2025, sobre inteligência artificial): o art. 31 exige que armazenamento e execução dos modelos ocorram em ambientes que atendam a padrões consolidados de segurança; o parágrafo único, II, considera boas práticas os controles de acesso rigorosos, a criptografia em repouso e em trânsito e as políticas de gerenciamento de vulnerabilidades. O isolamento dos dados do tribunal usa criptografia e segregação (art. 28). Exceção: quando a solução de IA é usada por sítios, aplicativos ou APIs que aproveitem os dados compartilhados para alimentar o repositório central ou para treinar ou readequar o modelo, o art. 30 veda compartilhar dados custodiados pelo Judiciário, exceto se anonimizados ou pseudoanonimizados na origem. Quem responde: o tribunal e os provedores de nuvem e APIs (interfaces de programação de aplicações) que ele usa.",
+ "explicacao_encadeada": "Os três subtemas formam uma cadeia: define-se o que proteger, escolhe-se como proteger e evita-se introduzir falhas ao construir o sistema. O glossário define segurança da informação como ações que viabilizam e asseguram disponibilidade, integridade, confidencialidade e autenticidade. A norma do CNJ posiciona a segurança cibernética como parte da segurança da informação, com foco na proteção digital, enquanto a segurança da informação tem foco mais amplo, inclusive meios não digitais. A banca costuma trocar os dois conceitos.\n\nA criptografia é o instrumento técnico dessas propriedades. Ela transforma o texto pleno em texto cifrado com uma chave, de modo que só quem possui a chave de decifragem o reverte; a chave de decifragem igual à de cifragem caracteriza a simétrica, e a diferente caracteriza a assimétrica. Como a assimétrica é mais lenta, combinam-se as duas. Protocolos como SSL (Secure Sockets Layer) e TLS (Transport Layer Security) usam métodos criptográficos para assegurar confidencialidade e integridade. Segundo a Cartilha do CERT.br, o hash cumpre outro papel: se dois hashes calculados em momentos diferentes forem iguais, conclui-se que o arquivo não foi alterado, e a diferença é forte indício de corrupção ou modificação.\n\nNo terceiro subtema, a segurança entra no projeto, não no fim. Security by design significa pensar em segurança desde o escopo de desenvolvimento, prevendo os riscos a que a aplicação pode estar sujeita. A apostila registra que muitas vezes os critérios de segurança só são realizados tardiamente, durante os testes e a validação final, e que controles introduzidos no projeto são mais baratos que os incluídos durante ou após a implementação. DevSecOps é a abordagem que inclui a segurança como parte integral de todo o ciclo de vida da aplicação, convidando as equipes de segurança às iniciativas de DevOps desde o início (Red Hat); trata de segurança integrada, e não de segurança como perímetro em torno de apps e dados. Essa ideia aparece no shift left, que prioriza a segurança desde as primeiras fases; shift right continua testes e avaliações no ambiente de pós-produção.\n\nA aplicação integradora está nos artigos 28 a 31 da Resolução CNJ nº 615/2025. O art. 31 exige ambientes que atendam a padrões consolidados de segurança, e seu parágrafo único, II, considera boas práticas os controles de acesso rigorosos e a criptografia em repouso e em trânsito. Quando a solução de IA é usada por sítios, aplicativos ou APIs que aproveitem os dados compartilhados para alimentar o repositório central ou para treinar ou readequar o modelo, o art. 30 veda o compartilhamento de dados custodiados pelo Judiciário, exceto se anonimizados ou pseudoanonimizados na origem. O § 1º do art. 30 define anonimização na origem como a eliminação da possibilidade de associação, direta ou indireta, entre os dados pessoais e uma pessoa natural identificável, antes da transmissão. Pela definição do § 1º do art. 30 (eliminação da possibilidade de associação), a cifra, que o possuidor da chave reverte ao texto original (glossário), não se enquadra como anonimização; esta é uma inferência a partir dos dois trechos.",
+ "exemplo_resolvido": "Situação (fictícia): o tribunal X mantém um portal de consulta cujo servidor aceita conexões HTTP (HyperText Transfer Protocol) sem exigir TLS, guarda senhas com hash simples sem salt e deixou chaves de cifra gravadas no repositório do código. A equipe deve priorizar as correções.\n\nRaciocínio passo a passo: (1) classificar os dados processados, armazenados ou transmitidos e identificar os sensíveis; (2) cifrar o tráfego com TLS e impor a cifra com diretrizes como HTTP Strict Transport Security (HSTS), que o OWASP cita para forçar o uso de criptografia; (3) trocar o hash simples por função adaptativa com salt e fator de trabalho; (4) retirar as chaves do repositório e gerá-las de forma criptograficamente aleatória.\n\nConsequência se nada for feito: no cenário #2 do OWASP, o atacante rebaixa a conexão de HTTPS (HTTP sobre TLS) para HTTP, rouba o cookie de sessão e sequestra a sessão autenticada; no cenário #3, hashes sem salt são expostos por rainbow table (tabela de hashes pré-calculados) após o vazamento do arquivo.\n\nQuestão 1. Segundo o OWASP Top 10:2021 (A02), as senhas devem ser armazenadas com: (A) hash simples sem salt; (B) funções de hash adaptativas, com salt e fator de trabalho; (C) cifra com chave embutida no código; (D) texto claro em rede interna; (E) hash não criptográfico, por ser mais rápido.\n\nQuestão 2. Na criptografia assimétrica: (A) uma única chave cifra e decifra; (B) as duas chaves devem ser secretas; (C) o hash substitui a chave privada; (D) há uma chave pública divulgável e uma privada mantida em segredo; (E) a chave pública deve ser compartilhada por canal seguro e mantida em sigilo.\n\nGabarito: Q1 B; Q2 D. A alternativa E da Q2 é falsa porque a chave pública \"pode ser livremente divulgada\"; o canal seguro para combinar a chave vale para a criptografia simétrica (CERT.br). Se acertou a Q1, você aplicou o critério adaptativo e salgado; se acertou a Q2, distinguiu o par de chaves da chave única da simétrica. Próximo passo: refazer a tabela simétrica × assimétrica × hash × assinatura sem consulta.\n\nEstudo de caso discursivo: um tribunal quer enviar, por API, petições com dados pessoais a um serviço externo para treinar um modelo. Indique os cuidados. Resposta-modelo: - art. 30: compartilhamento vedado, exceto se anonimizados ou pseudoanonimizados na origem; - anonimização na origem = eliminar a associação, direta ou indireta, com pessoa natural identificável antes da transmissão (art. 30, § 1º); - art. 28: isolamento com criptografia e segregação, e provedor em conformidade com a Lei Geral de Proteção de Dados Pessoais (§ 2º); - art. 31, parágrafo único, II (boa prática): criptografia em repouso e em trânsito; - art. 30, § 2º: mecanismos de auditoria e controle.",
+ "erro_comum_e_contraexemplo": "Erro: achar que cifrar o banco de dados basta. Contraexemplo (cenário #1 do OWASP): a cifra automática do banco decifra o dado ao ser recuperado, e uma falha de injection obtém os números de cartão em texto claro. A condição que muda a decisão é quem acessa o dado decifrado: se a aplicação é vulnerável, a cifra em repouso não basta, e os controles devem seguir a classificação dos dados.\n\nErro: tratar hash como criptografia reversível. A cifra existe para que o possuidor da chave de decifragem reverta o texto ao original; o hash gera resultado único de tamanho fixo e, segundo a Cartilha do CERT.br, serve para verificar integridade. Condição que decide: se é preciso recuperar o conteúdo, cifra; se basta verificar a integridade, hash. O armazenamento de senhas é outro uso, tratado pelo OWASP A02, que recomenda funções de hash adaptativas e salgadas, e não hash simples.\n\nErro: inverter o uso das chaves. Na encriptação, só o portador da chave privada decripta o que foi cifrado com a chave pública; na autenticação, a chave pública verifica que o portador da chave privada enviou a mensagem. Na assinatura digital, só o dono conhece a chave privada, o que prova a autoria.",
+ "lacunas": [
+  "As fontes não expandem nem definem: DevOps (o trecho da Red Hat só o menciona; foi definido apenas DevSecOps), SQL, ECB, MD5, SHA-1 e os nomes das funções de hash adaptativas citadas pelo OWASP; por isso o texto não os usa como conhecidos.",
+  "Os trechos não definem salt (valor adicionado ao hash da senha) nem fator de trabalho (work factor, delay factor); só os citam na recomendação do OWASP. Rainbow table está definida apenas pelo cenário #3 (tabela de hashes pré-calculados).",
+  "A sigla CNJ não é expandida em trecho com sigla associada; usou-se o nome Conselho Nacional de Justiça, que consta no cabeçalho da Portaria.",
+  "Não há definição de pseudoanonimização nos trechos; só se sustenta a definição de anonimização na origem (art. 30, § 1º).",
+  "Não cobertos: demais itens do OWASP Top 10 além de A02, certificados digitais, tamanhos de chave e detalhes de assinatura digital.",
+  "A expansão de SDL no glossário do NIST é incompatível com o uso na apostila e foi descartada; o modelo SDL não foi explicado."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa do tema IS02",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Segurança da informação, criptografia e desenvolvimento segu\"))\n    n1[\"Propriedades\"]\n      n2[\"Confidencialidade\"]\n      n3[\"Integridade\"]\n      n4[\"Disponibilidade\"]\n      n5[\"Autenticidade\"]\n    n6[\"Criptografia\"]\n      n7[\"Simétrica: mesma chave\"]\n      n8[\"Assimétrica: par de chaves\"]\n      n9[\"Hash: integridade (CERT.br)\"]\n      n10[\"Assinatura digital\"]\n    n11[\"OWASP A02 falhas criptográficas\"]\n      n12[\"Classificar dados\"]\n      n13[\"Cifrar em repouso e em trânsito\"]\n      n14[\"Senhas: hash adaptativo e salgado\"]\n      n15[\"Cifra autenticada\"]\n    n16[\"Desenvolvimento seguro\"]\n      n17[\"Security by design\"]\n      n18[\"Controle barato no projeto\"]\n      n19[\"DevSecOps: segurança integrada, shift left e right\"]\n    n20[\"Judiciário: Resolução CNJ 615/2025\"]\n      n21[\"Art. 28: isolamento\"]\n      n22[\"Art. 30: vedado, salvo anonimizado (uso por sítios, aplicativos ou APIs)\"]\n      n23[\"Art. 31: ambientes seguros; criptografia é boa prática\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos. Sob cada ramo, anote os itens curtos listados, sem acrescentar nada.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "IS02-01",
+   "IS02-02",
+   "IS02-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SEGURANÇA DA INFORMAÇÃO - ações que objetivam viabilizar e assegurar a disponibilidade, a integridade, a confidencialidade e a autenticidade das informações;",
+   "alegacao_sustentada": "segurança da informação são ações para assegurar disponibilidade, integridade, confidencialidade e autenticidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "Integridade: propriedade de que a informação não foi modificada ou destruída",
+   "alegacao_sustentada": "integridade exige que a informação não seja modificada ou destruída de forma não autorizada ou acidental"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "Disponibilidade: o software deve estar sempre operacional e acessível para os usuá-",
+   "alegacao_sustentada": "disponibilidade, no software, é estar operacional e acessível a usuários autorizados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 106 na extração do PDF; caracteres 0–2109. Numeração impressa não presumida.",
+   "evidencia_literal": "Segurança Cibernética se aplica a uma parte da segurança da informação com",
+   "alegacao_sustentada": "a segurança cibernética é só a parte digital da segurança da informação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma mesma chave tanto para codificar como para decodificar informações, sendo usada",
+   "alegacao_sustentada": "simétrica = mesma chave para cifrar e decifrar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "duas chaves distintas: uma pública, que pode ser livremente divulgada, e uma privada, que",
+   "alegacao_sustentada": "assimétrica = par de chaves, uma pública divulgável e uma privada secreta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A criptografia de chaves assimétricas, apesar de possuir um processamento mais lento que a de",
+   "alegacao_sustentada": "a assimétrica é mais lenta, por isso o ideal é o uso combinado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "gera um resultado único e de tamanho fixo, chamado hash",
+   "alegacao_sustentada": "hash gera resultado único de tamanho fixo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "• verificar a integridade de um arquivo armazenado em seu computador ou em seus backups;",
+   "alegacao_sustentada": "serve para verificar integridade e gerar assinaturas digitais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital permite comprovar a autenticidade e a integridade de uma informação, ou",
+   "alegacao_sustentada": "a assinatura digital comprova autenticidade e integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "M02:gsic345",
+   "localizador": "Posição 56 na extração do PDF; caracteres 2289–2335. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "OWASP – Open Web Application Security Project.",
+   "alegacao_sustentada": "OWASP (Open Web Application Security Project)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "the focus is on failures related to cryptography (or lack thereof).",
+   "alegacao_sustentada": "o foco é a falha em criptografia ou a sua ausência"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Data that is not retained cannot be stolen.",
+   "alegacao_sustentada": "dado que não é retido não pode ser roubado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Always use authenticated encryption instead of just encryption.",
+   "alegacao_sustentada": "usar cifra autenticada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "funções de hash adaptativas e salgadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "with a rainbow table of pre-calculated hashes.",
+   "alegacao_sustentada": "Rainbow table é uma tabela de hashes pré-calculados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "with a work factor (delay factor), such as Argon2, scrypt, bcrypt or",
+   "alegacao_sustentada": "salt e fator de trabalho (work factor, delay factor) são citados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "artificial deverão ocorrer em ambientes que atendam a padrões consolidados de segurança",
+   "alegacao_sustentada": "o art. 31 exige que armazenamento e execução dos modelos ocorram em ambientes que atendam a padrões consolidados de segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "Consideram-se boas práticas para atendimento ao que",
+   "alegacao_sustentada": "o parágrafo único, II, considera boas práticas os controles de acesso rigorosos, a criptografia em repouso e em trânsito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "II – implementação de controles de acesso rigorosos, criptografia de dados",
+   "alegacao_sustentada": "os controles de acesso rigorosos, a criptografia em repouso e em trânsito e as políticas de gerenciamento de vulnerabilidades"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos em que o uso de soluções de inteligência artificial se dê",
+   "alegacao_sustentada": "quando a solução de IA é usada por sítios, aplicativos ou APIs que aproveitem os dados compartilhados para alimentar o repositório central"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "aplicações (APIs) que utilizem os dados compartilhados para alimentar o repositório",
+   "alegacao_sustentada": "para treinar ou readequar o modelo, o art. 30 veda compartilhar dados custodiados pelo Judiciário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "compartilhamento de dados custodiados pelo Judiciário, exceto quando esses dados forem",
+   "alegacao_sustentada": "exceto se anonimizados ou pseudoanonimizados na origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SEGURANÇA DA INFORMAÇÃO - ações que objetivam viabilizar e assegurar a disponibilidade, a integridade, a confidencialidade e a autenticidade das informações;",
+   "alegacao_sustentada": "O glossário define segurança da informação como ações que viabilizam e asseguram disponibilidade, integridade, confidencialidade e autenticidade."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 106 na extração do PDF; caracteres 0–2109. Numeração impressa não presumida.",
+   "evidencia_literal": "Já a Segurança da informação tem um foco mais amplo,",
+   "alegacao_sustentada": "enquanto a segurança da informação tem foco mais amplo, inclusive meios não digitais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "A chave de decifragem pode ser igual (criptografia simétrica) ou diferente (criptografia assimétrica) da chave de cifragem;",
+   "alegacao_sustentada": "a chave de decifragem igual à de cifragem caracteriza a simétrica, e a diferente caracteriza a assimétrica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 94 na extração do PDF; caracteres 2668–2869. Passagem que expande a sigla TLS.",
+   "evidencia_literal": "protocolos, como o SSL (Secure Sockets Layer) e o TLS (Transport Layer Security), para assegurar",
+   "alegacao_sustentada": "Protocolos como SSL (Secure Sockets Layer) e TLS (Transport Layer Security) usam métodos criptográficos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se os dois hashes forem iguais então você pode concluir",
+   "alegacao_sustentada": "se dois hashes calculados em momentos diferentes forem iguais, conclui-se que o arquivo não foi alterado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "SECURITY BY DESIGN- significa pensar em segurança desde o escopo de desenvolvimento de um novo software",
+   "alegacao_sustentada": "Security by design significa pensar em segurança desde o escopo de desenvolvimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "software seguro muitas vezes só são realizados tardiamente, durante os testes e validação",
+   "alegacao_sustentada": "muitas vezes os critérios de segurança só são realizados tardiamente, durante os testes e a validação final"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 23 na extração do PDF; caracteres 0–2549. Numeração impressa não presumida.",
+   "evidencia_literal": "mais baratos para implementar e manter do que aqueles incluídos du-",
+   "alegacao_sustentada": "controles introduzidos no projeto são mais baratos que os incluídos durante ou após a implementação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevSecOps trata de segurança integrada, e não de segurança que funciona como um perímetro em torno de apps e dados.",
+   "alegacao_sustentada": "trata de segurança integrada, e não de segurança como perímetro em torno de apps e dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "o DevSecOps destaca a necessidade de convidar os parceiros e equipes de segurança a participarem das iniciativas de DevOps desde o início",
+   "alegacao_sustentada": "convidando as equipes de segurança às iniciativas de DevOps desde o início"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A prática de priorizar a segurança desde as primeiras fases de planejamento e desenvolvimento até o runtime é conhecida como segurança shift left e shift right.",
+   "alegacao_sustentada": "shift left, que prioriza a segurança desde as primeiras fases"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Realizar shift right é continuar a prática de testes, controles de qualidade e avaliações de desempenho no ambiente de pós-produção.",
+   "alegacao_sustentada": "shift right continua testes e avaliações no ambiente de pós-produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "artificial deverão ocorrer em ambientes que atendam a padrões consolidados de segurança",
+   "alegacao_sustentada": "O art. 31 exige ambientes que atendam a padrões consolidados de segurança"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "II – implementação de controles de acesso rigorosos, criptografia de dados",
+   "alegacao_sustentada": "seu parágrafo único, II, considera boas práticas os controles de acesso rigorosos e a criptografia em repouso e em trânsito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos em que o uso de soluções de inteligência artificial se dê",
+   "alegacao_sustentada": "Quando a solução de IA é usada por sítios, aplicativos ou APIs que aproveitem os dados compartilhados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "anonimizados ou pseudoanonimizados na origem, em conformidade com a Lei Geral de",
+   "alegacao_sustentada": "o art. 30 veda o compartilhamento de dados custodiados pelo Judiciário, exceto se anonimizados ou pseudoanonimizados na origem."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º Considera-se anonimização na origem o processo técnico de",
+   "alegacao_sustentada": "O § 1º do art. 30 define anonimização na origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "eliminação da possibilidade de associação, direta ou indireta, entre os dados pessoais e",
+   "alegacao_sustentada": "eliminação da possibilidade de associação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "a fim de que somente o(s) possuidor(es) da chave de decifragem possa(m) reverter o texto criptografado de volta ao original (texto pleno)",
+   "alegacao_sustentada": "a cifra, que o possuidor da chave reverte ao texto original (glossário)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "**Scenario #3**: The password database uses unsalted or simple hashes to",
+   "alegacao_sustentada": "guarda senhas com hash simples sem salt"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Are crypto keys checked into source code repositories?",
+   "alegacao_sustentada": "deixou chaves de cifra gravadas no repositório do código"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Classify data processed, stored, or transmitted by an application.",
+   "alegacao_sustentada": "classificar os dados processados, armazenados ou transmitidos e identificar os sensíveis"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "trocar o hash simples por função adaptativa com salt e fator de trabalho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Keys should be generated cryptographically randomly and stored in",
+   "alegacao_sustentada": "gerá-las de forma criptograficamente aleatória"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "like HTTP Strict Transport Security (HSTS).",
+   "alegacao_sustentada": "HTTP Strict Transport Security (HSTS), que o OWASP cita para forçar o uso de criptografia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "downgrades connections from HTTPS to",
+   "alegacao_sustentada": "o atacante rebaixa a conexão de HTTPS"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "S09:nist_sp800_46r2",
+   "localizador": "Posição 20 na extração do PDF; caracteres 4951–5336. Passagem que expande a sigla HTTPS.",
+   "evidencia_literal": "The web server runs HTTP over TLS",
+   "alegacao_sustentada": "HTTPS (HTTP sobre TLS)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "funções de hash adaptativas, com salt e fator de trabalho"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "duas chaves distintas: uma pública, que pode ser livremente divulgada, e uma privada, que",
+   "alegacao_sustentada": "há uma chave pública divulgável e uma privada mantida em segredo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "você aplicou o critério adaptativo e salgado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "duas chaves distintas: uma pública, que pode ser livremente divulgada, e uma privada, que",
+   "alegacao_sustentada": "porque a chave pública \"pode ser livremente divulgada\""
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "nada por meio de um canal de comunicação seguro (para não comprometer a confidencialidade",
+   "alegacao_sustentada": "o canal seguro para combinar a chave vale para a criptografia simétrica"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2190. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 2º Deverão ser adotados mecanismos de auditoria e controle para",
+   "alegacao_sustentada": "art. 30, § 2º: mecanismos de auditoria e controle"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–2068. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 2º Os provedores de serviços de nuvem e APIs deverão estar em",
+   "alegacao_sustentada": "provedor em conformidade com a Lei Geral de Proteção de Dados Pessoais (§ 2º)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "II – implementação de controles de acesso rigorosos, criptografia de dados",
+   "alegacao_sustentada": "art. 31, parágrafo único, II (boa prática): criptografia em repouso e em trânsito"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "automatically decrypted when retrieved, allowing a SQL injection flaw to",
+   "alegacao_sustentada": "a cifra automática do banco decifra o dado ao ser recuperado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Apply required security controls as per the data classification.",
+   "alegacao_sustentada": "os controles devem seguir a classificação dos dados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "a fim de que somente o(s) possuidor(es) da chave de decifragem possa(m) reverter o texto criptografado de volta ao original (texto pleno)",
+   "alegacao_sustentada": "A cifra existe para que o possuidor da chave de decifragem reverta o texto ao original"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "gera um resultado único e de tamanho fixo, chamado hash",
+   "alegacao_sustentada": "o hash gera resultado único de tamanho fixo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "• verificar a integridade de um arquivo armazenado em seu computador ou em seus backups;",
+   "alegacao_sustentada": "serve para verificar integridade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T26:a02",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Store passwords using strong adaptive and salted hashing functions",
+   "alegacao_sustentada": "tratado pelo OWASP A02, que recomenda funções de hash adaptativas e salgadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "N22:gsi_glossario_c",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "autenticação, em que a chave pública verifica se um portador da chave privada",
+   "alegacao_sustentada": "a chave pública verifica que o portador da chave privada enviou a mensagem"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S01:certbr_cartilha",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital baseia-se no fato de que apenas o dono conhece a chave privada e que, se ela",
+   "alegacao_sustentada": "só o dono conhece a chave privada"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

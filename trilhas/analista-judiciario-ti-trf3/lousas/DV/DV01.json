@@ -1,0 +1,572 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV01",
+ "titulo": "DevOps, DevSecOps e Infraestrutura como Código",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Mostrar como cultura DevOps, DevSecOps (desenvolvimento, segurança e operações) e Infraestrutura como Código (IaC) se encadeiam no pipeline de integração e entrega contínuas, e separar os conceitos parecidos que a prova pode confundir: declarativa × imperativa, entrega contínua × implantação contínua, shift left × shift right, segurança integrada × segurança de perímetro.",
+ "escopo_coberto": "As fontes (páginas institucionais da Red Hat, da Amazon Web Services e da Microsoft Learn, além do syllabus de testes traduzido, consultados em 23/11/2026) sustentam: o conceito e a filosofia cultural do DevOps; integração contínua, entrega contínua e implantação contínua; DevSecOps, segurança como responsabilidade compartilhada, shift left e shift right; IaC, com suas abordagens declarativa e imperativa, idempotência, descompasso de configuração (\"floco de neve\"), infraestrutura imutável e boas práticas de controle de versão; política como código; e os desafios de adoção. Os trechos são textos de fornecedores e de um syllabus, não normas. Por isso não há artigos nem incisos a citar, e a localização indicada é apenas a do trecho extraído.",
+ "sintese_para_caderno": "QUADRO DE MEMORIZAÇÃO — DevOps. Conceito: combinação de \"filosofias culturais, práticas e ferramentas\" que aumenta a capacidade de entregar aplicativos e serviços em alta velocidade. Por quê: remove as barreiras entre desenvolvimento e operações, equipes tradicionalmente separadas em silos. Quem: as próprias equipes assumem o ciclo de vida completo e às vezes são combinadas em uma só. Confusão: DevOps não é só um conjunto de ferramentas, porque a transição exige mudança de cultura e de mentalidade.\n\nDevSecOps (desenvolvimento, segurança e operações). Conceito: integra a segurança como responsabilidade compartilhada em todo o ciclo de vida. Por quê: com ciclos de semanas ou dias, deixar a segurança no fim do pipeline faz a organização voltar aos ciclos longos. Quem: as equipes de segurança participam desde o início e compartilham insights com os desenvolvedores. Confusão: segurança integrada × segurança que funciona como perímetro em torno de apps e dados.\n\nShift left × shift right. Shift left: priorizar segurança e testes desde as primeiras fases, com guardrails (barreiras de proteção) que reduzem erros nos estágios de desenvolvimento e implantação. Shift right: manter testes, controles de qualidade e avaliações de desempenho depois da entrada em produção. Limite: antecipar testes não autoriza negligenciar os testes posteriores. Confusão: shift left não quer dizer \"testar só no início\". Por quê: os guardrails reduzem erros de usuários nos estágios de desenvolvimento e implantação, e o shift left pode custar mais no início, mas a expectativa é economizar esforço e custo no final.\n\nIntegração contínua (CI, Continuous Integration) × entrega contínua × implantação contínua. CI: os desenvolvedores juntam alterações com frequência em um repositório central, e em seguida rodam criação e testes, para achar erros mais cedo. Entrega contínua: as alterações são criadas, testadas e preparadas automaticamente para liberação para produção. Implantação contínua: não há interferência manual no estágio final antes da produção, por isso ela depende de testes automatizados maduros. Confusão: as duas testam automaticamente; a diferença está na ausência de interferência manual no estágio final. A sigla CD aparece nas fontes ora como entrega contínua (Continuous Delivery), ora como implantação contínua. Leia o enunciado com atenção.\n\nInfraestrutura como código (IaC). Conceito: provisionar e dar suporte à infraestrutura com código, em vez de configurações e processos manuais. Por quê: o gerenciamento manual é demorado e propenso a erros. Declarativa: descreve o estado final desejado. Imperativa: descreve todas as etapas e passa a ser necessária em implantações complexas, especialmente quando a ordem dos eventos é crítica. Preferência: a Microsoft recomenda arquivos de definição declarativa \"se possível\".\n\nIdempotência, descompasso e imutabilidade. Idempotência: a mesma operação produz sempre o mesmo resultado, qualquer que seja o estado inicial do ambiente. \"Floco de neve\": ambiente com configuração exclusiva que não pode ser reproduzida automaticamente. Regra prática: para mudar, edita-se a origem, não o destino. Em mudanças significativas, a infraestrutura imutável cria recursos novos e desativa os antigos. Por quê: implantações repetíveis evitam problemas de runtime causados por descompasso de configuração ou dependências ausentes (Microsoft Learn); a infraestrutura imutável reduz desvios de configuração e facilita rollbacks (Red Hat).\n\nPolítica como código. Com a infraestrutura descrita em código, a conformidade pode ser acompanhada, validada e reconfigurada automaticamente, e recursos fora de conformidade são sinalizados. Quem: a Red Hat recomenda definir com clareza quem responde pelas alterações na IaC e quais são os fluxos de aprovação.",
+ "explicacao_encadeada": "O tema começa por um problema de organização: o DevOps surge para acabar com a separação entre quem desenvolve e quem opera. Sem os silos, os engenheiros atuam desde o desenvolvimento e os testes até a implantação e as operações, e as ferramentas automatizam processos que antes eram manuais e lentos. O syllabus de testes descreve o DevOps como uma abordagem que exige mudança cultural e trata desenvolvimento (incluindo testes) e operações \"com o mesmo valor\". Na prática, velocidade sem cultura compartilhada não se sustenta: a ferramenta apoia a colaboração, mas não a substitui.\n\nEssa colaboração ganha forma no pipeline. A integração contínua faz o código convergir com frequência para um repositório central, com criação e testes automáticos. A entrega contínua amplia esse fluxo, pois as alterações são criadas, testadas e preparadas automaticamente para liberação para produção. Segundo a Amazon Web Services (AWS), quando a integração contínua é implementada adequadamente, os desenvolvedores sempre terão um artefato pronto para ser implantado, que passou por um processo de teste padronizado. A automação, porém, tem uma pré-condição técnica, a consistência dos ambientes. Se desenvolvimento e operações configuram ambientes de maneiras diferentes, a automação das implantações não funciona. É aí que entra a IaC.\n\nA IaC resolve o descompasso porque trata arquivos de configuração como código-fonte: eles ficam no controle de versão, passam pelo mesmo pipeline e recebem os mesmos testes do código da aplicação. Daí vêm as vantagens que podem ser cobradas: duplicar um ambiente em outro local, desde que os recursos de infraestrutura estejam disponíveis, reduzir erros de configuração e voltar aos últimos arquivos estáveis conhecidos quando uma atualização falha. O que garante a repetição é a idempotência: assim como o mesmo código-fonte gera o mesmo binário, o mesmo modelo gera o mesmo ambiente a cada implantação.\n\nO DevSecOps completa a cadeia. Se o pipeline é rápido, a segurança não pode ser uma conferência manual no fim, porque consumiria muito tempo e traria de volta os ciclos longos. Ela passa a ser automatizada dentro do mesmo fluxo. A IaC ajuda nisso ao embutir regras de segurança e de conformidade nas definições da infraestrutura, como regras de firewall, funções de gerenciamento de identidade e acesso (IAM) e configurações de criptografia. A Red Hat acrescenta a atenção à cadeia de suprimentos de software, reforçando componentes e dependências open source desde o início do ciclo.\n\nAs fontes também apontam limites. Mesmo com muita automação, testes manuais, sobretudo do ponto de vista do usuário, continuam necessários. A adoção de IaC enfrenta complexidade, falta de padronização, resistência cultural e uma depuração mais difícil para equipes iniciantes. Por isso a recomendação é começar aos poucos, por um componente ou ambiente não crítico.",
+ "exemplo_resolvido": "Situação (autoral): a equipe de sistemas de um órgão público mantém os ambientes de homologação e de produção configurados à mão, por servidores diferentes. Uma nova versão passa na homologação e falha em produção por causa de uma dependência ausente. A chefia pede um plano para evitar que isso se repita, sem desacelerar as entregas.\n\nPasso 1 — diagnóstico: cada ambiente virou um \"floco de neve\", e a inconsistência entre eles causou a falha de implantação. Passo 2 — solução: descrever os dois ambientes em IaC, de preferência declarativa e sob controle de versão, e passar a alterar apenas a origem. Passo 3 — garantia: como a operação é idempotente, a mesma definição deixa a produção na mesma configuração, qualquer que seja o estado inicial.\n\nPasso 4 — segurança: em vez de um checklist manual no fim, colocar as regras de firewall e de acesso nas próprias definições e automatizar as verificações no pipeline (shift left), mantendo o monitoramento em produção (shift right). Passo 5 — forma de liberação: a entrega contínua também cria, testa e prepara automaticamente cada alteração. Como a automação de testes da equipe ainda não está madura o bastante para dispensar qualquer interferência manual no estágio final, ela adota a entrega contínua, com artefato pronto para liberação, e mantém a decisão de entrar em produção fora da automação (inferência por contraste, ver lacunas). Não adota a implantação contínua, que, por não ter interferência manual no estágio final, é altamente dependente de testes automatizados bem desenvolvidos e exige muito investimento inicial.\n\nConsequência: os ambientes passam a ser reproduzíveis, é possível voltar à última configuração estável, a segurança é verificada a cada alteração e há um caminho gradual. Começa-se por um ambiente não crítico, e a implantação contínua só é avaliada quando os testes automatizados amadurecerem.\n\nEstudo de caso discursivo: \"Explique por que a IaC é condição para automatizar implantações e como integrar a segurança a esse pipeline.\" Resposta-modelo em tópicos: (1) a automação exige ambientes consistentes; (2) a IaC trata a configuração como código, versionado e testado no pipeline; (3) desenvolvimento e operações passam a usar a mesma descrição de implantação; (4) a idempotência garante o mesmo ambiente a cada implantação; (5) no DevSecOps, a segurança é responsabilidade compartilhada e automatizada desde o início; (6) limite: testes manuais do ponto de vista do usuário continuam necessários.\n\nQuestão 1. Sobre as abordagens de IaC, assinale a alternativa correta. (A) A declarativa descreve todas as etapas para chegar ao estado desejado. (B) A imperativa é vedada em pipelines de integração contínua. (C) A declarativa descreve o estado final desejado, e a solução de IaC cria o sistema a partir do código. (D) Existe uma sintaxe padrão única para a IaC declarativa. (E) A imperativa é mais simples de escrever que a declarativa.\n\nQuestão 2. Assinale a alternativa correta sobre entrega e implantação contínuas. (A) Na implantação contínua, a aprovação manual antes da produção é obrigatória. (B) Na entrega contínua, as alterações são criadas, testadas e preparadas automaticamente para liberação para produção. (C) A integração contínua dispensa a execução de testes. (D) A implantação contínua dispensa testes automatizados. (E) A entrega contínua não tem relação com a integração contínua.\n\nQuestão 3. Sobre DevSecOps, é correto afirmar: (A) shift right é continuar testes e avaliações de desempenho depois da entrada em produção. (B) shift left dispensa os testes posteriores. (C) DevSecOps é segurança que funciona como perímetro. (D) a segurança deve ficar com uma equipe isolada, no fim do ciclo. (E) DevSecOps exige apenas novas ferramentas.\n\nGabarito comentado: Q1 — C. A D está errada porque a Microsoft afirma que não há sintaxe padrão para a IaC declarativa, e a E inverte a comparação de simplicidade. Q2 — B. A A descreve o oposto da implantação contínua, que não tem interferência manual no estágio final. Q3 — A. A B contraria a ressalva do syllabus de testes de que os testes posteriores não devem ser negligenciados. Próximo passo de revisão: refazer, sem consulta, as comparações entrega × implantação contínua e declarativa × imperativa.",
+ "erro_comum_e_contraexemplo": "Erro 1: \"A IaC deve ser sempre declarativa; a imperativa está ultrapassada.\" Contraexemplo: uma implantação complexa em que o banco de dados precisa estar pronto antes de a aplicação subir. A ordem dos eventos é crítica, e a abordagem imperativa se torna necessária. O que muda a decisão é a criticidade da ordem das etapas: a preferência pela declarativa vale \"se possível\".\n\nErro 2: \"Entrega contínua e implantação contínua são a mesma coisa.\" Contraexemplo: um sistema cujo artefato é criado, testado e preparado automaticamente para liberação, mas cuja entrada em produção não é automática. Pelas fontes, a entrega contínua prepara a liberação (Amazon Web Services); a implantação contínua se distingue porque \"não há interferência manual no estágio final do pipeline antes da entrada em produção\" (Red Hat). Daí se infere, por contraste, que na entrega contínua a liberação pode depender de decisão humana.\n\nErro 3: \"Shift left significa levar todos os testes para o início.\" Contraexemplo: as avaliações de desempenho depois da entrada em produção continuam válidas, como shift right. O que muda a decisão: o shift left antecipa testes, mas não elimina as etapas posteriores. Ele pode trazer custos iniciais maiores, na expectativa de economizar no final.\n\nErro 4: \"DevSecOps é comprar ferramentas de segurança.\" Contraexemplo: um ambiente de desenvolvimento integrado (IDE) com funções de segurança ajuda, mas, se as equipes de segurança não forem integradas desde o início, a segurança continua isolada no fim do ciclo. O que muda a decisão: a mudança cultural é requisito, não acessório.",
+ "lacunas": [
+  "Os trechos não trazem por extenso as siglas ISTQB, BSTQB, CTFL e SDLC; por isso a lousa fala apenas em 'syllabus de testes', sem usar essas siglas como conhecidas.",
+  "A Red Hat usa a sigla PaC sem expandi-la; a lousa usa só 'política como código', expressão da Amazon Web Services, sem afirmar que as duas se equivalem.",
+  "Formatos de arquivo de IaC (citados nas fontes apenas pelas siglas) e ferramentas específicas (Terraform, Ansible, CloudFormation, Bicep, Jenkins etc.) não são definidos nos trechos, por isso não foram ensinados.",
+  "Não há trechos sobre métricas de DevOps, estratégias de implantação (blue-green, canary), GitOps, contêineres e orquestração em detalhe, nem sobre SBOM além da menção do título.",
+  "Os trechos não trazem o conteúdo programático do Edital 01/2026 do TRF3 nem dados sobre o padrão de cobrança da Vunesp; as 'confusões' apontadas vêm da comparação entre conceitos das fontes, não de histórico de provas.",
+  "As fontes são páginas de fornecedores e um syllabus, não normas jurídicas; não há artigos, parágrafos ou incisos a citar, nem agentes competentes definidos em lei.",
+  "Nenhum trecho afirma expressamente que a entrega contínua exige aprovação humana antes da produção; a lousa apresenta essa possibilidade apenas como inferência por contraste com a implantação contínua."
+ ],
+ "diagramas": [
+  {
+   "titulo": "DevOps, DevSecOps e IaC no pipeline",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"DevOps, DevSecOps e IaC\"))\n    n1[\"DevOps\"]\n      n2[\"Cultura, práticas e ferramentas\"]\n      n3[\"Fim dos silos dev × operações\"]\n      n4[\"Ferramenta não substitui cultura\"]\n    n5[\"Pipeline CI/CD\"]\n      n6[\"Integração contínua: repositório central\"]\n      n7[\"Entrega contínua: preparada para liberação\"]\n      n8[\"Implantação contínua: sem interferência manual final\"]\n    n9[\"DevSecOps\"]\n      n10[\"Segurança compartilhada\"]\n      n11[\"Integrada, não perímetro\"]\n      n12[\"Shift left: desde o início\"]\n      n13[\"Shift right: pós-produção\"]\n    n14[\"IaC\"]\n      n15[\"Código em vez de processo manual\"]\n      n16[\"Declarativa: estado final\"]\n      n17[\"Imperativa: todas as etapas\"]\n      n18[\"Controle de versão\"]\n    n19[\"Idempotência e imutabilidade\"]\n      n20[\"Mesmo resultado sempre\"]\n      n21[\"Floco de neve: não reproduzível\"]\n      n22[\"Edita-se a origem\"]\n      n23[\"Recursos novos, antigos desativados\"]\n    n24[\"Política como código e limites\"]\n      n25[\"Conformidade validada automaticamente\"]\n      n26[\"Definir quem responde pela IaC\"]\n      n27[\"Testes manuais ainda necessários\"]\n      n28[\"Começar por ambiente não crítico\"]",
+   "como_desenhar": "Escreva o tema no centro da página e trace seis ramos grossos, um para cada subtema. Em cada ramo, escreva as ideias curtas como pequenos galhos. Use os pares (declarativa × imperativa, entrega × implantação, shift left × shift right) lado a lado para facilitar a comparação.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Do DevOps ao DevSecOps no pipeline",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"DevOps: fim dos silos\"] --> B[\"Integração contínua: repositório central\"]\n B --> C[\"Entrega contínua: preparada para liberação\"]\n C --> D[\"Automação exige ambientes consistentes\"]\n D --> E[\"IaC: configuração como código\"]\n E --> F[\"Idempotência: mesmo ambiente sempre\"]\n E --> G[\"DevSecOps: segurança automatizada no fluxo\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, de cima para baixo: DevOps, integração contínua, entrega contínua, ambientes consistentes e IaC. Da caixa de IaC, abra duas setas, uma para idempotência e outra para DevSecOps. Ao lado de DevOps, anote que a ferramenta apoia a colaboração, mas não substitui a cultura compartilhada.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "DV01-01",
+   "DV01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevOps é a combinação de filosofias culturais, práticas e ferramentas que aumentam a capacidade de uma empresa de distribuir aplicativos e serviços em alta […]",
+   "alegacao_sustentada": "aumenta a capacidade de entregar aplicativos e serviços em alta velocidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A transição para o DevOps exige uma mudança de cultura e mentalidade. Em seu nível mais simples, o objetivo do DevOps é remover as barreiras entre duas equipes […]",
+   "alegacao_sustentada": "a transição exige mudança de cultura e de mentalidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevSecOps trata de segurança integrada, e não de segurança que funciona como um perímetro em torno de apps e dados. Quando a segurança permanece no final do […]",
+   "alegacao_sustentada": "segurança integrada × segurança que funciona como perímetro em torno de apps e dados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "DevSecOps significa desenvolvimento, segurança e operações. É uma abordagem a cultura, automação e design da plataforma que integra segurança como uma […]",
+   "alegacao_sustentada": "integra a segurança como responsabilidade compartilhada em todo o ciclo de vida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Realizar shift right é continuar a prática de testes, controles de qualidade e avaliações de desempenho no ambiente de pós-produção.",
+   "alegacao_sustentada": "manter testes, controles de qualidade e avaliações de desempenho depois da entrada em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "mas isso não\nsignifica que os testes posteriores no SDLC devam ser negligenciados.",
+   "alegacao_sustentada": "antecipar testes não autoriza negligenciar os testes posteriores"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Ao implementar e automatizar o DevSecOps com a abordagem shift left, os desenvolvedores contam com guardrails que podem reduzir os erros de usuários nos […]",
+   "alegacao_sustentada": "os guardrails reduzem erros de usuários nos estágios de desenvolvimento e implantação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem shift-left pode resultar em treinamento, esforço e/ou custos adicionais no início do processo, mas\nespera-se que economize esforços e/ou custos […]",
+   "alegacao_sustentada": "o shift left pode custar mais no início, mas a expectativa é economizar esforço e custo no final",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "os desenvolvedores juntam alterações com frequência em um repositório central",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "as alterações são criadas, testadas e preparadas automaticamente para liberação para produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma automação bem […]",
+   "alegacao_sustentada": "não há interferência manual no estágio final antes da produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "práticas técnicas como Integração Contínua (CI Continuous\nIntegration) e Entrega Contínua (CD Continuous Delivery).",
+   "alegacao_sustentada": "ora como entrega contínua (Continuous Delivery)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Você pode integrar a infraestrutura como código (IaC) em pipelines de integração contínua e implantação contínua (CI/CD).",
+   "alegacao_sustentada": "ora como implantação contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Infraestrutura como código (IaC) é a capacidade de provisionar e dar suporte à infraestrutura de computação usando código em vez de configurações e processos […]",
+   "alegacao_sustentada": "provisionar e dar suporte à infraestrutura com código, em vez de configurações e processos manuais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "a abordagem imperativa se torna necessária em implantações complexas de infraestrutura. Isso é verdadeiro especialmente quando a ordem dos eventos é crítica.",
+   "alegacao_sustentada": "especialmente quando a ordem dos eventos é crítica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC imperativa permite que um desenvolvedor descreva todas as etapas para configurar os recursos e chegar ao sistema e ao estado de execução desejados.",
+   "alegacao_sustentada": "Imperativa: descreve todas as etapas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC deve usar arquivos de definição declarativa, se possível.",
+   "alegacao_sustentada": "a Microsoft recomenda arquivos de definição declarativa"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os pipelines de versão executam as descrições de ambiente e os modelos de configuração de versão para configurar ambientes de destino. Para fazer alterações, a […]",
+   "alegacao_sustentada": "edita-se a origem, não o destino",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Idempotência, a capacidade de uma determinada operação produzir sempre o mesmo resultado, é um importante princípio da IaC. Um comando de implantação sempre […]",
+   "alegacao_sustentada": "a mesma operação produz sempre o mesmo resultado, qualquer que seja o estado inicial do ambiente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Busque desenvolver uma \"infraestrutura imutável\" sempre que possível. Quando forem necessárias mudanças significativas, provisione novos recursos com as […]",
+   "alegacao_sustentada": "a infraestrutura imutável cria recursos novos e desativa os antigos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As implantações de infraestrutura com IaC são repetíveis e evitam problemas de runtime causados por descompasso de configuração ou dependências ausentes.",
+   "alegacao_sustentada": "implantações repetíveis evitam problemas de runtime causados por descompasso de configuração ou dependências ausentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso pode reduzir significativamente os desvios de configuração e facilitar os rollbacks.",
+   "alegacao_sustentada": "a infraestrutura imutável reduz desvios de configuração e facilita rollbacks"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, a infraestrutura, que é descrita pelo código, pode ser acompanhada, validada e reconfigurada de modo automático.",
+   "alegacao_sustentada": "a conformidade pode ser acompanhada, validada e reconfigurada automaticamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Definir com clareza funções, responsabilidades e fluxos de trabalho de aprovação. Saiba quem é responsável pelas alterações na IaC.",
+   "alegacao_sustentada": "quem responde pelas alterações na IaC e quais são os fluxos de aprovação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Os engenheiros trabalham durante o ciclo de vida inteiro do aplicativo, da fase de desenvolvimento e testes à fase de implantação e operações",
+   "alegacao_sustentada": "os engenheiros atuam desde o desenvolvimento e os testes até a implantação e as operações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevOps exige uma\nmudança cultural em uma organização para preencher as lacunas entre o desenvolvimento (incluindo testes) e as\noperações, tratando suas […]",
+   "alegacao_sustentada": "descreve o DevOps como uma abordagem que exige mudança cultural",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "as alterações são criadas, testadas e preparadas automaticamente para liberação para produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando a integração contínua for implementada adequadamente, os desenvolvedores sempre terão um artefato de criação pronto para ser implantado, e que passou […]",
+   "alegacao_sustentada": "quando a integração contínua é implementada adequadamente, os desenvolvedores sempre terão um artefato pronto para ser implantado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "As ofertas da Amazon Web Services (AWS) são projetadas pensando na infraestrutura como código (IaC).",
+   "alegacao_sustentada": "Segundo a Amazon Web Services (AWS)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Para que um ambiente seja automatizado, ele precisa ser consistente. A automação das implantações de aplicações não funciona quando as equipes de […]",
+   "alegacao_sustentada": "a automação das implantações não funciona",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação durante o desenvolvimento de software, aplicando os mesmos testes e controle de […]",
+   "alegacao_sustentada": "passam pelo mesmo pipeline e recebem os mesmos testes do código da aplicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O mesmo ambiente pode ser implantado em um sistema diferente em outro local usando a mesma IaC, desde que os recursos de infraestrutura estejam disponíveis.",
+   "alegacao_sustentada": "duplicar um ambiente em outro local, desde que os recursos de infraestrutura estejam disponíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "você pode corrigir rapidamente a situação transferindo a base de código para os últimos arquivos de configuração estáveis conhecidos.",
+   "alegacao_sustentada": "voltar aos últimos arquivos estáveis conhecidos quando uma atualização falha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o mesmo código-fonte sempre gera o mesmo binário, um modelo IaC gera o mesmo ambiente sempre que é implantado.",
+   "alegacao_sustentada": "o mesmo modelo gera o mesmo ambiente a cada implantação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatizar tarefas repetitivas é fundamental para o DevSecOps, já que fazer verificações manuais de segurança no pipeline pode consumir muito tempo.",
+   "alegacao_sustentada": "porque consumiria muito tempo e traria de volta os ciclos longos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "as implantações aplicam políticas de segurança automaticamente, como regras de firewall, funções do gerenciamento de identidade e acesso (IAM) e configurações […]",
+   "alegacao_sustentada": "funções de gerenciamento de identidade e acesso (IAM) e configurações de criptografia",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O DevSecOps também se concentra em identificar riscos à cadeia de suprimentos de software, reforçando a segurança dos componentes e dependências do software […]",
+   "alegacao_sustentada": "reforçando componentes e dependências open source desde o início do ciclo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Embora o DevOps venha com um alto nível de testes automatizados, os testes manuais - especialmente da\nperspectiva do usuário - ainda serão necessários.",
+   "alegacao_sustentada": "testes manuais, sobretudo do ponto de vista do usuário, continuam necessários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Começar aos poucos, com um componente ou ambiente não crítico, permite que as equipes aprendam e ganhem confiança antes de lidar com sistemas mais complexos.",
+   "alegacao_sustentada": "começar aos poucos, por um componente ou ambiente não crítico"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As implantações de infraestrutura com IaC são repetíveis e evitam problemas de runtime causados por descompasso de configuração ou dependências ausentes.",
+   "alegacao_sustentada": "falha em produção por causa de uma dependência ausente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Com o tempo, cada ambiente se torna um \"floco de neve\", uma configuração exclusiva que não pode ser reproduzida automaticamente. A inconsistência entre os […]",
+   "alegacao_sustentada": "a inconsistência entre eles causou a falha de implantação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Automatizar tarefas repetitivas é fundamental para o DevSecOps, já que fazer verificações manuais de segurança no pipeline pode consumir muito tempo.",
+   "alegacao_sustentada": "em vez de um checklist manual no fim, colocar as regras de firewall e de acesso nas próprias definições e automatizar as verificações no pipeline"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "a entrega contínua também cria, testa e prepara automaticamente cada alteração",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "por não ter interferência manual no estágio final, é altamente dependente de testes automatizados bem desenvolvidos e exige muito investimento inicial",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar o controle de versão para tudo. Isso viabiliza o desenvolvimento colaborativo, rastreia alterações e facilita rollbacks para estados estáveis anteriores.",
+   "alegacao_sustentada": "é possível voltar à última configuração estável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC ajuda a alinhar o desenvolvimento e as operações porque as duas equipes podem usar a mesma descrição de implantação da aplicação, viabilizando a […]",
+   "alegacao_sustentada": "desenvolvimento e operações passam a usar a mesma descrição de implantação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC declarativa permite que um desenvolvedor descreva recursos e configurações que compõem o estado final de um sistema desejado. A solução IaC, então, cria […]",
+   "alegacao_sustentada": "A declarativa descreve o estado final desejado, e a solução de IaC cria o sistema a partir do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "as alterações são criadas, testadas e preparadas automaticamente para liberação para produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Realizar shift right é continuar a prática de testes, controles de qualidade e avaliações de desempenho no ambiente de pós-produção.",
+   "alegacao_sustentada": "shift right é continuar testes e avaliações de desempenho depois da entrada em produção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 2100–4626. Numeração impressa não presumida.",
+   "evidencia_literal": "Não há sintaxe padrão para IaC declarativa. A sintaxe para descrever IaC geralmente depende dos requisitos da plataforma de destino.",
+   "alegacao_sustentada": "não há sintaxe padrão para a IaC declarativa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "a abordagem imperativa se torna necessária em implantações complexas de infraestrutura. Isso é verdadeiro especialmente quando a ordem dos eventos é crítica.",
+   "alegacao_sustentada": "a abordagem imperativa se torna necessária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A entrega contínua é uma prática de desenvolvimento de software em que alterações de código são criadas, testadas e preparadas automaticamente para liberação […]",
+   "alegacao_sustentada": "um sistema cujo artefato é criado, testado e preparado automaticamente para liberação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "não há interferência manual no estágio final do pipeline antes da entrada em produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 25 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem shift-left pode resultar em treinamento, esforço e/ou custos adicionais no início do processo, mas\nespera-se que economize esforços e/ou custos […]",
+   "alegacao_sustentada": "Ele pode trazer custos iniciais maiores, na expectativa de economizar no final",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, para ser eficaz, a segurança do DevOps requer mais do que novas ferramentas: ela conta com as mudanças culturais do DevOps para integrar o trabalho […]",
+   "alegacao_sustentada": "a mudança cultural é requisito, não acessório",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,171 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-03",
+ "titulo": "Projeção sobre todos os atributos",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir quando uma projeção cuja lista contém todos os atributos de r devolve a própria relação r. Distinguir esse caso da projeção sobre uma superchave que omita algum atributo, preservando cardinalidade mas não o esquema completo, e da projeção cuja lista não contém superchave, que pode reduzir tuplas.",
+ "escopo_coberto": "As fontes sustentam quatro pontos. Primeiro, a definição de projeção como operação unária que apaga as colunas não listadas e remove linhas duplicadas, porque relações são conjuntos (cap. 2). Segundo, a irrelevância da ordem das tuplas (cap. 2). Terceiro, a definição de superchave válida para toda relação possível r(R) (cap. 2). Quarto, o critério de equivalência sobre toda instância legal e a regra 3 de cascata de projeções (cap. 16). A igualdade Π_R(r) = r é apresentada como inferência por pertencimento, não como citação. Ficam fora do escopo: projeção em multiconjuntos (SQL), comportamento com nulos e listas que reordenam atributos.",
+ "sintese_para_caderno": "Regra: se a lista de Π contém todos os atributos do esquema R, então Π_R(r) = r na álgebra de conjuntos. Nenhuma coluna é apagada, e a eliminação de duplicatas não age, porque r já é um conjunto.\n\nDistinção: preservar a cardinalidade não basta para devolver r. Uma lista que contém uma superchave preserva a cardinalidade em toda instância legal; só a lista completa preserva também o esquema.\n\nUso: numa cascata de projeções, a projeção completa intermediária pode ser omitida, pois toda lista mais externa é subconjunto de R.",
+ "explicacao_encadeada": "A definição dos slides descreve a projeção como operação unária que devolve a relação de entrada com alguns atributos deixados de fora. O resultado tem k colunas, obtidas pelo apagamento das colunas não listadas. A decisão deste recorte está no caso-limite: quando a lista coincide com todo o esquema R, o conjunto de colunas apagadas é vazio. O esquema do resultado é o próprio R, e cada tupla t de r passa intacta, já que sua restrição aos atributos listados é a tupla inteira.\n\nInferência por pertencimento (dedução nossa, não citação): se t ∈ r, então t[R] = t pertence a Π_R(r). Reciprocamente, toda tupla do resultado é t[R] para alguma t ∈ r, isto é, a própria t. Logo os dois conjuntos coincidem. A cláusula de remoção de duplicatas só fundiria duas tuplas distintas de r que concordassem em todos os atributos listados. Como a lista abrange todos, tuplas distintas diferem em algum atributo listado, e nada se funde. Como a ordem das tuplas é irrelevante, uma listagem do resultado em outra ordem não constitui diferença.\n\nA comparação com superchaves esclarece o alcance da regra. Uma superchave K identifica uma tupla única em toda relação possível r(R). Portanto, qualquer lista que contenha K preserva a cardinalidade; R, por conter qualquer superchave, é o caso extremo. Mas preservar a cardinalidade é condição mais fraca que devolver r: se K for um subconjunto próprio de R, Π_K(r) tem o mesmo número de tuplas, porém com menos colunas. Quando K = R, a projeção é completa e devolve r. Se a lista projetada não contiver nenhuma superchave, a redução passa a ser possível, mas não obrigatória: ela só ocorre se existirem tuplas que coincidam no restante dos atributos.\n\nPara reescrita de consultas, a equivalência é julgada sobre toda instância legal, e Π_R(E) ≡ E vale por dedução, não por teste em amostra. A regra 3 do capítulo 16 fornece a aplicação. Em Π_L1(Π_R(E)), com L1 ⊆ R, só a projeção mais externa (a última aplicada) é necessária. A projeção completa intermediária pode, portanto, ser descartada sem alterar o resultado.",
+ "exemplo_resolvido": "Hipóteses: prof(ID, nome, depto) é um conjunto de tuplas, sem valores nulos, e {ID} é superchave por restrição do esquema, não por inspeção da amostra. Instância hipotética: (10, Ana, Física), (20, Ana, Física), (30, Caio, Música).\n\nPasso 1 — Π_{ID,nome,depto}(prof): a lista é todo o esquema, nenhuma coluna é apagada e as três tuplas saem idênticas. Resultado: {(10, Ana, Física), (20, Ana, Física), (30, Caio, Música)}, que é exatamente prof.\n\nPasso 2 — contraste com Π_{nome,depto}(prof): ao apagar ID, surgem (Ana, Física) duas vezes e (Caio, Música) uma vez; a remoção de duplicatas deixa 2 tuplas. Passo 3 — Π_{ID}(prof) = {(10), (20), (30)}: são 3 tuplas, como garante a superchave, mas o esquema tem uma só coluna, logo o resultado não é prof.\n\nConsequência: a expressão Π_{nome}(Π_{ID,nome,depto}(prof)) pode ser simplificada para Π_{nome}(prof), pois {nome} ⊆ {ID, nome, depto}. Ambas devolvem {(Ana), (Caio)}; a projeção completa intermediária não acrescenta nem remove informação.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, se uma projeção preserva o número de tuplas, ela devolve a relação original. Contraexemplo: na instância do exemplo, Π_{ID}(prof) tem 3 tuplas, como prof, mas perdeu nome e depto. Os conjuntos não são iguais, porque as tuplas têm esquemas diferentes.\n\nCondição que muda a decisão: a igualdade Π_R(r) = r só está garantida quando a lista contém todos os atributos de R. Uma lista com superchave que omita algum atributo garante a cardinalidade, mas não preserva o esquema completo, e essa garantia exige que K seja superchave em toda relação possível, não só na amostra. Por exemplo, se numa amostra os nomes fossem todos distintos, Π_{nome,depto} manteria 3 tuplas, sem que {nome, depto} se tornasse superchave.\n\nLimite: a igualdade foi deduzida para relações tratadas como conjuntos e sem nulos. Os trechos registram que no tratamento geral de SQL, as multiplicidades de tuplas também importam, mas não definem a projeção nesse regime; o comportamento correspondente fica pendente.",
+ "lacunas": [
+  "Os trechos não definem o resultado quando a lista de projeção traz todos os atributos em ordem diferente da do esquema; esta lousa assume a ordem do esquema.",
+  "Não há definição de projeção na álgebra de multiconjuntos; o capítulo 16 apenas afirma que em SQL entradas e saídas são multiconjuntos. Por isso, a igualdade com a relação original nesse regime não é tratada.",
+  "O efeito de valores nulos sobre a projeção não é detalhado; as fontes dizem apenas que null complica a definição de muitas operações. Os exemplos assumem valores não nulos.",
+  "As tabelas de instância e de resultado dos slides de instructor não estão disponíveis em texto; os dados usados aqui são hipotéticos e autorais."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Nenhuma coluna é apagada, e a eliminação de duplicatas não age"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a eliminação de duplicatas não age, porque r já é um conjunto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma lista que contém uma superchave preserva a cardinalidade em toda instância legal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "a projeção completa intermediária pode ser omitida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "A unary operation that returns its argument relation, with certain attributes\n                 left out.",
+   "alegacao_sustentada": "quando a lista coincide com todo o esquema R, o conjunto de colunas apagadas é vazio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "A cláusula de remoção de duplicatas só fundiria duas tuplas distintas de r"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "Como a ordem das tuplas é irrelevante, uma listagem do resultado em outra ordem não constitui diferença"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Uma superchave K identifica uma tupla única em toda relação possível r(R)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "a equivalência é julgada sobre toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "A projeção completa intermediária pode, portanto, ser descartada sem alterar o resultado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "{ID} é superchave por restrição do esquema, não por inspeção da amostra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "a lista é todo o esquema, nenhuma coluna é apagada e as três tuplas saem idênticas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a remoção de duplicatas deixa 2 tuplas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "pode ser simplificada para Π_{nome}(prof), pois {nome} ⊆ {ID, nome, depto}",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Π_{ID}(prof) tem 3 tuplas, como prof, mas perdeu nome e depto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "essa garantia exige que K seja superchave em toda relação possível, não só na amostra"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no tratamento geral de SQL, as multiplicidades de tuplas também importam"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

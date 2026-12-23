@@ -1,0 +1,423 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES05-03-01",
+ "titulo": "Diagrama de sequência",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Ler e desenhar um diagrama de sequência UML: linhas de vida, mensagens, ordem no tempo e tipos de seta, aplicando ao Adaptador e ao Observador.",
+ "escopo_coberto": "As fontes sustentam o conceito de interação, a leitura do tempo e da ordem parcial, os tipos de seta e de mensagem, a distinção para o diagrama de comunicação e o de visão geral, e dois exemplos de sequência (Adaptador e Observador). Não sustentam a sintaxe detalhada de fragmentos combinados, de barras de ativação, uma definição formal de linha de vida (Lifeline) ou de mensagem, nem questões reais de prova.",
+ "sintese_para_caderno": "Conceito: em uma interação, o mais visível são as mensagens entre linhas de vida, e a ordem delas é essencial para entender a situação. O diagrama de sequência é a variante mais comum e foca na troca de mensagens entre linhas de vida.\n\nLeitura: o tempo cresce de cima para baixo em cada linha vertical. A distância entre eventos não mede tempo. Exceção à ordem: eventos de linhas diferentes só se ordenam por mensagens (enviada antes de recebida) ou por ordenação generalizada. Por isso a ordem é parcial.\n\nSetas (quadro de memorização): assíncrona = ponta aberta; síncrona = ponta preenchida; resposta (reply) = linha tracejada com ponta aberta ou preenchida; criação de objeto (createMessage) = linha tracejada com ponta aberta; a mensagem de exclusão (deleteMessage) deve terminar em uma DestructionOccurrenceSpecification (trecho truncado; o texto não detalha o símbolo); mensagem perdida = pequeno círculo preto na ponta da seta. Porquê: a UML 2.5.1 associa cada tipo de mensagem ao seu messageSort (propriedade que classifica a mensagem, citada no trecho sem definição formal), e não só ao desenho.\n\nConfusão clássica (comunicação × sequência): o diagrama de comunicação corresponde a sequências simples (sem InteractionUses e CombinedFragments); destaca a estrutura interna e ordena as mensagens por numeração (ex.: 1b.1 vem depois de 1b).\n\nLimite: um diagrama normalmente não esgota todos os traços possíveis do sistema; quem projeta decide o recorte.",
+ "explicacao_encadeada": "A Unified Modeling Language (UML) tem uma especificação que trata das interações, e uma interação pode ser exibida em diagramas de sequência, de visão geral de interação e de comunicação. Interações servem para entender uma situação e também, no projeto detalhado, para fixar a comunicação precisa entre processos segundo protocolos formais. Os trechos não definem formalmente linha de vida (Lifeline) nem mensagem; o que consta é que cada linha vertical é a linha do tempo de um processo. InteractionUses e CombinedFragments são citados nos trechos apenas como mecanismos de estruturação que o diagrama de comunicação não usa; os trechos não os definem além disso. O mesmo vale para messageSort (propriedade que classifica a mensagem, citada no trecho sem definição formal) e para DestructionOccurrenceSpecification (citada apenas como o elemento em que termina a mensagem de exclusão). Por isso importa saber o que cada elemento do desenho significa, e não apenas como traçá-lo.\n\nA leitura começa pelo tempo. Cada linha vertical é a linha do tempo de um processo, com o tempo crescendo para baixo, mas a distância entre dois eventos não é medida de duração. As instâncias operam de forma independente, e a mensagem sempre é enviada antes de ser recebida. A consequência é que a especificação impõe uma ordem parcial: eventos de linhas de vida diferentes só ficam ordenados por mensagens ou por ordenação generalizada.\n\nNa prática, isso aparece nos exemplos. No Adaptador, lido de cima para baixo, o cliente chama liga() na classe adaptadora e esta chama turnOn() no objeto adaptado. No Observador, a sequência começa com a temperatura recebendo setTemp(). A Temperatura (sujeito), ao executar setTemp(), chama notifyObservers, que chama update() dos observadores registrados; o sujeito não conhece os observadores concretos.\n\nNão confunda com os vizinhos. O diagrama de comunicação corresponde a diagramas de sequência simples, sem mecanismos de estruturação como InteractionUses e CombinedFragments. O diagrama de visão geral de interação (Interaction Overview) foca na visão geral do fluxo de controle e tem como nós Interactions ou InteractionUses, e nele as linhas de vida (Lifelines) e mensagens não aparecem.",
+ "exemplo_resolvido": "Situação autoral: o sistema de controle de projetores precisa ligar um projetor Samsung pela interface Projetor, mas a classe do fabricante só tem turnOn() e não pode ser alterada. Resolveu-se com um adaptador, e pede-se o diagrama de sequência.\n\nPasso a passo: (1) desenhe três linhas de vida: o cliente (init), AdaptadorProjetorSamsung e ProjetorSamsung. (2) De cima para baixo, trace do cliente ao adaptador uma chamada de método rotulada liga(); os trechos não dizem se ela é síncrona, então adotamos a convenção de seta síncrona (ponta preenchida, UML 2.5.1). (3) Do adaptador ao projetor adaptado, trace turnOn(), com a mesma convenção. (4) Se quiser mostrar retornos, que são opcionais e não constam no exemplo do livro, use linha tracejada (mensagem de resposta, UML 2.5.1).\n\nConsequência: turnOn() aparece abaixo de liga(), porque é a execução do primeiro método que chama o equivalente, e o cliente nunca fala direto com ProjetorSamsung. Para um projetor LG seria necessária outra classe adaptadora, de código parecido, e o desenho se repetiria com outra linha de vida.\n\nEstudo de caso: descreva a sequência do Observador com uma temperatura e três termômetros. Resposta-modelo: (a) setTemp() chega à temperatura; (b) ela altera o valor e chama notifyObservers; (c) este chama update de cada termômetro registrado; (d) a temperatura não conhece os termômetros, só os notifica.",
+ "erro_comum_e_contraexemplo": "Erro comum: ler a distância vertical entre mensagens como duração, ou supor ordem entre mensagens de linhas de vida diferentes sem mensagem ligando-as. Contraexemplo: duas linhas de vida sem mensagem entre elas não têm ordem imposta; a condição que muda a decisão é existir uma mensagem ou ordenação generalizada ligando os eventos.\n\nOutro erro: decidir o tipo de mensagem só pelo tracejado. Aberta indica assíncrona, preenchida indica síncrona e tracejada indica resposta (com ponta aberta ou preenchida), mas a mensagem de criação de objeto também é tracejada com ponta aberta. A condição que decide é o messageSort da mensagem (reply, createMessage etc.).",
+ "lacunas": [
+  "As fontes não detalham a sintaxe de fragmentos combinados (alternativas, laços, paralelismo) nem barras de ativação no diagrama de sequência.",
+  "Os trechos não definem formalmente linha de vida (Lifeline) nem mensagem; só consta que cada linha vertical descreve a linha do tempo de um processo.",
+  "InteractionUses e CombinedFragments aparecem nos trechos só como mecanismos de estruturação; messageSort aparece sem definição formal; e o símbolo da DestructionOccurrenceSpecification não é detalhado (trecho truncado).",
+  "A sigla do órgão mantenedor que aparece no título da especificação UML não é expandida nos trechos; por isso não é usada nesta lousa.",
+  "Não há nos trechos questões reais da Vunesp sobre o tema; as questões de fixação em cinco alternativas ficam para outra etapa.",
+  "A notação tabular opcional para diagramas de sequência aparece nos trechos, mas não foi aprofundada."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Adaptador de projetor em sequência",
+   "tipo": "mermaid",
+   "mermaid": "sequenceDiagram\n participant C as Cliente init\n participant A as AdaptadorSamsung\n participant P as ProjetorSamsung\n C->>A: liga()\n A->>P: turnOn()\n P-->>A: retorno (opcional, não consta no livro)\n A-->>C: retorno (opcional, não consta no livro)",
+   "como_desenhar": "Trace três retângulos no topo com linhas verticais tracejadas. Desenhe de cima para baixo: seta de ponta preenchida (convenção adotada) do cliente ao adaptador (liga) e do adaptador ao projetor (turnOn). Os dois retornos são opcionais e não constam no exemplo do livro; se quiser desenhá-los, use linha tracejada com ponta aberta ou preenchida (mensagem de resposta, UML 2.5.1). Para copiar à mão com mais simplicidade, pode omiti-los.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  },
+  {
+   "titulo": "Diagrama de sequência: o que ler",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Diagrama de sequência\"))\n    n1[\"Elementos\"]\n      n2[\"Linhas de vida\"]\n      n3[\"Mensagens\"]\n    n4[\"Tempo\"]\n      n5[\"Cresce para baixo\"]\n      n6[\"Distância não mede tempo\"]\n      n7[\"Ordem parcial\"]\n    n8[\"Setas\"]\n      n9[\"Assíncrona: aberta\"]\n      n10[\"Síncrona: preenchida\"]\n      n11[\"Resposta: tracejada\"]\n      n12[\"Criação: tracejada, aberta\"]\n      n13[\"Perdida: círculo preto\"]\n    n14[\"Vizinhos\"]\n      n15[\"Comunicação: numeração\"]\n      n16[\"Visão geral: sem mensagens\"]\n    n17[\"Limite\"]\n      n18[\"Não esgota todos os traços\"]",
+   "como_desenhar": "Escreva o tema no centro e puxe cinco ramos com os filhos curtos indicados em cada um.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES05-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 605 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most visible aspects of an Interaction are the messages between lifelines. The sequence of the messages is\nconsidered important for the understanding of […]",
+   "alegacao_sustentada": "o mais visível são as mensagens entre linhas de vida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common variant is the Sequence Diagram that focuses on the Message",
+   "alegacao_sustentada": "O diagrama de sequência é a variante mais comum e foca na troca de mensagens entre linhas de vida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "Events of different instances are ordered via messages, or via the generalized ordering mechanism.",
+   "alegacao_sustentada": "eventos de linhas diferentes só se ordenam por mensagens"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An asynchronous Message (messageSort equals asynchCall or asynchSignal) has an open arrow head.",
+   "alegacao_sustentada": "assíncrona = ponta aberta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A synchronous Message (messageSort equals synchCall) has a filled arrow head.",
+   "alegacao_sustentada": "síncrona = ponta preenchida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A synchronous Message (messageSort equals synchCall) has a filled arrow head.",
+   "alegacao_sustentada": "a UML 2.5.1 associa cada tipo de mensagem ao seu messageSort"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A reply Message (messageSort equals reply) has a dashed line with either an open or filled arrow head.",
+   "alegacao_sustentada": "resposta (reply) = linha tracejada com ponta aberta ou preenchida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An object creation Message (messageSort equals createMessage) has a dashed line with an open arrow head.",
+   "alegacao_sustentada": "criação de objeto (createMessage) = linha tracejada com ponta aberta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An object deletion Message (messageSort equals deleteMessage) must end in a",
+   "alegacao_sustentada": "a mensagem de exclusão (deleteMessage) deve terminar em uma DestructionOccurrenceSpecification"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A lost Message is denoted with a small black circle at the arrow end of the Message.",
+   "alegacao_sustentada": "mensagem perdida = pequeno círculo preto na ponta da seta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 639 na extração do PDF; caracteres 0–1759. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication Diagrams correspond to simple Sequence Diagrams that use none of the structuring mechanisms such\nas InteractionUses and CombinedFragments.",
+   "alegacao_sustentada": "o diagrama de comunicação corresponde a sequências simples (sem InteractionUses e CombinedFragments)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 639 na extração do PDF; caracteres 0–1759. Numeração impressa não presumida.",
+   "evidencia_literal": "The sequencing of Messages is given through a sequence\nnumbering scheme.",
+   "alegacao_sustentada": "ordena as mensagens por numeração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 641 na extração do PDF; caracteres 0–2263. Numeração impressa não presumida.",
+   "evidencia_literal": "1b.1 follows after 1b and 1b.1.1 thereafter etc.",
+   "alegacao_sustentada": "1b.1 vem depois de 1b"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 605 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "There are normally other legal and possible traces that are not contained within the described",
+   "alegacao_sustentada": "normalmente não esgota todos os traços possíveis do sistema"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 43 na extração do PDF; caracteres 10–91. Passagem que expande a sigla UML.",
+   "evidencia_literal": "This specification defines the Unified Modeling Language (UML), revision 2.",
+   "alegacao_sustentada": "A Unified Modeling Language (UML) tem uma especificação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 605 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "An\ninteraction can be displayed in several different types of diagrams: Sequence Diagrams, Interaction Overview",
+   "alegacao_sustentada": "uma interação pode ser exibida em diagramas de sequência, de visão geral de interação e de comunicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 605 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "also used during the more detailed design phase where the precise inter-process communication must be set up",
+   "alegacao_sustentada": "fixar a comunicação precisa entre processos segundo protocolos formais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "In an interaction diagram each vertical line describes the time-line for a process, where time increases down the page.",
+   "alegacao_sustentada": "cada linha vertical é a linha do tempo de um processo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 639 na extração do PDF; caracteres 0–1759. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication Diagrams correspond to simple Sequence Diagrams that use none of the structuring mechanisms such\nas InteractionUses and CombinedFragments.",
+   "alegacao_sustentada": "InteractionUses e CombinedFragments são citados nos trechos apenas como mecanismos de estruturação que o diagrama de comunicação não usa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A synchronous Message (messageSort equals synchCall) has a filled arrow head.",
+   "alegacao_sustentada": "messageSort (propriedade que classifica a mensagem, citada no trecho sem definição formal)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An object deletion Message (messageSort equals deleteMessage) must end in a",
+   "alegacao_sustentada": "citada apenas como o elemento em que termina a mensagem de exclusão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "A message must first be sent before it is consumed.",
+   "alegacao_sustentada": "a mensagem sempre é enviada antes de ser recebida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "An interaction specification , therefore, imposes a partial ordering on the set of events being contained.",
+   "alegacao_sustentada": "a especificação impõe uma ordem parcial"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "primeiro, o cliente — no nosso caso, representado pelo método init — chama liga() da classe adaptadora; em seguida, a execução desse método chama o método […]",
+   "alegacao_sustentada": "o cliente chama liga() na classe adaptadora e esta chama turnOn() no objeto adaptado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "A sequência de chamadas começa com temperatura recebendo uma chamada para executar setTemp().",
+   "alegacao_sustentada": "a sequência começa com a temperatura recebendo setTemp()"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, esse método é chamado por Temperatura para notificar seus observadores de que o seu valor foi alterado no método setTemp.",
+   "alegacao_sustentada": "ao executar setTemp(), chama notifyObservers"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "A implementação de notifyObservers — que é omitida no exemplo — chama o método update dos objetos que se registraram como observadores de uma determinada […]",
+   "alegacao_sustentada": "que chama update() dos observadores registrados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Na verdade, os sujeitos — como Temperatura, no exemplo — não conhecem os seus observadores.",
+   "alegacao_sustentada": "o sujeito não conhece os observadores concretos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 639 na extração do PDF; caracteres 0–1759. Numeração impressa não presumida.",
+   "evidencia_literal": "Communication Diagrams correspond to simple Sequence Diagrams that use none of the structuring mechanisms such\nas InteractionUses and CombinedFragments.",
+   "alegacao_sustentada": "O diagrama de comunicação corresponde a diagramas de sequência simples"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 641 na extração do PDF; caracteres 0–2263. Numeração impressa não presumida.",
+   "evidencia_literal": "Interaction Overview Diagrams focus on the overview of the flow of control where the nodes are Interactions or\nInteractionUses.",
+   "alegacao_sustentada": "foca na visão geral do fluxo de controle"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 641 na extração do PDF; caracteres 0–2263. Numeração impressa não presumida.",
+   "evidencia_literal": "Interaction Overview Diagrams focus on the overview of the flow of control where the nodes are Interactions or\nInteractionUses.",
+   "alegacao_sustentada": "tem como nós Interactions ou InteractionUses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 641 na extração do PDF; caracteres 0–2263. Numeração impressa não presumida.",
+   "evidencia_literal": "The Lifelines and the Messages do not appear at this overview level.",
+   "alegacao_sustentada": "mensagens não aparecem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, não temos acesso ao código dessas classes para fazer com que elas implementem a interface Projetor.",
+   "alegacao_sustentada": "não pode ser alterada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A synchronous Message (messageSort equals synchCall) has a filled arrow head.",
+   "alegacao_sustentada": "adotamos a convenção de seta síncrona (ponta preenchida, UML 2.5.1)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A reply Message (messageSort equals reply) has a dashed line with either an open or filled arrow head.",
+   "alegacao_sustentada": "use linha tracejada (mensagem de resposta, UML 2.5.1)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "em seguida, a execução desse método chama o método equivalente — no caso, turnOn() — do objeto que está sendo adaptado",
+   "alegacao_sustentada": "é a execução do primeiro método que chama o equivalente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Se quisermos manipular projetores LG, vamos ter que implementar uma segunda classe adaptadora. No entanto, seu código será parecido com […]",
+   "alegacao_sustentada": "seria necessária outra classe adaptadora, de código parecido",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "A sequência de chamadas começa com temperatura recebendo uma chamada para executar setTemp().",
+   "alegacao_sustentada": "setTemp() chega à temperatura"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "A implementação de notifyObservers — que é omitida no exemplo — chama o método update dos objetos que se registraram como observadores de uma determinada […]",
+   "alegacao_sustentada": "este chama update de cada termômetro registrado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "The distance between two events on a time-line does not represent any literal measurement of time, only that non-zero\ntime has passed.",
+   "alegacao_sustentada": "ler a distância vertical entre mensagens como duração"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 606 na extração do PDF; caracteres 0–2593. Numeração impressa não presumida.",
+   "evidencia_literal": "Events of different instances are ordered via messages, or via the generalized ordering mechanism.",
+   "alegacao_sustentada": "existir uma mensagem ou ordenação generalizada ligando os eventos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "An object creation Message (messageSort equals createMessage) has a dashed line with an open arrow head.",
+   "alegacao_sustentada": "a mensagem de criação de objeto também é tracejada com ponta aberta"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 617 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A reply Message (messageSort equals reply) has a dashed line with either an open or filled arrow head.",
+   "alegacao_sustentada": "tracejada indica resposta (com ponta aberta ou preenchida)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,544 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES01-02-01",
+ "titulo": "Elementos básicos",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Compreender acoplamento, coesão, composição × herança e padrões de projeto como fundamentos de projeto de software, justificando cada alternativa de prova com o trecho que a sustenta.",
+ "escopo_coberto": "Coberto pelos trechos: acoplamento estrutural × evolutivo (pode ser aceitável ou ruim, conforme a estabilidade da interface da classe de destino; evolutivo é ruim), o critério de minimizar acoplamento sem eliminá-lo, responsabilidade única como critério de coesão, composição × herança (exemplo da classe Stack) e padrões de projeto (definição da Gang of Four e estrutura contexto, problema e solução). Não coberto: a descrição do item ES01-02-01 do edital, a classificação dos padrões, o detalhamento dos dez padrões e a definição formal de coesão e de interface estável.",
+ "sintese_para_caderno": "Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em outro (Beck). A fonte observa que essa definição corresponde ao acoplamento evolutivo.\n- Acoplamento estrutural: A tem referência explícita a B. Pode ser aceitável ou ruim, conforme a estabilidade da interface da classe de destino.\n- Acoplamento evolutivo: mudanças em B tendem a se propagar para A; é um acoplamento ruim.\nQuem decide: a fonte não atribui agente; o critério citado é a estabilidade da interface da classe de destino.\n\nComposição: a classe A possui um atributo do tipo B. Herança (class Stack extends ArrayList): acoplamento estático a ArrayList, que impede mudar a decisão em tempo de execução.\n- Composição: reúso caixa-preta; a relação não é estática (a fonte mostra a troca da estrutura pelo construtor); normalmente a melhor solução.\n- Herança: reúso caixa-branca, porque as subclasses costumam ter acesso a detalhes de implementação da classe base; herda métodos fora da especificação de pilhas (get e set, no caso de Stack).\n- Padrão Decorador: padrão de projeto que ajuda a substituir herança por composição.\nConfusão a evitar: herança (extends) não é composição (atributo do tipo B).\n\nPadrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular.\n- Gang of Four: nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto; autores: Erich Gamma, Richard Helm, Ralph Johnson e John Vlissides, que lançaram o livro em 1995.\n- Estrutura: cada padrão tem três partes: contexto, problema e solução.\n- Bala de prata: padrões de projeto não são uma bala de prata, ou seja, há situações em que o uso não é recomendado (Seção 6.13).\n\nFixação (estilo da banca): uma classe Pilha deve trocar, em tempo de execução, a estrutura que guarda seus elementos. Qual alternativa a fonte sustenta?\nA) herdar de ArrayList para reaproveitar seus métodos.\nB) herdar de ArrayList e expor get e set.\nC) declarar atributo do tipo List recebido pelo construtor.\nD) eliminar todo acoplamento com outras classes.\nE) aceitar acoplamento evolutivo, em que mudanças na classe de destino se propagam para a Pilha.\nGabarito C. A e B: herança de ArrayList acopla estaticamente a Pilha, impedindo a troca em tempo de execução; B ainda herda get e set, fora da especificação de pilhas. C: o atributo do tipo List recebido pelo construtor permite instanciar a Pilha com estruturas distintas. D: o objetivo não é eliminar completamente o acoplamento. E: descreve acoplamento evolutivo, que é ruim.\nEstudo de caso discursivo: um colega propõe que Estacionamento herde de Hashtable para reduzir acoplamento. Resposta-modelo:\n(a) por analogia ao caso Stack/ArrayList, a herança acoplaria estaticamente e traria métodos fora do escopo (inferência autoral, não análise da fonte sobre Hashtable);\n(b) o vínculo atual, por atributo Hashtable, é estrutural e aceitável por duas razões: Estacionamento só usa métodos públicos de Hashtable, e a interface de Hashtable é estável;\n(c) a fonte não sustenta que a herança reduza o acoplamento; por analogia, a proposta troca um vínculo por atributo por um acoplamento estático.",
+ "explicacao_encadeada": "O acoplamento estrutural ocorre quando a classe A tem referência explícita no código a uma classe B; ele pode ser aceitável ou ruim, conforme a estabilidade da interface da classe de destino. O acoplamento evolutivo ocorre quando mudanças em B tendem a se propagar para A, e é ruim. A distinção importa porque o acoplamento evolutivo existe mesmo sem declaração de tipo: no exemplo do arquivo compartilhado, A não declara nenhuma variável do tipo B e ainda assim o acoplamento é ruim.\n\nA recomendação é maximizar a coesão e minimizar o acoplamento. O objetivo não deve ser eliminar completamente o acoplamento de uma classe com outras classes, pois é natural que ela precise de serviços básicos, como estruturas de dados e entrada/saída. A fonte trata a coesão pelo critério de responsabilidade única: lembre-se que uma classe deve ter uma única responsabilidade (ou um único motivo para ser modificada). Uma classe que depende de dezenas de outras pode estar assumindo responsabilidades demais, na forma de funcionalidades não coesas.\n\nNa composição, a classe guarda um objeto de outra como atributo. A fonte conclui que a solução por meio de composição, normalmente, é a melhor. A solução por meio de herança não é recomendada por vários motivos: um Stack, em termos conceituais, não é um ArrayList, e a herança faz a classe herdar métodos como get e set, que não fazem parte da especificação de pilhas. Ao receber a estrutura pelo construtor, tipada como List, a pilha aplica a Inversão de Dependências (ou Prefira Interfaces a Classes). Herança é reúso caixa-branca porque as subclasses costumam ter acesso a detalhes de implementação da classe base; composição é caixa-preta.",
+ "exemplo_resolvido": "Situação autoral: uma equipe precisa de uma Pilha que guarde seus elementos ora em ArrayList, ora em Vector, escolha feita na instanciação. Passo 1: descartar a herança de ArrayList, pois o acoplamento ficaria estático e a Pilha herdaria get e set. Passo 2: usar composição, com um atributo do tipo List recebido pelo construtor. Passo 3: instanciar a Pilha com cada estrutura.\n\nConsequência: a Pilha pode ser instanciada com ArrayList ou Vector, conforme a fonte descreve, sem ficar presa a uma estrutura fixada pela herança.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que acoplamento estrutural é sempre ruim, ou que sem atributo do tipo B não há acoplamento. Contraexemplo: o vínculo de Estacionamento com Hashtable é estrutural e aceitável, por duas razões: usa só métodos públicos de Hashtable, e a interface de Hashtable é estável. Já a classe A do exemplo do arquivo compartilhado não declara nenhuma variável do tipo B e ainda tem acoplamento evolutivo ruim. A condição que muda a decisão é a estabilidade da interface da classe de destino e a propagação das mudanças.\n\nErro comum: tratar herança como reúso sem custo. Contraexemplo: uma Pilha que herda de ArrayList ganha get e set, que não fazem parte da especificação de pilhas. Os trechos dizem que a solução por meio de composição, normalmente, é a melhor; não trazem exceção formal a essa preferência. Se uma questão apresentar outra condição, a resposta deve ser marcada como lacuna, e não como regra.",
+ "lacunas": [
+  "O item ES01-02-01 'Elementos básicos' não tem texto de edital nos trechos; o escopo foi delimitado pelo conteúdo das fontes.",
+  "Nenhum trecho define coesão formalmente; a fonte a trata pelo critério de responsabilidade única ('um único motivo para ser modificado').",
+  "Os trechos não classificam os padrões de projeto em criacionais, estruturais ou comportamentais, embora o exercício da fonte peça essa classificação.",
+  "Os dez padrões aparecem apenas listados; Decorador, Strategy e os demais não são detalhados nos trechos fornecidos.",
+  "O princípio Aberto/Fechado é citado em um exercício, sem definição nos trechos.",
+  "Não há, nos trechos, definição de interface estável nem critério para medir estabilidade; a fonte usa o termo sem operacionalizá-lo.",
+  "Não há modelo oficial de prova nos trechos; as questões e o estudo de caso desta lousa são autorais."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Classificação do acoplamento entre A e B",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  D[\"Dependência entre A e B\"] --> E[\"Estrutural: A referencia B\"]\n  D --> V[\"Evolutivo: mudança em B propaga para A\"]\n  E --> S{\"Interface de B estável?\"}\n  S -->|\"sim\"| OK[\"Pode ser aceitável\"]\n  S -->|\"não\"| R1[\"Tende a ser ruim (fonte: depende da estabilidade)\"]\n  V --> R2[\"Ruim\"]\n  OK --> N[\"Nota: o acoplamento estrutural com interface estável é o caso aceitável (Estacionamento–Hashtable)\"]",
+   "como_desenhar": "Desenhe a dependência entre A e B no topo. Bifurque em estrutural (referência explícita) e evolutivo (propagação de mudanças). Do estrutural, pergunte se a interface de B é estável: sim leva a 'pode ser aceitável'; não leva a 'tende a ser ruim (fonte: depende da estabilidade)', porque a fonte diz apenas que o acoplamento estrutural pode ser aceitável ou ruim, conforme a estabilidade. O evolutivo leva direto a ruim. Acrescente a nota: o acoplamento estrutural com interface estável é o caso aceitável (Estacionamento–Hashtable).",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Herança ou composição",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Classe A precisa reusar B\"] --> Q{\"A possui atributo do tipo B?\"}\n  Q -->|\"sim: composição\"| C[\"Composição: reúso caixa-preta; a relação não é estática (a fonte mostra a troca da estrutura pelo construtor)\"]\n  Q -->|\"não: A estende B\"| H[\"Herança: caixa-branca; acoplamento estático\"]",
+   "como_desenhar": "Comece com a classe que precisa reusar outra. Pergunte se ela possui um atributo do tipo B: sim leva à composição, cuja relação não é estática; se a relação é de extensão (extends), leva à herança, com acoplamento estático a ArrayList no exemplo da fonte. Anote a consequência de cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES01-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em um outro elemento.",
+   "alegacao_sustentada": "Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em outro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "A definição de acoplamento proposta por Beck — quando mudanças em um elemento demandam mudanças em um outro elemento — corresponde à definição de acoplamento […]",
+   "alegacao_sustentada": "A fonte observa que essa definição corresponde ao acoplamento evolutivo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "Pode ser aceitável ou ruim, conforme a estabilidade da interface da classe de destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo (ou lógico) entre A e B ocorre quando mudanças na classe B tendem a se propagar para a classe A.",
+   "alegacao_sustentada": "mudanças em B tendem a se propagar para A"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo, principalmente quando qualquer mudança em B se propaga para a classe de origem A, representa um acoplamento ruim.",
+   "alegacao_sustentada": "é um acoplamento ruim"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "o critério citado é a estabilidade da interface da classe de destino"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B",
+   "alegacao_sustentada": "a classe A possui um atributo do tipo B"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList",
+   "alegacao_sustentada": "acoplamento estático a ArrayList, que impede mudar a decisão em tempo de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "não seria possível mudar essa decisão em tempo de execução",
+   "alegacao_sustentada": "acoplamento estático a ArrayList, que impede mudar a decisão em tempo de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor",
+   "alegacao_sustentada": "normalmente a melhor solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a relação entre as classes não é estática, como no caso de herança",
+   "alegacao_sustentada": "a relação não é estática"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, composição é um mecanismo de reúso caixa-preta.",
+   "alegacao_sustentada": "Composição: reúso caixa-preta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "reúso caixa-branca, porque as subclasses costumam ter acesso a detalhes de implementação da classe base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Um padrão de projeto que ajuda a substituir uma solução baseada em herança por uma solução baseada em composição é o Padrão Decorador",
+   "alegacao_sustentada": "padrão de projeto que ajuda a substituir herança por composição"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "herda métodos fora da especificação de pilhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B",
+   "alegacao_sustentada": "herança (extends) não é composição (atributo do tipo B)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular.",
+   "alegacao_sustentada": "Padrões de projeto descrevem objetos e classes que se relacionam para resolver um problema de projeto genérico em um contexto particular"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Gang of Four — nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto",
+   "alegacao_sustentada": "nome pelo qual ficaram conhecidos os autores e também o livro de padrões de projeto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Em 1995, Erich Gamma, Richard Helm, Ralph Johnson e John Vlissides lançaram um livro adaptando as ideias de Alexander para o mundo de desenvolvimento de […]",
+   "alegacao_sustentada": "que lançaram o livro em 1995",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A apresentação de cada padrão é organizada em três partes: (1) um contexto, isto é, um sistema no qual o padrão poderia ser útil; (2) um problema no projeto […]",
+   "alegacao_sustentada": "cada padrão tem três partes: contexto, problema e solução",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Terminamos o capítulo alertando que padrões de projeto não são uma bala de prata, ou seja, discutimos situações nas quais o uso de padrões de projeto não é […]",
+   "alegacao_sustentada": "padrões de projeto não são uma bala de prata",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo não deve ser eliminar completamente o acoplamento de uma classe com outras classes",
+   "alegacao_sustentada": "o objetivo não é eliminar completamente o acoplamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo, principalmente quando qualquer mudança em B se propaga para a classe de origem A, representa um acoplamento ruim.",
+   "alegacao_sustentada": "descreve acoplamento evolutivo, que é ruim"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "não seria possível mudar essa decisão em tempo de execução",
+   "alegacao_sustentada": "impedindo a troca em tempo de execução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "B ainda herda get e set, fora da especificação de pilhas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a estrutura de dados que armazena os elementos da pilha passou a ser um parâmetro do construtor da classe Stack",
+   "alegacao_sustentada": "permite instanciar a Pilha com estruturas distintas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um objeto no qual os elementos da pilha são armazenados em um ArrayList e outro objeto no qual eles são armazenado em um Vector",
+   "alegacao_sustentada": "permite instanciar a Pilha com estruturas distintas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Estacionamento só usa métodos públicos de Hashtable.",
+   "alegacao_sustentada": "Estacionamento só usa métodos públicos de Hashtable"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "A interface de Hashtable é estável, já que ela faz parte do pacote oficial de estruturas de dados de Java",
+   "alegacao_sustentada": "a interface de Hashtable é estável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList",
+   "alegacao_sustentada": "a herança acoplaria estaticamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList",
+   "alegacao_sustentada": "troca um vínculo por atributo por um acoplamento estático"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural entre A e B ocorre quando uma classe A possui uma referência explícita em seu código para uma classe B.",
+   "alegacao_sustentada": "O acoplamento estrutural ocorre quando a classe A tem referência explícita no código a uma classe B"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "pode ser aceitável ou ruim, conforme a estabilidade da interface da classe de destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo (ou lógico) entre A e B ocorre quando mudanças na classe B tendem a se propagar para a classe A.",
+   "alegacao_sustentada": "O acoplamento evolutivo ocorre quando mudanças em B tendem a se propagar para A"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "pois A não declara nenhuma variável do tipo B, mas existe acoplamento evolutivo",
+   "alegacao_sustentada": "o acoplamento evolutivo existe mesmo sem declaração de tipo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de comunicação origina um acoplamento ruim entre as classes.",
+   "alegacao_sustentada": "ainda assim o acoplamento é ruim"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Maximize a coesão das classes e minimize o acoplamento entre elas.",
+   "alegacao_sustentada": "maximizar a coesão e minimizar o acoplamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo não deve ser eliminar completamente o acoplamento de uma classe com outras classes",
+   "alegacao_sustentada": "O objetivo não deve ser eliminar completamente o acoplamento de uma classe com outras classes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "pois é natural que uma classe precise de outras classes, principalmente daquelas que implementam serviços básicos, como estruturas de dados, entrada/saída, etc.",
+   "alegacao_sustentada": "é natural que ela precise de serviços básicos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembre-se que uma classe deve ter uma única responsabilidade (ou um único motivo para ser modificada).",
+   "alegacao_sustentada": "uma classe deve ter uma única responsabilidade (ou um único motivo para ser modificada)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "se uma classe depende de muitas outras classes, por exemplo, de dezenas de classes, ela pode estar assumindo responsabilidades demais, na forma de […]",
+   "alegacao_sustentada": "pode estar assumindo responsabilidades demais, na forma de funcionalidades não coesas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B",
+   "alegacao_sustentada": "a classe guarda um objeto de outra como atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor",
+   "alegacao_sustentada": "a solução por meio de composição, normalmente, é a melhor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "A solução por meio de herança não é recomendada por vários motivos, sendo que os principais são os seguintes:",
+   "alegacao_sustentada": "A solução por meio de herança não é recomendada por vários motivos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um Stack, em termos conceituais, não é um ArrayList",
+   "alegacao_sustentada": "um Stack, em termos conceituais, não é um ArrayList"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "a herança faz a classe herdar métodos como get e set"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "fizemos uso também do Princípio de Inversão de Dependências (ou Prefira Interfaces a Classes)",
+   "alegacao_sustentada": "aplica a Inversão de Dependências (ou Prefira Interfaces a Classes)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "Herança é reúso caixa-branca porque as subclasses costumam ter acesso a detalhes de implementação da classe base"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList",
+   "alegacao_sustentada": "pois o acoplamento ficaria estático"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "a Pilha herdaria get e set"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a estrutura de dados que armazena os elementos da pilha passou a ser um parâmetro do construtor da classe Stack",
+   "alegacao_sustentada": "com um atributo do tipo List recebido pelo construtor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um objeto no qual os elementos da pilha são armazenados em um ArrayList e outro objeto no qual eles são armazenado em um Vector",
+   "alegacao_sustentada": "a Pilha pode ser instanciada com ArrayList ou Vector"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Estacionamento só usa métodos públicos de Hashtable.",
+   "alegacao_sustentada": "usa só métodos públicos de Hashtable"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "A interface de Hashtable é estável, já que ela faz parte do pacote oficial de estruturas de dados de Java",
+   "alegacao_sustentada": "a interface de Hashtable é estável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "pois A não declara nenhuma variável do tipo B, mas existe acoplamento evolutivo",
+   "alegacao_sustentada": "não declara nenhuma variável do tipo B e ainda tem acoplamento evolutivo ruim"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo, principalmente quando qualquer mudança em B se propaga para a classe de origem A, representa um acoplamento ruim.",
+   "alegacao_sustentada": "ainda tem acoplamento evolutivo ruim"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "a estabilidade da interface da classe de destino"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "get e set, que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor",
+   "alegacao_sustentada": "a solução por meio de composição, normalmente, é a melhor"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,206 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-05",
+ "titulo": "Nome versus valor",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Identificar uma transformação de dados que a renomeação ρ não realiza: filtrar tuplas, apagar colunas ou alterar valores continuam fora do alcance de ρ, que só atribui nomes ao resultado de uma expressão ou aos seus atributos.",
+ "escopo_coberto": "As fontes sustentam: a definição das duas formas de ρ; seleção (σ) e projeção (π), com eliminação de duplicatas porque relações são conjuntos; domínio de atributo; desambiguação de atributos homônimos no produto cartesiano; critérios de aridade e domínios compatíveis para união; e agregação γ como função sobre os valores de uma coluna. Afirmações do tipo 'ρ não muda valores, domínios ou cardinalidade' são inferências da definição de ρ e estão marcadas assim. O exemplo e o contraexemplo usam dados hipotéticos autorais.",
+ "sintese_para_caderno": "ρx(E) devolve o resultado de E sob o nome x; a segunda forma, ρx(A1,...,An)(E), também explicita nomes de atributos. Por inferência dessa definição, as tuplas e seus valores continuam os de E.\n\nFiltrar tuplas é seleção: σ devolve as tuplas completas que satisfazem o predicado. Retirar colunas é projeção: apaga os atributos não listados e elimina linhas repetidas, pois relações são conjuntos. Renomear não faz nenhuma das duas coisas.\n\nNomes servem para referenciar atributos: no produto cartesiano, ID aparece nas duas relações e é distinguido por instructor.ID e teaches.ID. Mudar o rótulo muda como o atributo é citado, não o que ele contém.",
+ "explicacao_encadeada": "Todo atributo tem dois componentes que convém separar: o nome, que o identifica no esquema e nos predicados, e o domínio, o conjunto de valores permitidos para cada atributo. Os valores das tuplas pertencem a esse domínio; o nome é só o rótulo da coluna. A pergunta do recorte passa a ser qual transformação exige mexer nos valores ou nas tuplas, e não apenas no rótulo.\n\nA renomeação existe por outro motivo: os resultados de expressões da álgebra relacional não têm nome que permita referenciá-los, e ρ foi fornecido para esse fim. Na forma ρx(E), o resultado de E passa a chamar-se x; na forma ρx(A1,...,An)(E), os atributos também recebem nomes. Pela definição, E é avaliada e o resultado é rotulado; por inferência, valores e cardinalidade são os de E, e informação que E já removeu não volta.\n\nAs operações que de fato alteram o conteúdo são outras. A seleção devolve apenas as tuplas que satisfazem o predicado, podendo reduzir o número de linhas sem mudar o esquema. A projeção apaga colunas não listadas e, como relações são conjuntos, remove linhas que se tornam repetidas; duas tuplas distintas podem virar uma. Uma renomeação aplicada depois não desfaz esse colapso.\n\nIsso não torna o nome irrelevante. Predicados citam atributos por nome, e o slide admite que o predicado compare dois atributos; depois de um ρ com novos nomes, a expressão seguinte deve usar os novos nomes (inferência). Já a compatibilidade para união exige mesma aridade e domínios compatíveis, por exemplo na segunda coluna de cada lado; renomear não altera domínios e, portanto, não cria essa compatibilidade. Os slides descrevem esse critério por posição e domínio, e nada além disso é afirmado aqui sobre outros formalismos.",
+ "exemplo_resolvido": "Hipóteses: relações são conjuntos; valores não nulos; esquema fictício instructor(ID, name, dept_name, salary), com ID assumido como superchave apenas por declaração do exemplo. Instância hipotética: i1 = (10, Ana, Physics, 95000), i2 = (20, Bruno, Music, 70000), i3 = (30, Carla, Physics, 80000); i1, i2 e i3 são abreviações dessas tuplas completas. A amostra não prova chave alguma.\n\nPasso 1: por atribuição, defina prof ← ρprof(ID, nome, depto, salario)(instructor). Assim guardamos o resultado na variável temporária prof, que será usada no passo seguinte; não supomos que escrever uma operação ρ isolada crie uma variável global. O resultado é a relação prof com as mesmas três tuplas, agora sob os atributos ID, nome, depto e salario: (10, Ana, Physics, 95000), (20, Bruno, Music, 70000), (30, Carla, Physics, 80000). Nenhum valor mudou e a cardinalidade continua 3; só mudaram o nome da relação e os rótulos das colunas.\n\nPasso 2: queremos os professores de Physics com salário acima de 90000. Isso é seleção, e o predicado deve usar os nomes novos: σ depto=“Physics” ∧ salario>90000 (prof). Só i1 satisfaz as duas condições, logo o resultado é {(10, Ana, Physics, 95000)}, tupla completa com os quatro atributos. Escrever dept_name aqui seria incorreto, pois prof não tem mais esse atributo (inferência da renomeação).\n\nPasso 3: queremos apenas as áreas. A projeção de dept_name sobre instructor apaga ID, name e salary e deixa {Physics, Music}: duas tuplas, porque i1 e i3 colapsam em Physics. Aplicar ρarea(a) a esse resultado mantém duas tuplas e não restaura quem leciona onde. Consequência: a redução de linhas e de informação veio da projeção; a renomeação apenas rotulou o resultado.",
+ "erro_comum_e_contraexemplo": "Erro: supor que ρ reajusta ou corrige dados, por exemplo que renomear salary para salario_novo atualiza os salários. Contraexemplo: com ρnovo(ID, name, dept_name, salario_novo)(instructor) sobre a instância do exemplo, a tupla de Ana é (10, Ana, Physics, 95000); o valor 95000 é o mesmo de antes, apenas sob outro rótulo.\n\nA condição que muda a decisão é a intenção da transformação. Se o objetivo é nomear um resultado intermediário ou distinguir atributos homônimos, como instructor.ID e teaches.ID, renomear basta. Se o objetivo é reduzir tuplas, usa-se σ; se é eliminar colunas, π. Se é alterar valores, ρ não serve, e as fontes fornecidas não definem atualização tupla a tupla, apenas agregações γ que operam sobre os valores de uma coluna.\n\nUm segundo erro é achar que renomear atributos torna duas relações compatíveis para união. Contraexemplo: r com duas colunas e s com três não têm mesma aridade, e listar nomes não acrescenta nem remove colunas (inferência). A decisão muda se as duas relações já tiverem a mesma aridade e domínios compatíveis nas posições correspondentes: então os critérios dos slides estão satisfeitos, e o rótulo não é o que decide.",
+ "lacunas": [
+  "As fontes não definem formalmente que ρ preserva valores, domínios e cardinalidade; isso é inferência da frase 'returns the result of expression E under the name x'.",
+  "Não há regra explícita sobre ρ com nome de relação coincidente com outro nome (sombreamento), nem sobre quando a lista A1..An deve ter o mesmo tamanho do esquema de E.",
+  "Os slides não apresentam operação de atualização de valores nem projeção generalizada com expressões aritméticas; só há agregação γ.",
+  "Não se trata de SQL (AS), de NULL, nem de planos físicos.",
+  "A junção natural não é definida nos trechos fornecidos; a lousa não a usa.",
+  "A numeração impressa dos slides não é presumida."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "ρx(E) devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "σ devolve as tuplas completas que satisfazem o predicado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "elimina linhas repetidas, pois relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "ID aparece nas duas relações e é distinguido por instructor.ID e teaches.ID",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "o conjunto de valores permitidos para cada atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "os resultados de expressões da álgebra relacional não têm nome",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "o resultado de E passa a chamar-se x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção devolve apenas as tuplas que satisfazem o predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "remove linhas que se tornam repetidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "o slide admite que o predicado compare dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "compatibilidade para união exige mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Instância hipotética: i1 = (10, Ana, Physics, 95000)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "ID assumido como superchave apenas por declaração do exemplo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "O resultado é a relação prof com as mesmas três tuplas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Só i1 satisfaz as duas condições"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque i1 e i3 colapsam em Physics"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "o valor 95000 é o mesmo de antes, apenas sob outro rótulo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Se o objetivo é reduzir tuplas, usa-se σ"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 27 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.29.",
+   "evidencia_literal": "These functions operate on the multiset (set with duplicates) of values\n                 of a column of a relation, and return a value\n                         […]",
+   "alegacao_sustentada": "agregações γ que operam sobre os valores de uma coluna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "r com duas colunas e s com três não têm mesma aridade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "It is convenient at times to write a relational-algebra expression by\n                 assigning parts of it to temporary relation variables.",
+   "alegacao_sustentada": "guardamos o resultado na variável temporária prof"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,344 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV04-01-02",
+ "titulo": "Caso: ambientes reproduzíveis com IaC e contêineres",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Montar, para a questão dissertativa, uma resposta tecnicamente encadeada sobre ambientes reproduzíveis com IaC e contêineres, ajustada aos critérios de correção do item 9.38 do edital.",
+ "escopo_coberto": "As fontes sustentam: definição de IaC (Infraestrutura como código), descompasso de ambiente, idempotência, versionamento e rollback, uso no pipeline de CI/CD, definição de contêiner e de imagem, infraestrutura imutável, o limite dos checklists estáticos de segurança e os itens 9.35, 9.36, 9.38 e 9.40 do edital. Não sustentam ferramentas específicas de IaC nem comparação entre contêiner e máquina virtual.",
+ "sintese_para_caderno": "IaC (Infraestrutura como código): provisionar infraestrutura por código em vez de processos manuais. Por quê: um modelo IaC gera o mesmo ambiente a cada implantação, o que combate o descompasso entre ambientes.\n\nContêiner: imagem executável leve e portável que contém software e todas as suas dependências e desacopla a aplicação da infraestrutura da máquina em que roda (glossário do Kubernetes). Síntese do autor: a IaC descreve a infraestrutura; o contêiner leva a aplicação com suas dependências.\n\nNa prova discursiva: o item 9.38 avalia, entre outros, clareza, coerência e objetividade. Resposta inadequada ao caso proposto recebe nota zero (9.40, a). Qualquer informação, sinal, marca, rubrica, assinatura ou nome que possa permitir a identificação do candidato na folha de resposta definitiva acarreta nota zero na prova de estudo de caso e eliminação do concurso (9.36). Por quê: só o campo de resposta definitiva é válido (9.35).",
+ "explicacao_encadeada": "O ponto de partida é o problema, não a ferramenta. Sem IaC, cada ambiente é mantido individualmente e, com o tempo, vira uma configuração que não se reproduz automaticamente. A IaC evoluiu para resolver o problema de descompasso de ambiente nos pipelines de lançamento. Por isso a resposta deve abrir nomeando o descompasso e só depois apresentar a solução.\n\nO mecanismo que sustenta a reprodutibilidade é a idempotência: operação que produz sempre o mesmo resultado, de modo que o comando de implantação leva o destino à mesma configuração, qualquer que seja o estado inicial. Daí vem a regra de trabalho: para fazer alterações, a equipe edita a origem, não o destino.\n\nCom o código da infraestrutura versionado, ele entra no mesmo fluxo da aplicação. CI/CD é sigla em inglês para integração e entrega/implantação contínuas. A integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado, e a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código. A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação, com os mesmos testes e o mesmo controle de versão (pipeline é termo que nenhum trecho define; é usado aqui como nas fontes). Esse controle de versão facilita rollbacks para estados estáveis anteriores, isto é, a volta a um estado estável que já existiu.\n\nSegundo o glossário do Kubernetes (citado nas fontes como orquestração de containers, sem definição formal), infraestrutura imutável é a que não pode ser alterada depois de implantada, e o contêiner é um bom exemplo disso, pois mudanças persistentes só se fazem criando nova versão do contêiner ou recriando-o a partir da imagem. Nesse glossário, o contêiner é uma imagem executável leve e portável, e a imagem é a instância armazenada de um contêiner, com o conjunto de softwares necessários para rodar uma aplicação; ou seja, a imagem é a forma de empacotamento armazenada a partir da qual o contêiner é executado. Somar imutabilidade e controle de versão gera um registro de auditoria durável de cada mudança autorizada.",
+ "exemplo_resolvido": "Situação (hipotética): um órgão mantém ambientes de desenvolvimento, homologação e produção configurados à mão. Um sistema passa na homologação e falha em produção porque um ajuste feito num ambiente se perdeu no outro. O diagnóstico é desvio de configuração causado por intervenção manual, não defeito do sistema.\n\nResposta-modelo em tópicos: (1) descrever os ambientes em código versionado e usar o mesmo processo de implantação em todos, inclusive produção; (2) empacotar a aplicação e suas dependências em imagem de contêiner, para que o mesmo artefato rode em desenvolvimento, homologação e produção; (3) passar código de infraestrutura e aplicação pelo pipeline de CI/CD (pipeline: termo não definido nas fontes; usado como nelas), com testes; (4) começar por um ambiente não crítico, para a equipe ganhar confiança antes de sistemas complexos.\n\nConsequência: se uma atualização do código de IaC causar erro, volta-se aos últimos arquivos de configuração estáveis conhecidos. O texto fica coerente com o caso, porque os tópicos (1) a (3) respondem ao sintoma descrito; o (4) trata da adoção.",
+ "erro_comum_e_contraexemplo": "Erro: achar que automatizar basta e manter ambientes configurados de formas diferentes. Contraexemplo: a automação das implantações não funciona quando as equipes de desenvolvimento e de operações configuram ambientes de maneiras diferentes. A condição que muda a decisão é todos os ambientes partirem da mesma descrição versionada.\n\nErro: confiar em checklists estáticos para a segurança de tecnologias nativas em nuvem, como contêineres. Contraexemplo: tecnologias nativas em nuvem não funcionam bem com checklists e políticas de segurança estáticas; a segurança precisa ser contínua e integrada em todas as fases do ciclo de vida da app e da infraestrutura. Ligação com a resposta: a IaC incorpora configurações de segurança e regras de conformidade diretamente nas definições da infraestrutura, de modo que as implantações aplicam as políticas automaticamente, em vez de depender de configuração manual.\n\nErro de prova: escrever um texto genérico sobre IaC, desligado do cenário. Uma resposta inadequada ao caso proposto, ainda que possível, recebe nota zero se não se coadunar de forma imediata à proposta (9.40, a). A condição que muda o resultado é amarrar cada tópico aos fatos do caso.",
+ "lacunas": [
+  "Nenhum trecho define formalmente DevOps; por isso o termo não foi usado como conceito definido.",
+  "Nenhum trecho fornecido define formalmente o que é Kubernetes; as fontes só o citam como orquestração de containers e como origem do glossário.",
+  "Nenhum trecho define formalmente pipeline; o termo é usado apenas como aparece nas fontes (pipeline de CI/CD).",
+  "O limite de 30 linhas e o 'espelho' de correção vêm do catálogo, não de trecho-fonte; a lousa só sustenta os itens 9.35, 9.36, 9.38 e 9.40 do edital.",
+  "As fontes não detalham ferramentas específicas de IaC, orquestração de contêineres em produção nem comparação com máquinas virtuais.",
+  "Não há trecho que ensine a distribuir pontuação entre os critérios do item 9.38.",
+  "O quadro de memorização está na síntese; questões de fixação de cinco alternativas não foram elaboradas por falta de espaço e de base além do exposto."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do descompasso ao ambiente reproduzível",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Ambientes manuais\"] --> B[\"Descompasso entre ambientes\"]\nB --> C[\"Modelo IaC versionado\"]\nC --> G[\"Mesmo ambiente a cada implantação\"]\nC --> D[\"Pipeline de CI/CD (pipeline: termo não definido nas fontes)\"]\nC --> E[\"Rollback ao estado estável\"]\nF[\"Imagem de contêiner\"] --> H[\"Infraestrutura imutável\"]\nH --> I[\"Registro de auditoria\"]\nC --> I",
+   "como_desenhar": "Desenhe caixas em coluna, ligadas por setas: ambientes manuais, descompasso e modelo IaC versionado. Do modelo IaC versionado, parta três setas: para mesmo ambiente a cada implantação, para pipeline de CI/CD (anote: pipeline é termo não definido nas fontes, usado como nelas) e para rollback ao estado estável, que decorre do controle de versão. Como ramo paralelo, desenhe a imagem de contêiner com seta para infraestrutura imutável, e dela uma seta para registro de auditoria, que também recebe seta do modelo IaC versionado. Não ligue a imagem ao pipeline.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV04-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Infraestrutura como código (IaC) é a capacidade de provisionar e dar suporte à infraestrutura de computação usando código em vez de configurações e processos […]",
+   "alegacao_sustentada": "provisionar infraestrutura por código em vez de processos manuais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o mesmo código-fonte sempre gera o mesmo binário, um modelo IaC gera o mesmo ambiente sempre que é implantado.",
+   "alegacao_sustentada": "um modelo IaC gera o mesmo ambiente a cada implantação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma imagem executável leve e portável que contém software e todas as suas dependências.",
+   "alegacao_sustentada": "imagem executável leve e portável que contém software e todas as suas dependências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Contêineres desacoplam aplicações da infraestrutura da máquina em que estas rodam para tornar a instalação mais fácil em diferentes ambientes de nuvem e de sistemas operacionais, e para facilitar o escalonamento das aplicações.",
+   "alegacao_sustentada": "desacopla a aplicação da infraestrutura da máquina em que roda"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim como o código de software descreve uma aplicação e como ela funciona, a infraestrutura como código (IaC) descreve uma arquitetura de sistema e como ela […]",
+   "alegacao_sustentada": "a IaC descreve a infraestrutura",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "com clareza, coerência e objetividade.",
+   "alegacao_sustentada": "o item 9.38 avalia, entre outros, clareza, coerência e objetividade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta",
+   "alegacao_sustentada": "Resposta inadequada ao caso proposto recebe nota zero (9.40, a)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "destinada à resposta definitiva, que possa permitir a sua identificação, acarretará a atribuição de nota zero à prova de estudo de\ncaso e a consequente eliminação do candidato deste concurso público.",
+   "alegacao_sustentada": "nota zero na prova de estudo de caso e eliminação do concurso (9.36)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O campo reservado para a resposta definitiva será o único válido para a avaliação da resposta do candidato.",
+   "alegacao_sustentada": "só o campo de resposta definitiva é válido (9.35)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A IaC evoluiu para resolver o problema de descompasso de ambiente nos pipelines de lançamento. Sem IaC, as equipes devem manter as configurações de ambiente de […]",
+   "alegacao_sustentada": "A IaC evoluiu para resolver o problema de descompasso de ambiente nos pipelines de lançamento.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para fazer alterações, a equipe edita a origem, não o destino.",
+   "alegacao_sustentada": "para fazer alterações, a equipe edita a origem, não o destino"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "D03:iac_ms",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Idempotência, a capacidade de uma determinada operação produzir sempre o mesmo resultado, é um importante princípio da IaC.",
+   "alegacao_sustentada": "operação que produz sempre o mesmo resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "O propósito da abordagem de CI/CD, sigla em inglês para integração e entrega/implantação contínuas, é otimizar e acelerar o ciclo de vida de desenvolvimento de […]",
+   "alegacao_sustentada": "CI/CD é sigla em inglês para integração e entrega/implantação contínuas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.Já a implantação […]",
+   "alegacao_sustentada": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "integração contínua (CI) é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.Já a implantação […]",
+   "alegacao_sustentada": "a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação durante o desenvolvimento de software, aplicando os mesmos testes e controle de […]",
+   "alegacao_sustentada": "A infraestrutura pode passar pelo mesmo pipeline de CI/CD que uma aplicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Usar o controle de versão para tudo. Isso viabiliza o desenvolvimento colaborativo, rastreia alterações e facilita rollbacks para estados estáveis anteriores.",
+   "alegacao_sustentada": "facilita rollbacks para estados estáveis anteriores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 14700–17299. Numeração impressa não presumida.",
+   "evidencia_literal": "As ferramentas de automação de configuração (como Ansible, Chef e Puppet), runtime de containers (como Docker, rkt e cri-o) e orquestração de containers […]",
+   "alegacao_sustentada": "citado nas fontes como orquestração de containers",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Immutable Infrastructure refers to computer infrastructure (virtual machines, containers, network appliances) that cannot be changed once deployed.",
+   "alegacao_sustentada": "infraestrutura imutável é a que não pode ser alterada depois de implantada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers are a good example of immutable infrastructure because persistent changes to containers can only be made by creating a new version of the container or recreating the existing container from its image.",
+   "alegacao_sustentada": "mudanças persistentes só se fazem criando nova versão do contêiner"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma imagem executável leve e portável que contém software e todas as suas dependências.",
+   "alegacao_sustentada": "o contêiner é uma imagem executável leve e portável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "Instância armazenada de um contêiner que contém o conjunto de softwares necessários para rodar uma aplicação.",
+   "alegacao_sustentada": "a imagem é a instância armazenada de um contêiner"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "É uma forma de empacotamento de software que permite que este seja armazenado em um container registry, copiado para um sistema local e executado como uma aplicação.",
+   "alegacao_sustentada": "a imagem é a forma de empacotamento armazenada a partir da qual o contêiner é executado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 31500–34099. Numeração impressa não presumida.",
+   "evidencia_literal": "This combination of immutability and version control means that there is a durable audit log of every authorized change to a system.",
+   "alegacao_sustentada": "registro de auditoria durável de cada mudança autorizada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou pode haver um desvio de configuração devido a alterações em uma configuração (como um ambiente de desenvolvedor) que foram perdidas em outra configuração […]",
+   "alegacao_sustentada": "um ajuste feito num ambiente se perdeu no outro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Para maximizar a implementação da IaC, use o mesmo processo de implantação para todos os ambientes, como o de produção.",
+   "alegacao_sustentada": "usar o mesmo processo de implantação em todos, inclusive produção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Começar aos poucos, com um componente ou ambiente não crítico, permite que as equipes aprendam e ganhem confiança antes de lidar com sistemas mais complexos.",
+   "alegacao_sustentada": "começar por um ambiente não crítico, para a equipe ganhar confiança antes de sistemas complexos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V08:k8s_glossario",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma imagem executável leve e portável que contém software e todas as suas dependências.",
+   "alegacao_sustentada": "empacotar a aplicação e suas dependências em imagem de contêiner"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "D01:iac_aws",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "você pode corrigir rapidamente a situação transferindo a base de código para os últimos arquivos de configuração estáveis conhecidos.",
+   "alegacao_sustentada": "volta-se aos últimos arquivos de configuração estáveis conhecidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Para que um ambiente seja automatizado, ele precisa ser consistente. A automação das implantações de aplicações não funciona quando as equipes de […]",
+   "alegacao_sustentada": "a automação das implantações não funciona quando as equipes de desenvolvimento e de operações configuram ambientes de maneiras diferentes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Tecnologias nativas em nuvem não funcionam bem com checklists e políticas de segurança estáticas. Em vez disso, a segurança precisa ser contínua e integrada em […]",
+   "alegacao_sustentada": "tecnologias nativas em nuvem não funcionam bem com checklists e políticas de segurança estáticas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D05:devsecops_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "As tecnologias nativas em nuvem, como containers e microsserviços, representam agora uma grande parte das iniciativas de DevOps, e a segurança da metodologia […]",
+   "alegacao_sustentada": "tecnologias nativas em nuvem, como contêineres",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "D02:iac_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Automação da segurança e conformidade: a IaC incorpora configurações de segurança e regras de conformidade diretamente nas definições da infraestrutura. […]",
+   "alegacao_sustentada": "a IaC incorpora configurações de segurança e regras de conformidade diretamente nas definições da infraestrutura",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "apresentar resposta inadequada ao caso proposto, ainda que possível, mas que não se coadune de forma imediata à proposta",
+   "alegacao_sustentada": "Uma resposta inadequada ao caso proposto, ainda que possível, recebe nota zero"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

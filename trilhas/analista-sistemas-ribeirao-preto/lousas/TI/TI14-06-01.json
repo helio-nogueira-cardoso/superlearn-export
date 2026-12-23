@@ -1,0 +1,207 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-01",
+ "titulo": "Predicado aplicado a cada tupla",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular σp(r) aplicando um predicado simples a cada tupla de r e distinguir o que a seleção decide (quais tuplas ficam) do que a projeção decide (quais atributos ficam).",
+ "escopo_coberto": "As fontes (capítulo 2, slides da 7ª edição) sustentam: a definição de seleção como escolha das tuplas que satisfazem um predicado, a notação σp(r), a comparação entre dois atributos, o contraste com a projeção, a ordem irrelevante das tuplas e o aviso de que null complica operações.\n\nAs fontes não sustentam aqui: semântica de null em comparações, tabelas de resultado dos slides (sem texto extraído), SQL e multiplicidade de linhas, otimização. Os conectivos ∧, ∨ e ¬ aparecem no capítulo, mas não são exercitados nesta lousa.",
+ "sintese_para_caderno": "σp(r) mantém as tuplas de r que satisfazem o predicado p: teste p em cada tupla e copie para o resultado só as aprovadas.\n\nUma forma simples de predicado compara um atributo a uma constante; o predicado de seleção também pode comparar dois atributos entre si.\n\nSeleção escolhe tuplas; projeção escolhe atributos e, na projeção, linhas repetidas são removidas porque relações são conjuntos.\n\nA ordem das tuplas é irrelevante; com null, as fontes só avisam que há complicações, então supomos valores não nulos.",
+ "explicacao_encadeada": "A seleção σp(r) é definida como a operação que seleciona as tuplas que satisfazem um predicado, e p é chamado de predicado de seleção. A decisão do recorte é a unidade de teste: uma tupla por vez. Nas comparações puras e determinísticas deste recorte, p usa nomes de atributos e cada tupla fornece um valor por atributo; assim, a entrada de t depende dos seus valores e das constantes fixadas, sem efeitos colaterais.\n\nPor pertencimento (inferência, sem citação literal): se t está em σp(r), t foi escolhida entre as tuplas de r, então σp(r) está contido em r e, sendo subconjunto de um conjunto, não tem repetições. A projeção é que apaga colunas, como ao eliminar dept_name de instructor, e remove linhas repetidas porque relações são conjuntos; o esquema da seleção permanece o de r, por contraste (inferência).\n\nProcedimento: leia no esquema os atributos usados, como em instructor (ID, name, dept_name, salary); substitua, em cada tupla, os valores no predicado, contra uma constante ou contra outro atributo, pois o predicado pode incluir comparações entre dois atributos; mantenha a tupla se o teste for verdadeiro. O conjunto das mantidas é o resultado. Esse é um procedimento lógico para conferir a expressão, sem afirmar qual varredura ou plano físico um SGBD executará.\n\nLimites: a ordem de varredura não altera o resultado, porque a ordem das tuplas é irrelevante. Sobre null, a fonte registra apenas que ele causa complicações na definição de muitas operações; sem regra para predicados, supõe-se valor não nulo.",
+ "exemplo_resolvido": "Hipóteses (instância autoral, não retirada do PDF): instructor (ID, name, dept_name, salary) é um conjunto de tuplas, sem null, com salário numérico ordenável e comparações definidas; ID identifica cada tupla só por hipótese, pois cinco tuplas não provam chave. Tuplas: (10101, Ana, Physics, 95000), (22222, Bruno, Physics, 80000), (33333, Carla, Music, 85000), (44444, Davi, Physics, 90000), (55555, Elisa, Biology, 72000).\n\nPara σ dept_name = “Physics” (instructor), testo cada tupla isoladamente: Ana, Bruno e Davi satisfazem Physics = Physics e entram; Carla (Music) e Elisa (Biology) não. Resultado: {(10101, Ana, Physics, 95000), (22222, Bruno, Physics, 80000), (44444, Davi, Physics, 90000)}, com os quatro atributos; a ordem do teste não muda o conjunto.\n\nPara σ salary > 90000 (instructor): Ana (95000) satisfaz; Bruno (80000), Carla (85000) e Elisa (72000) não; Davi (90000) não, pois 90000 > 90000 é falso. Resultado: {(10101, Ana, Physics, 95000)}. Consequência: o limite estrito exclui Davi; se a regra de negócio fosse “a partir de 90000”, o predicado seria outro e a resposta, diferente.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a seleção colapsa tuplas parecidas, como se σ dept_name = “Physics” (instructor) devolvesse uma única linha por haver um só valor de dept_name. Essa eliminação pertence à projeção, em que linhas repetidas são removidas porque relações são conjuntos.\n\nContraexemplo: no exemplo, a seleção devolve três tuplas com o mesmo dept_name, e as três permanecem, pois diferem em ID, name e salary: são tuplas distintas, e o predicado só decidiu se cada uma satisfaz Physics.\n\nCondição que muda a decisão: no recorte (seleção e projeção), o colapso só ocorre ao projetar sobre atributos que não distinguem as tuplas. π dept_name (σ dept_name = “Physics” (instructor)) dá {(Physics)}, uma tupla; π ID, dept_name dá três, pois ID distingue as tuplas na hipótese do exemplo; π dept_name, salary também dá três, porque os salários diferem. Perder os atributos distintivos pode reduzir a quantidade, sem obrigatoriedade.",
+ "lacunas": [
+  "Semântica de comparações com null em predicados: as fontes só indicam que null complica a definição de muitas operações.",
+  "Tabelas de resultado dos slides de seleção: não constam no texto extraído; o exemplo resolvido usa instância autoral.",
+  "Predicados compostos (∧, ∨, ¬), equivalência entre seleção conjuntiva e seleções em cascata, e junção como σθ(r × s): presentes em outros slides, não exercitados neste recorte.",
+  "SQL, multiplicidade de linhas, índices, custo e otimização: não cobertos pelas fontes deste recorte."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "σp(r) mantém as tuplas de r que satisfazem o predicado p"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "o predicado de seleção também pode comparar dois atributos entre si"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "linhas repetidas são removidas porque relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Seleção escolhe tuplas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "as fontes só avisam que há complicações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "p is called the selection predicate",
+   "alegacao_sustentada": "p é chamado de predicado de seleção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a operação que seleciona as tuplas que satisfazem um predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "A projeção é que apaga colunas, como ao eliminar dept_name de instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "remove linhas repetidas porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "leia no esquema os atributos usados, como em instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "o predicado pode incluir comparações entre dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "a fonte registra apenas que ele causa complicações na definição de muitas operações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "é um conjunto de tuplas, sem null"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "testo cada tupla isoladamente: Ana, Bruno e Davi satisfazem Physics = Physics e entram"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem do teste não muda o conjunto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Davi (90000) não, pois 90000 > 90000 é falso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "linhas repetidas são removidas porque relações são conjuntos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "o predicado só decidiu se cada uma satisfaz Physics"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "π dept_name (σ dept_name = “Physics” (instructor)) dá {(Physics)}, uma tupla"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

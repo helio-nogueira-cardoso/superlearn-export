@@ -1,0 +1,193 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-02",
+ "titulo": "Comparação com constante",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir, tupla a tupla, se um predicado que compara um atributo com um valor fixo é satisfeito e determinar o resultado de σ como conjunto de tuplas completas.",
+ "escopo_coberto": "Os slides do capítulo 2 sustentam os seguintes pontos:\n\n- a definição de σp(r);\n- os operadores de comparação permitidos;\n- a combinação de predicados por ∧, ∨ e ¬;\n- a comparação entre dois atributos, usada aqui como contraste;\n- a equivalência entre conjunção e seleções em cascata;\n- a composição com projeção;\n- a irrelevância da ordem das tuplas;\n- o aviso de que null complica as operações.\n\nOs exemplos usam instâncias hipotéticas, tratadas como conjuntos e sem nulos. Nenhuma amostra prova chave ou equivalência geral.",
+ "sintese_para_caderno": "Comparação com constante: em σp(r), o predicado p confronta o valor de um atributo de cada tupla com um valor fixo, como em dept_name = “Physics” ou salary > 90000. Operadores admitidos: =, ≠, >, ≥, <, ≤.\n\nDecisão: a tupla entra no resultado se p for verdadeiro para ela. A seleção filtra tuplas e não retira colunas. Predicados podem ser combinados por ∧ (e), ∨ (ou) e ¬ (não).\n\nCuidado de fronteira: > exclui o valor da constante, e ≥ o inclui. Comparar null com constante não está definido nestas fontes; registre esse caso como pendência.",
+ "explicacao_encadeada": "A seleção avalia o predicado separadamente em cada tupla da relação. Quando um dos operandos é constante, a pergunta feita a cada tupla é sempre a mesma: o valor deste atributo, nesta tupla, mantém a relação pedida com o valor fixo? A resposta depende apenas daquela tupla, por isso a ordem em que as tuplas estão armazenadas não altera o resultado. O slide define a seleção como escolha de tuplas, e a remoção de colunas cabe à projeção. Daí deduz-se que o resultado conserva o esquema de entrada (inferência a partir das duas definições).\n\nO operador escolhido decide os casos de fronteira. Em salary > 90000, uma tupla com salário exatamente 90000 é rejeitada; em salary ≥ 90000, é aceita. Já = e ≠ separam a relação em duas partes complementares para valores não nulos. A constante deve fazer sentido no domínio do atributo, que é o conjunto de valores permitidos. Os slides não tratam a comparação de salary com um texto, e conversões de tipo ficam fora do escopo.\n\nVárias comparações com constante combinam-se em um predicado maior. Com ∧, a tupla precisa satisfazer todas; com ∨, basta uma; ¬ inverte o resultado. A conjunção pode ser reescrita como seleções em cascata, e os slides afirmam que as duas formas dão o mesmo resultado em qualquer banco. Como o resultado é uma relação, pode alimentar outra operação, por exemplo uma projeção que mantenha só name.\n\nA comparação com constante distingue-se da comparação entre dois atributos, como dept_name = building, em que cada tupla é confrontada consigo mesma. Além disso, o resultado vale para a instância consultada, que é um retrato dos dados em um instante; outra instância pode produzir outro conjunto. Quanto ao null, os slides apenas alertam que ele complica as operações, e não se deve presumir uma regra.",
+ "exemplo_resolvido": "Hipóteses: instructor(ID, name, dept_name, salary) é tratada como conjunto, sem nulos, com salary numérico ordenável e comparações definidas para os valores usados. Instância hipotética: t1 = (10101, Ana, Physics, 95000); t2 = (22222, Bruno, Physics, 90000); t3 = (33456, Carla, Music, 92000); t4 = (45565, Davi, Physics, 87000). Consulta: σ dept_name=“Physics” ∧ salary > 90000 (instructor).\n\nPasso a passo:\n1. t1 tem Physics (verdadeiro) e 95000 > 90000 (verdadeiro), logo entra.\n2. t2 tem Physics, mas 90000 > 90000 é falso; a conjunção falha.\n3. t3 falha já em dept_name, pois Music ≠ Physics.\n4. t4 tem Physics, mas 87000 > 90000 é falso.\n\nResultado: {(10101, Ana, Physics, 95000)}, com os quatro atributos. Consequências: trocando > por ≥, t2 também entra, e o resultado passa a ter duas tuplas. Em cascata, σ salary > 90000 produz {t1, t3}; aplicando dept_name = “Physics”, resta {t1}. É o mesmo conjunto, o que ilustra, sem provar, a equivalência geral enunciada. Compondo com Π name, obtém-se {(Ana)}.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar como equivalentes dept_name = building e dept_name = “building”. Na primeira, building é atributo e a comparação ocorre entre dois valores da tupla; na segunda, “building” é constante textual. Contraexemplo hipotético: department(dept_name, building, budget) com d1 = (Watson, Watson, 50000) e d2 = (Physics, Watson, 70000), sem nulos. σ dept_name=building devolve {d1}. Já σ dept_name=“building” devolve o conjunto vazio, pois nenhum departamento se chama literalmente building.\n\nCondição que muda a decisão: o que está à direita do operador. Se for nome de atributo do esquema, compara-se com o valor daquela mesma tupla, que pode variar de uma tupla para outra. Se for constante, todas as tuplas são medidas pelo mesmo valor fixo. A notação dos slides sugere essa distinção ao grafar “Physics” entre aspas e building sem aspas; trata-se de leitura dos exemplos, não de regra sintática enunciada.\n\nSegundo erro: supor que a seleção já entrega apenas os atributos citados no predicado. No exemplo resolvido, σ devolve a tupla inteira de Ana; só Π name reduz o esquema.",
+ "lacunas": [
+  "Resultado de comparar um atributo null com uma constante: os slides apenas avisam que null complica as operações, sem definir a semântica.",
+  "Compatibilidade de tipos entre constante e domínio do atributo, e eventuais conversões: não tratadas.",
+  "Critério de ordenação para <, > aplicados a textos: não definido nos trechos.",
+  "Comportamento de WHERE em SQL, incluindo multiplicidade de linhas: fora do escopo das fontes fornecidas para este recorte."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "o predicado p confronta o valor de um atributo de cada tupla com um valor fixo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We allow comparisons using\n                                =, ¹, >, ³. <. £\n                  in the selection predicate.",
+   "alegacao_sustentada": "Operadores admitidos: =, ≠, >, ≥, <, ≤."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a tupla entra no resultado se p for verdadeiro para ela"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We can combine several predicates into a larger predicate by using the\n                 connectives:\n                          Ù (and), Ú (or), ¬ (not)",
+   "alegacao_sustentada": "Predicados podem ser combinados por ∧ (e), ∨ (ou) e ¬ (não)."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "Comparar null com constante não está definido nestas fontes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem em que as tuplas estão armazenadas não altera o resultado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "deduz-se que o resultado conserva o esquema de entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "We allow comparisons using\n                                =, ¹, >, ³. <. £\n                  in the selection predicate.",
+   "alegacao_sustentada": "O operador escolhido decide os casos de fronteira."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The set of allowed values for each attribute is called the domain of the\n                 attribute",
+   "alegacao_sustentada": "A constante deve fazer sentido no domínio do atributo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "A conjunção pode ser reescrita como seleções em cascata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "The result of a relational-algebra operation is relation and therefore of\n                 relational-algebra operations can be composed together into a\n       […]",
+   "alegacao_sustentada": "Como o resultado é uma relação, pode alimentar outra operação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "A comparação com constante distingue-se da comparação entre dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "um retrato dos dados em um instante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "Example: Find the instructors in Physics with a salary greater $90,000, we\n                 write:\n                       s dept_name=“Physics” Ù salary > […]",
+   "alegacao_sustentada": "Consulta: σ dept_name=“Physics” ∧ salary > 90000 (instructor).",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "t2 tem Physics, mas 90000 > 90000 é falso; a conjunção falha"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 30 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.32.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "o que ilustra, sem provar, a equivalência geral enunciada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "Compondo com Π name, obtém-se {(Ana)}."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "Na primeira, building é atributo e a comparação ocorre entre dois valores da tupla"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "Example: select those tuples of the instructor relation where the\n                   instructor is in the “Physics” department.",
+   "alegacao_sustentada": "Se for constante, todas as tuplas são medidas pelo mesmo valor fixo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "A unary operation that returns its argument relation, with certain attributes\n                 left out.",
+   "alegacao_sustentada": "só Π name reduz o esquema"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

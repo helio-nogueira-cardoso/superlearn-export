@@ -1,0 +1,215 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-09",
+ "titulo": "Atributos necessários à junção",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir, numa consulta com junção por condição, os atributos que aparecem na saída daqueles que só a condição θ exige. Aplicar a regra 8 do capítulo 16 para projetar cedo sem apagar o vínculo entre as tuplas e sem criar pares espúrios.",
+ "escopo_coberto": "As fontes sustentam os seguintes pontos: projeção e seleção; junção por condição como seleção sobre o produto cartesiano; qualificação de atributos homônimos; renomeação; equivalência sobre instâncias legais; e a regra 8 (a e b) do capítulo 16 para junção teta, na versão por conjuntos. Ficam fora desta lousa a junção natural (não definida nos trechos), as junções externas e a versão por multiconjunto (SQL) da regra 8.",
+ "sintese_para_caderno": "Numa consulta Π_{L1∪L2}(E1 ⋈θ E2), L1 e L2 são os atributos de saída de E1 e E2. L3 e L4 são os atributos de cada lado que θ usa e que não estão na saída. Projetar cedo é válido se E1 conservar L1∪L3, E2 conservar L2∪L4 e uma projeção final descartar L3 e L4.\n\nAtalho: se θ usa apenas atributos de L1∪L2, L3 e L4 são vazios e basta projetar cada lado antes da junção. Atributo de junção não é atributo de saída: ele sustenta o vínculo entre as tuplas e só deve sair depois que a junção foi avaliada.",
+ "explicacao_encadeada": "A junção por condição é definida como uma seleção aplicada ao produto cartesiano: forma-se cada par de tuplas e θ decide quais pares permanecem. Por isso, θ é avaliado sobre a tupla combinada, e todo atributo citado em θ precisa estar presente nesse momento, mesmo que a resposta não o peça. A projeção, por sua vez, apaga as colunas não listadas. Se ela for empurrada para dentro da junção levando só os atributos de saída, pode apagar atributos que θ precisaria comparar; o problema ocorre quando algum atributo de θ não está na saída.\n\nA regra 8 do capítulo 16 transforma essa observação em procedimento. Primeiro, separe L1 (saída vinda de E1) e L2 (saída vinda de E2). Depois, liste os atributos que aparecem em θ e retire os que já estão em L1∪L2: o que sobra de E1 forma L3 e o que sobra de E2 forma L4. A expressão Π_{L1∪L2}(E1 ⋈θ E2) equivale a Π_{L1∪L2}(Π_{L1∪L3}(E1) ⋈θ Π_{L2∪L4}(E2)). A projeção externa não é redundante: o resultado da junção interna ainda carrega L3 e L4, que precisam ser descartados para que o esquema final coincida com o da consulta original.\n\nManter o atributo de junção tem uma segunda função. Como a projeção elimina tuplas repetidas, duas tuplas de E1 que coincidem nos atributos de saída, mas diferem no atributo de junção, colapsariam numa só se este fosse descartado. Conservá-lo preserva tuplas que se ligam a parceiros diferentes. Em contrapartida, uma superchave de E1 não garante unicidade no resultado: se uma tupla de E1 casa com várias de E2, o mesmo valor reaparece em várias tuplas combinadas. Quando o mesmo nome existe nos dois lados, como ID, a distinção se faz pelo nome da relação de origem. Se uma subexpressão projetada precisar ser referida por nome, usa-se a renomeação, que não altera valores.\n\nO critério de validade é a equivalência: as duas formas devem gerar o mesmo conjunto de tuplas em toda instância legal, e a ordem das tuplas é irrelevante. Conferir uma instância ilustra a regra, mas não a prova. Os trechos enunciam a regra 8 para a álgebra de conjuntos. Em SQL, entradas e saídas são multiconjuntos, e o próprio capítulo 16 mostra reescritas que geram contagens de duplicatas diferentes. Por isso, a versão por multiconjunto desta regra fica fora do que as fontes sustentam.",
+ "exemplo_resolvido": "Hipóteses: relações tratadas como conjuntos e sem nulos. Professor(ID, nome, depto) tem ID assumido como chave em toda instância legal, e não apenas na amostra. Em Leciona(ID, curso, ano), um mesmo ID pode aparecer várias vezes. Instâncias hipotéticas: Professor = {(1, Ana, Física), (2, Ana, Música), (3, Bruno, Física)}; Leciona = {(1, BD, 2018), (1, IA, 2017), (2, Redes, 2018)}. Pergunta: quais pares (nome, curso) existem? Expressão: Π_{nome, curso}(Professor ⋈_{Professor.ID = Leciona.ID} Leciona).\n\nPasso 1: L1 = {nome} e L2 = {curso}. Passo 2: θ usa Professor.ID e Leciona.ID, nenhum deles na saída; logo L3 = {Professor.ID} e L4 = {Leciona.ID}. Passo 3: reescrever como Π_{nome, curso}(Π_{ID, nome}(Professor) ⋈θ Π_{ID, curso}(Leciona)).\n\nPasso 4, conferência: Π_{ID, nome}(Professor) = {(1, Ana), (2, Ana), (3, Bruno)}. As duas Anas continuam distintas porque o ID foi mantido. Π_{ID, curso}(Leciona) = {(1, BD), (1, IA), (2, Redes)}. A junção produz (1, Ana, 1, BD), (1, Ana, 1, IA) e (2, Ana, 2, Redes); Bruno não tem par. A projeção final dá {(Ana, BD), (Ana, IA), (Ana, Redes)}, o mesmo conjunto que a forma original produz nesta instância.\n\nConsequência: cada subexpressão projetada carrega só duas colunas, e a resposta não muda. Note ainda que o ID 1 aparece em duas tuplas do resultado da junção: a chave de Professor não é chave desse resultado.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar a lista de saída como a lista de tudo o que se pode manter e projetar cedo apenas nome e curso, escrevendo Π_{nome}(Professor) ⋈θ Π_{curso}(Leciona). A expressão fica mal formada, porque θ cita Professor.ID e Leciona.ID, que já foram apagados. Quem tenta salvá-la trocando a junção por produto obtém Π_{nome}(Professor) × Π_{curso}(Leciona).\n\nContraexemplo, nas mesmas instâncias: Π_{nome}(Professor) = {(Ana), (Bruno)}, pois as duas Anas colapsam; Π_{curso}(Leciona) = {(BD), (IA), (Redes)}. O produto forma 2 × 3 = 6 pares, inclusive (Bruno, BD), (Bruno, IA) e (Bruno, Redes), embora Bruno não lecione nada. O produto forma pares; ele não reconstrói o vínculo que só o ID registrava.\n\nCondição que muda a decisão: se a saída incluísse Professor.ID e Leciona.ID, θ usaria apenas atributos de L1∪L2. Nesse caso, L3 e L4 seriam vazios e bastaria projetar cada lado (regra 8a). Já o produto sem filtro só é legítimo quando a intenção declarada é obter todas as combinações, o que não é o caso aqui.",
+ "lacunas": [
+  "Junção natural: os trechos a mencionam nas regras 5 e 6, mas não a definem; a lousa se limita à junção por condição θ.",
+  "Junções externas: o slide da regra 8 afirma equivalências semelhantes para ⟕, ⟖ e ⟗ sem enunciá-las nem dar condições; o caso fica pendente e não se estende a eles a reescrita da junção interna.",
+  "Versão por multiconjunto (SQL) da regra 8: os trechos definem equivalência por multiconjunto, mas não enunciam a regra 8 nessa semântica.",
+  "Valores nulos em atributos de junção: as fontes só registram que null complica muitas operações; o comportamento em θ não é tratado.",
+  "Atributos exigidos por outros operadores acima da junção (por exemplo, uma seleção posterior): a regra 8 considera apenas θ e a projeção externa; esse caso não é coberto aqui.",
+  "Custo ou ganho de desempenho da projeção antecipada: os trechos fornecidos não o quantificam."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "L3 e L4 são os atributos de cada lado que θ usa e que não estão na saída"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "(a) if θ involves only attributes from L1 ∪ L2:",
+   "alegacao_sustentada": "se θ usa apenas atributos de L1∪L2, L3 e L4 são vazios e basta projetar cada lado antes da junção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A junção por condição é definida como uma seleção aplicada ao produto cartesiano"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "A projeção, por sua vez, apaga as colunas não listadas."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L1 and L2 be sets of attributes from E1 and E2, respectively.",
+   "alegacao_sustentada": "Primeiro, separe L1 (saída vinda de E1) e L2 (saída vinda de E2)."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "o que sobra de E1 forma L3 e o que sobra de E2 forma L4",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como a projeção elimina tuplas repetidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "a distinção se faz pelo nome da relação de origem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "Se uma subexpressão projetada precisar ser referida por nome, usa-se a renomeação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "as duas formas devem gerar o mesmo conjunto de tuplas em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "Em SQL, entradas e saídas são multiconjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.56.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "o próprio capítulo 16 mostra reescritas que geram contagens de duplicatas diferentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Professor(ID, nome, depto) tem ID assumido como chave em toda instância legal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "logo L3 = {Professor.ID} e L4 = {Leciona.ID}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A junção produz (1, Ana, 1, BD), (1, Ana, 1, IA) e (2, Ana, 2, Redes)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "As duas Anas continuam distintas porque o ID foi mantido."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "o ID 1 aparece em duas tuplas do resultado da junção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "A expressão fica mal formada, porque θ cita Professor.ID e Leciona.ID, que já foram apagados."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "pois as duas Anas colapsam"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto forma 2 × 3 = 6 pares",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "(a) if θ involves only attributes from L1 ∪ L2:",
+   "alegacao_sustentada": "θ usaria apenas atributos de L1∪L2"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "The Cartesian-product operation (denoted by X) allows us to combine\n                 information from any two relations.",
+   "alegacao_sustentada": "o produto sem filtro só é legítimo quando a intenção declarada é obter todas as combinações"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,262 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SO08-03",
+ "titulo": "Excel e Calc: fórmulas e funções",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Estudante, ao fim desta lousa você deve prever o resultado de uma fórmula copiada com referências relativas, absolutas e mistas, aplicar a ordem dos operadores e distinguir SOMA, SE, SEERRO e CONT.SE nas alternativas da prova.",
+ "escopo_coberto": "Excel: início da fórmula, referências relativas, absolutas e mistas, operadores e precedência, SOMA, SE, SEERRO, CONT.SE e funções de contagem próximas, além de erros e do efeito de excluir linhas. LibreOffice Calc: só o conceito de célula, o início da fórmula com \"=\" e o formato de arquivo. O comportamento das funções e referências no Calc não está sustentado pelos trechos.",
+ "sintese_para_caderno": "Fórmula começa com \"=\". No Excel e no LibreOffice Calc, a célula é o encontro de coluna (letra) e linha (número): A2 é a coluna A na linha 2. O arquivo é uma pasta de trabalho, que pode ter várias planilhas. O Excel salva por padrão em .XLS ou .XLSX (versões mais recentes); o Calc usa o padrão Open Document (ODF, formato aberto de documentos) e salva em .ODS (Open Document Spreadsheet, planilha no padrão Open Document).\n\nCifrão ($) trava o que vem logo depois dele, no Excel:\nA1 = relativa (coluna e linha se ajustam na cópia)\n$A$1 = absoluta (nada muda)\n$A1 = trava só a coluna\nA$1 = trava só a linha\n\nOrdem no Excel: referências; negação; %; ^; * e /; + e -; &; comparações. O operador & junta textos. Parênteses vêm antes. Na mesma precedência, da esquerda para a direita.\n\nSE decide entre dois resultados. SEERRO troca um erro por um valor escolhido. SOMA soma e ignora texto do intervalo. CONT.SE conta com um critério; CONT.SES, com vários.",
+ "explicacao_encadeada": "Uma fórmula se distingue de um valor digitado porque começa com o sinal de igual. Sem ele, a planilha não recebe a ordem de calcular. O intervalo usa dois-pontos e inclui as duas pontas: B2:B4 são três células. Nos exemplos desta lousa, os argumentos são separados por ponto e vírgula. As páginas consultadas também trazem exemplos com vírgula, então leia a estrutura da função, e não só o sinal.\n\nA referência relativa guarda uma posição em relação à célula da fórmula. Por isso, ao copiar uma linha para baixo, o número da linha aumenta em 1; ao copiar uma coluna para a direita, a letra avança uma. A referência absoluta aponta sempre para o mesmo lugar, o que serve para um parâmetro único, como uma taxa. A mista trava só um eixo. Procedimento de prova: conte quantas colunas e quantas linhas a fórmula andou e aplique o deslocamento apenas ao que não tem cifrão. A banca pode explorar a troca entre $A1 e A$1.\n\nA precedência existe para que a mesma expressão tenha um só resultado. Em =5+2*3, a multiplicação vem primeiro e o resultado é 11; em =(5+2)*3, os parênteses mudam o resultado para 21. Atenção à pegadinha: a negação vem antes da potência, portanto =-3^2 resulta em 9. O operador & não soma, ele junta textos.\n\nSE testa uma condição e devolve um valor se for verdadeira e outro se for falsa: SE(teste; valor_se_verdadeiro; valor_se_falso). SEERRO não testa condição de negócio: ele só verifica se o cálculo deu erro, como divisão por zero. Se não houve erro, devolve o próprio resultado. CONT.SE conta células que atendem a um critério, enquanto SOMASES soma com vários critérios. CONT.NÚM conta números; CONT.VALORES conta valores. Contar não é somar.",
+ "exemplo_resolvido": "Situação fictícia: a área de informática de uma câmara planeja o espaço das cópias de segurança. B2:B4 guardam os tamanhos, em gigabytes, de arquivos (120), correio (80) e site (40). F1 contém 3, o número de cópias retidas. Em C2 digita-se =B2*$F$1, e a fórmula é copiada até C4.\n\nPasso 1: B2 é relativa e vira B3 e B4; $F$1 não muda.\nC2 = 120*3 = 360\nC3 = 80*3 = 240\nC4 = 40*3 = 120\nPasso 2: =SOMA(C2:C4) = 360+240+120 = 720 gigabytes.\n\nPasso 3: em D2, =SE(C2>300;\"Revisar\";\"OK\"), copiada até D4. Como só 360 é maior que 300, os resultados são Revisar, OK, OK. Então =CONT.SE(D2:D4;\"OK\") retorna 2.\n\nConsequência de esquecer o cifrão: com =B2*F1, a cópia em C3 vira =B3*F2. Se F2 tivesse o número 7, de outro controle, C3 mostraria 560 em vez de 240, sem nenhuma mensagem de erro. O planejamento ficaria errado em silêncio.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que somar com \"+\" e usar SOMA sempre dão no mesmo. Contraexemplo: A1 = 10, A2 = \"pendente\" e A3 = 5. =SOMA(A1:A3) dá 15, porque ignora o texto; =A1+A2+A3 dá #VALOR!. A condição que muda a decisão é haver valor armazenado como texto nas células referidas. Com texto que não vira número, como \"pendente\", a adição direta dá #VALOR!. Com um número guardado como texto, o \"+\" o converte, mas SOMA o ignora: se A2 contivesse o texto \"20\", =A1+A2+A3 daria 35 e =SOMA(A1:A3) daria 15. A mesma conversão do \"+\" explica por que =\"1\"+\"2\" resulta em 3.\n\nOutra confusão: ao excluir uma linha referida individualmente, a fórmula com \"+\" pode retornar #REF! (referência perdida), enquanto SOMA sobre intervalo se atualiza. Em tabela do Excel, a linha de totais usa SUBTOTAL, que por padrão ignora linhas ocultadas por filtro; não a trate como sinônimo de SOMA.\n\nQuadro de memorização:\n$ antes da letra: coluna fixa\n$ antes do número: linha fixa\n^ antes de * e /, que vêm antes de + e -\nNegação antes de ^\nSE: condição | SEERRO: erro\nCONT.SE: um critério | CONT.SES: vários\n\nFixação 1. No Excel, C2 contém =A$1+$B2. Copiada para D4, a fórmula será:\nA) =A$1+$B2\nB) =B$1+$B4\nC) =B$3+$C4\nD) =A$3+$B4\nE) =$B$1+$B$4\n\nFixação 2. Lembre que, no Excel, a exponenciação é calculada antes da multiplicação, e esta antes da adição. O resultado de =5+2*3^2 é:\nA) 41\nB) 63\nC) 23\nD) 121\nE) 441\n\nFixação 3. Com A1 = 10, A2 = \"pendente\" e A3 = 5, =SOMA(A1:A3) e =A1+A2+A3 resultam, respectivamente, em:\nA) 15 e 15\nB) 15 e #VALOR!\nC) #VALOR! e 15\nD) #VALOR! e #VALOR!\nE) 15 e #REF!\n\nGabarito (responda antes de ler): 1-B, pois andou uma coluna e duas linhas, e só o que não tem cifrão muda. 2-C, pois 3^2 = 9, 2*9 = 18 e 5+18 = 23. 3-B, pois SOMA ignora o texto e a adição direta não. Próximo passo de revisão: refaça a fixação 1 copiando a fórmula para E3.",
+ "lacunas": [
+  "O atalho que alterna entre referência absoluta e relativa aparece citado, mas o trecho corta antes da tecla; por isso ela não foi informada.",
+  "Não há trecho sobre referências com cifrão, separador de argumentos ou funções no LibreOffice Calc.",
+  "PROCV e PROCX são apenas mencionados, sem sintaxe nem argumentos suficientes para ensiná-los.",
+  "MÉDIA, MÁXIMO e MÍNIMO aparecem só como nomes, sem explicação do tratamento de células vazias ou com texto.",
+  "Não há trecho que descreva o padrão de cobrança da banca; as questões de fixação são autorais, no formato de cinco alternativas."
+ ],
+ "diagramas": [
+  {
+   "titulo": "O que muda ao copiar uma referência",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"Copiou a fórmula\"] --> B[\"Conte colunas e linhas andadas\"]\n  B --> C{\"$ antes da letra?\"}\n  C -->|\"Sim\"| D[\"Coluna fica igual\"]\n  C -->|\"Não\"| E[\"Coluna se desloca\"]\n  D --> F{\"$ antes do número?\"}\n  E --> F\n  F -->|\"Sim\"| G[\"Linha fica igual\"]\n  F -->|\"Não\"| H[\"Linha se desloca\"]",
+   "como_desenhar": "Desenhe de cima para baixo: dois retângulos iniciais, um losango para a coluna com duas saídas e, depois, um losango para a linha com duas saídas.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SO08",
+  "filhos": [
+   "SO08-03-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada célula tem um nome: A2, significa que a célula\né formada pelo encontro da coluna A com a linha 2.",
+   "alegacao_sustentada": "a célula é o encontro de coluna (letra) e linha (número)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "O arquivo produzido em ambos os editores é pasta de trabalho\ne dentro do mesmo podem existir várias planilhas (tabelas).",
+   "alegacao_sustentada": "O arquivo é uma pasta de trabalho, que pode ter várias planilhas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "O MS Excel ao\nsalvar uma pasta de trabalho, lhe atribui como padrão a extensão (tipo de\narquivo) “.XLS” ou “.XLSX” (nas versões mais recentes).",
+   "alegacao_sustentada": "O Excel salva por padrão em .XLS ou .XLSX (versões mais recentes)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2558. Numeração impressa não presumida.",
+   "evidencia_literal": "O Calc, trabalha com\num padrão conhecido como Open Document (ODF), neste caso salvando com\nextensão “.ODS” (Open Document Spreadsheet).",
+   "alegacao_sustentada": "o Calc usa o padrão Open Document (ODF, formato aberto de documentos) e salva em .ODS"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma referência de coluna absoluta tem o formato $A1, $B1 e assim por diante. Uma referência de linha absoluta tem o formato A$1, B$1 e assim por diante.",
+   "alegacao_sustentada": "Cifrão ($) trava o que vem logo depois dele, no Excel"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "A23:ms-operadores",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": ": (dois-pontos)\n\n(espaço simples)\n\n, (vírgula)\n | Operadores de referência\n\n | –\n | Negação (como em –1)\n\n | %\n | Porcentagem\n\n | ^\n | Exponenciação\n\n | * e /\n […]",
+   "alegacao_sustentada": "Ordem no Excel: referências; negação; %; ^; * e /; + e -; &; comparações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "A23:ms-cont-se",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "CONT.SE usa apenas um único critério. Use CONT.SES se você quiser usar vários critérios.",
+   "alegacao_sustentada": "CONT.SE conta com um critério; CONT.SES, com vários."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "A25:ec-intro-info",
+   "localizador": "Posição 97 na extração do PDF; caracteres 0–1571. Numeração impressa não presumida.",
+   "evidencia_literal": "a diferença está no fato de que uma fórmula se inicia\ncom o sinal de “=” (igual ou igualdade).",
+   "alegacao_sustentada": "Uma fórmula se distingue de um valor digitado porque começa com o sinal de igual."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "A23:ms-operadores",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Operador de intervalo, que produz uma referência para todas as células entre duas referências, incluindo as duas referências.",
+   "alegacao_sustentada": "O intervalo usa dois-pontos e inclui as duas pontas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma referência relativa em uma fórmula, como A1, é baseada na posição relativa da célula que contém a fórmula e da célula à qual a referência se refere.",
+   "alegacao_sustentada": "A referência relativa guarda uma posição em relação à célula da fórmula."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "A23:ms-operadores",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, a fórmula multiplica 2 por 3 e, em seguida, adiciona 5 ao resultado.",
+   "alegacao_sustentada": "Em =5+2*3, a multiplicação vem primeiro e o resultado é 11"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "A23:ms-xl-iferror",
+   "localizador": "Extração textual; caracteres 31500–34069. Numeração impressa não presumida.",
+   "evidencia_literal": "SEERRO retornará um valor que você especificará se uma fórmula for avaliada como um erro; caso contrário, ele retornará o resultado da fórmula.",
+   "alegacao_sustentada": "Se não houve erro, devolve o próprio resultado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "A23:ms-funcoes-categoria",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Use esta função para contar quantos números há na lista de argumentos. Você pode usar CONT.VALORES para contar quantos valores há na lista de argumentos.",
+   "alegacao_sustentada": "CONT.NÚM conta números; CONT.VALORES conta valores."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma referência absoluta de célula em uma fórmula, como $A$1, sempre se refere a uma célula em um local específico.",
+   "alegacao_sustentada": "Em C2 digita-se =B2*$F$1, e a fórmula é copiada até C4."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você copiar ou preencher a fórmula ao longo de linhas ou colunas, a referência relativa se ajustará automaticamente e a referência absoluta não se ajustará.",
+   "alegacao_sustentada": "B2 é relativa e vira B3 e B4; $F$1 não muda."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "A23:ms-se",
+   "localizador": "Extração textual; caracteres 31500–34061. Numeração impressa não presumida.",
+   "evidencia_literal": "SE(teste_lógico, valor_se_verdadeiro, [valor_se_falso])",
+   "alegacao_sustentada": "em D2, =SE(C2>300;\"Revisar\";\"OK\"), copiada até D4"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você copiar ou preencher a fórmula ao longo de linhas ou de colunas, a referência se ajustará automaticamente.",
+   "alegacao_sustentada": "com =B2*F1, a cópia em C3 vira =B3*F2"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "A23:ms-soma",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Sua fórmula pode ser interrompida se houver algum valor não numérico (texto) nas células referenciadas, o que retornará um #VALOR! erro. SOMA ignorará os […]",
+   "alegacao_sustentada": "=SOMA(A1:A3) dá 15, porque ignora o texto; =A1+A2+A3 dá #VALOR!.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "A23:ms-operadores",
+   "localizador": "Extração textual; caracteres 14700–17281. Numeração impressa não presumida.",
+   "evidencia_literal": "Embora as aspas signifiquem que \"1\" e \"2\" são valores de texto, o Excel converte automaticamente os valores de texto em números.",
+   "alegacao_sustentada": "A mesma conversão do \"+\" explica por que =\"1\"+\"2\" resulta em 3."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "A23:ms-soma",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se você excluir uma linha ou coluna, a fórmula não será atualizada para excluir a linha excluída e retornará um valor #REF! erro",
+   "alegacao_sustentada": "ao excluir uma linha referida individualmente, a fórmula com \"+\" pode retornar #REF!"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "A23:ms-xl-tabelas",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "a tabela as converte automaticamente em uma função SUBTOTAL, que ignora as linhas que foram ocultadas com um filtro por padrão.",
+   "alegacao_sustentada": "a linha de totais usa SUBTOTAL, que por padrão ignora linhas ocultadas por filtro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma referência de coluna absoluta tem o formato $A1, $B1 e assim por diante.",
+   "alegacao_sustentada": "$ antes da letra: coluna fixa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, se você copiar ou preencher uma referência mista da célula A2 para B3, ela se ajustará de =A$1 para =B$1.",
+   "alegacao_sustentada": "No Excel, C2 contém =A$1+$B2. Copiada para D4"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "A23:ms-operadores",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "^\n | Exponenciação\n\n | * e /\n | Multiplicação e divisão\n\n | + e –\n | Adição e subtração",
+   "alegacao_sustentada": "a exponenciação é calculada antes da multiplicação, e esta antes da adição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "A23:ms-soma",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Sua fórmula pode ser interrompida se houver algum valor não numérico (texto) nas células referenciadas, o que retornará um #VALOR! erro. SOMA ignorará os […]",
+   "alegacao_sustentada": "=SOMA(A1:A3) e =A1+A2+A3 resultam, respectivamente, em",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "A23:ms-visao-formulas",
+   "localizador": "Extração textual; caracteres 14700–17300. Numeração impressa não presumida.",
+   "evidencia_literal": "Se a posição da célula que contém a fórmula se alterar, a referência relativa será alterada e a referência absoluta não se alterará.",
+   "alegacao_sustentada": "andou uma coluna e duas linhas, e só o que não tem cifrão muda"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

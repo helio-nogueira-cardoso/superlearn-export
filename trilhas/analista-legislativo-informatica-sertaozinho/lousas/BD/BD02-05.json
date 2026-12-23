@@ -1,0 +1,240 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD02-05",
+ "titulo": "MySQL e PostgreSQL como servidores: usuários, privilégios, cópia e portas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir conta, restrição de acesso, papel do administrador, papel do servidor e cópia de segurança, e aplicar essas distinções a um banco de dados fictício de uma câmara municipal.",
+ "escopo_coberto": "Cobertura parcial. As fontes sustentam a presença de MySQL e PostgreSQL no edital, as atribuições do cargo ligadas a banco de dados e backup, o controle de acesso em um Sistema Gerenciador de Banco de Dados (SGBD) genérico, o papel do administrador e a arquitetura cliente-servidor. Não trazem comandos, portas, arquivos de configuração nem ferramentas de cópia de MySQL ou PostgreSQL. Por isso esta lousa não compara os dois produtos.",
+ "sintese_para_caderno": "SGBD significa Sistema Gerenciador de Banco de Dados: é o software que deve fornecer autorização e segurança e obrigar as restrições das contas. O edital cobra os servidores de banco de dados MySQL e PostgreSQL.\n\nConta é o meio de obter acesso, protegida por palavra-chave. Restrição é o limite do que a conta pode fazer. Recuperação (consultar) e modificação (alterar) podem ser controladas separadamente.\n\nDBA significa Database Administrator, o administrador da base de dados: cria contas, especifica restrições, autoriza o acesso e monitora o uso. Cópia de segurança é outra tarefa: o cargo efetua os backups, e o edital cobra seus tipos e políticas.",
+ "explicacao_encadeada": "Comece por quem atende o pedido. Na arquitetura cliente-servidor, o cliente fornece a interface ao usuário, e o servidor executa as consultas e devolve os resultados. Em um SGBD Relacional (SGBDR), que é um gerenciador para bancos relacionais, as consultas e a funcionalidade transacional permanecem no servidor. A consequência prática é que o controle deve estar no gerenciador, e não apenas na tela do sistema usado pelo servidor público. Não confunda o computador cliente, onde está a interface, com o servidor de banco de dados.\n\nSQL significa Structured Query Language, a linguagem padrão do modelo relacional para definir, manipular e consultar dados. Ela é a linguagem dos pedidos; o SGBD é o software que os atende. Trocar um pelo outro é uma confusão fácil em alternativas de prova.\n\nDepois vem a conta. Usuários e grupos de usuários recebem uma conta protegida por palavra-chave, usada para obter acesso à base. Contas diferentes têm restrições diferentes. O porquê é a confidencialidade: dados financeiros, por exemplo, só devem ser acessados por pessoas autorizadas. Logo, conseguir entrar não significa poder fazer tudo.\n\nO limite pode depender da operação. Alguns usuários só recuperam dados; outros recuperam e modificam. O subsistema de autorização e segurança é usado pelo DBA para criar as contas e especificar as restrições, e o SGBD deve aplicá-las automaticamente. São três ações distintas: criar a conta, definir o que ela pode e fazer valer o limite.\n\nO DBA também coordena e monitora o uso e responde por problemas como quebra de segurança ou baixo desempenho. Não o confunda com o projetista da base, que identifica os dados a armazenar e escolhe as estruturas. No cargo da Câmara, as atribuições incluem catalogar usuários do banco, administrar bancos de dados e efetuar backups.",
+ "exemplo_resolvido": "Situação fictícia: a Câmara de Vila das Acácias guarda o protocolo de documentos em um banco relacional. A recepção precisa apenas consultar o andamento; o setor de protocolo precisa consultar e corrigir registros. Alguém propõe uma única conta, com uma só palavra-chave, para os dois setores. A regra que resolve o caso é esta: A alguns usuários pode ser permitida só a recuperação; a outros, a recuperação e a modificação.\n\nPasso 1, separe as necessidades: a recepção faz recuperação; o protocolo faz recuperação e modificação. O tipo de operação de acesso, recuperação ou modificação, pode ser controlado. Passo 2, rejeite a conta única: para atender o protocolo, ela teria de permitir modificação, e a recepção herdaria essa permissão.\n\nPasso 3, o DBA cria contas ou grupos distintos e especifica as restrições de cada um. Passo 4, testa os dois casos: a consulta pela recepção deve funcionar, e a tentativa de alteração deve ser recusada pelo SGBD. Passo 5, mantém à parte a rotina de backup, porque limitar quem altera não gera uma cópia dos dados.\n\nContas diferentes possuem restrições de acesso diferentes. Consequência no caso: a recepção continua atendendo o público sem poder mudar o protocolo. Se as funções mudarem e a recepção passar a registrar documentos, a decisão também muda: ela precisará de permissão de modificação compatível com a nova tarefa.",
+ "erro_comum_e_contraexemplo": "Erro comum: “o sistema esconde o botão de alterar, então o acesso está protegido”. Contraexemplo fictício: a tela da recepção não tem o botão, mas sua conta mantém permissão de modificação e é usada em outra ferramenta cliente. A interface mudou; a restrição da conta, não. A correção é especificar o limite no SGBD.\n\nCondição que muda a decisão: compartilhar o mesmo limite não é o problema em si, pois grupos de usuários podem receber contas. O erro do exemplo está em juntar pessoas com necessidades diferentes sob uma permissão que sobra para parte delas.\n\nQuadro de memorização\nConta protegida por palavra-chave → obter acesso\nRestrição → limitar o que a conta faz\nRecuperação → consultar; modificação → alterar\nDBA → cria contas, restringe, autoriza e monitora\nSGBD → obriga as restrições\nCliente → interface; servidor → executa consultas\nBackup → tarefa distinta do controle de acesso\n\nQuestão 1. Em um SGBD, quem usa o subsistema de autorização e segurança para criar contas e especificar restrições é o\n(A) usuário final.\n(B) projetista da base.\n(C) DBA.\n(D) programador de aplicações.\n(E) computador cliente.\n\nQuestão 2. Uma conta que deve apenas ver o andamento de processos precisa de permissão para\n(A) recuperação.\n(B) modificação.\n(C) recuperação e modificação.\n(D) criação de contas.\n(E) especificação de restrições.\n\nQuestão 3. Na arquitetura cliente-servidor de banco de dados, cabe ao servidor\n(A) fornecer a tela ao usuário.\n(B) processar a entrada e a saída da interface.\n(C) executar as consultas e retornar os resultados.\n(D) substituir a linguagem de consulta.\n(E) dispensar o controle de contas.\n\nGabarito: 1-C, porque o DBA cria e restringe contas; o projetista escolhe os dados e as estruturas. 2-A, porque ver é recuperar, sem alterar. 3-C, porque tela e entrada e saída ficam no cliente. Próximo passo: refaça o quadro de memória e depois estude, em material próprio de MySQL e PostgreSQL, os comandos de contas e privilégios, as portas e as formas de cópia, que faltam aqui.",
+ "lacunas": [
+  "Comandos e sintaxe para criar, alterar e remover contas no MySQL e no PostgreSQL.",
+  "Comandos para conceder e revogar privilégios, lista de privilégios, papéis e escopos (banco, tabela, coluna) em cada servidor.",
+  "Números das portas usadas por MySQL e PostgreSQL e onde configurá-las.",
+  "Arquivos de configuração e regras de acesso remoto de cada servidor.",
+  "Ferramentas e comandos de cópia e restauração em MySQL e PostgreSQL.",
+  "Definição dos tipos e das políticas de backup: o edital os cita, mas os trechos não os explicam.",
+  "Diferenças entre MySQL e PostgreSQL na administração.",
+  "Versões dos dois servidores: os trechos não indicam nenhuma."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Da conta à operação permitida",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  A[\"DBA cria conta\"] --> B[\"DBA define restrições\"]\n  B --> C[\"Usuário acessa com a conta\"]\n  C --> D{\"SGBD: operação permitida?\"}\n  D -->|\"Sim\"| E[\"Executa\"]\n  D -->|\"Não\"| F[\"Recusa\"]\n  G[\"Backup: rotina à parte\"]",
+   "como_desenhar": "Desenhe de cima para baixo três caixas: criar a conta, definir restrições e acessar. Depois faça um losango para a decisão do SGBD, com as saídas Sim e Não. Deixe o backup em uma caixa solta, para lembrar que é outra tarefa.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD02",
+  "filhos": [
+   "BD02-05-01",
+   "BD02-05-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 114–363. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD significa Sistema Gerenciador de Banco de Dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "Servidores de banco de dados MySQL e PostgreSQL;",
+   "alegacao_sustentada": "O edital cobra os servidores de banco de dados MySQL e PostgreSQL."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "operação de acesso - recuperação ou modificação - pode também ser controlado.",
+   "alegacao_sustentada": "Recuperação (consultar) e modificação (alterar) podem ser controladas separadamente."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 17 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Efetua os backups e outros procedimentos de segurança dos dados de todas as unidades de serviço;",
+   "alegacao_sustentada": "Cópia de segurança é outra tarefa: o cargo efetua os backups"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "o cliente (front_end)\n       executa as tarefas do aplicativo, ou seja, fornece a interface do usuário (tela, e\n       processamento de entrada e saída). O […]",
+   "alegacao_sustentada": "o cliente fornece a interface ao usuário, e o servidor executa as consultas e devolve os resultados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 10 na extração do PDF; caracteres 2100–4321. Numeração impressa não presumida.",
+   "evidencia_literal": "As consultas e a funcionalidade\ntransacional permanecem no servidor",
+   "alegacao_sustentada": "as consultas e a funcionalidade transacional permanecem no servidor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F13:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "SQL significa Structured Query Language, a linguagem padrão do modelo relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "Tipicamente, usuários e grupos de usuários recebem uma conta protegida por palavras-",
+   "alegacao_sustentada": "Usuários e grupos de usuários recebem uma conta protegida por palavra-chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "que é usado pelo DBA para criar contas e\n    especificar restrições nas contas.",
+   "alegacao_sustentada": "O subsistema de autorização e segurança é usado pelo DBA para criar as contas e especificar as restrições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "coordenar e monitorar seu uso. O DBA é responsável por problemas, tais como, quebra de\n     segurança ou baixo desempenho.",
+   "alegacao_sustentada": "O DBA também coordena e monitora o uso e responde por problemas como quebra de segurança ou baixo desempenho."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 17 na extração do PDF; caracteres 0–2560. Numeração impressa não presumida.",
+   "evidencia_literal": "monitoramento e operação ao nível de hardware, cataloga usuários do banco",
+   "alegacao_sustentada": "as atribuições incluem catalogar usuários do banco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "pode ser permitido a alguns usuários, apenas a recuperação dos\n    dados. Já, para outros, são permitidas a recuperação e a modificação.",
+   "alegacao_sustentada": "A alguns usuários pode ser permitida só a recuperação; a outros, a recuperação e a modificação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "operação de acesso - recuperação ou modificação - pode também ser controlado.",
+   "alegacao_sustentada": "O tipo de operação de acesso, recuperação ou modificação, pode ser controlado."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "que é usado pelo DBA para criar contas e\n    especificar restrições nas contas.",
+   "alegacao_sustentada": "o DBA cria contas ou grupos distintos e especifica as restrições de cada um"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "contas diferentes possuem restrições de acesso diferentes.",
+   "alegacao_sustentada": "Contas diferentes possuem restrições de acesso diferentes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "especificar restrições nas contas. O SGBD deve então obrigar estas restrições",
+   "alegacao_sustentada": "A correção é especificar o limite no SGBD."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "Tipicamente, usuários e grupos de usuários recebem uma conta protegida por palavras-",
+   "alegacao_sustentada": "grupos de usuários podem receber contas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O DBA é responsável por autorizar acesso à base de dados e\n     coordenar e monitorar seu uso.",
+   "alegacao_sustentada": "DBA → cria contas, restringe, autoriza e monitora"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "que é usado pelo DBA para criar contas e\n    especificar restrições nas contas.",
+   "alegacao_sustentada": "DBA → cria contas, restringe, autoriza e monitora"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "que é usado pelo DBA para criar contas e\n    especificar restrições nas contas.",
+   "alegacao_sustentada": "quem usa o subsistema de autorização e segurança para criar contas e especificar restrições"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 16 na extração do PDF; caracteres 2100–4040. Numeração impressa não presumida.",
+   "evidencia_literal": "operação de acesso - recuperação ou modificação - pode também ser controlado.",
+   "alegacao_sustentada": "Uma conta que deve apenas ver o andamento de processos precisa de permissão para"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O servidor (back_end) executa as consultas no\n       DBMS e retorna os resultados ao cliente.",
+   "alegacao_sustentada": "Na arquitetura cliente-servidor de banco de dados, cabe ao servidor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 18 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "identificar os dados a serem armazenados na Base de Dados e escolher estruturas",
+   "alegacao_sustentada": "o projetista escolhe os dados e as estruturas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

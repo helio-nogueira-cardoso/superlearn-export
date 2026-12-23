@@ -1,0 +1,162 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-02-09",
+ "titulo": "Amostra não define regra universal",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Mostrar, com uma instância alternativa construída por você, por que uma regularidade observada numa amostra (por exemplo, nenhum nome se repete) não autoriza concluir uma regra universal como \"name é superchave\". Também mostrar o que torna um contraexemplo válido: ele precisa ser uma instância legal.",
+ "escopo_coberto": "As fontes sustentam: a distinção entre esquema e instância; a definição de superchave (identificação única em cada relação possível) e de chave candidata (superchave minimal); seleção e projeção, com remoção de duplicatas porque relações são conjuntos; irrelevância da ordem das tuplas; e a definição de equivalência por instâncias legais, com a ressalva de que bancos que violam restrições de integridade não interessam.\n\nLimites: os trechos não tratam de NULL em chaves, de comportamento de SGBD nem de multiconjuntos em SQL para este exemplo. Por isso a lousa usa conjuntos e valores não nulos. Os dados do exemplo são hipotéticos e não vêm do PDF. A passagem de equivalência para chaves é analogia. As regras de outer join ficam fora do escopo.",
+ "sintese_para_caderno": "Uma instância é um retrato dos dados em um instante; o esquema é a estrutura lógica. Uma regularidade vista numa instância é, portanto, um fato daquele retrato, não do esquema.\n\nUma superchave K precisa identificar tupla única em toda relação possível r(R). A amostra pode refutar a hipótese de chave, mas não a estabelece.\n\nEquivalência e chave são julgadas apenas sobre instâncias legais: dados que violam restrição declarada são inadmissíveis e não apagam a restrição.",
+ "explicacao_encadeada": "O esquema instructor (ID, name, dept_name, salary) descreve a forma das tuplas; a instância é o conjunto de tuplas presentes num dado instante. Uma regra como \"name identifica o instrutor\" fala de todas as instâncias que o esquema e suas restrições admitem, não do conteúdo atual. Quem generaliza a partir de uma amostra troca a pergunta \"o que há agora?\" por \"o que é sempre garantido?\".\n\nA definição de superchave fecha essa porta: K é superchave quando seus valores bastam para identificar uma tupla única em cada relação possível. O trecho dá {ID} e {ID,name} como superchaves de instructor e {ID} como chave candidata, isto é, superchave minimal. {ID,name} é superchave, mas não é minimal, pois contém {ID}. A assimetria é lógica (inferência, não citação): duas tuplas distintas com o mesmo valor de K, numa instância legal, bastam para mostrar que K não é superchave; acumular amostras sem repetição, sem um argumento que cubra todas as instâncias legais, não prova que K é superchave. Isso não exclui uma prova por enumeração exaustiva caso se tenha demonstrado que o universo legal é finito e foi inteiramente percorrido.\n\nA palavra \"legal\" importa. O capítulo 16 define expressões equivalentes como as que geram o mesmo conjunto de tuplas em toda instância legal e declara que resultados em bancos que violam restrições de integridade não interessam. Transposto para chaves, por analogia e não por citação: um contraexemplo só vale se respeitar todas as restrições declaradas. Dados que violam uma chave declarada são inadmissíveis e não revogam a restrição. Ao construir a instância refutadora, confira cada restrição assumida, não só a condição examinada.\n\nAs operações mostram o efeito prático. A seleção devolve tuplas completas que satisfazem o predicado; a projeção apaga colunas e remove linhas repetidas, porque relações são conjuntos. Se {name} fosse superchave, π_name preservaria a quantidade de tuplas; sem essa garantia, ela pode diminuir. Manter qualquer superchave na projeção evita colapso, pois tuplas distintas diferem nela (dedução elementar por pertencimento). Limite: os trechos não tratam aqui de NULL em chaves nem de multiconjuntos em SQL, então a lousa trabalha com conjuntos e valores não nulos.",
+ "exemplo_resolvido": "Hipóteses: relações são conjuntos; todos os valores são não nulos; o esquema é instructor(ID, name, dept_name, salary) e a única restrição de chave assumida é {ID}. Amostra A = {(10101, Srinivasan, CS, 65000), (12121, Wu, Finance, 90000), (22222, Einstein, Physics, 95000)}. Em A nenhum nome se repete e π_name(A) tem 3 tuplas. Um aluno poderia formular a regra \"name é superchave\".\n\nPara refutar, procuro outra instância legal sob as mesmas hipóteses. Seja B = {(10101, Silva, CS, 65000), (12121, Silva, Finance, 90000), (22222, Einstein, Physics, 95000)}. Os IDs são distintos, então B respeita {ID}; nenhuma outra restrição foi assumida, logo B é legal. Calculando σ_name=\"Silva\"(B), obtenho duas tuplas completas: (10101, Silva, CS, 65000) e (12121, Silva, Finance, 90000). O valor Silva não identifica tupla única, então {name} não é superchave de instructor sob essas hipóteses.\n\nConsequência: π_name(B) = {(Silva), (Einstein)} tem 2 tuplas, embora B tenha 3, porque a duplicata de (Silva) foi removida. Um relatório ou uma reescrita que contasse com 3 linhas após projetar name falharia em B. Já π_ID,name(B) mantém 3 tuplas, pois os IDs diferem e ID é superchave. A ordem em que listo as tuplas de A ou B é irrelevante.",
+ "erro_comum_e_contraexemplo": "Erro: concluir, a partir de A, que {name} é superchave porque nenhum nome se repete. A instância B refuta isso: duas tuplas legais compartilham name = Silva e diferem em ID. O contraexemplo tem limite: ele não prova que {ID} seja a única chave possível no mundo real, só que {name} não é garantido pelas hipóteses assumidas.\n\nA condição que muda a decisão é a restrição declarada. Se o esquema declarasse {name} como chave, B violaria a restrição e seria inadmissível; a regra valeria para todas as instâncias legais, e seu fundamento seria a declaração, não a amostra A. Se a restrição é apenas uma hipótese a testar, a amostra não a confirma; só um contraexemplo legal a elimina. Por analogia ao capítulo 16, resultados em bancos que violam restrições de integridade são descartados.",
+ "lacunas": [
+  "Os trechos não definem o tratamento de NULL em chaves; o exemplo assume valores não nulos.",
+  "Os trechos não descrevem como um SGBD declara ou verifica restrições; o exemplo assume {ID} como restrição de unicidade, sem descrever sua implementação.",
+  "A passagem de equivalência por instâncias legais para refutação de chaves é analogia da lousa, não afirmação literal das fontes.",
+  "A afirmação de que manter uma superchave evita colapso na projeção é dedução elementar por pertencimento, não citação.",
+  "Semântica de multiconjuntos em SQL, junção natural e casos de outer join ficam fora do escopo desta lousa."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Uma instância é um retrato dos dados em um instante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "o esquema é a estrutura lógica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "precisa identificar tupla única em toda relação possível r(R)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "precisa identificar tupla única em toda relação possível r(R)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "apenas sobre instâncias legais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "a instância é o conjunto de tuplas presentes num dado instante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Example: {ID} and {ID,name} are both superkeys of instructor.",
+   "alegacao_sustentada": "{ID} e {ID,name} como superchaves de instructor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Superkey K is a candidate key if K is minimal\n                 Example: {ID} is a candidate key for Instructor",
+   "alegacao_sustentada": "chave candidata, isto é, superchave minimal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "define expressões equivalentes como as que geram o mesmo conjunto de tuplas em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a projeção apaga colunas e remove linhas repetidas, porque relações são conjuntos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "o esquema é instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "Para refutar, procuro outra instância legal sob as mesmas hipóteses."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "a duplicata de (Silva) foi removida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "A ordem em que listo as tuplas de A ou B é irrelevante."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "A instância B refuta isso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "we don’t care if they generate different results on databases that\n                  violate integrity constraints",
+   "alegacao_sustentada": "B violaria a restrição e seria inadmissível"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

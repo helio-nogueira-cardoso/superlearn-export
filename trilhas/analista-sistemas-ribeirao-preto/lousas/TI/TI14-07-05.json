@@ -1,0 +1,302 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-07-05",
+ "titulo": "Composição de projeções",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir, em projeções aninhadas, quais atributos a projeção interna deve manter porque uma operação posterior (outra projeção ou condição de junção) ainda os consulta, e quando a interna é dispensável.",
+ "escopo_coberto": "As fontes sustentam: projeção como apagamento de colunas com remoção de duplicatas; composição de operações; junção por condição como σθ(r × s); regra 3 (só a última projeção é necessária) e regra 8 (projeção sobre junção theta, com L3 e L4), em álgebra pura com conjuntos. Pendentes: outer joins, junção natural, multiconjuntos de SQL, NULL. Os exemplos são hipotéticos e não constam do PDF.",
+ "sintese_para_caderno": "Projeção devolve a relação com certos atributos omitidos: o resultado tem apenas as colunas listadas, e tuplas repetidas desaparecem porque relações são conjuntos.\n\nRegra 3: numa sequência de projeções só a última é necessária, desde que L1 ⊆ L2 ⊆ … ⊆ Ln, com L1 na mais externa. Se a externa listar um atributo que a interna apagou, não há coluna a ler (inferência da definição).\n\nAntes de projetar cedo, liste o que as operações seguintes consultam. Na regra 8(b), L3 e L4 são os atributos da condição θ fora de L1 ∪ L2: ficam na projeção interna e saem na externa.",
+ "explicacao_encadeada": "O encadeamento nasce da definição: projetar apaga as colunas não listadas, logo o que uma projeção apagou não existe mais para quem vem depois. Como o resultado de toda operação é uma relação, a saída de uma projeção pode ser argumento da operação seguinte, e o esquema que esta enxerga é a lista da projeção interna.\n\nDaí a regra 3: se a externa lista L1 e a interna lista L2, com L1 ⊆ L2, tudo que a externa pede estava disponível. Inferência por pertencimento: t ∈ ΠL1(ΠL2(E)) ⇔ existe u ∈ ΠL2(E) com u[L1] = t ⇔ existe s ∈ E com s[L2][L1] = t ⇔ existe s ∈ E com s[L1] = t, pois L1 ⊆ L2, ⇔ t ∈ ΠL1(E). Sem a inclusão, a externa pede coluna inexistente.\n\nCom uma junção no meio, a pergunta vira “quais colunas a próxima operação lê”. A junção combina seleção e produto cartesiano, σθ(r × s), e θ é um predicado sobre atributos do esquema R ∪ S; logo, os atributos de θ precisam existir nas entradas. A regra 8(a) projeta cada lado em L1 e L2 quando θ só usa L1 ∪ L2; a 8(b) generaliza, somando L3 e L4 às projeções internas e mantendo a externa em L1 ∪ L2.\n\nLimite: a equivalência exige o mesmo conjunto de tuplas em toda instância legal; no tratamento geral de SQL, a multiplicidade também deve ser preservada, caso não tratado aqui. Outer joins ficam pendentes; a junção natural, só mencionada nas regras 5 e 6, não é definida nos trechos, então a lousa trata apenas a junção por condição.",
+ "exemplo_resolvido": "Hipóteses autorais: relações são conjuntos; valores não nulos, porque null complica a definição de várias operações; instructor(ID, name, dept_name, salary), com {ID} assumido como chave, e teaches reduzido a (ID, year). instructor = {(1,Ana,Physics,90), (2,Beto,Physics,80), (3,Ana,Music,70)}; teaches = {(1,2019), (1,2018), (2,2018), (3,2019)}. A amostra ilustra; não prova que ID seja chave.\n\nConsulta: Πname,year(instructor ⨝ instructor.ID = teaches.ID teaches). A junção equivale a σθ(instructor × teaches) e, na ordem instructor.ID, name, dept_name, salary, teaches.ID, year, dá quatro tuplas: (1,Ana,Physics,90,1,2019), (1,Ana,Physics,90,1,2018), (2,Beto,Physics,80,2,2018), (3,Ana,Music,70,3,2019). Projetar name e year dá {(Ana,2019), (Ana,2018), (Beto,2018)}: (Ana,2019) vem de dois instrutores e colapsa.\n\nProjeção antecipada: L1 = {name}, L2 = {year}; θ usa instructor.ID e teaches.ID, fora de L1 ∪ L2, então L3 = {ID de instructor} e L4 = {ID de teaches}. Pela regra 8(b), o resultado equivale a Πname,year(ΠID,name(instructor) ⨝θ ΠID,year(teaches)). Trocar a interna por Πname(instructor) apagaria o ID que θ lê (inferência: θ é predicado sobre atributos presentes).\n\nConferência: ΠID,name(instructor) = {(1,Ana), (2,Beto), (3,Ana)}; ΠID,year(teaches) mantém as quatro tuplas porque preserva todos os atributos do esquema reduzido (ID, year). ID sozinho não é superchave dessa relação: o instrutor1 aparece em dois anos. A junção por ID dá (1,Ana,1,2019), (1,Ana,1,2018), (2,Beto,2,2018), (3,Ana,3,2019); a projeção final em name e year repete os três pares de antes. Consequência: a projeção interna estreitou instructor e manteve o esquema reduzido de teaches, sem mudar o resultado porque os dois atributos consultados pela condição de junção foram preservados; uma instância ilustra a regra, não a demonstra.",
+ "erro_comum_e_contraexemplo": "Erro: supor que a projeção interna pode listar só o que o resultado final mostra, ou que projeções sempre se fundem. Contraexemplo, na instância do exemplo: Πdept_name(Πname(instructor)) pede dept_name a uma relação que só tem a coluna name; a interna apagou o resto, então a expressão não é avaliável (inferência da definição). Já Πdept_name(Πname,dept_name(instructor)) é bem formada e dá {Physics, Music}.\n\nA condição que muda a decisão é a inclusão: com L1 = {dept_name} ⊆ L2 = {name, dept_name}, a regra 3 reduz a expressão a Πdept_name(instructor). A mesma lógica vale para um predicado posterior como dept_name = “Physics”: o atributo precisa sobreviver, por isso a composição correta é Πname(σdept_name=“Physics”(instructor)), que dá {Ana, Beto}. Nada disso autoriza trocar projeção e junção em outer joins: o slide avisa que várias equivalências de joins não valem para outerjoins, e o caso fica pendente.",
+ "lacunas": [
+  "Junção natural: citada nas regras 5 e 6 do capítulo 16, mas sem definição nos trechos; a lousa trata só a junção por condição.",
+  "Outer joins: o slide da regra 8 menciona equivalências semelhantes sem trazer condições; a antecipação de projeção sobre outer joins fica pendente.",
+  "Multiconjuntos de SQL: os trechos dizem que entradas e saídas em SQL são multiconjuntos, mas não mostram se as regras 3 e 8 valem nessa versão.",
+  "NULL: os trechos dizem apenas que null complica a definição de muitas operações; o efeito sobre projeção e junção não é descrito.",
+  "Seleção e projeção: não há regra de comutação entre elas nos trechos; a recusa de predicado sobre atributo apagado é inferência da definição de projeção.",
+  "Agregação (group by) e renomeação dentro de composições de projeções não foram tratadas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-07",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "o resultado tem apenas as colunas listadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "tuplas repetidas desaparecem porque relações são conjuntos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "numa sequência de projeções só a última é necessária",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "desde que L1 ⊆ L2 ⊆ … ⊆ Ln",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "L3 e L4 são os atributos da condição θ fora de L1 ∪ L2"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "L3 e L4 são os atributos da condição θ fora de L1 ∪ L2",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "ficam na projeção interna e saem na externa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "projetar apaga as colunas não listadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "a saída de uma projeção pode ser argumento da operação seguinte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "tudo que a externa pede estava disponível",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A junção combina seleção e produto cartesiano"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "Let “theta” be a predicate on attributes in the schema R “union” S. The\n                 join operation r ⋈! s is defined as follows:\n                          […]",
+   "alegacao_sustentada": "θ é um predicado sobre atributos do esquema R ∪ S",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "(a) if θ involves only attributes from L1 ∪ L2:\n                     ∏ L ∪ L (E1 ⨝θ E2)     ≡ ∏ L1(E1) ⨝θ ∏ L2(E2)\n                        1   2",
+   "alegacao_sustentada": "A regra 8(a) projeta cada lado em L1 e L2 quando θ só usa L1 ∪ L2"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "a 8(b) generaliza, somando L3 e L4 às projeções internas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "a equivalência exige o mesmo conjunto de tuplas em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "In SQL, inputs and outputs are multisets of tuples",
+   "alegacao_sustentada": "no tratamento geral de SQL, a multiplicidade também deve ser preservada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 10 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.10.",
+   "evidencia_literal": "5. Theta-join operations (and natural joins) are commutative.\n                                         E1 ⨝ E2   ≡    E2 ⨝ E1",
+   "alegacao_sustentada": "a junção natural, só mencionada nas regras 5 e 6"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "porque null complica a definição de várias operações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "A junção equivale a σθ(instructor × teaches)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "(Ana,2019) vem de dois instrutores e colapsa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "Let L3 be attributes of E1 that are involved in join condition θ, but\n                  are not in L1 ∪ L2, and",
+   "alegacao_sustentada": "então L3 = {ID de instructor}"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "e L4 = {ID de teaches}",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "o resultado equivale a Πname,year(ΠID,name(instructor) ⨝θ ΠID,year(teaches))",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.13.",
+   "evidencia_literal": "let L4 be attributes of E2 that are involved in join condition θ, but\n                  are not in L1 ∪ L2.\n                  ∏ L1 ∪ L2(E1 ⨝θ E2)     ≡   ∏ L1 […]",
+   "alegacao_sustentada": "a projeção interna estreitou instructor e manteve o esquema reduzido de teaches, sem mudar o resultado porque os dois atributos consultados pela condição de junção foram preservados",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "uma instância ilustra a regra, não a demonstra",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 13 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.14.",
+   "evidencia_literal": "Example: eliminate the dept_name attribute of instructor",
+   "alegacao_sustentada": "a interna apagou o resto"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "uma relação que só tem a coluna name"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 9 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.9.",
+   "evidencia_literal": "3. Only the last in a sequence of projection operations is needed, the\n         others can be omitted.\n         ∏ L (∏ L (…(∏ L (E))…)) ≡ ∏ L (E)\n             […]",
+   "alegacao_sustentada": "a regra 3 reduz a expressão a Πdept_name(instructor)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "um predicado posterior como dept_name = “Physics”"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "a composição correta é Πname(σdept_name=“Physics”(instructor))"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 17 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.17.",
+   "evidencia_literal": "Note that several equivalences that hold for joins do not hold for outerjoins",
+   "alegacao_sustentada": "várias equivalências de joins não valem para outerjoins"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

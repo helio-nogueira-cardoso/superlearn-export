@@ -1,0 +1,383 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD03-01-01",
+ "titulo": "DDL e DML",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir comandos que definem a estrutura (DDL) dos que modificam o conteúdo (INSERT, UPDATE, DELETE), saber o efeito do WHERE e agrupar modificações em transação.",
+ "escopo_coberto": "Cobre: finalidade da DDL (lista da apostila de Takai, Italiano e Ferreira); INSERT, UPDATE e DELETE (apostila e documentação do DELETE do PostgreSQL); BEGIN, COMMIT e ROLLBACK (documentação de transações do PostgreSQL). Não cobre sintaxe de CREATE TABLE, ALTER, DROP TABLE, permissões, o UPDATE sem WHERE, nem a expansão da sigla DML, que nenhuma fonte fornece.",
+ "sintese_para_caderno": "DDL (linguagem de definição de dados): a SQL (Structured Query Language) DDL especifica o esquema de cada relação, o domínio dos valores associados a cada atributo, as regras de integridade, o conjunto de índices, segurança e autoridade e a estrutura de armazenamento físico. Porquê: a DDL deve permitir especificar as restrições de integridade para que o SGBD (Sistema de Gerenciamento de Banco de Dados) as verifique automaticamente. Confusão a evitar: a lista da apostila do que a SQL DDL especifica não inclui INSERT, UPDATE e DELETE; a apostila os trata na seção “Modificações no Banco de Dados por meio de SQL”.\n\nINSERT: adiciona uma única tupla a uma relação; os valores seguem a mesma ordem dos atributos definidos na criação da tabela. Porquê: a lista de valores é posicional.\n\nUPDATE: modifica valores de atributos de uma ou mais tuplas selecionadas, na forma UPDATE, SET, WHERE. Porquê: segundo a apostila, as atualizações servem para modificar valores de tuplas inseridas em um certo critério.\n\nDELETE: remove tuplas que satisfaçam a condição do WHERE; sem WHERE, apaga todas as linhas e a tabela continua válida, porém vazia. Porquê: o DELETE remove as linhas que satisfazem o WHERE e, ausente a cláusula, o efeito é apagar todas as linhas (PostgreSQL, DELETE, Description). Quem pode: quem tem o privilégio DELETE na tabela (documentação do PostgreSQL).\n\nTransação: BEGIN e COMMIT delimitam o bloco e ROLLBACK cancela as atualizações feitas até então. Sem BEGIN, cada comando é confirmado ao terminar com sucesso. Porquê: o bloco é uma operação tudo ou nada.\n\nQuadro de memorização: INSERT acrescenta tupla; UPDATE altera valor; DELETE remove tupla; DDL define estrutura. Porquê: a DDL descreve o esquema, enquanto os três outros comandos alteram o conteúdo e aparecem em seção separada da apostila. DELETE sem WHERE esvazia a tabela, mas não a destrói. TRUNCATE aparece só como dica de que esvazia a tabela com mais rapidez que DELETE sem WHERE.",
+ "explicacao_encadeada": "A SQL (Structured Query Language) é a linguagem padrão do modelo relacional. A apostila separa a SQL DDL, que descreve o que existe, dos comandos que alteram o conteúdo, tratados sob o título “Modificações no Banco de Dados por meio de SQL”. A sigla DML não é expandida em nenhuma fonte; por isso usamos “comandos de modificação” como rótulo, sem definir a sigla.\n\nO ponto de decisão do DELETE é o WHERE. No DELETE, apenas linhas em que a condição retorna verdadeiro são removidas. A apostila diz que “as tuplas são explicitamente excluídas de uma tabela a cada vez” e que o DELETE remove as tuplas que satisfazem a condição da cláusula WHERE. Na apostila, o UPDATE modifica as tuplas selecionadas e sua cláusula padrão inclui WHERE; nenhuma fonte descreve o UPDATE sem WHERE.\n\nA resposta do PostgreSQL ao DELETE traz DELETE count, o número de linhas removidas; count igual a 0 não é erro. Para apagar com base em outra tabela, a forma padrão é a subconsulta com IN. A cláusula USING não é padrão, embora às vezes seja mais fácil de escrever ou mais rápida.\n\nComo INSERT, UPDATE e DELETE são comandos SQL, podem ser agrupados em transação: BEGIN abre o bloco, COMMIT confirma e ROLLBACK cancela. Sem BEGIN, cada comando roda com BEGIN e COMMIT implícitos, por isso um DELETE isolado já é confirmado ao terminar com sucesso.",
+ "exemplo_resolvido": "Situação autoral: a tabela tarefas de um sistema guarda o campo status e o analista deve remover as concluídas, conferindo o que saiu. Comando, adaptado da documentação: DELETE FROM tarefas WHERE status = 'DONE' RETURNING *;\n\nPasso a passo: o filtro status = 'DONE' escolhe as linhas; só as que dão verdadeiro saem; o RETURNING devolve os dados das linhas removidas; a etiqueta DELETE count informa quantas foram. Se omitíssemos o WHERE, toda a tabela esvaziaria.\n\nConsequência: para poder desfazer, o analista executa BEGIN antes; se o RETURNING mostrar linhas indevidas, ROLLBACK cancela; senão COMMIT confirma. Ele também precisa do privilégio DELETE na tabela.",
+ "erro_comum_e_contraexemplo": "Erro: achar que DELETE sem WHERE apaga a tabela ou é rejeitado. Contraexemplo: DELETE FROM films; remove todas as linhas e deixa a tabela válida, porém vazia. A condição que muda a decisão: sem WHERE, todas as linhas saem; com WHERE, só saem as que a condição torna verdadeira.\n\nErro: tratar count igual a 0 como falha. Contraexemplo: se o filtro não casa com nenhuma linha, a resposta é count igual a 0, que não é erro. Condição que muda: o número pode ficar abaixo do total casado se um gatilho BEFORE DELETE suprimir a remoção.\n\nErro: montar o INSERT com valores em qualquer ordem. Contraexemplo: os valores devem seguir a ordem dos atributos da criação da tabela. A condição que muda a decisão é a ordem declarada na criação.",
+ "lacunas": [
+  "Nenhuma fonte expande ou define a sigla DML.",
+  "Nenhuma fonte descreve o efeito do UPDATE sem WHERE.",
+  "Sem trecho sobre sintaxe de CREATE TABLE, ALTER TABLE e DROP TABLE; a apostila só lista o que a DDL especifica.",
+  "CREATE VIEW e DROP VIEW aparecem na apostila, mas sem classificá-los como DDL; não afirmamos essa classificação.",
+  "A forma padrão do INSERT chegou sem os marcadores de posição na extração.",
+  "Não há trecho sobre permissões (GRANT, REVOKE) nem sobre o padrão de cobrança da Vunesp.",
+  "Questões de fixação e caso discursivo não foram elaborados neste retorno."
+ ],
+ "diagramas": [
+  {
+   "titulo": "SQL: estrutura, modificação e transação",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"SQL\"] --> B[\"DDL: define estrutura\"]\nA --> C[\"INSERT: acrescenta tupla\"]\nA --> D[\"UPDATE: altera valores\"]\nA --> E[\"DELETE: remove tuplas\"]\nE --> F[\"WHERE filtra linhas\"]\nC -->|\"opcional: bloco explícito\"| G[\"BEGIN\"]\nD -->|\"opcional: bloco explícito\"| G\nE -->|\"opcional: bloco explícito\"| G\nG --> H[\"COMMIT confirma\"]\nG --> I[\"ROLLBACK cancela\"]",
+   "como_desenhar": "Escreva SQL no topo e ligue-o a quatro caixas: DDL, INSERT, UPDATE e DELETE. Ligue DELETE a WHERE. Ligue INSERT, UPDATE e DELETE à caixa BEGIN com setas rotuladas \"opcional: bloco explícito\" (sem BEGIN, cada comando é confirmado ao terminar com sucesso); da caixa BEGIN saem COMMIT e ROLLBACK.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD03-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 44 na extração do PDF; caracteres 103–495. Passagem que expande a sigla DDL.",
+   "evidencia_literal": "Assim, em um sistema relacional, a linguagem de definição de dados (DDL) deveria",
+   "alegacao_sustentada": "DDL (linguagem de definição de dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "a SQL (Structured Query Language).",
+   "alegacao_sustentada": "a SQL (Structured Query Language) DDL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "O domínio dos valores associados a cada atributo.",
+   "alegacao_sustentada": "o domínio dos valores associados a cada atributo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 44 na extração do PDF; caracteres 103–495. Passagem que expande a sigla DDL.",
+   "evidencia_literal": "Todas as restrições de integridade deveriam ser especificadas no esquema da base de dados",
+   "alegacao_sustentada": "a DDL deve permitir especificar as restrições de integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 3 na extração do PDF; caracteres 1352–1520. Passagem que expande a sigla SGBD.",
+   "evidencia_literal": "software fez o SGBD (Sistema de Gerenciamento de Banco de Dados) relacional se",
+   "alegacao_sustentada": "SGBD (Sistema de Gerenciamento de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Modificações no Banco de Dados por meio de SQL",
+   "alegacao_sustentada": "Modificações no Banco de Dados por meio de SQL"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "O comando INSERT é utilizado para adicionar uma única tupla a uma relação.",
+   "alegacao_sustentada": "adiciona uma única tupla a uma relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Obs.: Os valores devem ser inseridos na mesma ordem na qual os atributos correspondentes",
+   "alegacao_sustentada": "os valores seguem a mesma ordem dos atributos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "O comando UPDATE é utilizado para modificar valores de atributos de uma ou mais tuplas",
+   "alegacao_sustentada": "modifica valores de atributos de uma ou mais tuplas selecionadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "As atualizações servem para modificar valores de tuplas que estão inseridas em\num",
+   "alegacao_sustentada": "as atualizações servem para modificar valores de tuplas inseridas em um certo critério"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the WHERE clause is absent, the effect is to delete all rows in the table. The result is a valid, but empty table.",
+   "alegacao_sustentada": "sem WHERE, apaga todas as linhas e a tabela continua válida, porém vazia"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "DELETE deletes rows that satisfy the WHERE clause from the specified table.",
+   "alegacao_sustentada": "o DELETE remove as linhas que satisfazem o WHERE"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "You must have the DELETE privilege on the table to delete from it, as well as the SELECT privilege for any table in the USING clause or whose values are read in the condition.",
+   "alegacao_sustentada": "quem tem o privilégio DELETE na tabela"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "In PostgreSQL, a transaction is set up by surrounding the SQL commands of the transaction with BEGIN and COMMIT commands.",
+   "alegacao_sustentada": "BEGIN e COMMIT delimitam o bloco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we can issue the command ROLLBACK instead of COMMIT, and all our updates so far will be canceled.",
+   "alegacao_sustentada": "ROLLBACK cancela as atualizações feitas até então"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If you do not issue a BEGIN command, then each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it.",
+   "alegacao_sustentada": "Sem BEGIN, cada comando é confirmado ao terminar com sucesso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.",
+   "alegacao_sustentada": "o bloco é uma operação tudo ou nada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the WHERE clause is absent, the effect is to delete all rows in the table. The result is a valid, but empty table.",
+   "alegacao_sustentada": "DELETE sem WHERE esvazia a tabela, mas não a destrói"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "TRUNCATE provides a faster mechanism to remove all rows from a table.",
+   "alegacao_sustentada": "TRUNCATE aparece só como dica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "a SQL (Structured Query Language).",
+   "alegacao_sustentada": "A SQL (Structured Query Language) é a linguagem padrão do modelo relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Modificações no Banco de Dados por meio de SQL",
+   "alegacao_sustentada": "“Modificações no Banco de Dados por meio de SQL”"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Only rows for which this expression returns true will be deleted.",
+   "alegacao_sustentada": "apenas linhas em que a condição retorna verdadeiro são removidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "As tuplas são explicitamente excluídas de uma tabela a cada vez.",
+   "alegacao_sustentada": "as tuplas são explicitamente excluídas de uma tabela a cada vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "exclusão de tuplas que satisfaçam certa condição especificada na cláusula",
+   "alegacao_sustentada": "o DELETE remove as tuplas que satisfazem a condição da cláusula WHERE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "O comando UPDATE é utilizado para modificar valores de atributos de uma ou mais tuplas\nselecionadas.",
+   "alegacao_sustentada": "o UPDATE modifica as tuplas selecionadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 71 na extração do PDF; caracteres 0–1994. Numeração impressa não presumida.",
+   "evidencia_literal": "update. A cláusula padrão é:\n\nUPDATE \nSET \nWHERE",
+   "alegacao_sustentada": "sua cláusula padrão inclui WHERE"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If count is 0, no rows were deleted by the query (this is not considered an error).",
+   "alegacao_sustentada": "count igual a 0 não é erro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "This syntax is not standard. A more standard way to do it is:",
+   "alegacao_sustentada": "A cláusula USING não é padrão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "In some cases the join style is easier to write or faster to execute than the sub-select style.",
+   "alegacao_sustentada": "às vezes seja mais fácil de escrever ou mais rápida"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "If you do not issue a BEGIN command, then each individual statement has an implicit BEGIN and (if successful) COMMIT wrapped around it.",
+   "alegacao_sustentada": "Sem BEGIN, cada comando roda com BEGIN e COMMIT implícitos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "DELETE FROM tasks WHERE status = 'DONE' RETURNING *;",
+   "alegacao_sustentada": "DELETE FROM tarefas WHERE status = 'DONE' RETURNING *;"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If the DELETE command contains a RETURNING clause, the result will be similar to that of a SELECT statement containing the columns and values defined in the RETURNING list, computed over the row(s) deleted by the command.",
+   "alegacao_sustentada": "o RETURNING devolve os dados das linhas removidas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the WHERE clause is absent, the effect is to delete all rows in the table.",
+   "alegacao_sustentada": "Se omitíssemos o WHERE, toda a tabela esvaziaria."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "we can issue the command ROLLBACK instead of COMMIT, and all our updates so far will be canceled.",
+   "alegacao_sustentada": "se o RETURNING mostrar linhas indevidas, ROLLBACK cancela"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "You must have the DELETE privilege on the table to delete from it, as well as the SELECT privilege for any table in the USING clause or whose values are read in the condition.",
+   "alegacao_sustentada": "Ele também precisa do privilégio DELETE na tabela."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "If the WHERE clause is absent, the effect is to delete all rows in the table. The result is a valid, but empty table.",
+   "alegacao_sustentada": "DELETE FROM films; remove todas as linhas e deixa a tabela válida, porém vazia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "DELETE deletes rows that satisfy the WHERE clause from the specified table.",
+   "alegacao_sustentada": "com WHERE, só saem as que a condição torna verdadeira"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "If count is 0, no rows were deleted by the query (this is not considered an error).",
+   "alegacao_sustentada": "count igual a 0, que não é erro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B07:pg_delete",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Note that the number may be less than the number of rows that matched the condition when deletes were suppressed by a BEFORE DELETE trigger.",
+   "alegacao_sustentada": "se um gatilho BEFORE DELETE suprimir a remoção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 70 na extração do PDF; caracteres 0–2383. Numeração impressa não presumida.",
+   "evidencia_literal": "Obs.: Os valores devem ser inseridos na mesma ordem na qual os atributos correspondentes",
+   "alegacao_sustentada": "os valores devem seguir a ordem dos atributos da criação da tabela"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,464 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-02-01",
+ "titulo": "Integração contínua",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Explicar o que é integração contínua, como ela funciona (build, testes, servidor de CI), em que se distingue de entrega e implantação contínuas e onde as fontes admitem limites e adaptações, para justificar alternativas de questões.",
+ "escopo_coberto": "Sustentado pelas fontes: definição e objetivos de CI; problema dos branches longos; boas práticas (build automatizado, testes automatizados, servidor de CI, build quebrado); relação com entrega e implantação contínuas; limite de integração diária e adaptações. Não coberto: texto de edital, jurisprudência ou questões reais da Vunesp, ferramentas específicas e configuração de pipelines.",
+ "sintese_para_caderno": "Conceito: CI (Continuous Integration ou integração contínua). A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central. Repositório, segundo a fonte, é o que o sistema de controle de versões oferece: um repositório para armazenar a versão mais recente do código fonte de um sistema. Por quê: com CI, as integrações serão pequenas e irão gerar menos conflitos. Objetivos: encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário para validar e lançar novas atualizações de software.\n\nPráticas que acompanham a CI: o build deve ser automatizado, isto é, não incluir nenhum passo manual; deve-se ter uma boa cobertura de testes; e os builds e testes automatizados devem ser executados com frequência, se possível após cada novo commit realizado no master. O master é o branch principal, conhecido pelo nome de master (quando se usa Git). Por quê: com CI o master é constantemente atualizado com código novo e não pode quebrar.\n\nConfusão cobrada: CD se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes; a sigla é, portanto, ambígua. Na entrega contínua, no final do processo a equipe de operações pode implantar uma app em produção rapidamente, a partir de uma base de código sempre pronta para a implantação em um ambiente de produção; na implantação contínua, a liberação automática das mudanças feitas por desenvolvedores, do repositório à produção. A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e operações.\n\nExceção: os proponentes de CI definem um limite rígido para integrações no master: pelo menos uma integração por dia por desenvolvedor. No entanto, dependendo da organização, do domínio do sistema (que pode ser um sistema crítico) e do perfil dos desenvolvedores (que podem ser iniciantes), pode ser difícil seguir esse limite; ele não é uma lei da natureza, e adaptações justificadas pelo contexto da organização são possíveis e devem ser consideradas. Além disso, a fonte afirma que CI também não é compatível com projetos de código livre, pois, na maioria das vezes, os desenvolvedores são voluntários e não têm disponibilidade para trabalhar diariamente no código; nesses casos, o texto aponta um modelo baseado em Pull Requests e Forks (trecho cortado; sem mais detalhes nas fontes).\n\nQuadro de memorização: CI integra e testa; CD libera. Quem avisa o resultado: após a execução do build e dos testes, o servidor notifica o usuário. Confusão a evitar: na entrega contínua, a equipe de operações implanta; na implantação contínua, a liberação à produção é automática. As fontes não nomeiam agente decisório formal.",
+ "explicacao_encadeada": "Para entender a CI, parta do problema que ela resolve. Branches podem ser entendidos como um sub-diretório interno e virtual, gerenciado pelo sistema de controle de versões. Quando as funcionalidades são feitas em branches longos, a integração chega de uma só vez, e a resolução de conflitos é uma tarefa manual, que requer análise e consenso entre os desenvolvedores envolvidos. Por isso, os termos integration hell ou merge hell são usados para descrever os problemas que ocorrem durante a integração de branches de funcionalidades.\n\nA resposta da CI é reduzir o tamanho de cada integração. Beck argumenta que, quanto mais tempo você demorar para integrar, maiores e mais imprevisíveis serão os custos, e defende integrar e testar em intervalos menores do que algumas horas; o texto observa que essa recomendação não é consensual. Fowler menciona pelo menos uma integração por dia por desenvolvedor, o que, segundo o texto, “parece ser” um limite mínimo para um time argumentar que usa CI.\n\nO mecanismo operacional é o servidor de CI. Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes. Build é o nome usado para designar a compilação de todos os arquivos de um sistema, até a geração de uma versão executável. Se o servidor notificar falha, ele deve parar tudo o que está fazendo e providenciar a correção, porque o build quebrado impede os colegas de compilar ou executar o sistema.\n\nOs testes fazem parte da definição prática de CI. Fowler afirma, em tradução livre, que você não está realmente fazendo integração contínua a menos que tenha código autotestável (self-testing code), e o texto de Engenharia de Software Moderna exige que deve-se ter uma boa cobertura de testes, principalmente testes de unidade. A CI também é base do que vem depois: para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada; a implantação contínua, por sua vez, é uma extensão da entrega contínua e é altamente dependente de uma automação bem desenvolvida dos testes, porque não há interferência manual antes da entrada em produção.",
+ "exemplo_resolvido": "Situação (adaptada do cenário do livro): Ana trabalha 40 dias em um branch e muda a função f2 para devolver quilômetros em vez de milhas, ajustando as chamadas que existiam. Nesse período, surgiram novas chamadas de f2, que foram integradas no master, mas supondo um resultado ainda em milhas. Ao final, Ana integra tudo de uma vez.\n\nRaciocínio: (1) a integração tardia concentra o conflito, que será resolvido à mão. (2) Com CI, Ana integraria em intervalos pequenos, e cada integração geraria menos conflitos. (3) Após um novo commit, o servidor de CI clona o repositório, faz o build completo e roda os testes. (4) A fonte diz que, caso os testes automatizados identifiquem um conflito entre o código novo e o anterior, é mais fácil corrigir tais bugs de forma mais rápida e frequente; Fowler acrescenta que, rodando a suíte de testes com frequência, dá para olhar apenas as mudanças recentes.\n\nConsequência: o servidor notifica o autor do commit, que deve parar o que faz e corrigir; a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas. Com CI, as integrações serão pequenas e irão gerar menos conflitos. Limite do exemplo: o conflito só é detectado se houver teste que o exercite, ou seja, depende da cobertura de testes.",
+ "erro_comum_e_contraexemplo": "Erro 1: achar que ter um servidor executando builds já é CI. Contraexemplo: um projeto com build verde, mas sem testes. Segundo a fonte, é importante garantir também que ele continua com o comportamento esperado, e não só que compila. Condição que muda a decisão: existência de boa cobertura de testes automatizados; sem ela, o build verde atesta apenas a compilação.\n\nErro 2: tratar a integração diária como regra absoluta. Contraexemplo: a fonte diz que talvez seja mais factível realizar uma integração a cada dois ou três dias, conforme a organização, o domínio e o perfil dos desenvolvedores. Condição: adaptação justificada pelo contexto da organização, com experimentação de intervalos. A banca pode trocar «limite rígido» por «lei», e a fonte nega que seja lei.\n\nQuestão de fixação: segundo as fontes, qual alternativa distingue entrega contínua de implantação contínua? (A) Ambas lançam automaticamente em produção, sem distinção. (B) Na entrega contínua, a equipe de operações pode implantar uma app em produção rapidamente; na implantação contínua, a liberação das mudanças do repositório à produção é automática. (C) Só a entrega contínua depende de CI. (D) A entrega contínua dispensa testes. (E) A implantação contínua independe de automação de testes. Gabarito: B. A erra porque, na entrega, a equipe de operações é quem implanta. C erra: para a entrega contínua ser eficaz é importante já ter CI incorporada, e a implantação contínua é extensão da entrega contínua; logo, a dependência de CI não é exclusiva da entrega (inferência a partir dessas duas passagens). D erra: todos os estágios da entrega contínua envolvem a automação de testes e da liberação do código. E erra: a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes. Se acertou, você separou bem os conceitos; C e E são as pegadinhas. Próximo passo: refaça o fluxo do servidor de CI sem consultar.\n\nDiscursiva (estudo de caso): um órgão tem equipes com branches de 30 dias e conflitos frequentes. Proponha CI. Resposta-modelo: integrar com frequência em repositório central; build automatizado sem passo manual; boa cobertura de testes automatizados; servidor de CI que roda build e testes com frequência, se possível após cada novo commit, e notifica; corrigir ou reverter build quebrado com prioridade; objetivos: encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário para validar e lançar novas atualizações de software.",
+ "lacunas": [
+  "As fontes não trazem edital, jurisprudência ou questões da Vunesp sobre o tema.",
+  "Nenhuma fonte define formalmente o termo pipeline; por isso a lousa evita usá-lo como conceito conhecido.",
+  "Nenhum trecho define commit, Git nem testes de unidade; os termos aparecem apenas como nas fontes citadas.",
+  "XP não é definido pelas fontes além da menção \"Extreme Programming (XP)\"; a lousa não o utiliza como conceito conhecido.",
+  "Não há trecho sobre ferramentas específicas de servidor de CI nem sobre configuração de pipelines.",
+  "As fontes não nomeiam agente decisório formal; só indicam que o servidor notifica o usuário.",
+  "Detalhes de trunk-based development, de feature flags e do modelo de Pull Requests e Forks (trecho cortado) aparecem só de forma parcial nos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo do servidor de CI após cada commit",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Novo commit\"] --> B[\"Controle de versões avisa o servidor de CI\"]\nB --> C[\"Servidor clona o repositório\"]\nC --> D[\"Build completo\"]\nD --> E[\"Todos os testes\"]\nE --> F[\"Servidor notifica o usuário\"]\nF --> G{\"Falhou?\"}\nG -->|\"Sim\"| H[\"Parar e corrigir ou reverter\"]\nG -->|\"Não\"| I[\"Avançar para a próxima tarefa\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas, do commit até a notificação. Ao fim, faça um losango 'Falhou?' com duas saídas: 'Sim' leva a corrigir ou reverter; 'Não' leva à próxima tarefa.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um […]",
+   "alegacao_sustentada": "A integração contínua é uma prática de desenvolvimento de software em que os desenvolvedores, com frequência, juntam suas alterações de código em um repositório central.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Integração Contínua (Continuous Integration ou CI) é uma prática de desenvolvimento proposta por Extreme Programming (XP).",
+   "alegacao_sustentada": "Continuous Integration ou integração contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, ele oferece um repositório para armazenar a versão mais recente do código fonte de um sistema, bem como de arquivos relacionados, como arquivos de documentação, configuração, páginas Web, manuais, etc.",
+   "alegacao_sustentada": "um repositório para armazenar a versão mais recente do código fonte de um sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, as integrações serão pequenas e irão gerar menos conflitos.",
+   "alegacao_sustentada": "as integrações serão pequenas e irão gerar menos conflitos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os principais objetivos da integração contínua são encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário […]",
+   "alegacao_sustentada": "encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário para validar e lançar novas atualizações de software",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando se usa CI, o build deve ser automatizado, isto é, não incluir nenhum passo manual.",
+   "alegacao_sustentada": "o build deve ser automatizado, isto é, não incluir nenhum passo manual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, ao usar CI, deve-se ter uma boa cobertura de testes, principalmente testes de unidade, conforme estudamos no Capítulo 8.",
+   "alegacao_sustentada": "deve-se ter uma boa cobertura de testes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Por fim, os builds e testes automatizados devem ser executados com frequência, se possível após cada novo commit realizado no master.",
+   "alegacao_sustentada": "os builds e testes automatizados devem ser executados com frequência, se possível após cada novo commit realizado no master"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesses sistemas, existe um branch principal, conhecido pelo nome de master (quando se usa Git) ou trunk (quando se usa outros sistemas, como svn).",
+   "alegacao_sustentada": "branch principal, conhecido pelo nome de master (quando se usa Git)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando se usa CI, o master é constantemente atualizado com código novo.",
+   "alegacao_sustentada": "o master é constantemente atualizado com código novo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes.",
+   "alegacao_sustentada": "CD se refere à entrega contínua e/ou à implantação contínua, conceitos relacionados e usados alternadamente às vezes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar uma app em produção rapidamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse sentido, a finalidade da entrega contínua é ter uma base de código sempre pronta para a implantação em um ambiente de produção, com o mínimo de esforço […]",
+   "alegacao_sustentada": "base de código sempre pronta para a implantação em um ambiente de produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "liberação automática das mudanças feitas por desenvolvedores, do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e operações.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os proponentes de CI definem um limite rígido para integrações no master: pelo menos uma integração por dia por desenvolvedor.",
+   "alegacao_sustentada": "proponentes de CI definem um limite rígido para integrações no master: pelo menos uma integração por dia por desenvolvedor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, dependendo da organização, do domínio do sistema (que pode ser um sistema crítico) e do perfil dos desenvolvedores (que podem ser iniciantes), pode ser difícil seguir esse limite.",
+   "alegacao_sustentada": "dependendo da organização, do domínio do sistema (que pode ser um sistema crítico) e do perfil dos desenvolvedores (que podem ser iniciantes), pode ser difícil seguir esse limite"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Adaptações justificadas pelo contexto da organização são possíveis e devem ser consideradas.",
+   "alegacao_sustentada": "adaptações justificadas pelo contexto da organização são possíveis e devem ser consideradas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "CI também não é compatível com projetos de código livre. Na maioria das vezes, os desenvolvedores desses projetos são voluntários e não têm disponibilidade para trabalhar diariamente no seu código.",
+   "alegacao_sustentada": "não têm disponibilidade para trabalhar diariamente no código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesses casos, um modelo baseado em Pull Requests e Forks, conforme usado pelo GitHub, é mais",
+   "alegacao_sustentada": "um modelo baseado em Pull Requests e Forks"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Após a execução do build e dos testes, o servidor notifica o usuário.",
+   "alegacao_sustentada": "o servidor notifica o usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Branches podem ser entendidos como um sub-diretório interno e virtual, gerenciado pelo sistema de controle de versões.",
+   "alegacao_sustentada": "Branches podem ser entendidos como um sub-diretório interno e virtual, gerenciado pelo sistema de controle de versões."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Veja que a resolução de conflitos é uma tarefa manual, que requer análise e consenso entre os desenvolvedores envolvidos.",
+   "alegacao_sustentada": "a resolução de conflitos é uma tarefa manual, que requer análise e consenso entre os desenvolvedores envolvidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, os termos integration hell ou merge hell são usados para descrever os problemas que ocorrem durante a integração de branches de funcionalidades.",
+   "alegacao_sustentada": "os termos integration hell ou merge hell são usados para descrever os problemas que ocorrem durante a integração de branches de funcionalidades"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, quanto mais tempo você demorar para integrar, maiores e mais imprevisíveis serão os custos.",
+   "alegacao_sustentada": "quanto mais tempo você demorar para integrar, maiores e mais imprevisíveis serão os custos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Você deve integrar e testar o seu código em intervalos menores do que algumas horas.",
+   "alegacao_sustentada": "integrar e testar em intervalos menores do que algumas horas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, essa recomendação não é consensual. Outros autores, como Martin Fowler, mencionam pelo menos uma integração por dia por desenvolvedor (link), o que parece ser um limite mínimo para um time argumentar que está usando CI.",
+   "alegacao_sustentada": "essa recomendação não é consensual"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Outros autores, como Martin Fowler, mencionam pelo menos uma integração por dia por desenvolvedor (link), o que parece ser um limite mínimo para um time argumentar que está usando CI.",
+   "alegacao_sustentada": "Fowler menciona pelo menos uma integração por dia por desenvolvedor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Build é o nome usado para designar a compilação de todos os arquivos de um sistema, até a geração de uma versão executável.",
+   "alegacao_sustentada": "Build é o nome usado para designar a compilação de todos os arquivos de um sistema, até a geração de uma versão executável."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o servidor de CI notificar o desenvolvedor de que seu código não passou nos testes ou quebrou o build, ele deve parar tudo o que está fazendo e providenciar a correção.",
+   "alegacao_sustentada": "ele deve parar tudo o que está fazendo e providenciar a correção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-testing code is a key part of Continuous Integration, indeed I say that you aren't really doing continuous integration unless you have self-testing code.",
+   "alegacao_sustentada": "você não está realmente fazendo integração contínua a menos que tenha código autotestável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Por isso, ao usar CI, deve-se ter uma boa cobertura de testes, principalmente testes de unidade, conforme estudamos no Capítulo 8.",
+   "alegacao_sustentada": "deve-se ter uma boa cobertura de testes, principalmente testes de unidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada ao pipeline de desenvolvimento.",
+   "alegacao_sustentada": "para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "uma extensão da entrega contínua",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "é altamente dependente de uma automação bem desenvolvida dos testes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 21000–23599. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, no período de 40 dias, surgiram novas chamadas de f2, que foram integradas no master, mas supondo um resultado ainda em milhas.",
+   "alegacao_sustentada": "surgiram novas chamadas de f2, que foram integradas no master, mas supondo um resultado ainda em milhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Assim, CI recomenda integrar o código de forma frequente, isto é, contínua. Com isso, as integrações serão pequenas e irão gerar menos conflitos.",
+   "alegacao_sustentada": "cada integração geraria menos conflitos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Um dos benefícios da CI é que, caso os testes automatizados identifiquem um conflito entre o código novo e o anterior, é mais fácil corrigir tais bugs de forma […]",
+   "alegacao_sustentada": "caso os testes automatizados identifiquem um conflito entre o código novo e o anterior, é mais fácil corrigir tais bugs de forma mais rápida e frequente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "By running the test suite frequently, at least several times a day, you're able to detect such bugs soon after they are introduced, so you can just look in the […]",
+   "alegacao_sustentada": "dá para olhar apenas as mudanças recentes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, as integrações serão pequenas e irão gerar menos conflitos.",
+   "alegacao_sustentada": "as integrações serão pequenas e irão gerar menos conflitos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Além de garantir que o sistema compila sem erros após cada novo commit, é importante garantir também que ele continua com o comportamento esperado.",
+   "alegacao_sustentada": "é importante garantir também que ele continua com o comportamento esperado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, é bom lembrar que esse limite não é uma lei da natureza. Por exemplo, talvez seja mais factível realizar uma integração a cada dois ou três dias.",
+   "alegacao_sustentada": "talvez seja mais factível realizar uma integração a cada dois ou três dias"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar uma app em produção rapidamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, para que o processo de entrega contínua seja eficaz, é importante já ter a prática de CI incorporada ao pipeline de desenvolvimento.",
+   "alegacao_sustentada": "é importante já ter CI incorporada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "a implantação contínua é extensão da entrega contínua",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Na entrega contínua, todos os estágios (da consolidação das mudanças no código à disponibilização de versões prontas para a produção) envolvem a automação de […]",
+   "alegacao_sustentada": "envolvem a automação de testes e da liberação do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "D04:devops_aws",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Os principais objetivos da integração contínua são encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário […]",
+   "alegacao_sustentada": "encontrar e investigar erros mais rapidamente, melhorar a qualidade do software e reduzir o tempo necessário para validar e lançar novas atualizações de software",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

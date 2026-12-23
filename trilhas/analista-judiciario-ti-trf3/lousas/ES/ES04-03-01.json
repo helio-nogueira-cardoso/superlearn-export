@@ -1,0 +1,516 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES04-03-01",
+ "titulo": "Configuração e dependências",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Entender como as dependências entre classes (acoplamento, interfaces, herança e composição) determinam o custo de manutenção de um sistema, segundo os princípios de projeto do cap. 5 de Engenharia de Software Moderna.",
+ "escopo_coberto": "Coberto pelas fontes: tipos de acoplamento (estrutural, evolutivo e indireto); Inversão de Dependências; Prefira Composição a Herança; Segregação de Interfaces; configuração de um objeto na instanciação pelo Padrão Decorador, alternativa a herança que usa composição para adicionar funcionalidades dinamicamente a uma classe base. Não coberto: injeção de dependências e gerência de configuração de software, porque nenhum trecho os define.",
+ "sintese_para_caderno": "Regra 1 — Acoplamento. Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em um outro elemento. Quando se aplica: ao avaliar qualquer dependência entre classes. Exceção: o acoplamento estrutural (referência explícita) pode ser aceitável se a interface de destino for estável; o evolutivo, quando mudanças em B se propagam para A, é ruim. Quem decide: a fonte não atribui agente normativo; a avaliação é de projeto. Por quê: a manutenção tende a ficar gradativamente mais lenta, custosa e arriscada, e o acoplamento evolutivo propaga mudanças. Confusão da banca: estrutural não significa ruim por si só; o critério é a estabilidade do destino.\n\nRegra 2 — Inversão de Dependências. A classe cliente deve estabelecer dependências prioritariamente com abstrações, não com implementações concretas. Quando se aplica: quando há escolha entre as duas (a fonte diz 'Se puder escolher'). Por quê: quando o cliente se acopla a uma interface I, ele fica imune a mudanças na implementação dessa interface. Limite: a fonte usa 'prioritariamente', e não uma proibição absoluta. Quem decide: a fonte não atribui agente normativo; a escolha é de projeto. Confusão da banca: a Inversão responde de que tipo o cliente depende, não quão pequena é a interface.\n\nRegra 3 — Prefira Composição a Herança. Composição (A possui atributo do tipo B) normalmente é a melhor solução. Quando se aplica: ao decidir entre duas soluções de projeto, uma por herança e outra por composição; para trocar herança por composição, a fonte cita o Padrão Decorador (alternativa a herança que usa composição para adicionar funcionalidades dinamicamente a uma classe base). Quem decide: a fonte não atribui agente normativo; a escolha é de projeto. Por quê: herança é reúso caixa-branca, pois a subclasse acessa detalhes de implementação da classe base; além disso, a subclasse herda métodos que não fazem parte da especificação (Stack herdaria get e set de ArrayList), e a herança fixa a dependência de forma estática. Confusão da banca: caixa-branca (subclasse enxerga detalhes internos) é o oposto de caixa-preta (composição).",
+ "explicacao_encadeada": "Os princípios partem de uma premissa: requisitos e tecnologias mudam, e os maiores problemas surgem na manutenção. A fonte separa o acoplamento estrutural, em que A declara uma referência explícita a B, do evolutivo, em que mudanças em B se propagam para A, mesmo sem declarar variável do tipo B (por exemplo, quando A depende de um inteiro armazenado em um arquivo interno de B). O primeiro pode ser aceitável se a interface de destino for estável; o segundo, quando mudanças em B se propagam para A, é ruim. Há ainda o acoplamento indireto: mudanças em A podem se propagar para B e então alcançar C. No caso leftPad, uma biblioteca com uma função de 11 linhas era usada de forma indireta, e os sistemas que dependiam dela, de forma direta ou indireta, ficaram fora do ar por algumas horas.\n\nPara reduzir a degradação da qualidade interna, a Inversão de Dependências recomenda que o cliente dependa, prioritariamente, de uma interface I. Quem se acopla a I fica imune a mudanças na implementação dessa interface, e C1 pode ser trocada por C2 sem impacto no cliente. Prefira Composição a Herança trata do reúso: herança é caixa-branca (a subclasse enxerga detalhes internos) e a relação é estática. Com Stack herdando de ArrayList, a decisão não poderia mudar em tempo de execução; com composição, o construtor recebe uma List e objetos Stack podem ser instanciados com ArrayList ou Vector.\n\nA Segregação de Interfaces olha a interface pelo lado do cliente: ele não deve depender de métodos que não usa. A fonte cita uma interface Funcionario com a conta do FGTS (Fundo de Garantia por Tempo de Serviço), que só funcionários de empresas privadas possuem, e a matrícula SIAPE, que a fonte define apenas como o número de matrícula de todo funcionário público federal; a sigla SIAPE não é expandida nos trechos, e essa expansão fica como lacuna. A solução é criar interfaces específicas que estendem a genérica. Por fim, o Padrão Decorador (alternativa a herança que usa composição para adicionar funcionalidades dinamicamente a uma classe base; cap. 6 da fonte, Padrões de Projeto) mostra a configuração na instanciação: o objeto é montado por aninhamento de new, em vez de por herança.",
+ "exemplo_resolvido": "Situação autoral (sem trecho que a descreva): um módulo de relatórios obtém o endereço de um servidor diretamente de um arquivo de configuração, enquanto outro módulo recebe a mesma informação por parâmetro. Passo 1: reconheça que a fonte trata esse tipo de diferença como falta de padronização e, logo, de integridade conceitual, agora no código. Passo 2: a dependência do arquivo é evolutiva: mudanças no formato do arquivo afetam o relatório, e o relatório não declara referência estrutural ao arquivo. Passo 3: a fonte não indica qual dos dois módulos deve prevalecer; o que ela aponta é o problema da falta de padronização.\n\nQuestão de fixação (formato de múltipla escolha, cinco alternativas): sobre uma classe Stack que armazena seus elementos em uma estrutura interna, assinale a alternativa correta. A) A herança de ArrayList permite trocar a estrutura interna em tempo de execução. B) A composição obriga a fixar a estrutura interna no código. C) A herança acopla Stack estaticamente a ArrayList. D) Herança é reúso caixa-preta, pois esconde detalhes da classe base. E) Composição só é recomendada se Stack for subclasse de ArrayList. Gabarito: C. A é falsa, pois a herança acopla Stack estaticamente a ArrayList; a composição facilita trocar a estrutura interna, o que contradiz B; D inverte: herança é caixa-branca, não caixa-preta; E contraria a preferência pela composição.\n\nEstudo de caso discursivo (resposta curta): uma classe Cobranca cria por new um EnviadorEmail concreto e, para acrescentar registro de log, herda dele. Pergunta: qual o tipo de acoplamento e qual a correção indicada pelos princípios estudados? Resposta-modelo em tópicos: (1) Cobranca tem acoplamento estrutural com a classe concreta EnviadorEmail (referência explícita por new) e, pela herança, fica acoplada estaticamente a ela; a herança é reúso caixa-branca. (2) Inversão de Dependências: depender de uma interface de envio, recebida por parâmetro (como o tipo Projetor no método g). (3) Para o log, usar composição com o Padrão Decorador em vez de herança. (4) Consequência: quando o cliente se acopla a uma interface, ele fica imune a mudanças na implementação dessa interface; trocar a implementação do envio não tem impacto em Cobranca.",
+ "erro_comum_e_contraexemplo": "Erro 1: achar que acoplamento é sempre ruim e que toda dependência deve virar interface. Contraexemplo: a fonte afirma que o acoplamento estrutural pode ser aceitável, e parece que Beck não se preocupa com o acoplamento aceitável entre duas classes. Condição que muda a decisão: se a interface de destino for estável, a referência explícita pode permanecer; se mudanças em B se propagam para A, o acoplamento é ruim segundo a fonte. Com herança, a fonte registra que Stack ficaria acoplada estaticamente a ArrayList e que essa decisão não poderia ser mudada em tempo de execução; por isso recomenda composição.\n\nErro 2: confundir Inversão de Dependências com Segregação de Interfaces, ou tratar composição como regra absoluta. Contraexemplo: a fonte diz que composição normalmente é a melhor, e o Padrão Decorador é uma alternativa a herança para acrescentar funcionalidades. A Inversão responde de que tipo o cliente deve depender; a Segregação responde quão pequena e específica a interface deve ser. Condição que muda a decisão: se clientes usam conjuntos disjuntos de métodos da mesma interface, a fonte indica que ela deveria ser quebrada em interfaces menores.",
+ "lacunas": [
+  "Os trechos não definem 'injeção de dependências' nem 'gerência de configuração de software'; configuração é tratada aqui só pelo arquivo de configuração (exemplo de falta de integridade conceitual) e pela configuração na instanciação.",
+  "Coesão aparece só como base da Responsabilidade Única, sem definição própria nos trechos; não é explicada aqui.",
+  "O princípio Demeter e o Ocultamento de Informação aparecem apenas como título ou início de seção; não há base para explicá-los.",
+  "O título 'Configuração e dependências' não corresponde a um subtema definido nas fontes; a lousa o delimita pelos trechos disponíveis.",
+  "As questões de fixação e o estudo de caso são autorais e não reproduzem uma prova real da banca; o gabarito decorre apenas dos trechos.",
+  "A sigla SIAPE aparece nos trechos sem expansão por extenso; a lousa a cita somente com a definição dada pela fonte."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Inversão de Dependências",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Cliente\"] --> B[\"Interface I\"]\n  C1[\"C1\"] -- \"implementa\" --> B\n  C2[\"C2\"] -- \"implementa\" --> B",
+   "como_desenhar": "Desenhe o cliente à esquerda, a interface I ao centro e as implementações C1 e C2 à direita, ligadas a I. Assim se vê que trocar C1 por C2 não altera o cliente, que depende só de I.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Tipos de dependência e decisão",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Dependências entre elementos\"))\n    n1[\"Acoplamento estrutural\"]\n      n2[\"Referência explícita\"]\n      n3[\"Aceitável se interface estável\"]\n    n4[\"Acoplamento evolutivo\"]\n      n5[\"Mudança propagada\"]\n      n6[\"Ruim\"]\n    n7[\"Acoplamento indireto\"]\n      n8[\"Cadeia de dependências\"]\n      n9[\"Caso leftPad\"]\n    n10[\"Inversão de Dependências\"]\n      n11[\"Depender de interface\"]\n      n12[\"Cliente imune a trocas\"]\n    n13[\"Prefira Composição a Herança\"]\n      n14[\"Composição: caixa-preta, troca em tempo de execução\"]\n      n15[\"Herança: caixa-branca, relação estática\"]",
+   "como_desenhar": "Coloque o tema no centro e desenhe um ramo por tipo de dependência, com dois filhos curtos por ramo. Use o mapa para revisar a diferença entre estrutural e evolutivo.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em um outro elemento.",
+   "alegacao_sustentada": "Dois elementos estão acoplados quando mudanças em um elemento demandam mudanças em um outro elemento."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, existe uma tendência de que essa manutenção fique gradativamente mais lenta, custosa e arriscada.",
+   "alegacao_sustentada": "a manutenção tende a ficar gradativamente mais lenta, custosa e arriscada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "pode ser aceitável se a interface de destino for estável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo, principalmente quando qualquer mudança em B se propaga para a classe de origem A, representa um acoplamento ruim.",
+   "alegacao_sustentada": "o evolutivo, quando mudanças em B se propagam para A, é ruim"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Se puder escolher, um cliente deve se acoplar a I e não a C1.",
+   "alegacao_sustentada": "a fonte diz 'Se puder escolher'"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "quando um cliente se acopla a uma interface I ele fica imune a mudanças na implementação dessa interface.",
+   "alegacao_sustentada": "ele fica imune a mudanças na implementação dessa interface"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma classe cliente deve estabelecer dependências prioritariamente com abstrações e não com implementações concretas",
+   "alegacao_sustentada": "deve estabelecer dependências prioritariamente com abstrações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "normalmente é a melhor solução"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "herança é reúso caixa-branca, pois a subclasse acessa detalhes de implementação da classe base"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "a subclasse herda métodos que não fazem parte da especificação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "fixa a dependência de forma estática"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Um padrão de projeto que ajuda a substituir uma solução baseada em herança por uma solução baseada em composição é o Padrão Decorador",
+   "alegacao_sustentada": "a fonte cita o Padrão Decorador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural entre A e B ocorre quando uma classe A possui uma referência explícita em seu código para uma classe B.",
+   "alegacao_sustentada": "o acoplamento estrutural, em que A declara uma referência explícita a B"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo (ou lógico) entre A e B ocorre quando mudanças na classe B tendem a se propagar para a classe A.",
+   "alegacao_sustentada": "em que mudanças em B se propagam para A"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo mencionado, no qual a classe A depende de um inteiro armazenado em um arquivo interno de B, não existe acoplamento estrutural entre A e B, pois A […]",
+   "alegacao_sustentada": "mesmo sem declarar variável do tipo B",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "O primeiro pode ser aceitável se a interface de destino for estável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembre-se que a principal regra sobre requisitos de software é que eles mudam com frequência.",
+   "alegacao_sustentada": "requisitos e tecnologias mudam"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Os maiores problemas com projetos de software costumam ocorrer após a implementação, quando o sistema precisa ser mantido.",
+   "alegacao_sustentada": "os maiores problemas surgem na manutenção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "tinha uma única função JavaScript, de nome leftPad, com apenas 11 linhas de código.",
+   "alegacao_sustentada": "uma biblioteca com uma função de 11 linhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "ficaram fora do ar por algumas horas, até que a biblioteca fosse inserida de novo",
+   "alegacao_sustentada": "ficaram fora do ar por algumas horas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse caso, C está acoplado a A, mas de forma indireta.",
+   "alegacao_sustentada": "mudanças em A podem se propagar para B e então alcançar C"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "quando um cliente se acopla a uma interface I ele fica imune a mudanças na implementação dessa interface.",
+   "alegacao_sustentada": "Quem se acopla a I fica imune a mudanças na implementação dessa interface"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, em vez de C1, pode-se mudar a implementação para C2, que isso não terá impacto no cliente em questão.",
+   "alegacao_sustentada": "C1 pode ser trocada por C2 sem impacto no cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "herança é caixa-branca (a subclasse enxerga detalhes internos)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "a decisão não poderia mudar em tempo de execução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, torna-se possível instanciar objetos Stack com estruturas de dados distintas.",
+   "alegacao_sustentada": "objetos Stack podem ser instanciados com ArrayList ou Vector"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo é evitar que clientes dependam de interfaces com métodos que eles não vão usar.",
+   "alegacao_sustentada": "ele não deve depender de métodos que não usa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "pois apenas funcionários de empresas privadas, contratados em regime de CLT, possuem uma conta no FGTS.",
+   "alegacao_sustentada": "que só funcionários de empresas privadas possuem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "(isto é, o número de matrícula de todo funcionário público federal)",
+   "alegacao_sustentada": "que a fonte define apenas como o número de matrícula de todo funcionário público federal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Consequentemente, essa interface deveria ser quebrada em duas interfaces menores e específicas",
+   "alegacao_sustentada": "A solução é criar interfaces específicas que estendem a genérica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Em vez de usar herança, usa-se composição para adicionar tais funcionalidades dinamicamente nas classes base.",
+   "alegacao_sustentada": "usa composição para adicionar funcionalidades dinamicamente a uma classe base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, em uma solução com decoradores, a configuração de um Channel é feita no momento da sua instanciação, por meio de uma sequência aninhada de operadores […]",
+   "alegacao_sustentada": "o objeto é montado por aninhamento de new",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "a obtém diretamente de um arquivo de configuração.",
+   "alegacao_sustentada": "obtém o endereço de um servidor diretamente de um arquivo de configuração"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses exemplos revelam uma falta de padronização e, logo, de integridade conceitual.",
+   "alegacao_sustentada": "falta de padronização e, logo, de integridade conceitual"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "mudanças no formato do arquivo criado por B terão impacto em A.",
+   "alegacao_sustentada": "mudanças no formato do arquivo afetam o relatório"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "pois A não declara nenhuma variável do tipo B, mas existe acoplamento evolutivo.",
+   "alegacao_sustentada": "a dependência do arquivo é evolutiva"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, quando se adota uma solução baseada em composição, isso fica mais fácil",
+   "alegacao_sustentada": "a composição facilita trocar a estrutura interna"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "herança é caixa-branca, não caixa-preta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "A herança acopla Stack estaticamente a ArrayList"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "contraria a preferência pela composição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural entre A e B ocorre quando uma classe A possui uma referência explícita em seu código para uma classe B.",
+   "alegacao_sustentada": "tem acoplamento estrutural com a classe concreta EnviadorEmail"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "a herança é reúso caixa-branca"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse princípio justifica a escolha de Projetor como tipo do parâmetro do método g.",
+   "alegacao_sustentada": "depender de uma interface de envio, recebida por parâmetro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Um padrão de projeto que ajuda a substituir uma solução baseada em herança por uma solução baseada em composição é o Padrão Decorador",
+   "alegacao_sustentada": "usar composição com o Padrão Decorador em vez de herança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "quando um cliente se acopla a uma interface I ele fica imune a mudanças na implementação dessa interface.",
+   "alegacao_sustentada": "ele fica imune a mudanças na implementação dessa interface"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 42000–44600. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, em vez de C1, pode-se mudar a implementação para C2, que isso não terá impacto no cliente em questão.",
+   "alegacao_sustentada": "trocar a implementação do envio não tem impacto em Cobranca"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento estrutural pode ser aceitável ou ruim, dependendo da estabilidade da interface da classe de destino.",
+   "alegacao_sustentada": "a fonte afirma que o acoplamento estrutural pode ser aceitável"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, parece que Beck não se preocupa com o acoplamento aceitável (isto é, estrutural e estável) entre duas classes",
+   "alegacao_sustentada": "parece que Beck não se preocupa com o acoplamento aceitável entre duas classes"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Acoplamento evolutivo, principalmente quando qualquer mudança em B se propaga para a classe de origem A, representa um acoplamento ruim.",
+   "alegacao_sustentada": "se mudanças em B se propagam para A, o acoplamento é ruim"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "ficaria acoplada estaticamente a ArrayList"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "por isso recomenda composição"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "a fonte diz que composição normalmente é a melhor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "O Padrão Decorador representa uma alternativa a herança quando se precisa adicionar novas funcionalidades em uma classe base.",
+   "alegacao_sustentada": "o Padrão Decorador é uma alternativa a herança para acrescentar funcionalidades"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio define que interfaces têm que ser pequenas, coesas e, mais importante ainda, específicas para cada tipo de cliente.",
+   "alegacao_sustentada": "a Segregação responde quão pequena e específica a interface deve ser"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E05:esm_solid",
+   "localizador": "Extração textual; caracteres 39900–42500. Numeração impressa não presumida.",
+   "evidencia_literal": "Consequentemente, essa interface deveria ser quebrada em duas interfaces menores e específicas",
+   "alegacao_sustentada": "a fonte indica que ela deveria ser quebrada em interfaces menores"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

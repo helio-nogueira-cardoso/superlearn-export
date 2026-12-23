@@ -1,0 +1,695 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-02",
+ "titulo": "Data Warehouse e modelagem dimensional",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir fatos de dimensões, seguir a sequência de modelagem (processo de negócio, escopo, granularidade, dimensões, fatos) e decidir entre combinar a dimensão em uma tabela desnormalizada e mantê-la normalizada em várias tabelas (floco de neve).",
+ "escopo_coberto": "Cobre o que os trechos sustentam: conceito de fato e dimensão, diferença entre data warehouse e OLTP, sequência de modelagem, granularidade como nível de detalhe, desenho em estrela, dimensão de floco de neve, chave substituta, dimensão degenerada, junk dimension e tabela de fatos sem fatos, com quadro de memorização, questões de fixação e estudo de caso discursivo. Não está coberto o que os trechos não trazem completo: dimensões de alteração lenta, tipos de métricas além das completamente aditivas, ELT, agregações e constelação de fatos. Esses pontos estão em lacunas.",
+ "sintese_para_caderno": "Conceito: o modelo dimensional representa indicadores como fatos (métricas) e parâmetros como dimensões, pelos quais as métricas são vistas. Por quê: o data warehouse existe para responder questões sobre o negócio.\n\nSiglas e termos (definições das fontes): OLTP (OnLine Transaction Processing) são sistemas transacionais que capturam os eventos de forma individual; OLAP (Online Analytical Processing) designa ferramentas capazes de navegar pelos dados de um Data Warehouse. A Wikipédia diz que as ferramentas OLAP são geralmente desenvolvidas para trabalhar com bancos normalizados, embora haja esquemas especiais de armazenamento; a USP as descreve como ferramentas que mostram vários níveis de detalhe sob as dimensões do modelo. ETL (Extração, Transformação e Carregamento) designa processos para carregar periodicamente o data warehouse; JOIN é a operação de junção entre tabelas; star schema é o esquema em que a tabela central é o fato e as tabelas ao redor são dimensões. Confusão da banca: data warehouse × OLTP. Lacuna: as fontes não definem ELT nem table scan.\n\nTabela fato: guarda as métricas ou fatos a analisar e se liga às dimensões por chaves. Tabela dimensão: descreve as entidades de negócios. Quem decide: o modelador, que classifica cada tabela como fato ou dimensão. Por quê: a USP afirma que todo o relacionamento entre fato e dimensões é feito por chaves.\n\nSequência: o processo de negócio é definido antes de modelar em um esquema particular; definido o escopo, definem-se a granularidade da tabela fato, as dimensões e as métricas. Por quê: a granularidade é o nível de detalhe das métricas armazenadas, uma das primeiras decisões do modelo. As fontes não fixam em que momento se escolhe o esquema.\n\nEstrela × floco de neve: no esquema em estrela, a tabela fato fica no centro e as dimensões ao redor (USP); floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios, ou seja, dimensão normalizada em várias tabelas. A Microsoft descreve, para o Power BI Desktop, a opção de combinar as tabelas de origem em uma única tabela de modelo desnormalizada, em vez de imitar o floco de neve. Por quê: segundo a Microsoft, imitar o floco de neve carrega mais tabelas e exige percorrer cadeias de filtro mais longas, o que pode ser menos eficiente. Quem decide: o modelador, conforme volume de dados e usabilidade. Confusão: essa orientação refere-se ao Power BI Desktop, e não a uma regra geral de data warehouse.\n\nVariações: chave substituta é identificador exclusivo adicionado à dimensão, que não vem da origem; dimensão degenerada é atributo da tabela fato necessário para filtragem; junk dimension consolida muitas dimensões pequenas em uma única; tabela de fatos sem fatos contém apenas chaves de dimensão. Confusão: a degenerada fica dentro da fato, e a junk é uma dimensão própria.\n\nQuadro de memorização: fato = o que se mede (métrica); dimensão = ângulo da análise; granularidade = nível de detalhe das métricas na tabela fato; estrela = tabela fato no centro e dimensões ao redor; floco de neve = dimensão normalizada em várias tabelas; degenerada = atributo dentro da fato; junk = várias dimensões pequenas consolidadas; OLTP = eventos individuais; data warehouse = questões sobre o negócio.",
+ "explicacao_encadeada": "O data warehouse responde a questões que tratam do processo como um todo, e não de transações individuais. Em sequência, a apostila da USP afirma que o desenho deve refletir a forma com que os especialistas enxergam o negócio, ponto que o distingue de um sistema OLTP, e que a modelagem de um data warehouse normalmente usa abordagem diferente da modelagem entidade-relacionamento, a maneira convencional de desenhar uma base relacional com toda a teoria de normalização. A Wikipédia afirma que um data warehouse utiliza dados em formato desnormalizado, o que aumenta o desempenho das consultas, e que consultas em bases normalizadas podem ficar lentas pelas junções (JOIN); a apostila da USP diz apenas que a modelagem normalmente difere da entidade-relacionamento.\n\nEtapas gerais de implementação (USP): levantar o processo de negócio; definir modelos conceitual, lógico e físico; definir o processo de carga. Antes de modelar, em um esquema particular é preciso definir o processo de negócio. Dentro da modelagem, depois do escopo: granularidade da tabela fato, dimensões e, por fim, as métricas ou fatos. A USP registra que cada fato está diretamente relacionado às dimensões que descrevem suas condições de ocorrência. A Microsoft acrescenta que as tabelas fato devem carregar dados em granularidade consistente. As fontes não fixam em que momento se escolhe o esquema.\n\nA USP afirma que todo o relacionamento entre fato e dimensões é feito por chaves; por isso a consulta geralmente começa pelas tabelas dimensão, aplicando os filtros de valores e obtendo um conjunto de chaves, e depois o acesso é feito à tabela fato, eliminando-se um table scan. As fontes fornecidas não definem table scan. Quanto às chaves da dimensão, a apostila justifica o uso de chaves genéricas: com o código do cliente como chave primária, não seria possível inserir o mesmo cliente com novo endereço e outra chave quando seus atributos mudam. A Microsoft define chave substituta como identificador exclusivo adicionado à tabela, que por definição não é armazenado nos dados de origem.\n\nFloco de neve × tabela única desnormalizada exige escolher entre normalizar a dimensão ou combiná-la. No exemplo da Microsoft, a dimensão produto normalizada ocupa três tabelas, que vão de categoria e subcategoria a produto. Imitar esse desenho carrega mais tabelas, o que é menos eficiente em armazenamento e desempenho. Combinar as tabelas em uma única desnormalizada, segundo a Microsoft, em geral tem benefícios que superam os de várias tabelas de modelo, mas a decisão pode depender dos volumes de dados e dos requisitos de usabilidade. Essa orientação da Microsoft refere-se ao modelo semântico do Power BI Desktop, e não a uma regra geral de data warehouse. A USP lembra que o star schema, apresentado por Kimball, é o mais conhecido, mas não é o único.",
+ "exemplo_resolvido": "Exemplo hipotético (não vem das fontes): suponha um data warehouse de pedidos de compra de material de um órgão. Primeiro se define o processo de negócio (pedidos) e a granularidade: uma linha da tabela fato por item de pedido. Dimensões: Produto e Tempo; fatos: valor e quantidade. Só o padrão vem das fontes: a apostila da USP mostra, para pedidos, as dimensões Produto, Tempo (data), Cliente e Vendedor.\n\nO número do pedido é necessário para filtrar, mas não faz sentido criar uma tabela independente que consista apenas nessa coluna; ele fica na tabela fato como dimensão degenerada. Já a hierarquia categoria, subcategoria e produto, se vier em três tabelas normalizadas, forma um floco de neve; combiná-las em uma única dimensão em geral tem mais benefícios do que manter várias tabelas, segundo a Microsoft para o Power BI Desktop, e essa orientação não é regra geral de data warehouse.\n\nA consulta de gasto por categoria no mês geralmente começa pelas dimensões, aplica os filtros, obtém chaves e só então o acesso é feito à tabela fato. Consequência: se alguém carregar na mesma fato linhas por item e linhas por pedido, viola-se a orientação de granularidade consistente.\n\nEstudo de caso (discursivo, resposta curta): a gestão do órgão pergunta por que construir um data warehouse em vez de analisar o gasto direto nos sistemas transacionais. Explique.\n\nResposta-modelo:\n- o data warehouse responde a questões sobre o processo como um todo, e não a transações individuais;\n- o desenho deve refletir a forma como os especialistas enxergam o negócio, o que o distingue de um sistema OLTP;\n- os sistemas OLTP capturam os eventos de forma individual e falham em questões sobre o processo do negócio;\n- os dados do data warehouse são separados dos sistemas transacionais e populados a partir destes; as tabelas fato armazenam dados históricos temporais (USP), e os dados são associados a informação temporal e a períodos definidos;\n- o data warehouse usa modelagem dimensional, normalmente diferente da entidade-relacionamento normalizada (USP);\n- o modelo dimensional apoia e otimiza o processo de tomada de decisões;\n- a modelagem define a granularidade da tabela fato, identifica as dimensões e enumera as métricas.\n\nQuestão 1. Na modelagem dimensional de um data warehouse, a granularidade refere-se:\nA) ao número de usuários que acessam o data warehouse.\nB) ao nível de detalhe das métricas armazenadas na tabela fato.\nC) à quantidade de tabelas dimensão ligadas à tabela fato.\nD) à periodicidade da carga dos dados a partir dos sistemas transacionais.\nE) ao formato normalizado das tabelas dimensão.\nGabarito: B. Você acertou se marcou B: o nível de detalhe das métricas armazenadas é conhecido como granularidade da tabela fato (USP).\n\nQuestão 2. Sobre a dimensão de floco de neve, assinale a alternativa correta.\nA) É um atributo da tabela fato necessário para filtragem.\nB) É uma tabela que contém apenas chaves de dimensão.\nC) É um conjunto de tabelas normalizadas para uma única entidade de negócios.\nD) É um identificador exclusivo que não existe nos dados de origem.\nE) É a consolidação de muitas dimensões pequenas em uma única.\nGabarito: C. Você acertou se marcou C, que reproduz a definição da Microsoft; A descreve a dimensão degenerada, B a tabela de fatos sem fatos, D a chave substituta e E a junk dimension.\n\nQuestão 3. Segundo a apostila da USP, depois de definido o escopo do data warehouse, os próximos passos são:\nA) definir a granularidade da tabela fato, identificar as dimensões e enumerar as métricas ou fatos.\nB) sincronizar o data warehouse em tempo real com os sistemas transacionais.\nC) criar tabelas dimensão apenas com chaves de negócio vindas da origem.\nD) eliminar a tabela fato e manter somente dimensões.\nE) usar o código do cliente de outro sistema como chave primária da dimensão.\nGabarito: A. Você acertou se marcou A, a sequência literal da USP; as demais contradizem o texto (a apostila afirma que o data warehouse não está sincronizado em tempo real e justifica chaves genéricas).\n\nPróximo passo de revisão: refaça o estudo de caso sem olhar a resposta-modelo, releia na apostila da USP as seções sobre granularidade e dimensões e compare estrela e floco de neve no texto da Microsoft, lembrando que ele trata do Power BI Desktop.",
+ "erro_comum_e_contraexemplo": "Erro: usar o código do cliente vindo do sistema de origem como chave primária da dimensão. Contraexemplo: o cliente muda de endereço; com a chave de negócio não é possível inserir o mesmo cliente com novo endereço e outra chave. A condição que muda a decisão é haver alteração de atributos do cliente.\n\nErro: tratar o esquema em estrela como o único modelo, ou o floco de neve como sempre errado. Contraexemplo: o star schema não é o único, e a escolha pode depender dos volumes de dados e dos requisitos de usabilidade (orientação da Microsoft para o Power BI Desktop); se a fonte já vem normalizada, imitar o floco de neve é uma opção, ao custo de mais tabelas.\n\nErro: supor que o data warehouse se atualiza em tempo real com os sistemas transacionais. Contraexemplo: qualquer que seja a periodicidade da carga, ele não está sincronizado em tempo real; um data warehouse dinâmico, ou seja, sincronizado com os sistemas transacionais, é essencial para algumas aplicações e exige arquitetura própria.",
+ "lacunas": [
+  "Dimensões de alteração lenta: a Microsoft só as lista, e a apostila da USP remete a seções posteriores não fornecidas.",
+  "Tipos de métricas: só a completamente aditiva aparece inteira; semiaditivas e não aditivas estão truncadas.",
+  "Definição completa de granularidade e regras de escolha: o trecho da USP termina no meio da frase.",
+  "ELT (citado no edital): nenhuma fonte o define; os trechos trazem só a expansão de ETL, em passagem sobre o Power BI, sem tratar do processo.",
+  "Table scan: a USP o cita, mas nenhuma fonte o define.",
+  "Posição da escolha do esquema (estrela ou floco de neve) na sequência de modelagem: as fontes não a fixam.",
+  "Constelação de fatos, variações do star schema e esquema Snowflake Attribute: citados ou truncados, sem definição utilizável.",
+  "Padrões de cobrança da Vunesp para o tema: nenhuma fonte os informa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Sequência de modelagem dimensional",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Processo de negócio\"] --> B[\"Escopo do data warehouse\"]\nB --> C[\"Granularidade da tabela fato\"]\nC --> D[\"Dimensões\"]\nD --> E[\"Métricas ou fatos\"]",
+   "como_desenhar": "Desenhe cinco caixas em coluna, ligadas por setas para baixo, na ordem: processo de negócio, escopo, granularidade, dimensões, métricas ou fatos. Não inclua caixa para a escolha do esquema: as fontes não fixam sua posição na sequência.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04",
+  "filhos": [
+   "BD04-02-01",
+   "BD04-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamados de fatos ou métricas e os parâmetros, chamados dimensões, através dos quais",
+   "alegacao_sustentada": "o modelo dimensional representa indicadores como fatos (métricas) e parâmetros como dimensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "Um data warehouse existe para responder as questões que as pessoas têm sobre os negócios.",
+   "alegacao_sustentada": "o data warehouse existe para responder questões sobre o negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "OLTP (OnLine Transaction Processing) são sistemas transacionais que capturam os eventos de forma individual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Essas ferramentas são capazes de navegar pelos dados de um Data Warehouse, possuindo uma estrutura adequada tanto para a realização de pesquisas como para a apresentação de informações.",
+   "alegacao_sustentada": "OLAP (Online Analytical Processing) designa ferramentas capazes de navegar pelos dados de um Data Warehouse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "As ferramentas OLAP (do inglês, Online Analytical Processing) são geralmente desenvolvidas para trabalhar com banco de dados normalizados",
+   "alegacao_sustentada": "as ferramentas OLAP são geralmente desenvolvidas para trabalhar com bancos normalizados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "embora existam ferramentas que trabalham com esquemas especiais de armazenamento, com dados (informações) normalizados.",
+   "alegacao_sustentada": "embora haja esquemas especiais de armazenamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "chamadas de OLAP. Estas ferramentas permitem ao usuário visualizar os vários níveis de",
+   "alegacao_sustentada": "a USP as descreve como ferramentas que mostram vários níveis de detalhe sob as dimensões do modelo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "processos de ETL (Extração, Transformação e Carregamento) para carregar periodicamente o data warehouse",
+   "alegacao_sustentada": "ETL (Extração, Transformação e Carregamento) designa processos para carregar periodicamente o data warehouse"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Entretanto, algumas transações e consultas em bases de dados normalizadas podem se tornar lentas devido às operações de junção entre tabelas (JOIN).",
+   "alegacao_sustentada": "JOIN é a operação de junção entre tabelas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "tabela fato e as tabelas ao redor desta são as dimensões. Neste exemplo estão representadas",
+   "alegacao_sustentada": "star schema é o esquema em que a tabela central é o fato e as tabelas ao redor são dimensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "As tabelas fato contêm as métricas ou os fatos a serem analisados dentro do modelo de",
+   "alegacao_sustentada": "Tabela fato: guarda as métricas ou fatos a analisar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "dimensão é feito por meio de chaves.",
+   "alegacao_sustentada": "todo o relacionamento entre fato e dimensões é feito por chaves"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Tabelas de dimensões descrevem as entidades de negócios – os itens que você modela.",
+   "alegacao_sustentada": "Tabela dimensão: descreve as entidades de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele requer que os modeladores classifiquem suas tabelas de modelo como dimensão ou fato.",
+   "alegacao_sustentada": "o modelador, que classifica cada tabela como fato ou dimensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "esquema particular, temos que definir o processo de negócio a ser modelado.",
+   "alegacao_sustentada": "o processo de negócio é definido antes de modelar em um esquema particular"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois de definido o escopo do data warehouse, os próximos passos são: definir a",
+   "alegacao_sustentada": "definido o escopo, definem-se a granularidade da tabela fato, as dimensões e as métricas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "relacionada com o nível de detalhe das métricas a serem armazenadas. Este nível de",
+   "alegacao_sustentada": "a granularidade é o nível de detalhe das métricas armazenadas, uma das primeiras decisões do modelo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "tabela fato e as tabelas ao redor desta são as dimensões. Neste exemplo estão representadas",
+   "alegacao_sustentada": "a tabela fato fica no centro e as dimensões ao redor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão de floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios.",
+   "alegacao_sustentada": "um conjunto de tabelas normalizadas para uma única entidade de negócios"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "No Power BI Desktop, você pode optar por imitar um design de dimensão de floco de neve (talvez porque seus dados de origem o façam) ou combinar as tabelas de origem para formar uma única tabela de modelo desnormalizada.",
+   "alegacao_sustentada": "combinar as tabelas de origem em uma única tabela de modelo desnormalizada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cadeias de propagação de filtro de relacionamento mais longas precisam ser percorridas, o que pode ser menos eficiente do que os filtros aplicados a uma única tabela.",
+   "alegacao_sustentada": "exige percorrer cadeias de filtro mais longas, o que pode ser menos eficiente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "Quem decide: o modelador, conforme volume de dados e usabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Este artigo se destina a modeladores de dados do Power BI Desktop.",
+   "alegacao_sustentada": "essa orientação refere-se ao Power BI Desktop"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma chave substituta é um identificador exclusivo que você adiciona a uma tabela para dar suporte à modelagem de esquema em estrela.",
+   "alegacao_sustentada": "chave substituta é identificador exclusivo adicionado à dimensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão degenerada refere-se a um atributo da tabela de fato que é necessário para filtragem.",
+   "alegacao_sustentada": "dimensão degenerada é atributo da tabela fato necessário para filtragem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "consolidar muitas dimensões pequenas em uma única dimensão para reduzir o tamanho do armazenamento do modelo",
+   "alegacao_sustentada": "junk dimension consolida muitas dimensões pequenas em uma única"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma tabela de fatos sem medidas não inclui nenhuma coluna de métrica. Ela contém apenas chaves de dimensão.",
+   "alegacao_sustentada": "tabela de fatos sem fatos contém apenas chaves de dimensão"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhamento é conhecido como granularidade da tabela fato.",
+   "alegacao_sustentada": "granularidade = nível de detalhe das métricas na tabela fato"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "transações individuais, porém, tratam do processo como um todo. Para isso, o desenho do data",
+   "alegacao_sustentada": "O data warehouse responde a questões que tratam do processo como um todo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "warehouse deve refletir a forma com que os especialistas enxergam o negócio e este é o ponto",
+   "alegacao_sustentada": "o desenho deve refletir a forma com que os especialistas enxergam o negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A modelagem de um data warehouse normalmente utiliza uma abordagem diferente da",
+   "alegacao_sustentada": "a modelagem de um data warehouse normalmente usa abordagem diferente da modelagem entidade-relacionamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um data warehouse utiliza dados em formato de-normalizados. Isto aumenta o desempenho das consultas e como benefício adicional, o processo torna-se mais intuitivo para os utilizadores comuns.",
+   "alegacao_sustentada": "um data warehouse utiliza dados em formato desnormalizado, o que aumenta o desempenho das consultas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T73:w_dw",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Entretanto, algumas transações e consultas em bases de dados normalizadas podem se tornar lentas devido às operações de junção entre tabelas (JOIN).",
+   "alegacao_sustentada": "consultas em bases normalizadas podem ficar lentas pelas junções (JOIN)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Levantamento do processo de negócio a modelar;",
+   "alegacao_sustentada": "levantar o processo de negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Definição dos modelos conceitual, lógico e físico;",
+   "alegacao_sustentada": "definir modelos conceitual, lógico e físico"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Definição do processo de carga;",
+   "alegacao_sustentada": "definir o processo de carga"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "esquema particular, temos que definir o processo de negócio a ser modelado.",
+   "alegacao_sustentada": "em um esquema particular é preciso definir o processo de negócio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois de definido o escopo do data warehouse, os próximos passos são: definir a",
+   "alegacao_sustentada": "depois do escopo: granularidade da tabela fato, dimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Após identificação da granularidade e das dimensões, é o momento de focalizar a tabela fato.",
+   "alegacao_sustentada": "por fim, as métricas ou fatos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada um destes fatos está diretamente relacionado às dimensões, que descrevem",
+   "alegacao_sustentada": "cada fato está diretamente relacionado às dimensões que descrevem suas condições de ocorrência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é importante que as tabelas de fatos sempre carreguem dados em uma granularidade consistente.",
+   "alegacao_sustentada": "as tabelas fato devem carregar dados em granularidade consistente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "dimensão é feito por meio de chaves.",
+   "alegacao_sustentada": "todo o relacionamento entre fato e dimensões é feito por chaves"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "de chaves. Após isso, o acesso é feito à tabela fato, garantindo assim a precisão no acesso",
+   "alegacao_sustentada": "depois o acesso é feito à tabela fato"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "aos dados através de uma estrutura completa de chaves, eliminando-se um table scan e, com",
+   "alegacao_sustentada": "eliminando-se um table scan"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "não seria possível inserir o mesmo cliente com novo endereço e outra chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma chave substituta é um identificador exclusivo que você adiciona a uma tabela para dar suporte à modelagem de esquema em estrela.",
+   "alegacao_sustentada": "identificador exclusivo adicionado à tabela"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Por definição, não é definida nem armazenada nos dados de origem.",
+   "alegacao_sustentada": "não é armazenado nos dados de origem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "No data warehouse relacional da Adventure Works, a dimensão do produto é normalizada e armazenada em três tabelas relacionadas: DimProductCategory, DimProductSubcategorye DimProduct.",
+   "alegacao_sustentada": "a dimensão produto normalizada ocupa três tabelas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "O Power BI carrega mais tabelas, o que é menos eficiente das perspectivas de armazenamento e desempenho.",
+   "alegacao_sustentada": "Imitar esse desenho carrega mais tabelas, o que é menos eficiente em armazenamento e desempenho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, os benefícios de uma tabela de modelo única superam os benefícios de várias tabelas de modelo.",
+   "alegacao_sustentada": "em geral tem benefícios que superam os de várias tabelas de modelo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "a decisão pode depender dos volumes de dados e dos requisitos de usabilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Este artigo se destina a modeladores de dados do Power BI Desktop. Ele descreve o design do esquema em estrela e sua relevância para o desenvolvimento de modelos semânticos do Power BI otimizados para desempenho e usabilidade.",
+   "alegacao_sustentada": "refere-se ao modelo semântico do Power BI Desktop"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Apesar de ser o mais conhecido, o star schema não é o único. De fato, existe uma série de",
+   "alegacao_sustentada": "é o mais conhecido, mas não é o único"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "esquema particular, temos que definir o processo de negócio a ser modelado.",
+   "alegacao_sustentada": "Primeiro se define o processo de negócio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "as dimensões Produto, Tempo (data), Cliente e Vendedor (incluindo informações de ordem",
+   "alegacao_sustentada": "a apostila da USP mostra, para pedidos, as dimensões Produto, Tempo (data), Cliente e Vendedor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "não faz sentido criar uma tabela independente que consista apenas nessa coluna",
+   "alegacao_sustentada": "não faz sentido criar uma tabela independente que consista apenas nessa coluna"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, os benefícios de uma tabela de modelo única superam os benefícios de várias tabelas de modelo.",
+   "alegacao_sustentada": "em geral tem mais benefícios do que manter várias tabelas, segundo a Microsoft para o Power BI Desktop"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "de chaves. Após isso, o acesso é feito à tabela fato, garantindo assim a precisão no acesso",
+   "alegacao_sustentada": "o acesso é feito à tabela fato"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é importante que as tabelas de fatos sempre carreguem dados em uma granularidade consistente.",
+   "alegacao_sustentada": "viola-se a orientação de granularidade consistente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "por que construir um data warehouse em vez de analisar o gasto direto nos sistemas transacionais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "transações individuais, porém, tratam do processo como um todo. Para isso, o desenho do data",
+   "alegacao_sustentada": "o data warehouse responde a questões sobre o processo como um todo, e não a transações individuais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "warehouse deve refletir a forma com que os especialistas enxergam o negócio e este é o ponto",
+   "alegacao_sustentada": "o desenho deve refletir a forma como os especialistas enxergam o negócio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "forma individual, os sistemas OLTP falham no que se refere a questões sobre o processo do",
+   "alegacao_sustentada": "falham em questões sobre o processo do negócio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Separados dos sistemas transacionais da empresa e populados a partir destes;",
+   "alegacao_sustentada": "separados dos sistemas transacionais e populados a partir destes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 2100–3893. Numeração impressa não presumida.",
+   "evidencia_literal": "A modelagem dimensional combina tabelas fato que armazenam dados históricos temporais",
+   "alegacao_sustentada": "as tabelas fato armazenam dados históricos temporais (USP)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Associados à informação temporal e a períodos de tempo definidos, como",
+   "alegacao_sustentada": "os dados são associados a informação temporal e a períodos definidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A modelagem de um data warehouse normalmente utiliza uma abordagem diferente da",
+   "alegacao_sustentada": "o data warehouse usa modelagem dimensional, normalmente diferente da entidade-relacionamento normalizada (USP)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "pode ser uma ajuda de valor incalculável para as áreas de negócio, apoiando e otimizando",
+   "alegacao_sustentada": "o modelo dimensional apoia e otimiza o processo de tomada de decisões"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "granularidade das informações representadas na tabela fato, identificar as dimensões e",
+   "alegacao_sustentada": "a modelagem define a granularidade da tabela fato, identifica as dimensões e enumera as métricas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "detalhamento é conhecido como granularidade da tabela fato.",
+   "alegacao_sustentada": "o nível de detalhe das métricas armazenadas é conhecido como granularidade da tabela fato"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão de floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios.",
+   "alegacao_sustentada": "um conjunto de tabelas normalizadas para uma única entidade de negócios"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Depois de definido o escopo do data warehouse, os próximos passos são: definir a",
+   "alegacao_sustentada": "depois de definido o escopo do data warehouse, os próximos passos são"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Este artigo se destina a modeladores de dados do Power BI Desktop.",
+   "alegacao_sustentada": "lembrando que ele trata do Power BI Desktop"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "provenientes de outros sistemas como, por exemplo, código do cliente ou código do produto.",
+   "alegacao_sustentada": "Erro: usar o código do cliente vindo do sistema de origem como chave primária da dimensão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 98 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "endereço, com outra chave. Se o código do cliente for utilizado como chave primária isto não",
+   "alegacao_sustentada": "com a chave de negócio não é possível inserir o mesmo cliente com novo endereço e outra chave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "Apesar de ser o mais conhecido, o star schema não é o único. De fato, existe uma série de",
+   "alegacao_sustentada": "o star schema não é o único"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "a escolha pode depender dos volumes de dados e dos requisitos de usabilidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "você pode optar por imitar um design de dimensão de floco de neve (talvez porque seus dados de origem o façam)",
+   "alegacao_sustentada": "imitar o floco de neve é uma opção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "periodicidade escolhida, fica claro que o data warehouse não está sincronizado em tempo real",
+   "alegacao_sustentada": "ele não está sincronizado em tempo real"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 95 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dinâmico, ou seja, sincronizado com os sistemas transacionais, é essencial. Para implementar",
+   "alegacao_sustentada": "um data warehouse dinâmico, ou seja, sincronizado com os sistemas transacionais, é essencial"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

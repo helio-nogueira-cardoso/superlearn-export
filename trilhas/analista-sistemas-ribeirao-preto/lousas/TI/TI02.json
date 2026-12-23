@@ -1,0 +1,206 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI02",
+ "titulo": "Matrizes esparsas",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-30",
+ "objetivo": "Entender por que e quando representar vetores e matrizes guardando apenas as entradas não nulas como pares índice–valor. Ao final, o leitor deve saber estimar o custo de memória, de consulta/atualização e do produto escalar, e reconhecer em que condição a esparsidade compensa.",
+ "escopo_coberto": "As fontes sustentam: vetor esparso implementado com tabela de símbolos de pares índice–valor; memória proporcional ao número de não nulos; set/get em tempo log n no pior caso; produto escalar em tempo proporcional aos não nulos dos dois vetores; proposta de API de matriz esparsa 2D com soma, multiplicação e construtores de vetores linha e coluna; método da potência que explora a esparsidade de A (exemplo: PageRank). Também há apoio indireto sobre custos de tabelas de símbolos: o TreeMap usa árvore rubro-negra e garante log N; numa BST, o custo no pior caso é proporcional à altura, e a forma da árvore depende da ordem de inserção das chaves. As fontes NÃO descrevem formatos por coordenadas, compressão por linhas/colunas, percursos, algoritmos de soma e multiplicação nem remoção explícita do zero.",
+ "sintese_para_caderno": "Ideia central: a representação esparsa guarda só os pares índice–valor das entradas não nulas, em uma tabela de símbolos. Assim, a memória passa a ser proporcional ao número de não nulos, e não ao comprimento do vetor.\n\nCustos para memorizar: set e get custam log n no pior caso; o produto escalar custa tempo proporcional ao número de não nulos dos dois vetores. Para matrizes, a mesma ideia se estende a uma API com soma, multiplicação e construtores de vetores linha e coluna.\n\nAplicação integradora: no método da potência, se A é esparsa, o algoritmo explora a esparsidade; o exemplo citado é o PageRank do Google.",
+ "explicacao_encadeada": "Numa representação densa, cada posição ocupa espaço, inclusive as que valem zero. A decisão das fontes é inverter a lógica: usar uma tabela de símbolos cuja chave é o índice e cujo valor é a entrada. Se apenas os não nulos são gravados, a consequência lógica é que um índice ausente da tabela deve ser lido como zero. É isso que faz o espaço depender do número de não nulos e não de n.\n\nEssa economia tem um preço no acesso. Consultar ou alterar uma posição deixa de ser um acesso direto e vira uma busca na tabela; por isso set e get custam log n no pior caso. As fontes ajudam a entender de onde vem esse logaritmo: em uma BST, busca, inserção e remoção levam, no pior caso, tempo proporcional à altura da árvore. A garantia logarítmica vem do balanceamento, como na árvore rubro-negra do TreeMap do Java, que garante log N por inserção, busca e remoção. Sem balanceamento não existe essa garantia: o tempo depende da forma da árvore, que depende da ordem de inserção das chaves. As fontes não dizem qual tabela o SparseVector usa internamente; dizem apenas qual é o custo resultante.\n\nO ganho aparece nas operações que combinam vetores. No produto escalar, só contribuem os índices em que os dois vetores têm valores não nulos, pois qualquer produto com zero se anula. Daí vem o custo proporcional ao número de não nulos dos dois vetores: o comprimento n deixa de ser o fator dominante. Em vetores muito longos e quase vazios, a diferença é grande.\n\nPara matrizes, as fontes propõem como exercício uma API de matriz esparsa 2D com soma, multiplicação e construtores de vetores linha e coluna, e apontam como solução os programas SparseVector e SparseMatrix. A organização interna da matriz não é detalhada. O uso que fecha o tema é o método da potência, que aplica repetidamente o produto A·y: se A é esparsa, cada iteração aproveita a esparsidade.",
+ "exemplo_resolvido": "Situação: dois vetores de comprimento 1.000.000. O vetor a tem não nulos apenas nos índices 2 (5,0), 70 (1,0) e 900 (−2,0). O vetor b tem não nulos nos índices 2 (3,0), 15 (7,0), 400 (1,0) e 900 (4,0). Na forma esparsa, a guarda 3 pares e b guarda 4, e a memória é proporcional a esses números, não a um milhão de posições.\n\nNa forma esparsa, o produto escalar é calculado em tempo proporcional aos não nulos dos dois vetores, sem percorrer as posições nulas. Os passos a seguir são cálculo próprio deste exemplo: (1) identificar os índices não nulos em ambos: 2 e 900; (2) os índices 70, 15 e 400 aparecem em só um dos vetores, então o outro fator é zero e o termo se anula; (3) somar 5,0·3,0 + (−2,0)·4,0 = 15 − 8 = 7. O resultado é 7.\n\nConsequência: o trabalho dependeu dos 7 não nulos somados dos dois vetores, e não do comprimento de um milhão. Se depois for preciso consultar a[500000], a resposta é zero porque o índice não está na tabela, e essa consulta custa log n no pior caso.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que a representação esparsa é sempre melhor que a densa, qualquer que seja a quantidade de não nulos. Contraexemplo: um vetor de comprimento n em que todas as entradas são não nulas. Como a memória é proporcional ao número de não nulos, ela já é proporcional a n, então nada se economiza. Além disso, cada set ou get passa a pagar log n no pior caso por passar pela tabela de símbolos. Nesse caso, o produto escalar também passa a custar tempo proporcional a n, porque o número de não nulos é n.\n\nCondição que muda a decisão: a escolha vale a pena quando o número de não nulos é pequeno em relação a n. A própria fonte do método da potência apresenta o ganho de modo condicional: se A é esparsa, o algoritmo explora a esparsidade (exemplo: PageRank do Google). As fontes não dão um limiar numérico para essa decisão.",
+ "lacunas": [
+  "As fontes não descrevem o formato por coordenadas (linha, coluna, valor) nem o armazenamento comprimido por linhas ou por colunas.",
+  "Não há descrição de percurso por linha e por coluna em matriz esparsa.",
+  "Não há algoritmo detalhado nem análise de custo para a soma e a multiplicação de matrizes esparsas; existe apenas o enunciado do exercício e os nomes das soluções (SparseVector.java, SparseMatrix.java).",
+  "As fontes não explicam se gravar o valor zero com set remove a chave da tabela.",
+  "A estrutura interna do SparseVector (qual tabela de símbolos ele usa) e a do SparseMatrix não aparecem nos trechos.",
+  "Os trechos não quantificam a altura máxima de uma BST sem balanceamento; dizem apenas que o custo depende da forma da árvore e da ordem de inserção.",
+  "Não há limiar quantitativo de densidade a partir do qual a representação densa passa a ser preferível, nem medição de custo da representação densa.",
+  "Aplicações além do método da potência e do PageRank não são cobertas."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI02-01",
+   "TI02-02",
+   "TI02-03",
+   "TI02-04",
+   "TI02-05",
+   "TI02-06",
+   "TI02-07",
+   "TI02-08",
+   "TI02-09",
+   "TI02-10"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "pairs. Memory is proportional to the number of nonzeros.",
+   "alegacao_sustentada": "a memória passa a ser proporcional ao número de não nulos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The set and get operations take log n time in the worst case;",
+   "alegacao_sustentada": "set e get custam log n no pior caso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Develop an API and an implementation for sparse 2D matrices. Support matrix\naddition and matrix multiplication. Include constructors for\nrow and column vectors.",
+   "alegacao_sustentada": "uma API com soma, multiplicação e construtores de vetores linha e coluna"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "If A is sparse, then this algorithm exploits sparsity.\nExample: Google PageRank.",
+   "alegacao_sustentada": "se A é esparsa, o algoritmo explora a esparsidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "implements a sparse vector using a symbol table of index-value\npairs. Memory is proportional to the number of nonzeros.",
+   "alegacao_sustentada": "usar uma tabela de símbolos cuja chave é o índice e cujo valor é a entrada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The set and get operations take log n time in the worst case;",
+   "alegacao_sustentada": "por isso set e get custam log n no pior caso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-32bst",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "take time proportional to the height of the tree, in the worst case.",
+   "alegacao_sustentada": "levam, no pior caso, tempo proporcional à altura da árvore"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "TreeMap library uses a red-black tree.\nGuarantees log N performance per insert/search/delete.",
+   "alegacao_sustentada": "árvore rubro-negra do TreeMap do Java, que garante log N por inserção, busca e remoção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-32bst",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The running times of algorithms on binary search trees depend on the \nshapes of the trees, which, in turn, depends on the order in which keys are inserted.",
+   "alegacao_sustentada": "o tempo depende da forma da árvore, que depende da ordem de inserção das chaves"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "taking the dot product of two vectors takes time proportional\nto the number of nonzero entries in both.",
+   "alegacao_sustentada": "custo proporcional ao número de não nulos dos dois vetores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Develop an API and an implementation for sparse 2D matrices. Support matrix\naddition and matrix multiplication. Include constructors for\nrow and column vectors.",
+   "alegacao_sustentada": "uma API de matriz esparsa 2D com soma, multiplicação e construtores de vetores linha e coluna"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "If A is sparse, then this algorithm exploits sparsity.",
+   "alegacao_sustentada": "se A é esparsa, cada iteração aproveita a esparsidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "pairs. Memory is proportional to the number of nonzeros.",
+   "alegacao_sustentada": "a memória é proporcional a esses números, não a um milhão de posições"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "taking the dot product of two vectors takes time proportional\nto the number of nonzero entries in both.",
+   "alegacao_sustentada": "o produto escalar é calculado em tempo proporcional aos não nulos dos dois vetores, sem percorrer as posições nulas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "taking the dot product of two vectors takes time proportional\nto the number of nonzero entries in both.",
+   "alegacao_sustentada": "o trabalho dependeu dos 7 não nulos somados dos dois vetores"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The set and get operations take log n time in the worst case;",
+   "alegacao_sustentada": "essa consulta custa log n no pior caso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "pairs. Memory is proportional to the number of nonzeros.",
+   "alegacao_sustentada": "Como a memória é proporcional ao número de não nulos, ela já é proporcional a n"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "The set and get operations take log n time in the worst case;",
+   "alegacao_sustentada": "cada set ou get passa a pagar log n no pior caso"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "taking the dot product of two vectors takes time proportional\nto the number of nonzero entries in both.",
+   "alegacao_sustentada": "o produto escalar também passa a custar tempo proporcional a n, porque o número de não nulos é n"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-35applications",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "If A is sparse, then this algorithm exploits sparsity.\nExample: Google PageRank.",
+   "alegacao_sustentada": "se A é esparsa, o algoritmo explora a esparsidade"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

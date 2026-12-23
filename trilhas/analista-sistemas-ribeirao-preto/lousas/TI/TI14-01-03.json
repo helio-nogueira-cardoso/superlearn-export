@@ -1,0 +1,194 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-01-03",
+ "titulo": "Tupla como associação de valores",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Associar cada valor de uma tupla ao atributo correspondente do esquema e usar essa associação para prever o resultado de seleção, projeção e produto cartesiano.",
+ "escopo_coberto": "Os trechos do capítulo 2 sustentam: relação com atributos (colunas) e tuplas (linhas); esquema como estrutura lógica, com o exemplo instructor (ID, name, dept_name, salary); domínio, atomicidade e null; irrelevância da ordem das tuplas; seleção, projeção (com eliminação de repetidas) e produto cartesiano; superchave.\n\nA leitura de tupla como associação atributo–valor é inferência didática a partir do esquema e das operações. Os trechos extraídos não trazem definição formal de tupla, e as tabelas de instâncias aparecem como imagens, sem texto extraído. Os dados do exemplo são hipotéticos. Fora do escopo: comportamento detalhado de null, junção natural, SQL e políticas de SGBD.",
+ "sintese_para_caderno": "Uma tupla é uma linha da relação. Cada valor só tem sentido ligado ao atributo (coluna) correspondente, que o esquema nomeia (leitura didática, inferida do material). O esquema é a estrutura lógica; o exemplo do material é instructor (ID, name, dept_name, salary).\n\nOs valores são, em geral, atômicos, e a ordem das tuplas é irrelevante. A identidade da tupla está nos pares atributo–valor, não na posição da linha.\n\nSeleção devolve tuplas completas que satisfazem um predicado. Projeção apaga colunas e remove linhas repetidas, porque relações são conjuntos.",
+ "explicacao_encadeada": "Uma relação é apresentada com atributos como colunas e tuplas como linhas, e o esquema lista os nomes das colunas: no exemplo do material, instructor (ID, name, dept_name, salary). Ler uma tupla é ler associações: este valor é o ID, aquele é o salary. Os trechos não definem tupla formalmente; essa leitura é inferência a partir do esquema e das operações.\n\nO domínio é o conjunto de valores permitidos para um atributo, e os valores devem normalmente ser atômicos, isto é, indivisíveis. Atomicidade depende da interpretação do domínio: a presença de um separador numa string não decide sozinha. Na apresentação introdutória destes slides, o valor especial null pertence a todo domínio e indica desconhecido, mas complica várias operações. Isso não especifica quais colunas de uma implementação SQL permitem nulos; esse tratamento detalhado fica fora desta lousa.\n\nComo a associação está dentro da tupla, a ordem das linhas é irrelevante: reordenar tuplas não muda nenhum valor nem o atributo ao qual ele pertence. A seleção explora isso. Seu predicado testa atributos da mesma tupla, inclusive comparações entre dois atributos, e a operação devolve as tuplas inteiras que satisfazem o predicado.\n\nA projeção apaga colunas não listadas. Como relações são conjuntos, tuplas que ficam iguais após o apagamento viram uma só. Se o conjunto de atributos mantido for superchave, nada colapsa, pois valores de uma superchave bastam para identificar uma tupla única em toda relação legal. Se nenhuma superchave for mantida, a quantidade pode diminuir, sem obrigatoriedade.",
+ "exemplo_resolvido": "Hipóteses: relação como conjunto, sem valores null, ID tomado como superchave por suposição do exemplo (uma amostra não prova chave). Instância hipotética r: (10, Ana, Physics, 95000); (20, Bia, Physics, 80000); (30, Caio, Music, 95000). Esquema: instructor (ID, name, dept_name, salary).\n\nConsulta: instrutores de Physics com salary maior que 90000, isto é, dept_name=Physics e salary>90000. Ana passa nos dois testes, aplicados ao par dept_name=Physics e salary=95000 da mesma tupla. Bia tem Physics, mas 80000 falha. Caio tem 95000, mas Music falha. Resultado: {(10, Ana, Physics, 95000)}, com o esquema completo preservado.\n\nProjeção: Π dept_name, salary (r) apaga ID e name e dá {(Physics, 95000), (Physics, 80000), (Music, 95000)}: três tuplas, pois nenhuma coincide. Já Π dept_name (r) dá {(Physics), (Music)}, porque as duas linhas Physics viram uma. Consequência: a quantidade de linhas depende dos atributos que permanecem; mantendo ID, as três tuplas persistiriam.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que valores soltos de colunas mantêm o vínculo original e podem ser recombinados. Se projetarmos dept_name e salary separadamente e fizermos o produto cartesiano, obtemos {Physics, Music} x {95000, 80000}: quatro pares, entre eles (Music, 80000), que não existe em nenhuma tupla de r. O produto forma pares, não infere vínculos.\n\nCondição que muda a decisão: se os dois atributos forem projetados juntos, Π dept_name, salary (r), cada par vem da mesma tupla e o vínculo é preservado, com três pares e sem (Music, 80000). O produto sem filtro continua legítimo quando se desejam todas as combinações, mas não recupera associações perdidas.",
+ "lacunas": [
+  "Os trechos extraídos não trazem definição formal de tupla (por exemplo, por posição ou por nome de atributo); a associação atributo–valor é inferência didática.",
+  "As instâncias do material (tabelas de instructor) são imagens sem texto extraído; os dados do exemplo são hipotéticos.",
+  "O comportamento de null em operações, comparações e chaves não é detalhado nos trechos.",
+  "Não há critério operacional nos trechos para decidir atomicidade de um valor; depende da interpretação do domínio.",
+  "Junção natural não está definida nos trechos fornecidos; a lousa não a usa."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database schema -- is the logical structure of the database.",
+   "alegacao_sustentada": "O esquema é a estrutura lógica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "o exemplo do material é instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "Os valores são, em geral, atômicos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das tuplas é irrelevante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Seleção devolve tuplas completas que satisfazem um predicado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "remove linhas repetidas, porque relações são conjuntos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "no exemplo do material, instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "os valores devem normalmente ser atômicos, isto é, indivisíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The special value null is a member of every domain. Indicated that the\n                 value is “unknown”",
+   "alegacao_sustentada": "o valor especial null pertence a todo domínio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 5 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.6.",
+   "evidencia_literal": "Order of tuples is irrelevant (tuples may be stored in an arbitrary order)",
+   "alegacao_sustentada": "a ordem das linhas é irrelevante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "The select predicate may include comparisons between two attributes.",
+   "alegacao_sustentada": "inclusive comparações entre dois atributos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "devolve as tuplas inteiras que satisfazem o predicado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "tuplas que ficam iguais após o apagamento viram uma só"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "K is a superkey of R if values for K are sufficient to identify a unique tuple\n                 of each possible relation r(R)",
+   "alegacao_sustentada": "valores de uma superchave bastam para identificar uma tupla única em toda relação legal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "Esquema: instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 12 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.13.",
+   "evidencia_literal": "Example: Find the instructors in Physics with a salary greater $90,000, we\n                 write:\n                       s dept_name=“Physics” Ù salary > […]",
+   "alegacao_sustentada": "Resultado: {(10, Ana, Physics, 95000)}",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "com o esquema completo preservado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "porque as duas linhas Physics viram uma"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O produto forma pares, não infere vínculos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "cada par vem da mesma tupla e o vínculo é preservado"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

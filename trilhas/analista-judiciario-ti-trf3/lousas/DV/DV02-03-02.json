@@ -1,0 +1,395 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV02-03-02",
+ "titulo": "Imagens e camadas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir imagem, camada, contêiner, registry, repository e tag, e prever o que muda (ou não) quando um contêiner grava dados, para justificar cada alternativa de uma questão de TI no estilo Vunesp.",
+ "escopo_coberto": "Apenas o que a documentação Docker dos trechos sustenta: definição de contêiner e imagem, imutabilidade, camadas e camada gravável, compartilhamento de camadas, contêiner × máquina virtual (VM), registry × repository × tag, e noções iniciais de Dockerfile (FROM, WORKDIR, COPY, RUN, EXPOSE, CMD) e contexto de build. Não cobre cache de build, multi-stage, volumes em detalhe, Kubernetes nem segurança de imagens.",
+ "sintese_para_caderno": "Imagem: pacote imutável; depois de construída nunca muda, e para alterá-la constrói-se outra. Ela sai de uma receita, o Dockerfile, arquivo de texto do qual o Docker produz a imagem, e traz o runtime (ambiente de execução da linguagem, como o Node.js) de que o app precisa. Por quê: dez contêineres da mesma imagem partem exatamente dos mesmos arquivos. Confusão cobrada: imagem (somente leitura) × contêiner (processo em execução).\n\nCamada: conjunto de mudanças de arquivos, empilhado. Quando um contêiner inicia, o contêiner acrescenta uma fina camada gravável própria, e tudo o que ele grava vai para ela, nunca para a imagem. Destino dos dados: a camada gravável pertence ao contêiner; ao removê-lo, some o que ele gravou. Para manter dados, guardá-los fora do contêiner (volumes e bind mounts, outro recorte).\n\nRegistry × repository × tag: registry é o serviço que armazena imagens para que quem tenha acesso possa baixá-las (Docker Hub, docker.io, é o registro público padrão do Docker); repository é uma coleção nomeada de imagens dentro do registry, em geral de um app; tag nomeia uma imagem dentro do repository e, se for omitida, o Docker usa latest (na tabela do nome completo; no build com -t sem tag, o Docker adiciona latest). Exemplo de nome completo: docker.io/library/node:22-slim. O registry decide quem pode baixar: repositório público, qualquer um; privado, só contas autorizadas. Se o registry for omitido, o Docker usa o Docker Hub; node:22-slim e docker.io/library/node:22-slim são a mesma imagem, pois library é o namespace das Docker Official Images e pode ser omitido. Confusão cobrada: registry (serviço) × repository (coleção) × tag (nome de uma imagem).\n\nRUN × CMD: RUN executa uma vez, na construção, e seu resultado fica gravado na imagem; CMD define o comando padrão a cada início de contêiner. EXPOSE apenas registra a porta, não a publica; só -p publica.",
+ "explicacao_encadeada": "Um contêiner é um processo comum que roda isolado, com sistema de arquivos próprio. A pergunta natural é de onde vêm esses arquivos, e a resposta é a imagem, que reúne arquivos do sistema operacional, o runtime (ambiente de execução da linguagem, como o Node.js), dependências, código e o comando padrão. Como a imagem já traz tudo isso, o contêiner não depende do que está instalado na máquina.\n\nComo a imagem é feita de camadas e nunca muda, vários contêineres a compartilham sem copiá-la, e iniciar um segundo contêiner a partir dela é barato. O compartilhamento vai além de um único contêiner: imagens construídas sobre a mesma base Debian guardam e baixam essa camada uma só vez (Debian aparece na fonte apenas como exemplo de camada base; a fonte não o define).\n\nA consequência prática aparece na escrita. A camada gravável pertence ao contêiner, então removê-lo apaga o que ele gravou; para manter dados, guarda-se fora do contêiner (volumes e bind mounts, assunto de outro recorte, não detalhado aqui).\n\nA imagem nasce de uma receita, o Dockerfile: arquivo de texto cujas instruções o Docker executa de cima para baixo e cujo resultado é uma imagem. Na saída do build, EXPOSE e CMD não recebem número porque não produzem arquivos, só configurações registradas na imagem. Já o build roda em um componente chamado builder, e o comando docker build lhe envia uma cópia de um diretório, o contexto de build; COPY só alcança arquivos dentro dele.",
+ "exemplo_resolvido": "Situação: a equipe constrói a imagem todo-app e inicia dois contêineres, A e B, a partir dela. No contêiner A, o usuário cadastra uma tarefa.\n\nRaciocínio: a escrita vai para a camada gravável de A, não para a imagem; logo B, cuja camada gravável é só dele, não recebe o que A gravou, pois cada contêiner tem sua própria camada gravável (o exemplo supõe que o banco de dados do app, SQLite na fonte, fica dentro do contêiner). Se a equipe remover A, a tarefa desaparece junto.\n\nConsequência: para a tarefa sobreviver, os dados devem ficar fora do contêiner; e, para mudar o programa, constrói-se nova imagem, pois a atual não se altera.\n\nQuestão de fixação: o que muda quando o aplicativo grava uma nova tarefa? (A) a imagem; (B) o registry; (C) a camada gravável do contêiner; (D) o kernel (núcleo do sistema operacional, que conversa com o hardware) da máquina hospedeira; (E) a tag da imagem. Gabarito: C. Justificativas: A) errada, a imagem é imutável e nunca muda depois de construída; B) errada, o registry só armazena imagens e não muda com a gravação; C) correta, a escrita vai para a camada gravável do contêiner; D) errada, os contêineres compartilham o kernel do hospedeiro, e a gravação do app vai para a camada gravável, não para o kernel; E) errada, a tag apenas nomeia uma imagem, que não muda.\n\nDiscursiva curta: explique por que dados gravados em um contêiner se perdem ao removê-lo. Resposta-modelo: (1) a imagem é imutável; (2) o contêiner adiciona camada gravável própria; (3) remover o contêiner remove essa camada; (4) para persistir, armazenar fora do contêiner. Próximo passo de revisão: estudar o recorte de volumes e bind mounts.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que o contêiner traz seu próprio kernel, o núcleo do sistema operacional que conversa com o hardware, como uma VM. Uma máquina virtual (VM) isola simulando um computador inteiro e inicia o próprio sistema operacional; o contêiner compartilha o kernel do hospedeiro, por isso não há sistema a iniciar.\n\nContraexemplo: no macOS e no Windows, o Docker Desktop executa contêineres Linux dentro de uma pequena VM Linux. A condição que explica isso é que contêineres Linux precisam de um kernel Linux para compartilhar; não é que o contêiner traga kernel próprio.\n\nOutra armadilha: achar que EXPOSE 3000 publica a porta. Só -p 3000:3000 conecta a porta da máquina à porta do contêiner.",
+ "lacunas": [
+  "As fontes não detalham o cache de build nem a relação exata entre cada instrução e cada camada.",
+  "Volumes e bind mounts são só mencionados; seu funcionamento não está nos trechos.",
+  "Os trechos mencionam o hypervisor (hipervisor) apenas de passagem, sem defini-lo; por isso o termo não foi usado como conceito nesta lousa.",
+  "As fontes não definem Debian, Node.js, npm nem SQLite; esses nomes aparecem apenas como exemplos e não como conceitos cobrados.",
+  "Siglas e termos de outros recortes (como os de segurança de imagens) não foram usados como conceito, pois não são definidos nos trechos deste recorte.",
+  "Nada sobre Kubernetes ou pipelines foi usado."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Registry, imagem e contêineres",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"Registry (serviço)\"] --> B[\"Repository\"]\n B --> C[\"Tag = uma imagem\"]\n C --> D[\"Imagem: camadas somente leitura\"]\n D --> E[\"Contêiner 1 + camada gravável\"]\n D --> F[\"Contêiner 2 + camada gravável\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas: registry, repository, tag, imagem. Da imagem, abra duas setas para dois contêineres, cada um com sua camada gravável própria.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV02-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes. Ten containers started from the same image start from exactly the same files, today or next month. To […]",
+   "alegacao_sustentada": "depois de construída nunca muda",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker reads it and produces an image: your app, its dependencies, and the runtime it needs, packaged together.",
+   "alegacao_sustentada": "arquivo de texto do qual o Docker produz a imagem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Start from a base image that already has your language’s runtime.",
+   "alegacao_sustentada": "runtime (ambiente de execução da linguagem, como o Node.js)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "When a container starts, it uses the image’s layers as they are and adds one thin writable layer of its own on top. Anything the running app writes, such as a […]",
+   "alegacao_sustentada": "o contêiner acrescenta uma fina camada gravável própria",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Removing a container removes what it wrote. The writable layer belongs to the container.",
+   "alegacao_sustentada": "a camada gravável pertence ao contêiner; ao removê-lo, some o que ele gravou"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "A repository is one named collection of images inside a registry, usually for one app.",
+   "alegacao_sustentada": "repository é uma coleção nomeada de imagens dentro do registry"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker Hub (docker.io) is Docker’s public registry and the default one.",
+   "alegacao_sustentada": "é o registro público padrão do Docker"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "That’s a registry: a service that stores images so anyone with access can pull them.",
+   "alegacao_sustentada": "registry é o serviço que armazena imagens para que quem tenha acesso possa baixá-las"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A tag names one image inside a repository, usually a version or variant: 22, 22-slim, 1.0, latest. One image can carry several tags.",
+   "alegacao_sustentada": "tag nomeia uma imagem dentro do repository"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Required\nTag\n22-slim\nDocker uses latest",
+   "alegacao_sustentada": "se for omitida, o Docker usa latest"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker adds the tag latest when you don’t give one, which is why the image is todo-app:latest.",
+   "alegacao_sustentada": "no build com -t sem tag, o Docker adiciona latest"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "The registry decides who can pull. A public repository can be pulled by anyone; a private one only by accounts you grant access.",
+   "alegacao_sustentada": "O registry decide quem pode baixar: repositório público, qualquer um; privado, só contas autorizadas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "If you don’t name a registry, Docker uses Docker Hub.",
+   "alegacao_sustentada": "Se o registry for omitido, o Docker usa o Docker Hub"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Docker Official Images live in the special library namespace, which you can leave out too. That’s why node:22-slim and docker.io/library/node:22-slim are the […]",
+   "alegacao_sustentada": "library é o namespace das Docker Official Images e pode ser omitido",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "RUN happens once, at build time, and its output is baked into the image. CMD happens every time a container starts, and the image only remembers what the […]",
+   "alegacao_sustentada": "CMD define o comando padrão a cada início de contêiner",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Remember that EXPOSE didn’t do this: only -p publishes a port.",
+   "alegacao_sustentada": "EXPOSE apenas registra a porta, não a publica"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "If a container is an isolated process with its own filesystem, where do those files come from? From an image.",
+   "alegacao_sustentada": "a resposta é a imagem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "An image is a package of everything a container needs to start: the operating system files, the language runtime, the app’s dependencies and code, and settings […]",
+   "alegacao_sustentada": "reúne arquivos do sistema operacional, o runtime (ambiente de execução da linguagem, como o Node.js), dependências, código e o comando padrão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Because everything the app needs is inside, a container doesn’t depend on what is installed on your machine.",
+   "alegacao_sustentada": "o contêiner não depende do que está instalado na máquina"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Containers don’t copy the image. They share its layers, so starting a second container from the same image is cheap.",
+   "alegacao_sustentada": "vários contêineres a compartilham sem copiá-la"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Layers are also shared between images. Every image built on the same Debian base stores that base layer once, and downloads it once.",
+   "alegacao_sustentada": "imagens construídas sobre a mesma base Debian guardam e baixam essa camada uma só vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Removing a container removes what it wrote. The writable layer belongs to the container. Delete the container and the to-dos you added go with it.",
+   "alegacao_sustentada": "removê-lo apaga o que ele gravou"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Each line starts with an instruction in capitals, followed by its arguments. Docker runs the instructions from top to bottom, and the result is an image.",
+   "alegacao_sustentada": "cujas instruções o Docker executa de cima para baixo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "EXPOSE and CMD don’t get a number, because they don’t produce files, only settings recorded in the image.",
+   "alegacao_sustentada": "EXPOSE e CMD não recebem número porque não produzem arquivos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "The build runs in a component called the builder, and docker build sends it a copy of a directory, the build context.",
+   "alegacao_sustentada": "o build roda em um componente chamado builder, e o comando docker build lhe envia uma cópia de um diretório, o contexto de build"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "COPY can only reach files inside the context, which is why COPY backend ./ works and COPY ../secret ./ wouldn’t.",
+   "alegacao_sustentada": "COPY só alcança arquivos dentro dele"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Anything the running app writes, such as a new to-do in its database, goes into that writable layer, never into the image.",
+   "alegacao_sustentada": "o usuário cadastra uma tarefa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T31:docker",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Each container uses the image's layers unchanged and adds its own writable layer on top, where anything it writes goes.",
+   "alegacao_sustentada": "cada contêiner tem sua própria camada gravável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes. Ten containers started from the same image start from exactly the same files, today or next month. To […]",
+   "alegacao_sustentada": "para mudar o programa, constrói-se nova imagem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 10500–11738. Numeração impressa não presumida.",
+   "evidencia_literal": "Changes when the app saves a new to-do: the container, in its writable layer. The image doesn’t change.",
+   "alegacao_sustentada": "C) correta, a escrita vai para a camada gravável do contêiner"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes. Ten containers started from the same image start from exactly the same files, today or next month. To […]",
+   "alegacao_sustentada": "A) errada, a imagem é imutável e nunca muda depois de construída",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "That’s a registry: a service that stores images so anyone with access can pull them.",
+   "alegacao_sustentada": "B) errada, o registry só armazena imagens e não muda com a gravação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A container doesn’t. It’s still a process, so every container on a machine shares that machine’s kernel.",
+   "alegacao_sustentada": "D) errada, os contêineres compartilham o kernel do hospedeiro"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A tag names one image inside a repository, usually a version or variant: 22, 22-slim, 1.0, latest. One image can carry several tags.",
+   "alegacao_sustentada": "E) errada, a tag apenas nomeia uma imagem, que não muda"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Every VM boots its own complete operating system, including its own kernel, the core of the operating system that talks to the hardware.",
+   "alegacao_sustentada": "núcleo do sistema operacional, que conversa com o hardware"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Images are immutable. Once built, an image never changes. Ten containers started from the same image start from exactly the same files, today or next month. To […]",
+   "alegacao_sustentada": "(1) a imagem é imutável; (2) o contêiner adiciona camada gravável própria",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Removing a container removes what it wrote. The writable layer belongs to the container. Delete the container and the to-dos you added go with it.",
+   "alegacao_sustentada": "(3) remover o contêiner remove essa camada"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Every VM boots its own complete operating system, including its own kernel, the core of the operating system that talks to the hardware.",
+   "alegacao_sustentada": "o núcleo do sistema operacional que conversa com o hardware"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A virtual machine (VM) also isolates software, but it does so by pretending to be a whole computer.",
+   "alegacao_sustentada": "Uma máquina virtual (VM) isola simulando um computador inteiro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "A container doesn’t. It’s still a process, so every container on a machine shares that machine’s kernel.",
+   "alegacao_sustentada": "o contêiner compartilha o kernel do hospedeiro"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V07:docker_image",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "on macOS and Windows, Docker Desktop runs your Linux containers inside a small Linux VM that it manages for you, because Linux containers need a Linux kernel […]",
+   "alegacao_sustentada": "contêineres Linux precisam de um kernel Linux para compartilhar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V07:docker_dockerfile",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "-p 3000:3000 connects port 3000 on your machine to port 3000 in the container. Remember that EXPOSE didn’t do this: only -p publishes a port.",
+   "alegacao_sustentada": "Só -p 3000:3000 conecta a porta da máquina à porta do contêiner"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

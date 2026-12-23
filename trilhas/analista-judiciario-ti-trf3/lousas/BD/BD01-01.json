@@ -1,0 +1,621 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD01-01",
+ "titulo": "Modelos relacional, distribuído e orientado a objetos",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir o modelo relacional, o orientado a objetos (com a variante objeto-relacional e o ORM) e o sentido de consistência em bancos distribuídos, apontando o que cada um resolve, onde falha e quais confusões de vocabulário a prova pode explorar.",
+ "escopo_coberto": "Cobertura parcial. As fontes sustentam: o modelo relacional (estrutura, restrições, motivação); o orientado a objetos (motivação, padrão ODMG, desvantagens); o objeto-relacional; a incompatibilidade de impedância e o ORM; e, sobre distribuição, apenas o conceito de consistência em sistemas distribuídos, vindo do minicurso da SBC (rótulo da fonte; \"NoSQL\" e \"SBC\" não são definidos aqui). Os slides de bancos distribuídos (CIn-UFPE) vieram com extração fragmentada e não foram usados como evidência literal. Fragmentação, replicação e transparência de distribuição não estão ancoradas aqui.",
+ "sintese_para_caderno": "Edital: a prova pede “Modelos de banco de dados: relacional, distribuído e orientado a objetos.” O hierárquico e o em rede aparecem nas fontes só como contraste histórico, porque eram orientados a registros.\n\nRelacional: a unidade é a relação (tabela), com atributos (campos) e tuplas (registros); surgiu para aumentar a independência de dados e usar álgebra relacional, por isso não há caminhos pré-definidos de acesso. Limite: as tabelas exigem restrições (integridade referencial, chaves e integridade de junções de relações) para evitar repetição e perda de informação.\n\nOrientado a objetos: surgiu pelos limites de armazenamento e representação semântica do relacional; seu padrão é do ODMG (Object Database Management Group), formado por representantes de fabricantes. Hoje acredita-se que os BDOOs (bancos de dados orientados a objetos) serão usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a sustentar os negócios tradicionais. Objeto-relacional não é o mesmo: adiciona ao contexto SQL (Structured Query Language) extensões dos tipos básicos, representações para objetos complexos, herança e sistema para produção de regras.\n\nDistribuído: nas fontes, o único ponto ancorado é a consistência. No SGBD (Sistema Gerenciador de Banco de Dados), a consistência impede que transações violem restrições de integridade; em sistemas distribuídos, cada réplica deve ter a mesma visão de dados. Confusão típica: tratar os dois sentidos como um só. Atenção: esta definição de consistência em sistemas distribuídos vem do minicurso da SBC, e as fontes não a estendem a todo banco de dados distribuído.\n\nQuadro de memorização: relação = tabela; tupla = linha; BDOO = tipos complexos e pouca padronização; ORM (Mapeamento Objeto-Relacional) = framework que adiciona uma camada extra de abstração e processamento, distinto do BDOO, que é o próprio SGBD que armazena objetos; consistência de SGBD ≠ consistência de réplicas. Quem decide: os trechos não indicam agente normativo; a fonte do minicurso diz que a escolha do modelo de dados depende dos requisitos da aplicação. Aviso: “NoSQL” e “SBC” aparecem só como rótulos da fonte; nenhuma fonte fornecida os define, então não são usados aqui como categoria explicada.",
+ "explicacao_encadeada": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960 e, com o tempo, os SGBDs passaram a usar modelos de dados para descrever a estrutura das informações. Um modelo de dados descreve tipos de dados, relacionamentos e restrições. A apostila lista os modelos hierárquico, em redes, relacional e orientado a objetos. O modelo hierárquico foi o primeiro a ser reconhecido como um modelo de dados, e ele e o em rede são orientados a registros: qualquer acesso é feito em um registro de cada vez.\n\nO relacional apareceu para aumentar a independência de dados, prover funções apoiadas em álgebra relacional e permitir processamento ad hoc. Sua unidade é a relação (tabela), e não há caminhos pré-definidos de acesso, diferente dos modelos anteriores. A consequência é a necessidade de restrições, porque tabelas soltas permitiriam repetição de informação, incapacidade de representar parte da informação e perda de informação. As restrições listadas são integridade referencial, chaves e integridade de junções de relações.\n\nO limite do relacional está nos tipos complexos. Pela apostila da USP, os bancos de dados orientados a objeto tornaram-se comercialmente viáveis em meados de 1980 por causa dos limites de armazenamento e representação semântica impostos ao modelo relacional; o objeto-relacional, na mesma apostila, tenta suprir a dificuldade dos sistemas relacionais de representar e manipular dados complexos e, para isso, adiciona ao contexto SQL extensões dos tipos básicos, representações para objetos complexos, herança e sistema para produção de regras. Pelo minicurso da SBC, outra questão é a incompatibilidade de impedância: quando os objetos estão aninhados, eles devem ser desaninhados e distribuídos em tabelas diferentes antes de salvar; os bancos de dados orientados a objetos (BDOOs) surgiram na década de 80 como uma promessa de solução para essa incompatibilidade, e o ORM (Mapeamento Objeto-Relacional), com frameworks como JPA (Java Persistence API), citada no edital, a torna mais transparente. O BDOO não se consolidou por falta de padronização, além de consultas complexas difíceis e produtos menos maduros; o ORM, por sua vez, adiciona uma camada extra de abstração e processamento.\n\nQuanto ao distribuído, as fontes utilizáveis tratam só da consistência, e a definição vem do minicurso da SBC (rótulo da fonte, não definido aqui). ACID significa Atomicidade, Consistência, Isolamento e Durabilidade, conforme o edital. Segundo o minicurso, os sistemas relacionais tentam implementar uma consistência forte: o SGBD deve garantir que restrições como tipo de dados e chaves primária e estrangeira sejam absolutamente mantidas; em contraste, a fonte diz que os sistemas por ela chamados de NoSQL (rótulo não definido aqui) podem tolerar algum nível de inconsistência, como uma consistência eventual. Há dois sentidos de consistência: a do SGBD garante que as transações não violem restrições de integridade, e é a que se associa à letra C de ACID (leitura de estudo); a de sistemas distribuídos garante que cada réplica tenha a mesma visão de dados, e não deve ser confundida com a primeira. A fonte define agregado como a representação de um conjunto de objetos relacionados tratados como uma unidade que pode ser atualizada por meio de operações atômicas; segundo ela, os SGBDs orientados a agregados não suportam transações ACID, mas atualizações atômicas dentro de um único agregado, e, se o banco de dados for distribuído, pode haver janelas de inconsistência.",
+ "exemplo_resolvido": "Caso autoral: a equipe de um tribunal desenvolve em Java um cadastro em que cada processo é um objeto com partes e documentos aninhados, e precisa decidir como persisti-lo.\n\nPasso 1: no modelo relacional, o objeto aninhado deve ser desaninhado e distribuído em tabelas diferentes, a incompatibilidade de impedância. Passo 2: o BDOO (banco de dados orientado a objetos) armazena as informações na forma de objetos e foi apresentado como promessa de solução para a impedância, mas pesam a falta de padronização e a menor maturidade dos produtos. Passo 3: com ORM, como JPA (Java Persistence API), mantém-se o SGBD relacional, ao custo de uma camada extra que pode ser mais lenta em grandes volumes. Passo 4 (julgamento do caso, não regra da fonte): como o cadastro é negócio tradicional, onde estruturas baseadas em relações são suficientes, a decisão é relacional com ORM, medindo o desempenho. Consequência: se surgirem tipos complexos, reavalia-se o objeto-relacional, que adiciona facilidades ao contexto SQL.\n\nQuestão de fixação. Sobre os modelos de banco de dados, é correto afirmar que: (A) o modelo relacional possui caminhos pré-definidos de acesso, como o hierárquico; (B) o objeto-relacional abandona o SQL e adota apenas o padrão do ODMG (Object Database Management Group); (C) o BDOO surgiu diante dos limites de armazenamento e de representação semântica do relacional; (D) o ORM é um banco de dados orientado a objetos; (E) o BDOO tem padronização consolidada e produtos mais maduros que os SGBDs relacionais.\n\nGabarito: C. Se marcou C, você ligou o BDOO à sua motivação. A está errada porque o relacional não tem caminhos pré-definidos; B, porque o objeto-relacional usa as facilidades SQL existentes; D, porque o ORM é framework de mapeamento, não o SGBD que armazena objetos; E, porque a fonte aponta falta de padronização e produtos menos maduros como desvantagens do BDOO. Próximo passo: refaça de memória a comparação relacional × BDOO × objeto-relacional × ORM.\n\nEstudo de caso discursivo: um tribunal avalia adotar BDOO para todos os seus sistemas. Resposta-modelo: (1) acredita-se que o relacional continuará a sustentar negócios tradicionais; (2) acredita-se que o BDOO seja usado em aplicações especializadas com tipos complexos; (3) riscos: falta de padronização, consultas complexas e produtos menos maduros; (4) alternativas: ORM, com custo de desempenho, ou objeto-relacional, que adiciona facilidades SQL para dados complexos; (5) conclusão: decidir pelo requisito, não pela moda.",
+ "erro_comum_e_contraexemplo": "Erro: afirmar que o BDOO substituiu o relacional. Contraexemplo: após a promessa inicial, acredita-se que serão usados em aplicações especializadas, enquanto o relacional continuará nos negócios tradicionais. A condição que muda a decisão é a necessidade de tipos complexos, como nos sistemas de informações geográficas, mais facilmente construídos com tipos complexos de dados.\n\nErro: tratar o ORM como se fosse banco de dados orientado a objetos. Contraexemplo: o ORM adiciona uma camada extra de abstração e processamento, ao passo que o BDOO é o próprio SGBD que armazena objetos. A condição que muda a decisão é o requisito de desempenho: com grandes volumes ou respostas muito rápidas, a camada do ORM pode pesar.\n\nErro: usar “consistência” com um único sentido. Contraexemplo: no SGBD, as transações não violam restrições de integridade; no distribuído, cada réplica tem a mesma visão de dados (definição do minicurso da SBC, rótulo da fonte não definido aqui). O contexto muda a resposta: restrições de chave num único SGBD ou réplicas em rede.",
+ "lacunas": [
+  "Os slides de bancos de dados distribuídos (CIn-UFPE) vieram com extração fragmentada; por isso não há aqui definição ancorada de banco de dados distribuído, homogêneo × heterogêneo, autonomia, fragmentação, replicação ou transparência.",
+  "A sigla UML aparece nas fontes sem expansão ancorada e não foi usada na lousa; CAD e CAM idem.",
+  "Nenhuma fonte fornecida expande ou define as siglas NoSQL e SBC; elas aparecem apenas como rótulos da fonte (minicurso da SBC) e não são definidas nem usadas aqui como categoria explicada.",
+  "Nenhuma fonte indica critério normativo ou do TRF3 para escolher entre modelos; o caso do tribunal é autoral e ilustrativo, e o Passo 4 é julgamento do caso.",
+  "Outros itens do mesmo bloco do edital (MER/DER, normalização, SQL, DW) pertencem a outros subtemas e não foram desenvolvidos aqui; ACID só tem a expansão do edital, e a associação da letra C de ACID ao sentido de SGBD é leitura de estudo.",
+  "A fonte sobre consistência distribuída é do minicurso da SBC; sua extensão a todo banco distribuído não é afirmada pelas fontes."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Do relacional ao objeto, e a consistência distribuída",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Hierárquico e rede: um registro por vez\"] --> B[\"Relacional: tabelas, chaves, álgebra\"]\nB --> C[\"Limite: tipos complexos, armazenamento e representação semântica (USP)\"]\nC --> D[\"BDOO: padrão ODMG\"]\nC --> E[\"Objeto-relacional: adiciona ao contexto SQL tipos, objetos complexos, herança e regras\"]\nH[\"Incompatibilidade de impedância: objeto aninhado x tabelas (SBC)\"] --> D\nH --> F[\"ORM: torna a incompatibilidade mais transparente\"]\nG[\"Consistência em sistemas distribuídos: cada réplica com a mesma visão (fonte SBC)\"]",
+   "como_desenhar": "Desenhe a caixa dos modelos orientados a registros no topo, com seta para o relacional. Do relacional, uma seta leva ao limite (tipos complexos, armazenamento e representação semântica), e do limite saem duas setas: uma para o BDOO e outra para o objeto-relacional. Desenhe à parte a caixa da incompatibilidade de impedância, com setas para o BDOO e para o ORM; o objeto-relacional não depende da impedância. Em separado, sem setas de ligação, desenhe a caixa isolada da consistência em sistemas distribuídos, rotulada com a fonte SBC.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01",
+  "filhos": [
+   "BD01-01-01",
+   "BD01-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Modelos de banco de dados: relacional, distribuído e orientado a objetos.",
+   "alegacao_sustentada": "Modelos de banco de dados: relacional, distribuído e orientado a objetos."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Estes dois modelos: Hierárquico e Rede são Orientados a Registros, isto é, qualquer acesso à",
+   "alegacao_sustentada": "O hierárquico e o em rede aparecem nas fontes só como contraste histórico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "relacional é a relação (tabela). Uma relação é constituída por um ou mais atributos (campos)",
+   "alegacao_sustentada": "a unidade é a relação (tabela), com atributos (campos) e tuplas (registros)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "apoiadas em álgebra relacional para armazenamento e recuperação de dados; permitir",
+   "alegacao_sustentada": "surgiu para aumentar a independência de dados e usar álgebra relacional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "integridade referencial, chaves e integridade de junções de relações.",
+   "alegacao_sustentada": "integridade referencial, chaves e integridade de junções de relações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "orientados a objetos foi feita pelo Object Database Management Group (ODMG).",
+   "alegacao_sustentada": "seu padrão é do ODMG (Object Database Management Group)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "formado por representantes dos principais fabricantes de banco de dados orientados a objeto",
+   "alegacao_sustentada": "formado por representantes de fabricantes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a",
+   "alegacao_sustentada": "Hoje acredita-se que os BDOOs (bancos de dados orientados a objetos) serão usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a sustentar os negócios tradicionais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para isso, foi necessário adicionar: extensões dos tipos básicos",
+   "alegacao_sustentada": "adiciona ao contexto SQL (Structured Query Language) extensões dos tipos básicos, representações para objetos complexos, herança e sistema para produção de regras"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "no contexto SQL; representações para objetos complexos no contexto SQL; herança no",
+   "alegacao_sustentada": "adiciona ao contexto SQL (Structured Query Language) extensões dos tipos básicos, representações para objetos complexos, herança e sistema para produção de regras"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1101–1235. Passagem que expande a sigla SQL.",
+   "evidencia_literal": "ção e consulta de dados, a SQL (Structured Query Language).",
+   "alegacao_sustentada": "SQL (Structured Query Language)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "SGBD (Sistema Gerenciador de Banco de Dados)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a consistência impede que transações violem restrições de integridade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuídos garante que cada réplica tenha a mesma visão de dados em um deter-",
+   "alegacao_sustentada": "cada réplica deve ter a mesma visão de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns frameworks de Mapeamento Objeto-Relacional (ORM), como Hiber-",
+   "alegacao_sustentada": "ORM (Mapeamento Objeto-Relacional) = framework que adiciona uma camada extra de abstração e processamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "ORM (Mapeamento Objeto-Relacional) = framework que adiciona uma camada extra de abstração e processamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD armazenam as informações na forma de objetos, ou seja, utiliza a estrutura",
+   "alegacao_sustentada": "BDOO, que é o próprio SGBD que armazena objetos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2515. Numeração impressa não presumida.",
+   "evidencia_literal": "do modelo de dados adequado depende dos requisitos específicos do aplicativo, in-",
+   "alegacao_sustentada": "a escolha do modelo de dados depende dos requisitos da aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960",
+   "alegacao_sustentada": "O primeiro Sistema Gerenciador de Banco de Dados (SGBD) comercial surgiu no final de 1960"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "base de dados entende-se os tipos de dados, relacionamentos e restrições pertinentes aos",
+   "alegacao_sustentada": "Um modelo de dados descreve tipos de dados, relacionamentos e restrições."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo hierárquico foi o primeiro a ser reconhecido como um modelo de dados.",
+   "alegacao_sustentada": "O modelo hierárquico foi o primeiro a ser reconhecido como um modelo de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Estes dois modelos: Hierárquico e Rede são Orientados a Registros, isto é, qualquer acesso à",
+   "alegacao_sustentada": "ele e o em rede são orientados a registros: qualquer acesso é feito em um registro de cada vez"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O modelo relacional apareceu devido às seguintes necessidades: aumentar a independência",
+   "alegacao_sustentada": "O relacional apareceu para aumentar a independência de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "apoiadas em álgebra relacional para armazenamento e recuperação de dados; permitir",
+   "alegacao_sustentada": "prover funções apoiadas em álgebra relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tupla (registro). O modelo relacional não tem caminhos pré-definidos para se fazer acesso aos",
+   "alegacao_sustentada": "não há caminhos pré-definidos de acesso, diferente dos modelos anteriores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "integridade referencial, chaves e integridade de junções de relações.",
+   "alegacao_sustentada": "As restrições listadas são integridade referencial, chaves e integridade de junções de relações."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenamento e representação semântica impostas no modelo relacional.",
+   "alegacao_sustentada": "por causa dos limites de armazenamento e representação semântica impostos ao modelo relacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A área de atuação dos sistemas Objeto-Relacional tenta suprir a dificuldade dos sistemas",
+   "alegacao_sustentada": "o objeto-relacional, na mesma apostila, tenta suprir a dificuldade dos sistemas relacionais de representar e manipular dados complexos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "no contexto SQL; representações para objetos complexos no contexto SQL; herança no",
+   "alegacao_sustentada": "adiciona ao contexto SQL extensões dos tipos básicos, representações para objetos complexos, herança e sistema para produção de regras"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "ser desaninhados e distribuídos em tabelas diferentes [Sadalage and Fowler 2019].",
+   "alegacao_sustentada": "devem ser desaninhados e distribuídos em tabelas diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "80 como uma promessa de solução para a incompatibilidade de impedância.",
+   "alegacao_sustentada": "surgiram na década de 80 como uma promessa de solução para essa incompatibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns frameworks de Mapeamento Objeto-Relacional (ORM), como Hiber-",
+   "alegacao_sustentada": "o ORM (Mapeamento Objeto-Relacional), com frameworks como JPA"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "essa incompatibilidade mais transparente, poupando muito trabalho dos desenvol-",
+   "alegacao_sustentada": "a torna mais transparente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 3448–3600. Passagem que expande a sigla JPA.",
+   "evidencia_literal": "(Java Persistence API), Entity Framework Core (.NET) e Doctrine (PHP).",
+   "alegacao_sustentada": "JPA (Java Persistence API), citada no edital"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização, dificuldade em expressar",
+   "alegacao_sustentada": "O BDOO não se consolidou por falta de padronização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "o ORM, por sua vez, adiciona uma camada extra de abstração e processamento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4569–4674. Passagem que expande a sigla ACID.",
+   "evidencia_literal": "Propriedades transacionais de bancos de dados ACID: Atomicidade, Consistência,",
+   "alegacao_sustentada": "ACID significa Atomicidade, Consistência, Isolamento e Durabilidade, conforme o edital"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Os sistemas relacionais tentam implementar uma consistência forte",
+   "alegacao_sustentada": "os sistemas relacionais tentam implementar uma consistência forte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "etc., sejam absolutamente mantidos. Em contraste, os sistemas NoSQL podem tole-",
+   "alegacao_sustentada": "o SGBD deve garantir que restrições como tipo de dados e chaves primária e estrangeira sejam absolutamente mantidas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "rar algum nível de inconsistência, como uma consistência eventual",
+   "alegacao_sustentada": "podem tolerar algum nível de inconsistência, como uma consistência eventual"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "a do SGBD garante que as transações não violem restrições de integridade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuídos garante que cada réplica tenha a mesma visão de dados em um deter-",
+   "alegacao_sustentada": "a de sistemas distribuídos garante que cada réplica tenha a mesma visão de dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "aninhadas dentro dela. O agregado é a representação de um conjunto de objetos",
+   "alegacao_sustentada": "a representação de um conjunto de objetos relacionados tratados como uma unidade que pode ser atualizada por meio de operações atômicas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "relacionados tratados como uma unidade que pode ser atualizada por meio de ope-",
+   "alegacao_sustentada": "a representação de um conjunto de objetos relacionados tratados como uma unidade que pode ser atualizada por meio de operações atômicas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ções ACID. Ao invés disso, eles suportam atualizações atômicas dentro de um único",
+   "alegacao_sustentada": "atualizações atômicas dentro de um único agregado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, se o banco de dados for distribuído, pode haver janelas de inconsistência.",
+   "alegacao_sustentada": "se o banco de dados for distribuído, pode haver janelas de inconsistência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "objetos estão aninhados. Antes de salvar esses objetos no banco de dados, eles devem",
+   "alegacao_sustentada": "cada processo é um objeto com partes e documentos aninhados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "ser desaninhados e distribuídos em tabelas diferentes [Sadalage and Fowler 2019].",
+   "alegacao_sustentada": "o objeto aninhado deve ser desaninhado e distribuído em tabelas diferentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD armazenam as informações na forma de objetos, ou seja, utiliza a estrutura",
+   "alegacao_sustentada": "armazena as informações na forma de objetos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "80 como uma promessa de solução para a incompatibilidade de impedância.",
+   "alegacao_sustentada": "foi apresentado como promessa de solução para a impedância"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização, dificuldade em expressar",
+   "alegacao_sustentada": "mas pesam a falta de padronização e a menor maturidade dos produtos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 3448–3600. Passagem que expande a sigla JPA.",
+   "evidencia_literal": "(Java Persistence API), Entity Framework Core (.NET) e Doctrine (PHP).",
+   "alegacao_sustentada": "como JPA (Java Persistence API)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "ao custo de uma camada extra que pode ser mais lenta em grandes volumes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "sustentar os negócios tradicionais, onde as estruturas de dados baseadas em relações são",
+   "alegacao_sustentada": "onde estruturas baseadas em relações são suficientes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "no contexto SQL; representações para objetos complexos no contexto SQL; herança no",
+   "alegacao_sustentada": "que adiciona facilidades ao contexto SQL"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "armazenamento e representação semântica impostas no modelo relacional.",
+   "alegacao_sustentada": "o BDOO surgiu diante dos limites de armazenamento e de representação semântica do relacional"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "orientados a objetos foi feita pelo Object Database Management Group (ODMG).",
+   "alegacao_sustentada": "ODMG (Object Database Management Group)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tupla (registro). O modelo relacional não tem caminhos pré-definidos para se fazer acesso aos",
+   "alegacao_sustentada": "A está errada porque o relacional não tem caminhos pré-definidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "adição de facilidades para manusear tais dados utilizando-se das facilidades SQL (Structured",
+   "alegacao_sustentada": "porque o objeto-relacional usa as facilidades SQL existentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "Alguns frameworks de Mapeamento Objeto-Relacional (ORM), como Hiber-",
+   "alegacao_sustentada": "porque o ORM é framework de mapeamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "tas mais complexas, os produtos existentes não estão tão maduros como os SGBDs",
+   "alegacao_sustentada": "E, porque a fonte aponta falta de padronização e produtos menos maduros como desvantagens do BDOO"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a",
+   "alegacao_sustentada": "(1) acredita-se que o relacional continuará a sustentar negócios tradicionais"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "algumas desvantagens, como falta de padronização, dificuldade em expressar",
+   "alegacao_sustentada": "(3) riscos: falta de padronização, consultas complexas e produtos menos maduros"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "(4) alternativas: ORM, com custo de desempenho, ou objeto-relacional, que adiciona facilidades SQL para dados complexos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "usados em aplicações especializadas, enquanto os sistemas relacionais continuarão a",
+   "alegacao_sustentada": "Erro: afirmar que o BDOO substituiu o relacional."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "são os sistemas de informações geográficas (SIG), os sistemas CAD e CAM, que são mais",
+   "alegacao_sustentada": "mais facilmente construídos com tipos complexos de dados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "O ORM adiciona uma camada extra de abstração e processamento",
+   "alegacao_sustentada": "o ORM adiciona uma camada extra de abstração e processamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2195. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD armazenam as informações na forma de objetos, ou seja, utiliza a estrutura",
+   "alegacao_sustentada": "o BDOO é o próprio SGBD que armazena objetos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "execução das transações não violem nenhuma restrição de integridade do sistema.",
+   "alegacao_sustentada": "no SGBD, as transações não violam restrições de integridade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "distribuídos garante que cada réplica tenha a mesma visão de dados em um deter-",
+   "alegacao_sustentada": "no distribuído, cada réplica tem a mesma visão de dados"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

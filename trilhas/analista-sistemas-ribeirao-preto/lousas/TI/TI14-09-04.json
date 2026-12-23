@@ -1,0 +1,177 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-09-04",
+ "titulo": "Diferença orientada",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Calcular r − s e s − r para duas relações compatíveis, explicar quando os resultados diferem e decidir qual das duas direções responde à pergunta formulada.",
+ "escopo_coberto": "As fontes sustentam o seguinte. Os slides do capítulo 2 trazem a definição e a notação da diferença, a exigência de compatibilidade (mesma aridade e domínios compatíveis) e o exemplo de cursos oferecidos em Fall 2017 mas não em Spring 2018. Também trazem a eliminação de duplicatas pela projeção e a irrelevância da ordem das tuplas. Os slides do capítulo 16 trazem a não comutatividade da diferença, a distribuição da seleção sobre a diferença e a definição de equivalência sobre instâncias legais. Os exemplos desta lousa tratam relações como conjuntos e assumem valores não nulos.",
+ "sintese_para_caderno": "r − s reúne as tuplas que estão em r e não estão em s. Já s − r inverte o papel das relações. A diferença não é comutativa, então a direção faz parte da pergunta e não é um detalhe de notação.\n\nPrepare cada lado com os atributos que definem o que conta como o mesmo item. Antes de subtrair esses resultados, confira duas condições: mesma aridade e domínios compatíveis em cada posição. Só então calcule a diferença.\n\nA seleção pode ser feita antes ou depois da diferença: σθ(E1 – E2) ≡ σθ(E1) – σθ(E2). Para a projeção, as fontes só dão regra de distribuição sobre a união. Não a desloque através de uma diferença sem verificar o efeito.",
+ "explicacao_encadeada": "A diferença responde a perguntas do tipo 'está em um, mas não no outro'. A operação é assimétrica. Uma tupla de r só é descartada se também aparecer em s. As tuplas que existem apenas em s não entram em r − s: são ignoradas. Por isso s − r é outra pergunta, e não uma variante da mesma. No exemplo dos slides, a expressão pede cursos de Fall 2017 que não foram oferecidos em Spring 2018. A direção inversa pediria cursos de Spring 2018 que não foram oferecidos em Fall 2017.\n\nA comparação é feita entre tuplas inteiras, posição a posição. Por isso as fontes exigem relações compatíveis, com mesma aridade e domínios compatíveis. Daí vem o procedimento: primeiro selecionar o recorte de cada lado e depois projetar nos atributos que identificam o item comparado. Como a projeção remove linhas repetidas, cada lado vira um conjunto de valores. Os atributos mantidos determinam o que significa 'o mesmo item'. Se um atributo mantido tem valores necessariamente diferentes nos dois recortes, nenhuma tupla completa coincide. É o que ocorre com semestre ao comparar exclusivamente Fall com exclusivamente Spring.\n\nO parágrafo a seguir é uma inferência por pertencimento, não uma citação. Se x ∈ r − s, então x ∈ r e x ∉ s. Logo x não pode estar em s − r, que exige x ∈ s. As duas direções são, portanto, disjuntas. Somadas a r ∩ s, elas cobrem r ∪ s. Consequência: r − s e s − r só coincidem quando ambas são vazias, isto é, quando r = s.\n\nNa reescrita de consultas, a seleção distribui sobre a diferença. Existe ainda a forma σθ(E1 – E2) ≡ σθ(E1) – E2, em que filtrar o segundo operando é opcional. Justificativa por inferência: se uma tupla de σθ(E1) também está em E2, ela satisfaz θ e, portanto, também está em σθ(E2). Essas equivalências valem em toda instância legal. Um exemplo isolado ilustra a regra, mas não a prova.",
+ "exemplo_resolvido": "Hipóteses: a relação hipotética oferta(curso, semestre, ano) é tratada como conjunto e não contém nulos. A instância autoral tem cinco tuplas: (C1, Fall, 2017), (C2, Fall, 2017), (C3, Fall, 2017), (C1, Spring, 2018) e (C4, Spring, 2018).\n\nPasso 1. Calculamos A = Πcurso(σsemestre=Fall ∧ ano=2017(oferta)) = {C1, C2, C3} e B = Πcurso(σsemestre=Spring ∧ ano=2018(oferta)) = {C1, C4}. Os dois lados têm aridade 1 e o mesmo domínio, então a diferença está definida.\n\nPasso 2. Para A − B, testamos cada elemento de A. C1 está em B e sai. C2 e C3 não estão em B e ficam. Resultado: A − B = {C2, C3}. Para B − A, testamos cada elemento de B. C1 está em A e sai. C4 fica. Resultado: B − A = {C4}.\n\nConsequência. As duas direções produzem respostas distintas e disjuntas. Conferência: A − B = {C2, C3}, A ∩ B = {C1} e B − A = {C4}. Juntas, cobrem A ∪ B = {C1, C2, C3, C4}. Para a pergunta 'oferecido em Fall 2017 e ausente do recorte de Spring 2018', a resposta correta é A − B. Isso compara somente esses recortes, sem afirmar que um curso foi encerrado permanentemente.",
+ "erro_comum_e_contraexemplo": "Erro 1: supor que a ordem dos operandos não importa e escrever B − A para responder 'oferecido em Fall 2017, mas não em Spring 2018'. Contraexemplo: na instância do exemplo, B − A = {C4}, enquanto a resposta correta é {C2, C3}. A condição que mudaria a decisão é A = B. Só nesse caso, por inferência, as duas direções coincidem, ambas vazias.\n\nErro 2: subtrair antes de projetar, mantendo semestre e ano. Contraexemplo: σFall 2017(oferta) − σSpring 2018(oferta) devolve as três tuplas de Fall, incluindo (C1, Fall, 2017). Isso acontece porque nenhuma tupla de Fall é idêntica a uma tupla de Spring, já que o semestre difere. Assim, C1 aparece indevidamente como 'não oferecido na primavera'. A decisão muda quando se projeta em curso antes da diferença, como na expressão dos slides.",
+ "lacunas": [
+  "As fontes não definem a diferença em multiconjuntos (comportamento de EXCEPT/EXCEPT ALL em SQL); a lousa vale para a álgebra sobre conjuntos.",
+  "Não há nas fontes regra de comparação de NULL na diferença; apenas se afirma que null complica muitas operações. Por isso os exemplos assumem valores não nulos.",
+  "As fontes não estabelecem relação formal entre a diferença e a antissemijunção mostrada no capítulo 16; essa ligação não é desenvolvida aqui.",
+  "Não há nas fontes regra de distribuição da projeção sobre a diferença (só sobre a união).",
+  "As identidades sobre disjunção das duas direções e cobertura de r ∪ s são inferências por pertencimento, não citações."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-09",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "r − s reúne as tuplas que estão em r e não estão em s"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "A diferença não é comutativa, então a direção faz parte da pergunta",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Set differences must be taken between compatible relations.",
+   "alegacao_sustentada": "confira duas condições: mesma aridade e domínios compatíveis em cada posição"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "11. The selection operation distributes over ∪, ∩ and –.\n                 a. σθ (E1 ∪ E2) ≡ σθ (E1) ∪ σθ(E2)\n                 b. σθ (E1 ∩ E2) ≡ σθ (E1) ∩ […]",
+   "alegacao_sustentada": "A seleção pode ser feita antes ou depois da diferença",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "12. The projection operation distributes over union\n                     ΠL(E1 ∪ E2)         ≡   (ΠL(E1)) ∪ (ΠL(E2))",
+   "alegacao_sustentada": "as fontes só dão regra de distribuição sobre a união"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "a expressão pede cursos de Fall 2017 que não foram oferecidos em Spring 2018",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "attribute domains of r and s must be compatible",
+   "alegacao_sustentada": "as fontes exigem relações compatíveis, com mesma aridade e domínios compatíveis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "Como a projeção remove linhas repetidas, cada lado vira um conjunto de valores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "r − s e s − r só coincidem quando ambas são vazias",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "11. The selection operation distributes over ∪, ∩ and –.\n                 a. σθ (E1 ∪ E2) ≡ σθ (E1) ∪ σθ(E2)\n                 b. σθ (E1 ∩ E2) ≡ σθ (E1) ∩ […]",
+   "alegacao_sustentada": "Na reescrita de consultas, a seleção distribui sobre a diferença",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 8 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.8.",
+   "evidencia_literal": "Two relational algebra expressions are said to be equivalent if the\n            two expressions generate the same set of tuples on every legal\n            […]",
+   "alegacao_sustentada": "Essas equivalências valem em toda instância legal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "é tratada como conjunto e não contém nulos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "r and s must have the same arity",
+   "alegacao_sustentada": "Os dois lados têm aridade 1 e o mesmo domínio, então a diferença está definida"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "C1 está em B e sai. C2 e C3 não estão em B e ficam"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "As duas direções produzem respostas distintas e disjuntas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch16",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 16.14.",
+   "evidencia_literal": "9. The set operations union and intersection are commutative\n                         E1 ∪ E2 ≡ E2 ∪ E1\n                         E1 ∩ E2 ≡ E2 ∩ E1\n             […]",
+   "alegacao_sustentada": "supor que a ordem dos operandos não importa e escrever B − A",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "Example: to find all courses taught in the Fall 2017 semester, but not in the\n                 Spring 2018 semester\n                    Õcourse_id (s […]",
+   "alegacao_sustentada": "A decisão muda quando se projeta em curso antes da diferença, como na expressão dos slides",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

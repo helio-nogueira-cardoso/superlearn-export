@@ -1,0 +1,166 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-10-04",
+ "titulo": "Produto com relação vazia",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Explicar por que o produto cartesiano em que um dos operandos é uma relação vazia não tem tuplas, distinguir esse vazio da ausência de esquema e da presença de nulls, e aplicar a regra à junção por condição e à seleção antecipada.",
+ "escopo_coberto": "As fontes sustentam: a regra construtiva do produto (cada tupla do resultado vem de um par, com uma tupla de cada relação); a qualificação de atributos repetidos (instructor.ID, teaches.ID); a junção por condição definida como seleção sobre o produto; a seleção como filtro de tuplas que satisfazem um predicado; a distinção entre esquema e instância; relações como conjuntos; null como membro de todo domínio; a equivalência, no exemplo da fonte, de filtrar Physics antes ou depois da junção, mantendo a mesma condição de ligação. As conclusões sobre o vazio são inferências por pertencimento a partir dessas definições e estão identificadas como tais.",
+ "sintese_para_caderno": "Produto com lado vazio: se r = ∅ ou s = ∅, então r × s = ∅. O motivo é que cada tupla do resultado nasce de um par (uma tupla de r, uma de s); sem tuplas num dos lados, não há par algum. Com relações tratadas como conjuntos, a contagem confirma a regra: |r × s| = |r| · |s|, e qualquer fator 0 zera o produto.\n\nConsequência em cadeia: r ⋈θ s = σθ(r × s) também é vazia, para qualquer predicado θ bem formado, porque a seleção só filtra tuplas existentes. O vazio afeta a instância, não o esquema: o resultado mantém os atributos de ambos os lados. Contraste que evita confusão: na união e na diferença r − ∅, o vazio deixa r intacta; no produto, ele anula o resultado.",
+ "explicacao_encadeada": "O ponto de partida é a regra construtiva do produto cartesiano: cada tupla do resultado é formada a partir de um par possível, com uma tupla vinda de cada relação. Por pertencimento (inferência elementar, não citação literal), t pertence a r × s se, e somente se, existem tr ∈ r e ts ∈ s tais que t é a concatenação de tr com ts. Se s = ∅, a segunda exigência nunca é satisfeita, logo nenhuma t pertence ao resultado; o argumento é simétrico para r = ∅. O produto não 'falha' nem 'descarta' tuplas: a definição simplesmente não encontra material para formar pares.\n\nÉ preciso separar instância de esquema. Vazio é propriedade da instância — o retrato dos dados num instante —, não da estrutura lógica. Por isso r × ∅ não é 'nada': é uma relação sem tuplas cujo esquema reúne os atributos dos dois operandos, com nomes qualificados pela relação de origem quando um nome se repete, como instructor.ID e teaches.ID. Isso tem consequência prática: o resultado continua sendo uma relação e pode ser composto com outras operações. Além disso, uma consulta que hoje devolve vazio pode devolver tuplas amanhã sem nenhuma mudança na expressão.\n\nDa regra do produto decorre a da junção por condição, definida como seleção sobre o produto. A seleção escolhe, entre as tuplas existentes, as que satisfazem o predicado. Aplicada a uma relação vazia, não tem candidatas, e o resultado é vazio mesmo que θ seja verdadeiro para qualquer par imaginável. O mesmo raciocínio mostra por que as duas formas equivalentes dos slides concordam quando não há instrutor de Física; nelas, a seleção de Física é feita antes ou depois da junção com teaches. Na forma com seleção antecipada, o operando esquerdo já é vazio e a junção herda esse vazio. Na outra forma, a seleção final não encontra tuplas de Física.\n\nO efeito do vazio depende da operação, e a comparação ajuda a fixar a regra. Na diferença, r − ∅ = r, pois toda tupla de r está em r e não está em ∅. Já ∅ − r = ∅, o que também lembra que a diferença não é comutativa. Na união de relações compatíveis, r ∪ ∅ = r. São inferências de pertencimento a partir das definições. No produto, ao contrário, o vazio é absorvente, porque a operação exige uma tupla de cada lado em vez de aceitar tuplas de um lado ou do outro.",
+ "exemplo_resolvido": "Situação hipotética: no início de um semestre, a coordenação monta o relatório de quem leciona o quê com instructor ⋈ instructor.ID = teaches.ID teaches. Hipóteses: relações como conjuntos e valores não nulos; ID identifica univocamente o instrutor, e teaches.ID usa esse identificador para indicar quem recebeu a atribuição. A relação instructor(ID, name, dept_name, salary) tem as tuplas ('11', 'Ana', 'Música', 70000) e ('22', 'Bruno', 'Física', 95000). A relação teaches é simplificada, por hipótese, para teaches(ID, course_id) e ainda não tem tuplas, porque nenhuma atribuição foi lançada. As instâncias foram inventadas para esta aula.\n\nPasso 1 — produto. Para formar uma tupla de instructor × teaches, toma-se uma tupla de instructor e uma de teaches. Há duas candidatas à esquerda e nenhuma à direita; logo, nenhum par: 2 · 0 = 0 tuplas. O resultado é vazio, mas tem esquema definido: (instructor.ID, name, dept_name, salary, teaches.ID, course_id).\n\nPasso 2 — seleção. A seleção σ instructor.ID = teaches.ID, aplicada ao vazio, não tem tupla a testar, e o resultado é vazio. Consequência: o relatório sair em branco é a resposta correta para esse instante, não um erro da consulta. Nem Ana nem Bruno aparecem, embora existam em instructor, porque a junção só devolve combinações e não há combinação possível.\n\nVariação de verificação: inserida a tupla ('22', 'FIS-101') em teaches, o produto passa a ter 2 · 1 = 2 tuplas completas: ('11', 'Ana', 'Música', 70000, '22', 'FIS-101') e ('22', 'Bruno', 'Física', 95000, '22', 'FIS-101'). O primeiro par existe só por combinação: o produto forma pares, não infere vínculos. A seleção pela igualdade de IDs mantém apenas ('22', 'Bruno', 'Física', 95000, '22', 'FIS-101').",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar o lado vazio como neutro, como se r × ∅ fosse r, por analogia com r ∪ ∅ = r, ou supor que as tuplas de r 'sobrevivem' sem par. Contraexemplo: com a instância de instructor do exemplo (duas tuplas) e teaches vazia, a expectativa errada mostraria Ana e Bruno. O cálculo correto não mostra ninguém, porque nenhuma tupla de saída pode ser formada sem uma tupla de teaches. Manter tuplas sem correspondência seria comportamento de outra operação, os outer joins, que não constam destes trechos e ficam pendentes.\n\nCom instructor não vazia, o produto passa a ter pares assim que teaches ganha ao menos uma tupla. Para contrastar desconhecimento com ausência, considere outra variação, agora relaxando a hipótese de valores não nulos e assumindo explicitamente que o esquema admite esse valor em course_id. Uma tupla com null em course_id continua sendo uma tupla no modelo introdutório descrito pelos slides; isso não estabelece uma regra de permissibilidade de nulos para colunas SQL. Nesse caso, instructor × teaches deixaria de ser vazio, com |instructor| pares por tupla de teaches. Confundir 'relação com nulls' com 'relação vazia' leva ao erro oposto. O que uma comparação envolvendo null faz na seleção posterior não está definido nestes trechos, que só advertem que null complica muitas operações.",
+ "lacunas": [
+  "Outer joins não constam dos trechos; não se afirma aqui como tratariam um lado vazio.",
+  "O comportamento em SQL (multiconjuntos, avaliação de comparações com NULL, políticas de SGBD) está fora do escopo das fontes.",
+  "O resultado de funções de agregação (por exemplo, count ou avg) sobre uma relação vazia não é definido nos trechos.",
+  "A junção natural não é definida nos trechos; a lousa limita-se à junção por condição.",
+  "A fórmula |r × s| = |r| · |s| e as identidades com ∅ são inferências por pertencimento a partir das definições, não enunciados literais dos slides."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-10",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "cada tupla do resultado nasce de um par (uma tupla de r, uma de s)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "r ⋈θ s = σθ(r × s) também é vazia, para qualquer predicado θ bem formado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "cada tupla do resultado é formada a partir de um par possível, com uma tupla vinda de cada relação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Vazio é propriedade da instância — o retrato dos dados num instante —, não da estrutura lógica."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "Since the instructor ID appears in both relations we distinguish between\n                 these attribute by attaching to the attribute the name of the […]",
+   "alegacao_sustentada": "com nomes qualificados pela relação de origem quando um nome se repete",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Aplicada a uma relação vazia, não tem candidatas, e o resultado é vazio"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 31 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.33.",
+   "evidencia_literal": "The two queries are not identical; they are, however, equivalent -- they\n                 give the same result on any database.",
+   "alegacao_sustentada": "concordam quando não há instrutor de Física"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 24 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.26.",
+   "evidencia_literal": "The set-difference operation allows us to find tuples that are in one relation\n                 but are not in another.",
+   "alegacao_sustentada": "Na diferença, r − ∅ = r, pois toda tupla de r está em r e não está em ∅"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 19 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.21.",
+   "evidencia_literal": "The join operation allows us to combine a select operation and a\n                 Cartesian-Product operation into a single operation.",
+   "alegacao_sustentada": "instructor ⋈ instructor.ID = teaches.ID teaches"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "Há duas candidatas à esquerda e nenhuma à direita; logo, nenhum par: 2 · 0 = 0 tuplas.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "o relatório sair em branco é a resposta correta para esse instante"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "o produto passa a ter 2 · 1 = 2 tuplas completas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção pela igualdade de IDs mantém apenas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 16 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.17.",
+   "evidencia_literal": "We construct a tuple of the result out of each possible pair of tuples: one\n                 from the instructor relation and one from the teaches relation […]",
+   "alegacao_sustentada": "O cálculo correto não mostra ninguém, porque nenhuma tupla de saída pode ser formada sem uma tupla de teaches",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The special value null is a member of every domain. Indicated that the\n                 value is “unknown”",
+   "alegacao_sustentada": "Uma tupla com null em course_id continua sendo uma tupla no modelo introdutório descrito pelos slides"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "que só advertem que null complica muitas operações"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

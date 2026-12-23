@@ -1,0 +1,328 @@
+# Analista Legislativo, Informática · Câmara de Sertãozinho
+
+Tecnologia da Informação, legislação, Português e Matemática (VUNESP, edital 002/2026).
+
+296 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+
+## Banco de Dados
+
+- [BD01](lousas/BD/BD01.md) · Modelos de banco de dados e modelagem
+- [BD01-01](lousas/BD/BD01-01.md) · Modelos relacional, distribuído e orientado a objetos
+- [BD01-01-01](lousas/BD/BD01-01-01.md) · Modelo relacional
+- [BD01-01-02](lousas/BD/BD01-01-02.md) · Distribuído e orientado a objetos
+- [BD01-02](lousas/BD/BD01-02.md) · Modelo Entidade-Relacionamento e DER
+- [BD01-02-01](lousas/BD/BD01-02-01.md) · Entidades, atributos e relacionamentos
+- [BD01-02-02](lousas/BD/BD01-02-02.md) · Mapeamento para o modelo relacional
+- [BD01-02-03](lousas/BD/BD01-02-03.md) · Participação total e parcial no DER
+- [BD01-03](lousas/BD/BD01-03.md) · Normalização: 1FN, 2FN, 3FN e FNBC
+- [BD01-03-01](lousas/BD/BD01-03-01.md) · 1FN, 2FN e 3FN
+- [BD01-03-02](lousas/BD/BD01-03-02.md) · Forma Normal de Boyce-Codd
+- [BD01-04](lousas/BD/BD01-04.md) · Propriedades ACID e controle de concorrência
+- [BD01-04-01](lousas/BD/BD01-04-01.md) · Atomicidade, consistência, isolamento e durabilidade
+- [BD01-04-02](lousas/BD/BD01-04-02.md) · Concorrência
+- [BD01-05](lousas/BD/BD01-05.md) · Modelo e álgebra relacional
+- [BD01-06](lousas/BD/BD01-06.md) · Relação, tupla, atributo e domínio
+- [BD01-06-01](lousas/BD/BD01-06-01.md) · Relação como conjunto de tuplas
+- [BD01-06-02](lousas/BD/BD01-06-02.md) · Atributo como componente nomeado
+- [BD01-06-03](lousas/BD/BD01-06-03.md) · Tupla como associação de valores
+- [BD01-06-04](lousas/BD/BD01-06-04.md) · Domínio como conjunto admissível
+- [BD01-06-05](lousas/BD/BD01-06-05.md) · Relação vazia com esquema
+- [BD01-06-06](lousas/BD/BD01-06-06.md) · Representação tabular e modelo
+- [BD01-07](lousas/BD/BD01-07.md) · Esquema e instância
+- [BD01-07-01](lousas/BD/BD01-07-01.md) · Esquema como definição estrutural
+- [BD01-07-02](lousas/BD/BD01-07-02.md) · Instância como estado dos dados
+- [BD01-07-03](lousas/BD/BD01-07-03.md) · Instâncias admissíveis
+- [BD01-07-04](lousas/BD/BD01-07-04.md) · Amostra não define regra universal
+- [BD01-08](lousas/BD/BD01-08.md) · Superchave, chave candidata e chave primária
+- [BD01-08-01](lousas/BD/BD01-08-01.md) · Superchave como garantia de unicidade
+- [BD01-08-02](lousas/BD/BD01-08-02.md) · Minimalidade da chave candidata
+- [BD01-08-03](lousas/BD/BD01-08-03.md) · Chave candidata composta
+- [BD01-08-04](lousas/BD/BD01-08-04.md) · Várias chaves candidatas
+- [BD01-08-05](lousas/BD/BD01-08-05.md) · Escolha da chave primária
+- [BD01-08-06](lousas/BD/BD01-08-06.md) · Unicidade acidental da amostra
+- [BD01-09](lousas/BD/BD01-09.md) · Chave estrangeira e integridade referencial
+- [BD01-09-01](lousas/BD/BD01-09-01.md) · Referência entre relações
+- [BD01-09-02](lousas/BD/BD01-09-02.md) · Inserção de referência inexistente
+- [BD01-09-03](lousas/BD/BD01-09-03.md) · Referência não garante cardinalidade inversa
+- [BD01-10](lousas/BD/BD01-10.md) · Normalização
+- [BD01-11](lousas/BD/BD01-11.md) · Processamento e otimização de consultas
+- [BD02](lousas/BD/BD02.md) · SQL ANSI e consultas avançadas
+- [BD02-01](lousas/BD/BD02-01.md) · SQL: DDL, DML, DCL e TCL
+- [BD02-01-01](lousas/BD/BD02-01-01.md) · DDL e DML
+- [BD02-01-02](lousas/BD/BD02-01-02.md) · DCL e TCL
+- [BD02-02](lousas/BD/BD02-02.md) · Junções e subconsultas
+- [BD02-02-01](lousas/BD/BD02-02-01.md) · Tipos de JOIN
+- [BD02-02-02](lousas/BD/BD02-02-02.md) · Subconsultas
+- [BD02-02-03](lousas/BD/BD02-02-03.md) · Seletividade e otimização de consultas
+- [BD02-03](lousas/BD/BD02-03.md) · Funções de agregação e de janela
+- [BD02-03-01](lousas/BD/BD02-03-01.md) · Agregação
+- [BD02-03-02](lousas/BD/BD02-03-02.md) · Funções de janela
+- [BD02-04](lousas/BD/BD02-04.md) · Tecnologias e arquiteturas
+- [BD02-05](lousas/BD/BD02-05.md) · MySQL e PostgreSQL como servidores: usuários, privilégios, cópia e portas
+- [BD02-06](lousas/BD/BD02-06.md) · NoSQL: chave-valor, documento, coluna e grafo; CAP e BASE
+
+## Legislação
+
+- [LG01-01](lousas/LG/LG01-01.md) · LC 320/2016: provimento, posse, exercício, estágio e vacância
+- [LG01-02](lousas/LG/LG01-02.md) · LC 320/2016: vencimentos, vantagens, férias e licenças
+- [LG01-03](lousas/LG/LG01-03.md) · LC 320/2016: deveres, proibições, penalidades e processo disciplinar
+- [LG03](lousas/LG/LG03.md) · LGPD e Lei de Acesso à Informação
+- [LG03-01](lousas/LG/LG03-01.md) · LGPD: conceitos, princípios e bases legais
+- [LG03-01-01](lousas/LG/LG03-01-01.md) · Conceitos e agentes
+- [LG03-01-02](lousas/LG/LG03-01-02.md) · Princípios e bases legais
+- [LG03-02](lousas/LG/LG03-02.md) · LGPD no setor público
+- [LG03-02-01](lousas/LG/LG03-02-01.md) · Tratamento pelo poder público
+- [LG03-02-02](lousas/LG/LG03-02-02.md) · Encarregado e segurança
+- [LG03-03](lousas/LG/LG03-03.md) · Caso: vazamento de dados pessoais
+- [LG03-04](lousas/LG/LG03-04.md) · LGPD: direitos do titular, dados sensíveis, sanções e ANPD
+- [LG04-01](lousas/LG/LG04-01.md) · Marco Civil: princípios, conceitos e direitos do usuário
+
+## Língua Portuguesa
+
+- [LP01](lousas/LP/LP01.md) · Análise, compreensão e interpretação de diversos tipos de textos verbais, não verbais, literários e não…
+- [LP01-01](lousas/LP/LP01-01.md) · Leitura e inferência em textos de gêneros variados
+- [LP01-01-01](lousas/LP/LP01-01-01.md) · Informação explícita x inferência
+- [LP01-01-02](lousas/LP/LP01-01-02.md) · Tese e argumentos
+- [LP01-02](lousas/LP/LP01-02.md) · Informações literais e inferências possíveis
+- [LP01-03](lousas/LP/LP01-03.md) · Informação explícita e localização de evidência
+- [LP01-04](lousas/LP/LP01-04.md) · Progressão entre parágrafos
+- [LP01-05](lousas/LP/LP01-05.md) · Referentes e retomadas textuais
+- [LP01-06](lousas/LP/LP01-06.md) · Relações de causa, consequência, oposição e conclusão
+- [LP01-07](lousas/LP/LP01-07.md) · Paráfrase e preservação de sentido
+- [LP02](lousas/LP/LP02.md) · Sinônimos e antônimos
+- [LP02-01](lousas/LP/LP02-01.md) · Sinonímia e antonímia
+- [LP02-01-01](lousas/LP/LP02-01-01.md) · Sinônimos em contexto
+- [LP02-01-02](lousas/LP/LP02-01-02.md) · Antônimos
+- [LP02-01-03](lousas/LP/LP02-01-03.md) · Sinônimos e antônimos no contexto
+- [LP02-02](lousas/LP/LP02-02.md) · Sinonímia dependente do contexto
+- [LP02-03](lousas/LP/LP02-03.md) · Antonímia gradual
+- [LP03](lousas/LP/LP03.md) · Sentido próprio e figurado das palavras
+- [LP03-01](lousas/LP/LP03-01.md) · Denotação, conotação e figuras de linguagem
+- [LP03-01-01](lousas/LP/LP03-01-01.md) · Sentido próprio e figurado
+- [LP03-01-02](lousas/LP/LP03-01-02.md) · Figuras
+- [LP03-01-03](lousas/LP/LP03-01-03.md) · Sentido próprio e sentido figurado
+- [LP03-02](lousas/LP/LP03-02.md) · Personificação e atribuição de ação humana
+- [LP03-03](lousas/LP/LP03-03.md) · Eufemismo e atenuação de sentido
+- [LP03-04](lousas/LP/LP03-04.md) · Expressões figuradas cristalizadas e polissemia
+- [LP04](lousas/LP/LP04.md) · Pontuação
+- [LP04-01](lousas/LP/LP04-01.md) · Pontuação
+- [LP04-01-01](lousas/LP/LP04-01-01.md) · Vírgula
+- [LP04-01-02](lousas/LP/LP04-01-02.md) · Demais sinais
+- [LP04-02](lousas/LP/LP04-02.md) · Vocativo e aposto explicativo
+- [LP04-03](lousas/LP/LP04-03.md) · Adjuntos adverbiais deslocados e intercalações
+- [LP04-04](lousas/LP/LP04-04.md) · Orações coordenadas e conectivos
+- [LP04-05](lousas/LP/LP04-05.md) · Orações adjetivas restritivas e explicativas
+- [LP04-06](lousas/LP/LP04-06.md) · Ponto e vírgula na organização do período
+- [LP04-07](lousas/LP/LP04-07.md) · Travessões e parênteses em intercalações
+- [LP04-08](lousas/LP/LP04-08.md) · Aspas, citação e distanciamento
+- [LP05](lousas/LP/LP05.md) · Classes de palavras: emprego e sentido que imprimem às relações que estabelecem: substantivo, adjetivo…
+- [LP05-01](lousas/LP/LP05-01.md) · Morfossintaxe, pronomes e flexão
+- [LP05-01-01](lousas/LP/LP05-01-01.md) · Classes e funções
+- [LP05-01-02](lousas/LP/LP05-01-02.md) · Pronomes
+- [LP05-01-03](lousas/LP/LP05-01-03.md) · Flexão
+- [LP05-02](lousas/LP/LP05-02.md) · Coordenação, subordinação e conectivos
+- [LP05-02-01](lousas/LP/LP05-02-01.md) · Orações coordenadas e subordinadas
+- [LP05-02-02](lousas/LP/LP05-02-02.md) · Conectivos
+- [LP05-03](lousas/LP/LP05-03.md) · Substantivos: identificação e classificação semântica
+- [LP05-04](lousas/LP/LP05-04.md) · Substantivos: flexões e efeito de sentido
+- [LP05-05](lousas/LP/LP05-05.md) · Adjetivos e locuções adjetivas
+- [LP05-06](lousas/LP/LP05-06.md) · Numerais: emprego e distinção contextual
+- [LP05-07](lousas/LP/LP05-07.md) · Pronomes: subclasses e referência
+- [LP05-08](lousas/LP/LP05-08.md) · Pronomes pessoais: formas e funções no enunciado
+- [LP05-09](lousas/LP/LP05-09.md) · Verbos: tempo, modo, pessoa e valor contextual
+- [LP05-10](lousas/LP/LP05-10.md) · Verbos: formas nominais, locuções e vozes
+- [LP05-11](lousas/LP/LP05-11.md) · Advérbios e locuções adverbiais
+- [LP05-12](lousas/LP/LP05-12.md) · Advérbios: posição, escopo e mudança de sentido
+- [LP05-13](lousas/LP/LP05-13.md) · Preposições e locuções prepositivas
+- [LP05-14](lousas/LP/LP05-14.md) · Preposições: relações de sentido e combinações
+- [LP05-15](lousas/LP/LP05-15.md) · Conjunções subordinativas e valor contextual
+- [LP06](lousas/LP/LP06.md) · Concordância verbal e nominal
+- [LP06-01](lousas/LP/LP06-01.md) · Concordância nominal e verbal
+- [LP06-01-01](lousas/LP/LP06-01-01.md) · Concordância verbal
+- [LP06-01-02](lousas/LP/LP06-01-02.md) · Concordância nominal
+- [LP06-02](lousas/LP/LP06-02.md) · Concordância verbal e nominal
+- [LP06-03](lousas/LP/LP06-03.md) · Sujeito simples e núcleo distante do verbo
+- [LP06-04](lousas/LP/LP06-04.md) · Sujeito composto e posição relativa ao verbo
+- [LP06-05](lousas/LP/LP06-05.md) · Expressões coletivas, partitivas e quantificadoras
+- [LP06-06](lousas/LP/LP06-06.md) · Porcentagens, numerais e expressões de quantidade
+- [LP06-07](lousas/LP/LP06-07.md) · Verbos impessoais e locuções correspondentes
+- [LP06-08](lousas/LP/LP06-08.md) · Se apassivador e indeterminação do sujeito
+- [LP07](lousas/LP/LP07.md) · Regência verbal e nominal
+- [LP07-01](lousas/LP/LP07-01.md) · Regência nominal e verbal
+- [LP07-01-01](lousas/LP/LP07-01-01.md) · Regência verbal
+- [LP07-01-02](lousas/LP/LP07-01-02.md) · Regência nominal
+- [LP08](lousas/LP/LP08.md) · Colocação pronominal
+- [LP09](lousas/LP/LP09.md) · Crase
+- [LP09-01](lousas/LP/LP09-01.md) · Emprego do sinal indicativo de crase
+- [LP09-01-01](lousas/LP/LP09-01-01.md) · Casos facultativos e proibidos
+
+## Matemática
+
+- [MA01](lousas/MA/MA01.md) · Racionais: operações e propriedades
+- [MA01-01](lousas/MA/MA01-01.md) · Frações, sinal e representação de racionais
+- [MA01-02](lousas/MA/MA01-02.md) · Frações equivalentes e simplificação
+- [MA01-03](lousas/MA/MA01-03.md) · Decimais finitos e operações
+- [MA01-04](lousas/MA/MA01-04.md) · Potências de racionais e propriedades operatórias
+- [MA01-05](lousas/MA/MA01-05.md) · Frações e partes de um total
+- [MA01-06](lousas/MA/MA01-06.md) · Potências inteiras não negativas e ordem das operações
+- [MA01-07](lousas/MA/MA01-07.md) · Resolução de situações-problema
+- [MA01-08](lousas/MA/MA01-08.md) · Resolução de situações-problema
+- [MA01-09](lousas/MA/MA01-09.md) · Operações com frações e com decimais
+- [MA01-10](lousas/MA/MA01-10.md) · Radiciação com racionais
+- [MA02](lousas/MA/MA02.md) · Mínimo múltiplo comum e máximo divisor comum
+- [MA02-01](lousas/MA/MA02-01.md) · Múltiplos, divisores e critérios de divisibilidade
+- [MA02-02](lousas/MA/MA02-02.md) · Números primos e decomposição em fatores
+- [MA02-03](lousas/MA/MA02-03.md) · Máximo divisor comum e agrupamentos
+- [MA02-04](lousas/MA/MA02-04.md) · Mínimo múltiplo comum e coincidência de ciclos
+- [MA03](lousas/MA/MA03.md) · Porcentagem
+- [MA03-01](lousas/MA/MA03-01.md) · Porcentagem, acréscimos e descontos
+- [MA03-01-01](lousas/MA/MA03-01-01.md) · Cálculo de porcentagem
+- [MA03-01-02](lousas/MA/MA03-01-02.md) · Acréscimos e descontos
+- [MA03-02](lousas/MA/MA03-02.md) · Percentual como razão de base cem
+- [MA03-03](lousas/MA/MA03-03.md) · Conversão entre percentual, fração e decimal
+- [MA03-04](lousas/MA/MA03-04.md) · Recuperação da base a partir da parte
+- [MA03-05](lousas/MA/MA03-05.md) · Determinação da taxa percentual
+- [MA03-06](lousas/MA/MA03-06.md) · Alterações percentuais sucessivas
+- [MA04](lousas/MA/MA04.md) · Razão e proporção
+- [MA04-01](lousas/MA/MA04-01.md) · Razões e proporções
+- [MA04-02](lousas/MA/MA04-02.md) · Razão como comparação ordenada
+- [MA04-02-01](lousas/MA/MA04-02-01.md) · Ordem dos termos
+- [MA04-03](lousas/MA/MA04-03.md) · Proporção como igualdade de razões
+- [MA04-04](lousas/MA/MA04-04.md) · Termo desconhecido e propriedade fundamental
+- [MA04-05](lousas/MA/MA04-05.md) · Transformações equivalentes de proporções
+- [MA04-06](lousas/MA/MA04-06.md) · Soma e diferença de termos proporcionais
+- [MA04-07](lousas/MA/MA04-07.md) · Grandezas diretamente proporcionais
+- [MA04-08](lousas/MA/MA04-08.md) · Grandezas inversamente proporcionais
+- [MA04-09](lousas/MA/MA04-09.md) · Partilha direta entre duas partes
+- [MA04-10](lousas/MA/MA04-10.md) · Partilha direta entre várias partes
+- [MA05](lousas/MA/MA05.md) · Regra de três simples e composta
+- [MA05-01](lousas/MA/MA05-01.md) · Regra de três simples
+- [MA05-01-01](lousas/MA/MA05-01-01.md) · Grandezas diretamente proporcionais
+- [MA05-01-02](lousas/MA/MA05-01-02.md) · Grandezas inversamente proporcionais
+- [MA05-02](lousas/MA/MA05-02.md) · Condição de proporcionalidade do problema
+- [MA05-03](lousas/MA/MA05-03.md) · Tabela de correspondência entre grandezas
+- [MA05-04](lousas/MA/MA05-04.md) · Resolução de regra simples direta
+- [MA05-05](lousas/MA/MA05-05.md) · Resolução de regra simples inversa
+- [MA05-06](lousas/MA/MA05-06.md) · Redução à unidade como método alternativo
+- [MA05-07](lousas/MA/MA05-07.md) · Conversão de unidades antes da proporção
+- [MA05-08](lousas/MA/MA05-08.md) · Distância, velocidade e condição fixa
+- [MA05-09](lousas/MA/MA05-09.md) · Produção, vazão e tempo com tarefa fixa
+- [MA05-10](lousas/MA/MA05-10.md) · Situações que não admitem regra de três simples
+- [MA06](lousas/MA/MA06.md) · Equação do 1.º e 2.º graus
+- [MA06-01](lousas/MA/MA06-01.md) · Equação do 2º grau: discriminante, raízes, soma e produto
+- [MA07](lousas/MA/MA07.md) · Sistema de equações do 1.º grau
+- [MA07-01](lousas/MA/MA07-01.md) · Equações e sistemas do 1º grau
+- [MA08](lousas/MA/MA08.md) · Sistema de medidas legais
+- [MA08-01](lousas/MA/MA08-01.md) · Prefixos e escala decimal das unidades
+- [MA08-02](lousas/MA/MA08-02.md) · Medidas de tempo e sistema sexagesimal
+- [MA08-03](lousas/MA/MA08-03.md) · Medidas de área e fatores quadráticos
+- [MA08-04](lousas/MA/MA08-04.md) · Medidas de volume e fatores cúbicos
+- [MA08-05](lousas/MA/MA08-05.md) · Medidas de capacidade
+- [MA08-06](lousas/MA/MA08-06.md) · Sistemas de medidas usuais
+- [MA09](lousas/MA/MA09.md) · Relações entre grandezas: tabelas e gráficos
+- [MA09-01](lousas/MA/MA09-01.md) · Relação entre grandezas: tabelas e gráficos
+- [MA09-02](lousas/MA/MA09-02.md) · Título, variável, legenda e unidade
+- [MA09-03](lousas/MA/MA09-03.md) · Escalas, intervalos e origem dos eixos
+- [MA09-04](lousas/MA/MA09-04.md) · Gráficos de barras ou colunas
+- [MA09-05](lousas/MA/MA09-05.md) · Gráficos de setores e participação no total
+- [MA09-06](lousas/MA/MA09-06.md) · Conversão entre tabela e gráfico
+- [MA09-07](lousas/MA/MA09-07.md) · Distorções visuais e conclusões além dos dados
+- [MA10](lousas/MA/MA10.md) · Média aritmética simples e ponderada
+- [MA10-01](lousas/MA/MA10-01.md) · Média aritmética simples
+- [MA11](lousas/MA/MA11.md) · Geometria básica: áreas e volumes
+- [MA11-01](lousas/MA/MA11-01.md) · Noções de geometria: forma, perímetro, área, volume, ângulo, teorema de Pitágoras
+- [MA11-02](lousas/MA/MA11-02.md) · Áreas e unidades de medida
+- [MA11-03](lousas/MA/MA11-03.md) · Área, contorno e unidade de medida
+- [MA11-04](lousas/MA/MA11-04.md) · Áreas de quadrados e retângulos
+- [MA11-05](lousas/MA/MA11-05.md) · Área do triângulo e identificação da altura
+- [MA11-06](lousas/MA/MA11-06.md) · Área do losango por diagonais
+- [MA11-07](lousas/MA/MA11-07.md) · Área do círculo e recortes proporcionais
+- [MA11-08](lousas/MA/MA11-08.md) · Áreas de figuras compostas e regiões vazadas
+- [MA11-09](lousas/MA/MA11-09.md) · Volume de cubos e blocos retangulares
+- [MA11-10](lousas/MA/MA11-10.md) · Volume de prismas
+- [MA11-11](lousas/MA/MA11-11.md) · Ângulos e teorema de Tales
+
+## Nuvem, Contêineres, Contratação e IA
+
+- [NV01](lousas/NV/NV01.md) · Computação em nuvem: SaaS, PaaS e IaaS
+- [NV01-01](lousas/NV/NV01-01.md) · Modelos de serviço e de implantação
+- [NV02-01](lousas/NV/NV02-01.md) · Docker
+- [NV02-01-01](lousas/NV/NV02-01-01.md) · Contêiner x máquina virtual
+- [NV02-01-02](lousas/NV/NV02-01-02.md) · Imagens e camadas
+- [NV02-01-03](lousas/NV/NV02-01-03.md) · Docker Compose
+- [NV02-01-04](lousas/NV/NV02-01-04.md) · Comandos de gerenciamento de contêineres
+- [NV03-01](lousas/NV/NV03-01.md) · Estudo técnico preliminar
+- [NV03-02](lousas/NV/NV03-02.md) · Software livre, proprietário, sob encomenda e SaaS
+- [NV04](lousas/NV/NV04.md) · Inteligência Artificial e Machine Learning no desenvolvimento
+- [NV04-01](lousas/NV/NV04-01.md) · LLM, IA generativa e RPA
+- [NV04-01-01](lousas/NV/NV04-01-01.md) · LLM e IA generativa
+- [NV04-02](lousas/NV/NV04-02.md) · IA e aprendizado de máquina
+- [NV04-03](lousas/NV/NV04-03.md) · Engenharia de prompt, agentes de IA e aplicações com LLM
+
+## Programação e Modelagem de Software
+
+- [PR01](lousas/PR/PR01.md) · Análise e modelagem orientada a objetos (UML)
+- [PR01-01](lousas/PR/PR01-01.md) · Diagrama de casos de uso
+- [PR01-01-01](lousas/PR/PR01-01-01.md) · Atores e casos de uso
+- [PR01-01-02](lousas/PR/PR01-01-02.md) · Include, extend e generalização
+- [PR01-02](lousas/PR/PR01-02.md) · Diagrama de classes
+- [PR01-02-01](lousas/PR/PR01-02-01.md) · Associação, agregação e composição
+- [PR01-02-02](lousas/PR/PR01-02-02.md) · Herança e interfaces
+- [PR01-03](lousas/PR/PR01-03.md) · Diagramas de sequência e de atividades
+- [PR01-03-01](lousas/PR/PR01-03-01.md) · Diagrama de sequência
+- [PR01-03-02](lousas/PR/PR01-03-02.md) · Diagrama de atividades
+- [PR02-01](lousas/PR/PR02-01.md) · Listas lineares, pilhas e filas
+- [PR02-02](lousas/PR/PR02-02.md) · Árvores de busca e balanceadas
+- [PR02-03](lousas/PR/PR02-03.md) · Grafos: conceitos, aplicações, representações e algoritmos
+- [PR02-04](lousas/PR/PR02-04.md) · Matrizes esparsas
+- [PR02-05](lousas/PR/PR02-05.md) · OO: encapsulamento, ocultação de informação, separação comportamento/implementação, classes/subclasses, herança e polimorfismo
+- [PR02-06](lousas/PR/PR02-06.md) · Técnicas de API, resolução de problemas, algoritmos, testes e depuração
+- [PR02-07](lousas/PR/PR02-07.md) · Tipos de dados, controle de fluxo e leitura de algoritmos
+- [PR02-08](lousas/PR/PR02-08.md) · Busca, ordenação e complexidade
+- [PR03-01](lousas/PR/PR03-01.md) · Programação estruturada: sequência, seleção, repetição e modularização
+- [PR04](lousas/PR/PR04.md) · Padrões de arquitetura e de projeto
+- [PR04-01](lousas/PR/PR04-01.md) · Padrões de projeto (Design Patterns)
+- [PR04-01-01](lousas/PR/PR04-01-01.md) · Criacionais
+- [PR04-01-02](lousas/PR/PR04-01-02.md) · Estruturais e comportamentais
+- [PR04-02](lousas/PR/PR04-02.md) · Clean Architecture
+- [PR04-02-01](lousas/PR/PR04-02-01.md) · Camadas e regra de dependência
+- [PR04-03](lousas/PR/PR04-03.md) · Interoperabilidade e APIs RESTful
+- [PR04-03-01](lousas/PR/PR04-03-01.md) · Restrições REST
+- [PR04-03-02](lousas/PR/PR04-03-02.md) · Problema N+1 em APIs
+- [PR04-03-03](lousas/PR/PR04-03-03.md) · Descrição de APIs com OpenAPI
+- [PR04-04](lousas/PR/PR04-04.md) · Front-end, back-end, sessão, cookies e persistência (ORM)
+- [PR05-02](lousas/PR/PR05-02.md) · JavaScript, DOM e jQuery
+- [PR05-03](lousas/PR/PR05-03.md) · PHP, JSP e Servlets
+
+## Redes e Serviços de Infraestrutura
+
+- [RD04-01](lousas/RD/RD04-01.md) · Internet
+- [RD04-02](lousas/RD/RD04-02.md) · Correio eletrônico
+- [RD04-03](lousas/RD/RD04-03.md) · Recursos e verbos HTTP
+- [RD08-01](lousas/RD/RD08-01.md) · VPN IPsec: AH, ESP, IKE, modos túnel e transporte
+- [RD09-01](lousas/RD/RD09-01.md) · Balanceamento de carga e DNS round-robin
+- [RD10-01](lousas/RD/RD10-01.md) · Telnet, SSH, RDP e VNC: função, porta e segurança
+
+## Segurança da Informação e Backup
+
+- [SG01](lousas/SG/SG01.md) · Vírus, worm, cavalo de Troia, spyware, adware, keylogger, backdoor e rootkit
+- [SG01-01](lousas/SG/SG01-01.md) · Controle de acesso: autenticação, autorização, auditoria e RBAC
+- [SG01-02](lousas/SG/SG01-02.md) · Firewall, IDS e IPS
+- [SG02-01](lousas/SG/SG02-01.md) · Confidencialidade, integridade e disponibilidade
+- [SG02-01-01](lousas/SG/SG02-01-01.md) · Controles
+- [SG03-01](lousas/SG/SG03-01.md) · Criptografia
+- [SG03-01-01](lousas/SG/SG03-01-01.md) · Simétrica e assimétrica
+- [SG03-01-02](lousas/SG/SG03-01-02.md) · Hash e assinatura digital
+- [SG04-01](lousas/SG/SG04-01.md) · Certificado digital: conteúdo, cadeia de confiança e validação
+- [SG05-01](lousas/SG/SG05-01.md) · Assinatura eletrônica: MP 2.200-2/2001 e Lei 14.063/2020
+- [SG06-01](lousas/SG/SG06-01.md) · ICP-Brasil: AC-Raiz, AC, AR e certificados A1 e A3
+- [SG09-01](lousas/SG/SG09-01.md) · Backup: completo, incremental, diferencial, RPO, RTO e regra 3-2-1
+
+## Sistemas Operacionais, Servidores e Hardware
+
+- [SO01](lousas/SO/SO01.md) · MS-Windows 10 ou superior
+- [SO08-01](lousas/SO/SO08-01.md) · MS-Word
+- [SO08-02](lousas/SO/SO08-02.md) · MS-Excel
+- [SO08-03](lousas/SO/SO08-03.md) · Excel e Calc: fórmulas e funções
+- [SO08-04](lousas/SO/SO08-04.md) · LibreOffice e Google Docs: equivalências e formatos
+- [SO09-01](lousas/SO/SO09-01.md) · Hardware de computadores e servidores e RAID

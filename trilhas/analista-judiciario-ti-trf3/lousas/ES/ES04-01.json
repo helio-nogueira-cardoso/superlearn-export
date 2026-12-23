@@ -1,0 +1,744 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES04-01",
+ "titulo": "Clean Code",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-30",
+ "objetivo": "Aplicar práticas de código limpo (nomes claros, funções que fazem uma coisa, poucos parâmetros, comentários com critério, pouca duplicação), reconhecer code smells e a refatoração indicada, e classificar a dívida técnica no quadrante de Fowler, decidindo entre pagar juros e amortizar o principal.",
+ "escopo_coberto": "As fontes sustentam: princípios de código limpo (nomes, parâmetros, funções, efeitos colaterais, duplicação, código morto e comentários), por um guia aberto que adapta para JavaScript o livro Código Limpo; refactoring, code smells e tipos de clones, por um capítulo de livro universitário de Engenharia de Software; o quadrante da dívida técnica de Martin Fowler, com a divergência de Uncle Bob; e o que conta e o que não conta na métrica LoCF (Linhas de Código Funcionais) pelo roteiro federal de métricas. Elas não trazem o texto original do livro Código Limpo (Clean Code).",
+ "sintese_para_caderno": "Clean Code (código limpo): princípios do livro Código Limpo, de Robert C. Martin, que a fonte adapta para JavaScript.\n- Objetivo: código legível, reutilizável e refatorável.\n- São orientações: nem todo princípio deve ser seguido rigorosamente, e menos ainda são consenso universal.\n\nNomes:\n- com significado e pronunciáveis;\n- o mesmo vocabulário para o mesmo tipo de coisa;\n- pesquisáveis, porque se lê mais código do que se escreve;\n- explícitos, sem exigir mapeamento mental;\n- sem contexto redundante: o que o nome da classe já diz não se repete nas variáveis;\n- nome ruim ou desatualizado se corrige com renomeação, cuja parte difícil é atualizar as referências.\n\nParâmetros de funções:\n- idealmente um ou dois; três devem ser evitados se possível; mais que isso, consolidar (por exemplo, em um objeto);\n- por quê: poucos parâmetros facilitam o teste, e mais de dois costumam indicar uma função que faz coisas demais;\n- muitos parâmetros são um code smell: o próprio método pode obter um dos valores, ou um novo tipo agrupa os parâmetros.\n\nFunções fazem uma coisa só, a regra que o guia chama de a mais importante:\n- por quê: função que faz várias é difícil de compor, testar e raciocinar;\n- o nome diz o que a função faz;\n- um só nível de abstração por função;\n- sem parâmetro booleano de controle (flag): ele revela que a função faz mais de uma coisa; divida-a.\n\nEfeitos colaterais e condicionais:\n- efeito colateral: a função faz algo além de receber um valor e devolver outro (escrever em arquivo, alterar variável global);\n- quando for necessário, centralize-o em um único lugar;\n- evite condicionais escritas na forma negada.\n\nTamanho de métodos e classes:\n- métodos pequenos, com nomes autoexplicativos; não há limite fixo de linhas, mas a tendência é menos de 20;\n- método longo: considere a Extração de Método, que leva um trecho para um novo método, chamado pelo original;\n- classe grande tem muitos atributos e baixa coesão: Extração de Classe;\n- God Class (ou Blob): classe que monopoliza grande parte da inteligência do sistema.\n\nDuplicação, o principal code smell:\n- por quê: cada mudança de lógica precisa ser repetida, com risco de esquecer uma cópia;\n- correção: Extração de Método (trecho repetido dentro de métodos), Extração de Classe (atributos e métodos repetidos em várias classes) ou Pull Up Method (método repetido em subclasses);\n- cuidado: uma abstração ruim pode ser pior que o código duplicado.\n\nClones (trechos de código idênticos, segundo o critério adotado):\n- Tipo 1: mesmo código, mudando só comentários e espaços;\n- Tipo 2: como o 1, mas os nomes das variáveis podem mudar;\n- Tipo 3: como o 2, com pequenas mudanças em comandos;\n- Tipo 4: semanticamente equivalentes, com algoritmos diferentes.\n\nComentários e código morto:\n- comente só o que tem complexidade de lógica de negócio; bom código se documenta, em grande parte, sozinho;\n- não deixe código comentado nem registro de alterações no código: o controle de versão guarda o histórico;\n- marcadores de posição costumam virar ruído;\n- comentários também aparecem na lista de code smells: \"não comente código ruim, reescreva-o\";\n- código morto, que não é chamado, deve ser removido.\n\nOutros code smells:\n- Feature Envy: método que usa mais dados e métodos de outra classe do que da própria; avalie a Movimentação de Método, que o leva para a classe invejada;\n- variáveis globais: acoplamento ruim, porque dificultam entender um módulo isoladamente (em Java, atributos estáticos funcionam como globais);\n- obsessão por tipos primitivos: usar int ou String no lugar de uma classe;\n- objetos mutáveis: sempre que possível, prefira imutáveis, compartilháveis com segurança;\n- classe de dados: só atributos (no máximo getters e setters); nem sempre é erro de projeto, mas vale ver se há comportamento espalhado que deva ir para ela.\n\nCode smell e refactoring:\n- code smell é indício de código de baixa qualidade (difícil de manter, entender, modificar ou testar), e não obrigação de refatorar na hora;\n- refactoring (refatoração) melhora a manutenibilidade sem afetar o funcionamento, e depende de bons testes, sobretudo de unidade;\n- pode ser oportunista, no meio de outra tarefa (deve ser a maior parte), ou planejado (raro);\n- atenção: sobre o refactoring oportunista, o capítulo diz que o problema descoberto na tarefa deve ser refatorado imediatamente; sobre code smells, ressalva que nem todo smell deve ser refatorado de imediato, e a decisão depende, por exemplo, da importância do trecho e da frequência de manutenção.\n\nDívida técnica, segundo Martin Fowler:\n- Dívida técnica é metáfora, não rótulo. Para Fowler, perguntar se uma falha de design \"é ou não é dívida\" é a pergunta errada. O que importa é se a metáfora ajuda a decidir e a comunicar a decisão. Um benefício particular da metáfora é ser muito útil para comunicar-se com pessoas não técnicas.\n\n- Eixo 1, prudente × imprudente (reckless): a distinção útil não é entre dívida e não dívida, e sim entre dívida prudente e imprudente. A metáfora vale nos dois casos, e o que muda é a natureza da dívida: a bagunça é dívida imprudente, que cobra juros pesados ou um longo período de amortização do principal.\n- Eixo 2, deliberada × inadvertida: deliberada quando a equipe sabe que está contraindo a dívida, e inadvertida quando não sabe ao contraí-la; no exemplo prudente, ela ainda pondera se o ganho de lançar antes supera o custo de pagar depois; no exemplo imprudente e inadvertido, não percebe o tamanho do buraco; no prudente e inadvertido, só depois descobre qual deveria ter sido o design.\n- Os dois eixos formam quatro células: deliberada-prudente, deliberada-imprudente, inadvertida-imprudente e inadvertida-prudente.\n- Quem classifica: os trechos não atribuem a classificação a nenhum agente.\n\n- Juros × principal: diante de uma dívida, a escolha é entre conviver com os juros e amortizar o principal. Por quê: a metáfora lembra que há escolhas diante de falhas de design. A dívida prudente contraída para cumprir uma release pode não valer a pena quitar se os juros forem suficientemente pequenos, como numa parte do código raramente tocada. Quem decide: o trecho não atribui a decisão a ninguém; Fowler apenas relata que a metáfora o ajudou a discutir com a gestão do cliente como lidar com a dívida.\n\nOrigem e exemplo da dívida técnica:\n- dívida técnica é um termo cunhado por Ward Cunningham, em 1992, para os problemas técnicos que podem dificultar a manutenção e a evolução de um sistema, entre eles falta de testes, problemas arquiteturais, muitos code smells e ausência de documentação;\n- no exemplo do livro, uma funcionalidade (F1) leva 3 dias com a dívida e levaria 2 sem ela: o dia a mais são os juros;\n- pagar o principal é remover a dívida e pode levar, por exemplo, 4 dias: só com a funcionalidade F1 não há vantagem; com F2, F3 e F4 no mesmo módulo, pode compensar.\n\n- Roteiro de Métricas de Software do SISP, versão 3.0 (SISP é o Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal):\n- o que a LoCF (Linhas de Código Funcionais) mede: o código-fonte funcional efetivamente desenvolvido, mantido ou evoluído em sistemas legados;\n- onde se aplica: sistemas legados de codificação estruturada ou procedural; não é adequada para ambientes no-code, low-code, de microsserviços e cloud native;\n- não entram, entre outras: linhas de comentário; as linhas de código duplicado, de código morto ou comentado; as sem rastreabilidade mínima; as que desrespeitam padrões do órgão, inclusive guias de nomenclatura;\n- complexidade: não entram as de métodos acima do limite de complexidade ciclomática definido pelo órgão (referência inicial: até 10), salvo quando \"formalmente justificadas, registradas e aceitas pelo órgão contratante\", caso em que voltam a ser contadas;\n- categorias: LoCF-N (novas), LoCF-A (alteradas), LoCF-R (refatoradas ou otimizadas, sem alteração funcional externa e com ganho demonstrável) e LoCF-E (excluídas por otimização, como a remoção de código morto ou duplicado, preservado o comportamento esperado e comprovada a não regressão);\n- total: N + A + R + E, e uma mesma linha não conta em mais de uma categoria;\n- uso: nunca como base direta de pagamento, remuneração, faturamento ou reajuste contratual.\n\n- Confusões a evitar (possíveis pegadinhas; as fontes não trazem questões da banca): imprudente ≠ inadvertida, porque existe imprudência consciente (a opção pelo atalho rápido e sujo, que Fowler considera em regra imprudente); prudente ≠ deliberada, porque existe a dívida prudente-inadvertida, inevitável em equipes excelentes; refatorar ≠ acrescentar funcionalidade, porque o refactoring não afeta o funcionamento; code smell ≠ obrigação de refatorar na hora; código comentado (remover) ≠ comentário explicativo (reservar à lógica de negócio complexa).\n\nQuadro de memorização:\n- nomes: significativos, pronunciáveis, pesquisáveis, sem redundância;\n- funções: uma coisa, um nível de abstração, idealmente um ou dois parâmetros (três: evitar se possível), sem flag;\n- duplicação: principal smell; Extração de Método, Extração de Classe ou Pull Up Method (método repetido em subclasses); abstração ruim pode ser pior que a duplicação;\n- clones: Tipo 1 (espaços e comentários), 2 (nomes), 3 (comandos), 4 (algoritmo);\n- comentários: só lógica de negócio complexa; sem código comentado nem histórico;\n- refactoring: melhora a manutenibilidade sem mudar o funcionamento, apoiado em testes;\n- dívida: prudente × imprudente, deliberada × inadvertida; juros × principal;\n- LoCF: N + A + R + E; comentário não conta; remover duplicado ou morto, sem mudar o comportamento e sem regressão, conta; nunca para pagamento.",
+ "explicacao_encadeada": "O edital põe Clean Code entre as práticas de desenvolvimento moderno do cargo de Analista, ao lado de computação em nuvem; o tema reaparece em outro bloco do conteúdo programático como práticas de codificação limpa, em trecho que não identifica o cargo. Esta lousa se apoia em um guia aberto que adapta para JavaScript os princípios do livro Código Limpo, em um capítulo universitário sobre refactoring, no texto de Fowler sobre dívida técnica e no roteiro federal de métricas; o texto original do livro não está entre as fontes.\n\nPor que o assunto existe: um sistema que sofre manutenções fica mais complexo e perde qualidade, a não ser que se trabalhe para evitar isso, e esse trabalho é hoje chamado de refactoring. Os code smells apontam onde olhar, as refatorações são o remédio, e os testes de unidade dão segurança para mudar a estrutura sem mudar o funcionamento. A mesma preocupação aparece na dívida técnica: o que não se corrige cobra juros em forma de manutenção mais demorada e arriscada.\n\nO ponto de partida é uma divergência. Para Uncle Bob, bagunça não é dívida: o código confuso, escrito por quem ignora boas práticas de design, não mereceria esse nome. Dívida técnica seria só a decisão ponderada de adotar um design insustentável no longo prazo em troca de um benefício imediato, como cumprir uma release. Fowler muda a pergunta: como a dívida técnica é uma metáfora, importa saber se ela ajuda a pensar em como lidar com problemas de design e a comunicar esse raciocínio. Para ele, a bagunça também é dívida, só que imprudente, e cobra juros pesados ou um longo período de amortização do principal.\n\nDaí surgem os dois eixos. A dívida prudente do exemplo de Fowler é deliberada porque a equipe sabe que a está contraindo e avalia se o ganho de lançar antes supera o custo de quitá-la depois. Já a equipe que ignora as práticas de design contrai dívida imprudente sem perceber o tamanho do buraco: é imprudente e inadvertida. Imprudência, porém, não implica desconhecimento. Uma equipe capaz pode escolher o atalho \"quick and dirty\" por achar que não tem tempo de escrever código limpo. Fowler, concordando com Uncle Bob, considera que isso costuma ser dívida imprudente, porque as pessoas subestimam onde fica a 'DesignPayoffLine' (termo não definido no trecho; o nome sugere o ponto em que o bom design passa a compensar). A razão técnica: o objetivo do bom design e do código limpo é fazer a equipe andar mais rápido, e não mais devagar.\n\nA quarta célula, prudente-inadvertida, parece estranha, mas Fowler a considera não só comum como inevitável em equipes excelentes. Programando, a equipe aprende, e pode levar um ano até entender qual teria sido o melhor design. Quando percebe isso, descobre também a dívida. A escolha entre pagar juros e amortizar o principal continua valendo. O limite da metáfora é que essa dívida não tem paralelo no mundo financeiro, o que dificulta explicá-la a gestores. Consequência prática, na visão de Fowler: ela é inevitável e deve ser esperada.\n\nO roteiro de métricas transforma parte disso em regra de medição. A LoCF (Linhas de Código Funcionais) mede o código-fonte funcional efetivamente desenvolvido, mantido ou evoluído em sistemas legados. O roteiro proíbe usá-la como base direta de pagamento, a destina a sistemas legados de codificação estruturada ou procedural e a considera inadequada para ambientes no-code, low-code, de microsserviços e cloud native. Ficam fora da contagem da LoCF o código duplicado ou redundante; o código morto, desativado ou comentado; e as linhas que contrariam os padrões de qualidade do órgão, como fragmentação artificial de métodos, complexidade excessiva sem justificativa ou desrespeito a guias de nomenclatura. A métrica também deve separar código novo, alterado, refatorado, otimizado e removido, justamente para não premiar o volume em prejuízo da simplificação e da redução da dívida técnica.",
+ "exemplo_resolvido": "Situação autoral, revisão de código em um tribunal: chega um método processa(String n, String c, int p, boolean urgente), com 60 linhas, um cálculo de prazo copiado de outra classe, um trecho antigo comentado e um comentário explicando cada bloco. Cada um desses sinais é um indício a investigar.\n\nAntes de tudo, garantem-se testes de unidade, executados antes e depois de cada mudança. Passo 1, nomes e parâmetros: processa, n, c e p não dizem o que significam, então se renomeia. Quatro parâmetros passam do ideal: agrupam-se os dados do processo em um tipo. O booleano urgente é uma flag, sinal de que há mais de uma função ali: separa-se em dois métodos.\n\nPasso 2, estrutura: 60 linhas sugerem método longo, e cada bloco comentado vira um método com nome revelador, o que tende a dispensar o comentário (Extração de Método). O cálculo de prazo copiado é duplicação: passa a existir em um só método ou classe, chamado pelos dois lugares.\n\nPasso 3, limpeza: apaga-se o trecho comentado, que o controle de versão guarda, e confirma-se pelos testes que o funcionamento não mudou, porque refatorar não pode alterá-lo. Se o órgão acompanhar a produtividade pela LoCF, indicada para sistemas legados estruturados ou procedurais, o código duplicado ou comentado que permanece não conta, e linhas de comentário não são LoCF. Já a remoção de código duplicado ou morto, preservado o comportamento esperado e comprovada a não regressão, conta como linha excluída por otimização (LoCF-E).\n\nSituação autoral: a equipe de sistemas de um tribunal precisa pôr no ar um módulo de peticionamento até uma data fixa. Três decisões aparecem ao longo do projeto, e o gestor pede que você as classifique no quadrante de Fowler e diga o que fazer com cada uma.\n\nDecisão A: a equipe sabe que a validação de anexos está acoplada à tela, compara o ganho de lançar na data fixada com o custo de refatorar depois, conclui de forma fundamentada que o ganho é maior, registra o problema e aceita manter assim por ora. Passo 1: houve consciência? Sim, a dívida é deliberada. Passo 2: como no exemplo prudente de Fowler, houve essa ponderação, e o enunciado a apresenta como fundamentada; a dívida é prudente. Consequência: se esse trecho for pouco alterado, os juros podem ser pequenos, e talvez nem valha a pena quitar.\n\nDecisão B: um desenvolvedor experiente, sabendo que cria duplicação, copia a mesma regra de cálculo de prazo em quatro classes, com nomes pouco claros, alegando falta de tempo. Passo 1: a dívida é deliberada, porque ele sabe que a está contraindo e decide pelo atalho; apenas conhecer a prática correta não bastaria. Passo 2: em regra é imprudente, porque a pressa vem de subestimar onde fica a 'DesignPayoffLine' (ver a ressalva sobre o termo na explicação encadeada). O que fazer: concentrar a regra em um só lugar, com Extração de Método ou de Classe, e renomear o que está pouco claro, priorizando conforme a importância do trecho e a frequência com que será mantido. Se a produtividade for acompanhada pela LoCF, indicada para sistemas legados estruturados ou procedurais, esse código duplicado não conta.\n\nDecisão C: um ano depois, com o sistema estável e o código limpo, a equipe percebe que o modelo de domínio deveria ter sido outro. Passo 1: a dívida é inadvertida, porque a equipe não tinha como saber isso antes. Passo 2: é prudente, porque a equipe seguiu boas práticas. Consequência: trata-se da dívida prudente-inadvertida, que deve ser esperada. Resta escolher entre conviver com os juros e amortizar o principal. Recomendação: comparar os juros com o custo de amortizar; se vierem novas funcionalidades no mesmo módulo, pagar o principal pode compensar; se o trecho for raramente tocado, avaliar conviver com os juros.\n\nEstudo de caso discursivo (treino para a questão manuscrita): \"Explique por que a dívida prudente-inadvertida é inevitável e como comunicá-la à gestão.\" Resposta-modelo em tópicos:\n- conceito: a dívida técnica é uma metáfora para decidir e comunicar escolhas de design;\n- causa: programar também é aprender, e o melhor design pode só ficar claro depois de cerca de um ano;\n- classificação: prudente (as boas práticas foram seguidas) e inadvertida (não se sabia antes);\n- decisão: pagar juros ou amortizar o principal, conforme a frequência com que o trecho é alterado;\n- comunicação: reconhecer o limite da metáfora (não há paralelo financeiro) e apresentar a dívida como inevitável e esperada.",
+ "erro_comum_e_contraexemplo": "Erro sobre comentários: achar que comentar tudo torna o código limpo. Contraexemplo: um método confuso e cheio de comentários melhora quando é dividido em métodos bem nomeados, e boa parte dos comentários deixa de ser necessária.\n\nErro sobre code smells: tratar todo smell como defeito a refatorar imediatamente. Contraexemplo: em um trecho pouco importante e raramente mantido, a mudança pode não compensar; o smell é um indicador, e a decisão considera a importância e a frequência de manutenção.\n\nErro sobre duplicação: eliminar toda repetição a qualquer custo. Contraexemplo: uma abstração ruim pode ser pior que o código duplicado; se for possível uma boa abstração, capaz de lidar com os casos diferentes, faça-a.\n\nErro sobre a LoCF: usar a contagem para calcular o pagamento do fornecedor. Contraexemplo: o roteiro veda o uso como base direta de pagamento, remuneração, faturamento ou reajuste; a métrica serve para verificar a produtividade do time e formar base histórica.\n\nErro comum: concluir que toda dívida imprudente nasce da ignorância e que, portanto, toda dívida deliberada é prudente. Contraexemplo: uma equipe conhece e sabe aplicar boas práticas, mas escolhe o atalho rápido e sujo por achar que não tem tempo para código limpo. Essa equipe contrai uma dívida deliberada e, em regra, imprudente.\n\nOs dois exemplos deliberados de Fowler diferem na forma de decidir, embora os trechos não elevem essa diferença a critério geral. No exemplo prudente de Fowler, a equipe pondera se o ganho de lançar antes supera o custo de pagar depois. No atalho rápido e sujo, a equipe também decide conscientemente, mas, segundo Fowler, em regra subestima onde fica a 'DesignPayoffLine'. Por isso, conhecer a prática e decidir de forma consciente não basta para a dívida ser prudente.\n\nOutro erro: supor que equipes excelentes, com código limpo, não têm dívida. Contraexemplo: um projeto entregue, com cliente satisfeito e código limpo, em que a equipe percebe depois qual deveria ter sido o design. A dívida existe e é prudente-inadvertida.\n\nQuestão de fixação 1. Segundo Martin Fowler, a dívida técnica contraída por uma equipe que conhece boas práticas de design, mas escolhe uma solução rápida e suja por julgar que não tem tempo para código limpo, é, em regra,\n(A) prudente e deliberada.\n(B) prudente e inadvertida.\n(C) imprudente e deliberada.\n(D) imprudente e inadvertida.\n(E) inexistente, pois bagunça não é dívida.\nGabarito: C. É deliberada porque a equipe sabe o que está fazendo, e em regra imprudente porque, segundo Fowler, as pessoas subestimam onde fica a 'DesignPayoffLine' (ver a ressalva sobre o termo na explicação encadeada). Neste ponto Fowler concorda com Uncle Bob. A alternativa E aplica a um atalho consciente a tese de Uncle Bob de que bagunça não é dívida, tese que, no trecho, trata só do código confuso de quem ignora boas práticas e que Fowler rejeita ao chamar a bagunça de dívida imprudente.\n\nQuestão de fixação 2. De acordo com o roteiro de métricas, NÃO deve ser contabilizada na LoCF a linha de código\n(A) refatorada com preservação do comportamento esperado.\n(B) nova e rastreável a uma história de usuário.\n(C) de método com complexidade acima do limite do órgão, formalmente justificada, registrada e aceita.\n(D) comentada ou não referenciada em fluxo de execução.\n(E) alterada para corrigir um defeito registrado.\nGabarito: D, porque é código morto ou comentado. A pegadinha está na C: a complexidade excessiva é excluída, exceto quando formalmente justificada, registrada e aceita pelo órgão contratante.\n\nQuestão de fixação 3. Dois trechos de código fazem o mesmo cálculo e diferem apenas nos nomes das variáveis. Pela classificação de clones, são do (A) Tipo 1; (B) Tipo 2; (C) Tipo 3; (D) Tipo 4; (E) tipo nenhum, pois não são clones.\n\nQuestão de fixação 4. Sobre refactoring, é correto afirmar que ele (A) corrige defeitos informados pelos usuários; (B) acrescenta funcionalidades enquanto reorganiza o código; (C) melhora a manutenibilidade sem afetar o funcionamento; (D) deve ser aplicado imediatamente a todo code smell; (E) dispensa testes, por não alterar o funcionamento.\n\nQuestão de fixação 5. Segundo o guia de código limpo, um parâmetro booleano que faz a função seguir caminhos diferentes indica que (A) a função está coesa; (B) a função faz mais de uma coisa e deve ser dividida; (C) a função precisa de um segundo booleano; (D) o nome da função deve ser encurtado; (E) cada caminho precisa de um comentário.\n\nQuestão de fixação 6. Um método usa muito mais atributos e métodos de outra classe do que da própria. O code smell e a refatoração a considerar são (A) Feature Envy e Movimentação de Método; (B) classe grande e Extração de Classe; (C) código duplicado e Pull Up Method; (D) obsessão por tipos primitivos e renomeação; (E) classe de dados e Extração de Classe.\n\nGabarito das questões 3 a 6: 3-B, porque só os nomes das variáveis mudam; 4-C, pela própria definição; 5-B, porque a flag revela mais de uma responsabilidade; 6-A, porque o método está no lugar errado.",
+ "lacunas": [
+  "O texto original do livro Código Limpo (Clean Code) não está nas fontes: os princípios vêm de um guia aberto que os adapta para JavaScript, e os exemplos são dessa linguagem.",
+  "Este recorte usa apenas os trechos do guia sobre variáveis, funções, duplicação, efeitos colaterais, condicionais, código morto e comentários.",
+  "O roteiro cita uma norma técnica como fonte do limite de complexidade ciclomática, mas nenhum trecho expande ou explica as siglas dessa norma; a própria expressão 'complexidade ciclomática' também não é definida nas fontes.",
+  "O termo 'DesignPayoffLine', usado por Fowler, não é definido no trecho; a lousa o mantém no original e indica apenas, como inferência pelo nome, o ponto em que o bom design passa a compensar.",
+  "Fowler não apresenta a ponderação entre ganho e custo como condição necessária da dívida prudente; ela aparece apenas no exemplo prudente.",
+  "Os trechos de Fowler não atribuem a nenhum agente a classificação da dívida nem a decisão entre pagar juros e amortizar o principal.",
+  "As fontes não trazem questão da Vunesp sobre Clean Code: as questões desta lousa são autorais.",
+  "Os trechos dizem quando usar Pull Up Method, mas não descrevem sua mecânica.",
+  "Os trechos não informam quem é Uncle Bob.",
+  "Os trechos não informam quem mantém o SISP."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Code smell e a refatoração a considerar",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Código duplicado\"] --> B[\"Extração de método ou classe, ou Pull Up Method (em subclasses)\"]\nC[\"Método longo\"] --> D[\"Extração de método\"]\nE[\"Classe grande\"] --> F[\"Extração de classe\"]\nG[\"Feature Envy\"] --> H[\"Movimentação de método\"]",
+   "como_desenhar": "Escreva os quatro code smells em uma linha e, abaixo de cada um, uma seta para a refatoração a considerar.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 10
+    }
+   ]
+  },
+  {
+   "titulo": "Quadrante da dívida técnica de Fowler",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Dívida técnica\"] --> B[\"Prudente e deliberada\"]\nA --> C[\"Imprudente e deliberada\"]\nA --> D[\"Imprudente e inadvertida\"]\nA --> E[\"Prudente e inadvertida\"]\nB --> F[\"Pesa ganho de lançar antes contra custo de pagar\"]\nC --> G[\"Atalho rápido e sujo (em regra)\"]\nD --> H[\"Ignora práticas de design\"]\nE --> I[\"Inevitável em equipes excelentes\"]",
+   "como_desenhar": "Escreva Dívida técnica no topo e abra quatro setas, uma para cada célula, nomeando em cada uma os dois eixos (prudente ou imprudente; deliberada ou inadvertida). Embaixo de cada célula, anote o exemplo curto.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 13
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 17
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES04",
+  "filhos": [
+   "ES04-01-01",
+   "ES04-01-02",
+   "ES04-01-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 244–1580. Numeração impressa não presumida.",
+   "evidencia_literal": "Princípios da Engenharia de Software, do livro de Robert C. Martin Código Limpo, adaptados para JavaScript. Isto não é um guia de estilos. É um guia para se produzir código legível, reutilizável e refatorável em JavaScript.",
+   "alegacao_sustentada": "Objetivo: código legível, reutilizável e refatorável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 244–1580. Numeração impressa não presumida.",
+   "evidencia_literal": "Nem todo princípio demonstrado deve ser seguido rigorosamente, e ainda menos são um consenso universal.",
+   "alegacao_sustentada": "nem todo princípio deve ser seguido rigorosamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 1580–4406. Numeração impressa não presumida.",
+   "evidencia_literal": "Use nomes de variáveis que tenham significado e sejam pronunciáveis",
+   "alegacao_sustentada": "com significado e pronunciáveis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 1580–4406. Numeração impressa não presumida.",
+   "evidencia_literal": "Nós iremos ler mais código que escrever. É importante que o código que escrevemos seja legível e pesquisável.",
+   "alegacao_sustentada": "pesquisáveis, porque se lê mais código do que se escreve"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 22931–25364. Numeração impressa não presumida.",
+   "evidencia_literal": "a parte mais complexa não é renomear o elemento, mas atualizar os pontos do código em que ele é referenciado.",
+   "alegacao_sustentada": "cuja parte difícil é atualizar as referências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 4406–6101. Numeração impressa não presumida.",
+   "evidencia_literal": "Um ou dois argumentos é o caso ideal, e três devem ser evitados se possível. Qualquer coisa a mais que isso deve ser consolidada. Geralmente, se você tem mais que dois argumentos então sua função está tentando fazer muitas coisas.",
+   "alegacao_sustentada": "idealmente um ou dois; três devem ser evitados se possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 39931–43480. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma outra possibilidade é criar um tipo que agrupe alguns dos parâmetros de um método.",
+   "alegacao_sustentada": "um novo tipo agrupa os parâmetros"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 6101–8285. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa é de longe a regra mais importante em engenharia de software. Quando funções fazem mais que uma coisa, elas se tornam difíceis de serem compostas, testadas e raciocinadas.",
+   "alegacao_sustentada": "função que faz várias é difícil de compor, testar e raciocinar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 6101–8285. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando você tem mais de um nível de abstração sua função provavelmente esta fazendo coisas demais.",
+   "alegacao_sustentada": "um só nível de abstração por função"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 11427–13503. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma função produz um efeito colateral se ela faz alguma coisa que não seja receber um valor de entrada e retornar outro(s) valor(es).",
+   "alegacao_sustentada": "a função faz algo além de receber um valor e devolver outro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 11427–13503. Numeração impressa não presumida.",
+   "evidencia_literal": "O que você quer fazer é centralizar aonde está fazendo isto.",
+   "alegacao_sustentada": "quando for necessário, centralize-o em um único lugar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 39931–43480. Numeração impressa não presumida.",
+   "evidencia_literal": "não existe um limite máximo de linhas de código que possa ser usado arbitrariamente para classificar métodos longos, pois isso depende da linguagem de […]",
+   "alegacao_sustentada": "não há limite fixo de linhas, mas a tendência é menos de 20",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 7556–11673. Numeração impressa não presumida.",
+   "evidencia_literal": "Extração de Método é um dos principais refactorings, tendo como objetivo extrair um trecho de código de um método f e levá-lo para um novo método g.",
+   "alegacao_sustentada": "leva um trecho para um novo método"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Duplicação de código é o principal code smell e aquele com o maior potencial para prejudicar a evolução de um sistema.",
+   "alegacao_sustentada": "o principal code smell"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Extração de Método (recomendado quando o código duplicado está dentro de dois ou mais métodos), Extração de Classe (recomendado quando o código duplicado […]",
+   "alegacao_sustentada": "Extração de Classe (atributos e métodos repetidos em várias classes)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 8285–10631. Numeração impressa não presumida.",
+   "evidencia_literal": "Abstrações ruins podem ser piores do que código duplicado, então tome cuidado!",
+   "alegacao_sustentada": "uma abstração ruim pode ser pior que o código duplicado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Clone do Tipo 1: quando A e B têm o mesmo código, com diferenças apenas em comentários e espaços.\nClone do Tipo 2: quando A e B são clones do Tipo 1, porém as […]",
+   "alegacao_sustentada": "Tipo 1: mesmo código, mudando só comentários e espaços",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Clone do Tipo 3: quando A e B são clones do Tipo 2, porém com pequenas mudanças em comandos.\nClone do Tipo 4: quando A e B são semanticamente equivalentes, mas […]",
+   "alegacao_sustentada": "Tipo 4: semanticamente equivalentes, com algoritmos diferentes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 46458–48783. Numeração impressa não presumida.",
+   "evidencia_literal": "Apenas comente coisas que tenham complexidade de lógica de negócio.\nComentários são uma desculpa, não um requisito. Um bom código documenta-se, a maior parte, por si só.",
+   "alegacao_sustentada": "comente só o que tem complexidade de lógica de negócio"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 46458–48783. Numeração impressa não presumida.",
+   "evidencia_literal": "Não tem necessidade em deixar códigos inutilizados, códigos comentados e especialmente registros de alterações.",
+   "alegacao_sustentada": "não deixe código comentado nem registro de alterações no código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 21940–22531. Numeração impressa não presumida.",
+   "evidencia_literal": "Código morto é tão ruim quanto código duplicado. Não existe nenhum motivo para deixá-lo em seu código. Se ele não estiver sendo chamado, livre-se dele.",
+   "alegacao_sustentada": "código morto, que não é chamado, deve ser removido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 43480–48884. Numeração impressa não presumida.",
+   "evidencia_literal": "variáveis globais devem ser evitadas, pois elas dão origem a um tipo de acoplamento ruim.",
+   "alegacao_sustentada": "variáveis globais: acoplamento ruim"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 43480–48884. Numeração impressa não presumida.",
+   "evidencia_literal": "Sempre que possível devemos criar objetos imutáveis, pois eles podem ser compartilhados de forma livre e segura com outras funções.",
+   "alegacao_sustentada": "sempre que possível, prefira imutáveis, compartilháveis com segurança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "o termo indicadores significa que não devemos considerar que todo code smell deve ser imediatamente refatorado.",
+   "alegacao_sustentada": "não obrigação de refatorar na hora"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 942–7128. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactorings são transformações de código que melhoram a manutenibilidade de um sistema, mas sem afetar o seu funcionamento.",
+   "alegacao_sustentada": "melhora a manutenibilidade sem afetar o funcionamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 28459–32476. Numeração impressa não presumida.",
+   "evidencia_literal": "A maior parte do esforço de refactoring deve ser do tipo normal e oportunista.",
+   "alegacao_sustentada": "no meio de outra tarefa (deve ser a maior parte)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 28459–32476. Numeração impressa não presumida.",
+   "evidencia_literal": "se o desenvolvedor descobrir problemas na implementação de um trecho de código, ele deve refatorá-lo imediatamente.",
+   "alegacao_sustentada": "o problema descoberto na tarefa deve ser refatorado imediatamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Technical Debt is a metaphor, so the real question is whether or not the debt metaphor is helpful about thinking about how to deal with design problems, and […]",
+   "alegacao_sustentada": "Dívida técnica é metáfora, não rótulo",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "So the useful distinction isn't between debt or non-debt, but between prudent and reckless debt.",
+   "alegacao_sustentada": "a distinção útil não é entre dívida e não dívida, e sim entre dívida prudente e imprudente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The prudent debt example is deliberate because the team knows they are taking on a debt, and thus puts some thought as to whether the payoff for an earlier […]",
+   "alegacao_sustentada": "no exemplo prudente, ela ainda pondera se o ganho de lançar antes supera o custo de pagar depois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Dividing debt into reckless/prudent and deliberate/inadvertent implies a quadrant, and I've only discussed three cells.",
+   "alegacao_sustentada": "Os dois eixos formam quatro células"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 14,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The decision of paying the interest versus paying down the principal still applies, so the metaphor is still helpful for this case.",
+   "alegacao_sustentada": "a escolha é entre conviver com os juros e amortizar o principal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "Dívida técnica é um termo cunhado por Ward Cunningham, em 1992, para designar os problemas técnicos que podem dificultar a manutenção e evolução de um sistema. […]",
+   "alegacao_sustentada": "entre eles falta de testes, problemas arquiteturais, muitos code smells e ausência de documentação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "a adição de uma nova funcionalidade F1 em M requer um esforço de 3 dias. Porém, se não houvesse a dívida técnica, F1 poderia ser implementada em apenas 2 dias.",
+   "alegacao_sustentada": "leva 3 dias com a dívida e levaria 2 sem ela"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, suponha que nos próximos meses vamos ter que implementar mais funcionalidades em M, tais como F2, F3, F4, etc. Nesse caso, a eliminação do principal da […]",
+   "alegacao_sustentada": "com F2, F3 e F4 no mesmo módulo, pode compensar",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 267 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "g) Código duplicado, redundante ou reutilizado sem adaptação funcional;\nh) Código morto, desativado, comentado ou não referenciado em fluxo de execução;",
+   "alegacao_sustentada": "as linhas de código duplicado, de código morto ou comentado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 273 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistemas legados\nbaseados em\nabordagem de\ncodificação\nestruturada ou\nprocedural.\n\nNão é adequada\npara ambientes\nbaseados em nocode, low-code,\nmicroserviços e\ncloud native.",
+   "alegacao_sustentada": "não é adequada para ambientes no-code, low-code, de microsserviços e cloud native"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2806. Numeração impressa não presumida.",
+   "evidencia_literal": "SISP: Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal.",
+   "alegacao_sustentada": "Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 266 na extração do PDF; caracteres 0–2658. Numeração impressa não presumida.",
+   "evidencia_literal": "Não são consideradas Linhas de Código Funcionais, em especial, as seguintes categorias:\na) Linhas de comentário, independentemente de sua relevância documental;",
+   "alegacao_sustentada": "não entram, entre outras: linhas de comentário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 268 na extração do PDF; caracteres 0–2276. Numeração impressa não presumida.",
+   "evidencia_literal": "LoCF-E: linhas excluídas por otimização, correspondentes à remoção de código morto, duplicado,\nredundante, desnecessário ou substituído por solução mais simples, desde que preservado o comportamento\nesperado e comprovada a não regressão.\nObtendo-se a seguinte forma de cálculo:\n\nQuantidade de LoCF = LoCF-N + LoCF-A + LoCF-R + LoCF-E\n\nPara fins de apuração, uma mesma linha de código não poderá ser contabilizada simultaneamente em mais\nde uma categoria de LoCF.",
+   "alegacao_sustentada": "total: N + A + R + E, e uma mesma linha não conta em mais de uma categoria"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 268 na extração do PDF; caracteres 0–2276. Numeração impressa não presumida.",
+   "evidencia_literal": "A métrica de Linhas de Código Funcionais não deve, em nenhuma hipótese, ser utilizada como base direta\npara cálculo de pagamento, remuneração, faturamento ou reajuste contratual.",
+   "alegacao_sustentada": "nunca como base direta de pagamento, remuneração, faturamento ou reajuste contratual"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 267 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "salvo quando formalmente justificadas, registradas e aceitas pelo órgão contratante.",
+   "alegacao_sustentada": "formalmente justificadas, registradas e aceitas pelo órgão contratante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A team may know about good design practices, even be capable of practicing them, but decide to go “quick and dirty” because they think they can't afford the […]",
+   "alegacao_sustentada": "porque existe imprudência consciente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Although such a thing sounds odd, I believe that it is - and it's not just common but inevitable for teams that are excellent designers.",
+   "alegacao_sustentada": "existe a dívida prudente-inadvertida, inevitável em equipes excelentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 18,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Extração de Método (recomendado quando o código duplicado está dentro de dois ou mais métodos), Extração de Classe (recomendado quando o código duplicado […]",
+   "alegacao_sustentada": "Extração de Método, Extração de Classe ou Pull Up Method (método repetido em subclasses)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 52 na extração do PDF; caracteres 4200–5615. Numeração impressa não presumida.",
+   "evidencia_literal": "moderno: Clean Code e computação em nuvem",
+   "alegacao_sustentada": "O edital põe Clean Code entre as práticas de desenvolvimento moderno do cargo de Analista"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 54 na extração do PDF; caracteres 4200–5272. Numeração impressa não presumida.",
+   "evidencia_literal": "Engenharia e Arquitetura de Software Aplicada : Práticas de codificação limpa: Clean Code.",
+   "alegacao_sustentada": "o tema reaparece em outro bloco do conteúdo programático como práticas de codificação limpa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 942–7128. Numeração impressa não presumida.",
+   "evidencia_literal": "À medida que um sistema sofre manutenções, sua complexidade interna aumenta e a qualidade de sua estrutura deteriora-se, a não ser que um trabalho seja […]",
+   "alegacao_sustentada": "um sistema que sofre manutenções fica mais complexo e perde qualidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A mess is a reckless debt which results in crippling interest payments or a long period of paying down the principal.",
+   "alegacao_sustentada": "a bagunça também é dívida, só que imprudente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The whole point of good design and clean code is to make you go faster",
+   "alegacao_sustentada": "o objetivo do bom design e do código limpo é fazer a equipe andar mais rápido"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "My view is this kind of debt is inevitable and thus should be expected.",
+   "alegacao_sustentada": "ela é inevitável e deve ser esperada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 273 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Código-fonte\nfuncional\nefetivamente\ndesenvolvido,\nmantido ou\nevoluído em\nsistemas\nlegados.",
+   "alegacao_sustentada": "A LoCF (Linhas de Código Funcionais) mede o código-fonte funcional efetivamente desenvolvido, mantido ou evoluído em sistemas legados."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Code Smells — também conhecidos como bad smells — são indicadores de código de baixa qualidade, isto é, código difícil de manter, entender, modificar ou testar.",
+   "alegacao_sustentada": "Cada um desses sinais é um indício a investigar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 11427–13503. Numeração impressa não presumida.",
+   "evidencia_literal": "Flags falam para o seu usuário que sua função faz mais de uma coisa. Funções devem fazer apenas uma coisa.",
+   "alegacao_sustentada": "sinal de que há mais de uma função ali"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "após a refatoração, comentários não são mais necessários, pois os nomes dos métodos chamados já revelam muito do que eles fazem.",
+   "alegacao_sustentada": "cada bloco comentado vira um método com nome revelador"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Extração de Método (recomendado quando o código duplicado está dentro de dois ou mais métodos), Extração de Classe (recomendado quando o código duplicado […]",
+   "alegacao_sustentada": "O cálculo de prazo copiado é duplicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 46458–48783. Numeração impressa não presumida.",
+   "evidencia_literal": "Não tem necessidade em deixar códigos inutilizados, códigos comentados e especialmente registros de alterações.",
+   "alegacao_sustentada": "apaga-se o trecho comentado, que o controle de versão guarda"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 28459–32476. Numeração impressa não presumida.",
+   "evidencia_literal": "a realização bem sucedida de refactorings depende da existência de bons testes, principalmente testes de unidade.",
+   "alegacao_sustentada": "confirma-se pelos testes que o funcionamento não mudou"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 268 na extração do PDF; caracteres 0–2276. Numeração impressa não presumida.",
+   "evidencia_literal": "LoCF-E: linhas excluídas por otimização, correspondentes à remoção de código morto, duplicado,\nredundante, desnecessário ou substituído por solução mais simples, desde que preservado o comportamento\nesperado e comprovada a não regressão.",
+   "alegacao_sustentada": "a remoção de código duplicado ou morto, preservado o comportamento esperado e comprovada a não regressão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Dividing debt into reckless/prudent and deliberate/inadvertent implies a quadrant, and I've only discussed three cells.",
+   "alegacao_sustentada": "classifique no quadrante de Fowler"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The prudent debt example is deliberate because the team knows they are taking on a debt, and thus puts some thought as to whether the payoff for an earlier […]",
+   "alegacao_sustentada": "como no exemplo prudente de Fowler, houve essa ponderação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "I agree with Uncle Bob that this is usually a reckless debt, because people underestimate where the DesignPayoffLine is.",
+   "alegacao_sustentada": "em regra é imprudente, porque a pressa vem de subestimar onde fica a 'DesignPayoffLine'"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The decision of paying the interest versus paying down the principal still applies, so the metaphor is still helpful for this case.",
+   "alegacao_sustentada": "Resta escolher entre conviver com os juros e amortizar o principal."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The point is that while you're programming, you are learning.",
+   "alegacao_sustentada": "programar também é aprender"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "Se usarmos Extração de Método para extrair o código comentado, teremos o código a seguir de melhor qualidade",
+   "alegacao_sustentada": "um método confuso e cheio de comentários melhora quando é dividido em métodos bem nomeados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 48884–52438. Numeração impressa não presumida.",
+   "evidencia_literal": "após a refatoração, comentários não são mais necessários, pois os nomes dos métodos chamados já revelam muito do que eles fazem.",
+   "alegacao_sustentada": "boa parte dos comentários deixa de ser necessária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "o termo indicadores significa que não devemos considerar que todo code smell deve ser imediatamente refatorado.",
+   "alegacao_sustentada": "o smell é um indicador"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 8285–10631. Numeração impressa não presumida.",
+   "evidencia_literal": "Abstrações ruins podem ser piores do que código duplicado, então tome cuidado!",
+   "alegacao_sustentada": "uma abstração ruim pode ser pior que o código duplicado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 268 na extração do PDF; caracteres 0–2276. Numeração impressa não presumida.",
+   "evidencia_literal": "A métrica de Linhas de Código Funcionais não deve, em nenhuma hipótese, ser utilizada como base direta\npara cálculo de pagamento, remuneração, faturamento ou reajuste contratual.",
+   "alegacao_sustentada": "veda o uso como base direta de pagamento, remuneração, faturamento ou reajuste"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A team may know about good design practices, even be capable of practicing them, but decide to go “quick and dirty” because they think they can't afford the […]",
+   "alegacao_sustentada": "Essa equipe contrai uma dívida deliberada e, em regra, imprudente.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The prudent debt example is deliberate because the team knows they are taking on a debt, and thus puts some thought as to whether the payoff for an earlier […]",
+   "alegacao_sustentada": "No exemplo prudente de Fowler, a equipe pondera se o ganho de lançar antes supera o custo de pagar depois",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "I agree with Uncle Bob that this is usually a reckless debt, because people underestimate where the DesignPayoffLine is.",
+   "alegacao_sustentada": "em regra subestima onde fica a 'DesignPayoffLine'"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The project that delivered valuable software, the client was happy, and the code was clean. But he wasn't happy with the code. He felt the team had done a good […]",
+   "alegacao_sustentada": "um projeto entregue, com cliente satisfeito e código limpo, em que a equipe percebe depois qual deveria ter sido o design",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "E01:fw_debtquad",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "but decide to go “quick and dirty” because they think they can't afford the time required to write clean code. I agree with Uncle Bob that this is usually a […]",
+   "alegacao_sustentada": "Gabarito: C. É deliberada porque a equipe sabe o que está fazendo, e em regra imprudente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 9,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 267 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "h) Código morto, desativado, comentado ou não referenciado em fluxo de execução;",
+   "alegacao_sustentada": "Gabarito: D, porque é código morto ou comentado."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 10,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 36106–39931. Numeração impressa não presumida.",
+   "evidencia_literal": "Clone do Tipo 1: quando A e B têm o mesmo código, com diferenças apenas em comentários e espaços.\nClone do Tipo 2: quando A e B são clones do Tipo 1, porém as […]",
+   "alegacao_sustentada": "diferem apenas nos nomes das variáveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 11,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 942–7128. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactorings são transformações de código que melhoram a manutenibilidade de um sistema, mas sem afetar o seu funcionamento.",
+   "alegacao_sustentada": "melhora a manutenibilidade sem afetar o funcionamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 12,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 11427–13503. Numeração impressa não presumida.",
+   "evidencia_literal": "Flags falam para o seu usuário que sua função faz mais de uma coisa. Funções devem fazer apenas uma coisa.",
+   "alegacao_sustentada": "a função faz mais de uma coisa e deve ser dividida"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 13,
+   "id_arquivo": "E13:esm_refat",
+   "localizador": "Extração textual; caracteres 39931–43480. Numeração impressa não presumida.",
+   "evidencia_literal": "ele acessa mais atributos e métodos de uma classe B do que de sua atual classe A. Portanto, deve-se analisar a possibilidade de usar Movimentação de Método",
+   "alegacao_sustentada": "usa muito mais atributos e métodos de outra classe do que da própria"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 14,
+   "id_arquivo": "E12:ccjs_pt",
+   "localizador": "Extração textual; caracteres 11427–13503. Numeração impressa não presumida.",
+   "evidencia_literal": "Flags falam para o seu usuário que sua função faz mais de uma coisa. Funções devem fazer apenas uma coisa.",
+   "alegacao_sustentada": "porque a flag revela mais de uma responsabilidade"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

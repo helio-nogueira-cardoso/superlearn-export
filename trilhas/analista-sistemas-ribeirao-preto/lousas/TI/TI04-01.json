@@ -1,0 +1,283 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI04-01",
+ "titulo": "Vértices, arestas e tipos de grafo",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-30",
+ "objetivo": "Decidir, diante de um problema concreto, o que vira vértice e o que vira aresta. Decidir também se a relação exige grafo dirigido ou não dirigido, se as arestas precisam de peso e como tratar laços, arestas paralelas e vértices sem arestas, sempre a partir da pergunta que o modelo deve responder.",
+ "escopo_coberto": "Os trechos (booksite de Algorithms, 4ª edição, seções 4.1 a 4.4) sustentam os seguintes pontos: a definição de grafo e de dígrafo; a orientação da aresta dirigida; laço; arestas paralelas em par não ordenado e ordenado; grau, grau de entrada e grau de saída; conexão e alcançabilidade; o uso de nomes mapeados para índices em grafos simbólicos; a natureza dos pesos (arbitrários, possivelmente zero ou negativos); a admissão de laços e paralelas nas APIs com pesos; a busca em largura para o menor número de arestas; e Dijkstra para pesos não negativos. Não sustentam definições nomeadas de 'grafo simples', 'grafo não ponderado' ou 'vértice isolado'. Esses pontos aparecem aqui apenas como leitura derivada das definições citadas.",
+ "sintese_para_caderno": "Um grafo reúne um conjunto de vértices e uma coleção de arestas, cada aresta ligando um par de vértices. Na modelagem, o vértice é a entidade do problema e a aresta é a relação entre duas entidades. O tipo de grafo decorre das propriedades dessa relação.\n\nNo grafo não dirigido, a aresta liga um par sem ordem, e o grau de um vértice é o número de arestas incidentes nele. No grafo dirigido, a aresta liga um par ordenado: sai do primeiro vértice e aponta para o segundo. Nesse caso, o grau se desdobra em grau de saída e grau de entrada.\n\nLaço é a aresta que liga um vértice a ele mesmo. Paralelas são duas arestas com os mesmos extremos; no grafo dirigido, com o mesmo par ordenado, de modo que u→v e v→u não são paralelas. Peso é um número associado à aresta, que não precisa ser distância e pode ser zero ou negativo. Quando a pergunta só conta arestas, o peso é dispensável.",
+ "explicacao_encadeada": "A primeira decisão é o que vira vértice. As fontes nomeiam os vértices de 0 a V-1, mas aplicações reais usam nomes. Por isso, o grafo simbólico traduz cada nome em um índice e constrói o grafo sobre esses índices. No arquivo de filmes, cada linha traz um filme seguido de seus atores, e a linha gera arestas do primeiro nome para cada um dos demais. Assim, filmes e atores são ambos vértices, e a relação “atuou em” é a aresta. Escolher a entidade, portanto, define o que a aresta significa.\n\nA segunda decisão é se a relação tem sentido. Se a pergunta considera uma ligação nos dois sentidos, e os pesos não variam conforme o sentido, o grafo não dirigido basta. Se a relação é de mão única, o par precisa ser ordenado, e isso altera as conclusões: alcançar w a partir de v exige caminho dirigido de v até w. Além disso, só se fala em vértices fortemente conectados quando há caminho nos dois sentidos. Apagar a orientação faria o modelo afirmar acessos que não existem.\n\nA terceira decisão é se a aresta carrega um valor. O peso não precisa ser distância e pode ser arbitrário, inclusive zero ou negativo. Ele entra no modelo quando a pergunta envolve um custo da relação, como tempo. Se a pergunta é apenas quantas ligações separam duas entidades, basta contar arestas: a busca em largura devolve, para todo vértice alcançável, um caminho com o menor número de arestas. Se a pergunta é de custo, o algoritmo depende do sinal dos pesos: Dijkstra resolve caminhos mínimos de origem única em dígrafos com pesos não negativos.\n\nPor fim, os casos de borda não devem ser descartados automaticamente. Laços e arestas paralelas são admitidos nas APIs de grafos com pesos das fontes, tanto não dirigidos quanto dirigidos. Duas conexões distintas entre os mesmos extremos podem, assim, ter pesos diferentes. Já um vértice sem arestas incidentes tem grau zero. Como dois vértices só estão conectados se existe um caminho que contenha ambos, nenhum caminho o liga aos demais. As fontes não usam o termo “vértice isolado”: essa leitura decorre das definições de grau e de conexão.",
+ "exemplo_resolvido": "Situação: uma rede de micro-ônibus de bairro tem quatro pontos, A, B, C e D. Há duas linhas de A para B, uma de 10 e outra de 15 minutos, e nenhuma linha faz B para A. Há uma linha de B para C, de 5 minutos, e uma linha circular de 2 minutos que parte de C e volta a C. O ponto D acabou de ser inaugurado e ainda não recebe linhas. Perguntas: (1) quantos trechos, no mínimo, separam A de C? (2) qual o menor tempo de A até C e até D?\n\nPasso 1, entidades: os pontos viram os vértices 0 (A), 1 (B), 2 (C) e 3 (D). Passo 2, relação: cada linha opera num só sentido, então cada linha é uma aresta dirigida: A→B (10), A→B (15), B→C (5) e C→C (2). Passo 3, classificação: as duas linhas A→B ligam o mesmo par ordenado e são paralelas. A linha circular C→C é um laço. Por fim, D tem grau de entrada e de saída iguais a zero.\n\nPergunta 1: só importa a quantidade de trechos, então os minutos são ignorados e aplica-se a busca em largura a partir de A. Em um passo, alcança-se B; em dois, C. Resposta: 2 trechos (A→B→C). As linhas paralelas não mudam a contagem, porque ambas levam ao mesmo vértice no mesmo passo.\n\nPergunta 2: agora o peso é tempo, não negativo, e Dijkstra é aplicável. Inicia-se dist(A)=0 e os demais com infinito. Relaxar a primeira linha A→B dá dist(B)=10. Relaxar a segunda não altera nada, pois 15 não é menor que 10. Relaxar B→C dá dist(C)=15. O laço C→C de 2 minutos nunca reduz dist(C), pois acrescenta tempo positivo ao percurso.\n\nConsequência: o menor tempo de A até C é 15 minutos, pelo mesmo trajeto de menos trechos. D permanece com distância infinita, e o algoritmo para quando nenhum vértice fora da árvore tem distância finita. A resposta correta para D é “inalcançável”. O modelo mostra, assim, que inaugurar o ponto sem criar arestas não o integra à rede.",
+ "erro_comum_e_contraexemplo": "Erro comum: desenhar a rede de micro-ônibus como grafo não dirigido “porque há ligação entre A e B”. Contraexemplo: com arestas sem sentido, uma busca a partir de B incluiria A. Na rede real, nenhuma linha faz B→A, então essa resposta é falsa. Condição que muda a decisão: se toda linha operasse nos dois sentidos com o mesmo tempo em cada sentido, a relação seria simétrica e um grafo não dirigido com pesos seria adequado.\n\nSegundo erro: supor que menos trechos significa menos tempo. Contraexemplo: acrescente uma linha direta A→C de 30 minutos. A busca em largura passa a responder 1 trecho (A→C), mas o menor tempo continua sendo 15 minutos, por A→B→C. Condição que muda a decisão: a busca em largura serve quando a pergunta é o número de arestas. Havendo pesos que representam custo, usa-se um algoritmo que os considere, como Dijkstra com pesos não negativos.",
+ "lacunas": [
+  "As fontes não definem 'grafo simples'; a distinção do objetivo catalogado (grafo sem laços nem paralelas) não pode ser afirmada com base nelas.",
+  "O termo 'vértice isolado' não aparece; a caracterização como vértice de grau zero é derivada das definições de grau e de conexão.",
+  "O termo 'grafo não ponderado' não aparece; o tratamento sem pesos foi inferido do uso da busca em largura, que conta arestas.",
+  "Os trechos não informam como um laço é contado no grau de um vértice nem se a API Graph (sem pesos) aceita laços e paralelas; o trecho do problema sobre arestas paralelas está truncado.",
+  "Para pesos negativos, os trechos citam apenas o caso de DAGs com pesos; não há base aqui para tratar caminhos mínimos com pesos negativos em dígrafos com ciclos."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI04",
+  "filhos": [
+   "TI04-01-01",
+   "TI04-01-02",
+   "TI04-01-03",
+   "TI04-01-04",
+   "TI04-01-05",
+   "TI04-01-06",
+   "TI04-01-07",
+   "TI04-01-08",
+   "TI04-01-09",
+   "TI04-01-10"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A graph is a set of vertices and a collection\nof edges that each connect a pair of vertices.",
+   "alegacao_sustentada": "cada aresta ligando um par de vértices"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The degree of a vertex is the number of edges incident on it.",
+   "alegacao_sustentada": "o grau de um vértice é o número de arestas incidentes nele"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that a directed edge points from the first vertex in the\npair and points to the second vertex in the pair.",
+   "alegacao_sustentada": "sai do primeiro vértice e aponta para o segundo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The outdegree of a vertex is the number of edges pointing from it.\n\nThe indegree of a vertex is the number of edges pointing to it.",
+   "alegacao_sustentada": "o grau se desdobra em grau de saída e grau de entrada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A self-loop is an edge that connects a vertex to\nitself.",
+   "alegacao_sustentada": "Laço é a aresta que liga um vértice a ele mesmo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Two edges are parallel if they connect the same ordered pair of\nvertices.",
+   "alegacao_sustentada": "no grafo dirigido, com o mesmo par ordenado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-43mst",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The edge weights may be zero or negative.",
+   "alegacao_sustentada": "não precisa ser distância e pode ser zero ou negativo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "We use the names 0 through V-1 for the vertices in a V-vertex graph.",
+   "alegacao_sustentada": "As fontes nomeiam os vértices de 0 a V-1"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Each line represents a set of edges, connecting the first vertex\nname on the line to each of the other vertices named on the line.",
+   "alegacao_sustentada": "a linha gera arestas do primeiro nome para cada um dos demais"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "This file consists of lines listing a movie name followed by a list of the\nperformers in the movie.",
+   "alegacao_sustentada": "filmes e atores são ambos vértices, e a relação “atuou em” é a aresta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that a vertex w is reachable from a vertex v\nif there exists a directed path from v to w.",
+   "alegacao_sustentada": "alcançar w a partir de v exige caminho dirigido de v até w"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that two vertices v and w are strongly connected\nif they are mutually reachable: there is a directed path from v to w\nand a directed path from w to v.",
+   "alegacao_sustentada": "só se fala em vértices fortemente conectados quando há caminho nos dois sentidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-43mst",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The edge weights are not necessarily distances.\nGeometric intuition is sometimes beneficial, but the edge weights\ncan be arbitrary.",
+   "alegacao_sustentada": "O peso não precisa ser distância e pode ser arbitrário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "For any vertex v reachable from s,\nBFS computes a shortest path from s to v\n(no path from s to v has fewer edges).",
+   "alegacao_sustentada": "um caminho com o menor número de arestas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Dijkstra's algorithm solves the single-source shortest-paths problem in edge-weighted\ndigraphs with nonnegative weights",
+   "alegacao_sustentada": "Dijkstra resolve caminhos mínimos de origem única em dígrafos com pesos não negativos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-43mst",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We allow parallel edges and self-loops.\nEdgeWeightedGraph.java\nimplements the API using the adjacency-lists representation.",
+   "alegacao_sustentada": "Laços e arestas paralelas são admitidos nas APIs de grafos com pesos das fontes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Parallel edges and self-loops may be present.\nIn the text, we assume that parallel edges are not present",
+   "alegacao_sustentada": "tanto não dirigidos quanto dirigidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that one vertex is connected to another if there\nexists a path that contains both of them.",
+   "alegacao_sustentada": "dois vértices só estão conectados se existe um caminho que contenha ambos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "We use the names 0 through V-1 for the vertices in a V-vertex graph.",
+   "alegacao_sustentada": "uma rede de micro-ônibus de bairro tem quatro pontos, A, B, C e D"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Two edges are parallel if they connect the same ordered pair of\nvertices.",
+   "alegacao_sustentada": "as duas linhas A→B ligam o mesmo par ordenado e são paralelas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A self-loop is an edge that connects a vertex to\nitself.",
+   "alegacao_sustentada": "A linha circular C→C é um laço."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "For any vertex v reachable from s,\nBFS computes a shortest path from s to v\n(no path from s to v has fewer edges).",
+   "alegacao_sustentada": "aplica-se a busca em largura a partir de A"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Dijkstra's algorithm solves the single-source shortest-paths problem in edge-weighted\ndigraphs with nonnegative weights",
+   "alegacao_sustentada": "agora o peso é tempo, não negativo, e Dijkstra é aplicável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We initialize distTo[s] to 0 and\ndistTo[v] to infinity for all other vertices v.",
+   "alegacao_sustentada": "Inicia-se dist(A)=0 e os demais com infinito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "if (distTo[w] > distTo[v] + e.weight()) {\n        distTo[w] = distTo[v] + e.weight();",
+   "alegacao_sustentada": "Relaxar a segunda não altera nada, pois 15 não é menor que 10"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "continuing until all vertices are on the tree or no non-tree vertex\nhas a finite distTo[] value.",
+   "alegacao_sustentada": "o algoritmo para quando nenhum vértice fora da árvore tem distância finita"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "We say that a vertex w is reachable from a vertex v\nif there exists a directed path from v to w.",
+   "alegacao_sustentada": "nenhuma linha faz B→A, então essa resposta é falsa"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T02:princeton-42digraph",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A directed graph (or digraph)\nis a set of vertices and a collection\nof directed edges that each connects an ordered pair of vertices.",
+   "alegacao_sustentada": "se toda linha operasse nos dois sentidos com o mesmo tempo em cada sentido, a relação seria simétrica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-41graph",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "For any vertex v reachable from s,\nBFS computes a shortest path from s to v\n(no path from s to v has fewer edges).",
+   "alegacao_sustentada": "A busca em largura passa a responder 1 trecho (A→C)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T02:princeton-44sp",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Dijkstra's algorithm solves the single-source shortest-paths problem in edge-weighted\ndigraphs with nonnegative weights",
+   "alegacao_sustentada": "como Dijkstra com pesos não negativos"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

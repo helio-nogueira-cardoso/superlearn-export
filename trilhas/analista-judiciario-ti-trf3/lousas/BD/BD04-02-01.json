@@ -1,0 +1,377 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD04-02-01",
+ "titulo": "Esquema estrela e floco de neve",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Distinguir esquema estrela de esquema floco de neve (fato, dimensão, granularidade, normalização) e decidir qual usar, com base nas fontes fornecidas.",
+ "escopo_coberto": "As fontes sustentam: conceitos de tabela fato e dimensão, granularidade, normalização × desnormalização, estrela clássico, floco de neve (inclusive a variação Lookup) e os prós e contras de cada um, segundo a apostila de Takai, Italiano e Ferreira e um artigo da Microsoft Learn (que trata de modelos semânticos do Power BI). Não sustentam consultas SQL com junções estrela, nem dimensões de mudança lenta em profundidade, nem normas ou agentes competentes (tema técnico, sem dispositivo legal).",
+ "sintese_para_caderno": "Esquema estrela: abordagem de modelagem na qual os modeladores classificam suas tabelas como dimensão ou fato. Fato × dimensão: a tabela dimensão descreve entidades de negócio e dá suporte à filtragem e ao agrupamento; a tabela fato guarda observações ou eventos e medidas numéricas. Razão: a consulta filtra e agrupa por dimensões e resume os fatos.\n\nNomes: Star schema (esquema estrela) e Snowflake schema (esquema floco de neve) são os nomes em inglês usados pela apostila. Estrela × floco: na estrela, cada dimensão fica em uma única tabela desnormalizada, e cada elemento chave da fato é descrito na tabela dimensão correspondente \"para efetuar o join\" (as fontes não trazem definição mais ampla de join); no floco de neve, a dimensão é normalizada em subdimensões e cada nível da hierarquia fica em uma subdimensão. Confusão cobrada: floco = estrela normalizada. A apostila diz que o floco pode ser considerado um Star normalizado, pois combina normalização (integridade, menos redundância) com desnormalização (desempenho).\n\nTermos usados adiante: Snowflake Lookup é a variação do floco que emprega tabelas adicionais para nomes e descrições dos atributos, ligadas a uma tabela principal da dimensão; indicador de nível é o indicador presente em todas as tabelas dimensão do Star, que armazenam informações sobre todos os níveis da hierarquia.\n\nExceção e decisão: dividir tabelas em nome da normalização pode levar as consultas a um desempenho mais baixo. A fonte não nomeia um agente competente, pois não é matéria normativa.\n\nGranularidade: é o nível de detalhe da tabela fato e deve ser consistente. Não misture fato e dimensão na mesma tabela.\n\nQuadro de memorização: estrela = uma tabela por dimensão, porque todos os níveis ficam numa tabela; floco = subdimensões normalizadas, com cadeias de relação mais longas, porque cada nível é uma tabela. A decisão depende do volume de dados e da usabilidade.",
+ "explicacao_encadeada": "No esquema estrela, a tabela fato fica no centro e as dimensões ao redor. A fato contém chaves de dimensão e medidas numéricas. As colunas de chave determinam a dimensionalidade, e os valores das chaves determinam a granularidade, isto é, o nível de detalhe que cada linha representa. Assim, a granularidade não se determina só pelas colunas de chave, mas pelos valores gravados; no exemplo da fonte, datas no primeiro dia de cada mês resultam em granularidade de mês e produto. A granularidade precisa ser consistente.\n\nA diferença entre estrela e floco de neve está em como a hierarquia da dimensão é guardada. Segundo a apostila, na estrela clássica todos os níveis ficam em uma única tabela por dimensão, o que obriga a usar um indicador de nível nas consultas. Esquecê-lo ou usá-lo mal pode levar a resultados incorretos. No floco de neve, cada nível fica em uma subdimensão e a tabela principal da dimensão tem uma chave para cada nível hierárquico representado nas subdimensões, e não uma única chave, como no Star; por isso o indicador de nível deixa de ser necessário (apostila). Na fonte da Microsoft, a dimensão de floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios, como produto, subcategoria e categoria.\n\nNormalizar não é, por si só, a resposta certa. A apostila adverte que dividir as tabelas em nome da normalização pode levar as consultas a um desempenho mais baixo, e a Microsoft observa que o floco exige percorrer cadeias de relação mais longas. Em contrapartida, a tabela única repete valores e pode aumentar o armazenamento. A Microsoft afirma que a decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo. O design ideal de modelos é parte ciência e parte arte.\n\nRessalva: a preferência geral pela tabela única vem da fonte da Microsoft e se refere a modelos semânticos do Power BI; não a trate como regra geral de esquema dimensional. A apostila, por sua vez, registra que as subdimensões facilitam a normalização do modelo.",
+ "exemplo_resolvido": "Situação autoral: uma rede de lojas guarda metas de venda numa tabela de fatos com duas chaves, Date e ProductKey, e a coluna Date traz sempre o primeiro dia de cada mês. Passo 1: identificar a granularidade. Embora exista uma coluna de data, a linha não é diária, porque o valor gravado é o primeiro dia do mês. Logo, a granularidade fica no nível de mês e produto.\n\nPasso 2: a dimensão Produto tem produto, subcategoria e categoria. Em floco de neve, seriam três tabelas normalizadas, como a fonte descreve para a empresa-exemplo Adventure Works. Em estrela, seria uma tabela só, com a categoria repetida em cada produto.\n\nPasso 3: suponha que o analista só filtre por categoria e mês. Para um modelo semântico do Power BI, a Microsoft indica em geral a tabela única; a fonte não fixa um limite de volume, apenas diz que a decisão pode depender de volume e usabilidade. A tabela única evita a cadeia de relações mais longa do floco, ao custo de repetir a categoria, o que pode aumentar o armazenamento em dimensões grandes.\n\nQuestão 1 (estilo Vunesp). Em uma tabela de fatos com as colunas de chave Date e ProductKey, na qual a coluna Date traz sempre o primeiro dia de cada mês, a granularidade é:\nA) dia e produto.\nB) mês e produto.\nC) ano e produto.\nD) apenas produto.\nE) apenas mês.\nGabarito: B. Se marcou B, você acertou: como Date guarda o primeiro dia do mês, a granularidade está no nível de mês e produto, pois o valor da chave é que a determina. A alternativa A confunde a existência de uma coluna de data com granularidade diária. Próximo passo: refazer o exemplo trocando o valor gravado em Date e conferir como a granularidade muda.\n\nQuestão 2 (estilo Vunesp). Segundo as fontes, é correto afirmar que:\nA) no floco de neve, cada dimensão fica em uma única tabela desnormalizada.\nB) a estrela clássica dispensa o indicador de nível, pois cada nível tem sua tabela.\nC) o floco de neve combina normalização, para manter a integridade e reduzir dados redundantes, com desnormalização, e por isso pode ser considerado um Star normalizado.\nD) a estrela exige percorrer cadeias de propagação de filtro de relacionamento mais longas que o floco de neve.\nE) as tabelas de fatos permitem a filtragem e o agrupamento, e as de dimensões permitem o resumo.\nGabarito: C. Se marcou C, você acertou, conforme a apostila. A descreve a estrela, não o floco: a estrela mantém cada dimensão em uma tabela, bastante desnormalizada (apostila, vantagens do Star). B inverte: o indicador de nível existe na estrela e é dispensado no floco. D atribui à estrela o que a Microsoft atribui ao floco: cadeias de propagação de filtro de relacionamento mais longas. E troca os papéis: as tabelas de dimensões permitem a filtragem e o agrupamento, e as de fatos permitem o resumo. Próximo passo: refazer o quadro de memorização de olho fechado.\n\nEstudo de caso (discursivo curto). Uma equipe tem uma dimensão Produto grande, com categoria e subcategoria repetidas em muitas linhas, e discute migrar da tabela única para subdimensões. Explique o que são esquema estrela e floco de neve e o que deve orientar a decisão.\nResposta-modelo:\n- Estrela: tabela fato central cercada por tabelas dimensão, cada dimensão em uma tabela.\n- Floco de neve: dimensão normalizada em subdimensões, com cada nível da hierarquia em uma subdimensão.\n- A favor do floco: o Snowflake Lookup reduz o tamanho da dimensão ao eliminar a redundância de descrições repetidas.\n- Contra: dividir tabelas pode levar a desempenho mais baixo, e a Microsoft aponta cadeias de relação mais longas.\n- Decisão: depende do volume de dados e da usabilidade, sem regra absoluta.\n- Em ambos, manter a granularidade da tabela fato consistente.",
+ "erro_comum_e_contraexemplo": "Erro comum: afirmar que o floco de neve é sempre superior porque normaliza e reduz redundância. A apostila registra o oposto como risco: dividir tabelas pode piorar o desempenho das consultas.\n\nContraexemplo: o floco pode ser vantajoso numa dimensão grande com descrições repetidas, porque o Snowflake Lookup usa tabelas adicionais para nomes e descrições e reduz o tamanho da dimensão (apostila de Takai, Italiano e Ferreira). Por outro lado, o floco apresenta mais tabelas de modelo e pode resultar em uma experiência menos intuitiva, e em geral a tabela única supera várias tabelas (Microsoft, para modelos do Power BI). O que decide é o volume de dados e a usabilidade, de modo que o erro \"sempre superior\" fica refutado nos dois sentidos.\n\nOutro erro: misturar fato e dimensão na mesma tabela, ou gravar fatos em granularidades diferentes. A fonte recomenda evitar a mistura e manter granularidade consistente.",
+ "lacunas": [
+  "As fontes não trazem consulta SQL (Structured Query Language, linguagem declarativa de definição, manipulação e consulta de dados, conforme uma das fontes) com junções em estrela ou floco de neve; o item 'escrever ou interpretar a consulta' fica sem base.",
+  "Não há agente competente nem dispositivo normativo, porque o tema é técnico e as fontes são uma apostila e um artigo.",
+  "Dimensões de mudança lenta, chaves substitutas e tabelas de fatos sem fatos aparecem nas fontes, mas não foram aprofundadas aqui.",
+  "As fontes não trazem uma definição do Power BI; ele aparece só como contexto do artigo da Microsoft, e a recomendação desse artigo não deve ser generalizada.",
+  "As fontes não definem join de forma ampla; só dizem que cada elemento chave da fato é descrito na tabela dimensão correspondente para efetuar o join."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Estrela × floco de neve",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Estrela × floco de neve\"))\n    n1[\"Tabela fato\"]\n      n2[\"Centro do esquema\"]\n      n3[\"Chaves de dimensão\"]\n      n4[\"Medidas numéricas\"]\n      n5[\"Granularidade consistente\"]\n    n6[\"Tabela dimensão\"]\n      n7[\"Descreve entidades\"]\n      n8[\"Filtra e agrupa\"]\n    n9[\"Estrela\"]\n      n10[\"Uma tabela por dimensão\"]\n      n11[\"Desnormalizada\"]\n      n12[\"Indicador de nível\"]\n    n13[\"Floco de neve\"]\n      n14[\"Subdimensões normalizadas\"]\n      n15[\"Um nível por subdimensão\"]\n      n16[\"Cadeias mais longas\"]\n      n17[\"Sem indicador de nível\"]\n      n18[\"Snowflake Lookup\"]\n    n19[\"Decisão\"]\n      n20[\"Volume de dados\"]\n      n21[\"Usabilidade\"]\n      n22[\"Normalizar pode piorar consulta\"]\n      n23[\"Tabela única: recomendação do Power BI\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos: fato, dimensão, estrela, floco de neve e decisão. Anote em cada ramo os itens curtos listados.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD04-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele requer que os modeladores classifiquem suas tabelas de modelo como dimensão ou fato.",
+   "alegacao_sustentada": "classificam suas tabelas como dimensão ou fato"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Outras colunas dão suporte à filtragem e ao agrupamento de seus dados.",
+   "alegacao_sustentada": "dá suporte à filtragem e ao agrupamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake pode ser considerado um Star normalizado, pois emprega uma",
+   "alegacao_sustentada": "o floco pode ser considerado um Star normalizado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste esquema as dimensões são normalizadas em subdimensões",
+   "alegacao_sustentada": "a dimensão é normalizada em subdimensões"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 101 na extração do PDF; caracteres 0–1754. Numeração impressa não presumida.",
+   "evidencia_literal": "tabela dimensão correspondente, para efetuar o join;",
+   "alegacao_sustentada": "cada elemento chave da fato é descrito na tabela dimensão correspondente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake Lookup emprega tabelas adicionais para nomes e descrições dos",
+   "alegacao_sustentada": "emprega tabelas adicionais para nomes e descrições dos atributos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 104 na extração do PDF; caracteres 0–2088. Numeração impressa não presumida.",
+   "evidencia_literal": "deles está relacionado ao indicador nível, presente em todas as tabelas dimensão.",
+   "alegacao_sustentada": "indicador de nível é o indicador presente em todas as tabelas dimensão do Star"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "pode levar as consultas a um desempenho mais baixo",
+   "alegacao_sustentada": "pode levar as consultas a um desempenho mais baixo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "relacionada com o nível de detalhe das métricas a serem armazenadas.",
+   "alegacao_sustentada": "é o nível de detalhe da tabela fato"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Também é importante que as tabelas de fatos sempre carreguem dados em uma granularidade consistente.",
+   "alegacao_sustentada": "deve ser consistente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cadeias de propagação de filtro de relacionamento mais longas precisam ser percorridas",
+   "alegacao_sustentada": "com cadeias de relação mais longas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "As colunas de chave de dimensão determinam a dimensionalidade de uma tabela de fatos, enquanto os valores de chave de dimensão determinam a granularidade de uma tabela de fatos.",
+   "alegacao_sustentada": "os valores das chaves determinam a granularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste exemplo, considere que os valores armazenados na Date coluna são o primeiro dia de cada mês. Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "datas no primeiro dia de cada mês resultam em granularidade de mês e produto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2359. Numeração impressa não presumida.",
+   "evidencia_literal": "tabela fato e as tabelas ao redor desta são as dimensões.",
+   "alegacao_sustentada": "a tabela fato fica no centro e as dimensões ao redor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "utilizar o indicador de nível que existe nos esquemas do tipo Star.",
+   "alegacao_sustentada": "deixa de ser necessário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "dimensão tem uma chave para cada nível hierárquico representado na subdimensão e não",
+   "alegacao_sustentada": "tem uma chave para cada nível hierárquico representado nas subdimensões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 104 na extração do PDF; caracteres 0–2088. Numeração impressa não presumida.",
+   "evidencia_literal": "Este indicador pode ser causa potencial para erros já que, se for esquecido ou",
+   "alegacao_sustentada": "Esquecê-lo ou usá-lo mal pode levar a resultados incorretos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma dimensão de floco de neve é um conjunto de tabelas normalizadas para uma única entidade de negócios.",
+   "alegacao_sustentada": "um conjunto de tabelas normalizadas para uma única entidade de negócios"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "pode levar as consultas a um desempenho mais baixo",
+   "alegacao_sustentada": "pode levar as consultas a um desempenho mais baixo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "a decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Por fim, é importante entender que o design ideal de modelos é parte ciência e parte arte.",
+   "alegacao_sustentada": "parte ciência e parte arte"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, os benefícios de uma tabela de modelo única superam os benefícios de várias tabelas de modelo.",
+   "alegacao_sustentada": "a preferência geral pela tabela única vem da fonte da Microsoft"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "Estas subdimensões facilitam a normalização do modelo.",
+   "alegacao_sustentada": "as subdimensões facilitam a normalização do modelo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Neste exemplo, considere que os valores armazenados na Date coluna são o primeiro dia de cada mês. Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "a granularidade fica no nível de mês e produto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "No data warehouse relacional da Adventure Works, a dimensão do produto é normalizada e armazenada em três tabelas relacionadas",
+   "alegacao_sustentada": "seriam três tabelas normalizadas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, os benefícios de uma tabela de modelo única superam os benefícios de várias tabelas de modelo.",
+   "alegacao_sustentada": "a Microsoft indica em geral a tabela única"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "apenas diz que a decisão pode depender de volume e usabilidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cadeias de propagação de filtro de relacionamento mais longas precisam ser percorridas",
+   "alegacao_sustentada": "evita a cadeia de relações mais longa do floco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Possivelmente, o armazenamento de dados desnormalizados redundantes pode resultar em maior tamanho de armazenamento de modelo",
+   "alegacao_sustentada": "ao custo de repetir a categoria"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse caso, a granularidade está no nível de mês e produto.",
+   "alegacao_sustentada": "a granularidade está no nível de mês e produto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "O esquema Snowflake pode ser considerado um Star normalizado, pois emprega uma",
+   "alegacao_sustentada": "pode ser considerado um Star normalizado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 104 na extração do PDF; caracteres 0–2088. Numeração impressa não presumida.",
+   "evidencia_literal": "níveis da hierarquia das dimensões em apenas uma tabela por dimensão além de",
+   "alegacao_sustentada": "a estrela mantém cada dimensão em uma tabela, bastante desnormalizada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "Cadeias de propagação de filtro de relacionamento mais longas precisam ser percorridas",
+   "alegacao_sustentada": "cadeias de propagação de filtro de relacionamento mais longas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "tamanho da tabela dimensão, eliminando a redundância do armazenamento das mesmas",
+   "alegacao_sustentada": "o Snowflake Lookup reduz o tamanho da dimensão ao eliminar a redundância de descrições repetidas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "depende do volume de dados e da usabilidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "pode levar as consultas a um desempenho mais baixo",
+   "alegacao_sustentada": "dividir tabelas pode piorar o desempenho das consultas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 109 na extração do PDF; caracteres 0–2268. Numeração impressa não presumida.",
+   "evidencia_literal": "tamanho da tabela dimensão, eliminando a redundância do armazenamento das mesmas",
+   "alegacao_sustentada": "o Snowflake Lookup usa tabelas adicionais para nomes e descrições e reduz o tamanho da dimensão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "O painel Dados apresenta mais tabelas de modelo para os autores de relatórios, o que pode resultar em uma experiência menos intuitiva",
+   "alegacao_sustentada": "o floco apresenta mais tabelas de modelo e pode resultar em uma experiência menos intuitiva"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 10500–13099. Numeração impressa não presumida.",
+   "evidencia_literal": "A decisão mais ideal pode depender dos volumes de dados e dos requisitos de usabilidade para o modelo.",
+   "alegacao_sustentada": "O que decide é o volume de dados e a usabilidade"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite misturar os dois tipos em uma única tabela.",
+   "alegacao_sustentada": "misturar fato e dimensão na mesma tabela"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

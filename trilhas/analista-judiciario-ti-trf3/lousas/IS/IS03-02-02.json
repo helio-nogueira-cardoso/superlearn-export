@@ -1,0 +1,536 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS03-02-02",
+ "titulo": "Fluxos e escopos",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir os fluxos do login único na web em SAML (iniciado pelo SP ou pelo IdP, com seus bindings) e os três fluxos de autenticação do OpenID Connect, para justificar cada alternativa de questões no estilo Vunesp.",
+ "escopo_coberto": "As fontes sustentam: papéis IdP e SP, fluxos SP-initiated e IdP-initiated, bindings permitidos para pedido e resposta, assinatura da resposta e RelayState (SAML V2.0); Authorization Code, Implicit e Hybrid, response_type, nonce e a presença de scope apenas em um exemplo de requisição (OpenID Connect Core 1.0). Não sustentam a definição formal de scope (escopo OAuth), tokens, nem o detalhamento do Authorization Code Flow.",
+ "sintese_para_caderno": "Security Assertion Markup Language (SAML) V2.0 usa dois papéis: identity provider (IdP), que autentica o usuário e monta a asserção, e service provider (SP), que decide o acesso ao recurso. Single Sign-On (SSO) é a solução que permite acessar vários aplicativos com uma única senha principal ou meio de identificação pessoal.\n\nSAML, quando se aplica: o fluxo depende de onde o usuário começa. SP-initiated (o mais comum) começa no SP, que não encontra login e envia o usuário ao IdP; IdP-initiated começa no IdP, onde o usuário já está autenticado. Quem decide o acesso ao fim é o SP; SAML V2.0 aceita os dois fluxos.\n\nSAML, bindings: o pedido de autenticação pode ir por HTTP Redirect, HTTP POST ou HTTP Artifact; a resposta só por HTTP POST ou HTTP Artifact. HTTP (HyperText Transfer Protocol) é o protocolo das requisições do cliente ao servidor. Exceção à liberdade de escolha: a resposta entregue pelo navegador é assinada digitalmente, para garantir integridade.\n\nOpenID Connect é uma camada de identidade sobre o OAuth 2.0 (The OAuth 2.0 Authorization Framework) e autentica por três caminhos: Authorization Code (response_type=code), Implicit e Hybrid. O response_type do pedido decide o fluxo, e o cliente passa a ser chamado de Relying Party (RP).\n\nQuadro de memorização: SP-initiated começa no SP; IdP-initiated começa no IdP; resposta SAML só por POST ou Artifact; Implicit não autentica o cliente e pode expor tokens ao usuário; Hybrid sempre devolve code. Confusão da banca: fluxo SAML (quem inicia) não é fluxo OpenID Connect (response_type).",
+ "explicacao_encadeada": "Em SAML, o perfil Web Browser SSO tem duas dimensões de escolha: quem inicia o fluxo (IdP ou SP) e quais bindings transportam as mensagens entre IdP e SP. Decisão sobre bindings costuma ser dirigida por configuração nos dois sistemas, por isso convém separar o que o protocolo permite do que a implantação escolhe.\n\nNo fluxo iniciado pelo SP, o usuário chega ao recurso sem sessão; o SP o envia ao IdP, o IdP constrói a asserção da autenticação e devolve o usuário ao SP, que processa a asserção e decide conceder ou não o acesso. No fluxo iniciado pelo IdP, o usuário já autenticado clica em link de um SP parceiro; o SP cria um contexto de segurança local, mas o IdP precisa ter links de transferência entre sites configurados. O campo RelayState, específico do binding, coordena as ações, como indicar a URL (Uniform Resource Locator) do recurso desejado.\n\nHá assimetria permitida: o pedido de autenticação, do SP ao IdP, aceita Redirect, POST ou Artifact; a resposta, do IdP ao SP, aceita apenas POST ou Artifact, e pedido e resposta podem usar bindings diferentes. Quando a resposta com asserção chega pelo navegador, a fonte determina assinatura digital para garantir a integridade da mensagem.\n\nNo OpenID Connect, o resultado da autenticação volta em um ID Token, com claims que expressam informações como o emissor. O cliente que confia nesse resultado é o Relying Party. Os três caminhos são Authorization Code, Implicit e Hybrid, e o response_type do pedido seleciona qual deles vale; esse parâmetro, e não a escolha entre SP e IdP, é o que separa os fluxos.\n\nO Implicit é usado sobretudo por clientes em navegador, não autentica o cliente e retorna tokens diretamente a ele, o que pode expô-los ao usuário final; com response_type id_token não há Access Token. No Hybrid, o code sempre volta e o cliente o apresenta no Token Endpoint. O nonce associa a sessão do cliente ao ID Token e mitiga replay; no Hybrid é obrigatório para code id_token e code id_token token e opcional em code token. O scope aparece na fonte apenas como parâmetro do exemplo (openid profile email); sua definição não consta.",
+ "exemplo_resolvido": "Situação (fictícia): um servidor abre, por favorito do navegador, o sistema interno de protocolo, sem sessão ativa. Raciocínio: o recurso está no SP e não há login, então o SP envia o usuário ao IdP; o IdP autentica e devolve a asserção por HTTP POST; como a resposta passa pelo navegador, deve vir assinada digitalmente; o SP processa a asserção e cria a sessão local. Classificação: SP-initiated.\n\nVariante: na intranet, já autenticado no IdP, o servidor clica no link do mesmo sistema. O fluxo passa a ser IdP-initiated; a consequência prática é que o IdP precisa ter o link de transferência configurado para esse SP, e o usuário não reautentica ao ser direcionado.\n\nOpenID Connect: uma aplicação executada no navegador pede response_type id_token. Isso é Implicit Flow; a consequência é não receber Access Token e não haver autenticação do cliente pelo servidor de autorização.\n\nEstudo de caso (discursiva curta): um tribunal quer login único entre portais usando SAML. Explique os dois fluxos e o cuidado com a resposta. Resposta-modelo: (1) SP-initiated começa no SP, que envia o usuário ao IdP; (2) IdP-initiated começa no IdP, com usuário já autenticado e link configurado; (3) o IdP emite a asserção e o SP decide o acesso; (4) resposta por POST ou Artifact; (5) resposta pelo navegador assinada digitalmente.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que, se o pedido pode ir por HTTP Redirect Binding, a resposta também pode. Contraexemplo: o pedido de autenticação aceita Redirect, POST ou Artifact, mas a resposta com asserção só aceita POST ou Artifact. A condição que muda a decisão é a mensagem em análise: pedido ou resposta.\n\nErro: classificar um fluxo OpenID Connect como SP-initiated ou IdP-initiated, ou achar que o scope define o fluxo. Contraexemplo: a fonte diz que o response_type do pedido determina o fluxo; scope=openid profile email aparece no exemplo de requisição Hybrid, apenas como parâmetro. A condição é o valor de response_type.\n\nQuestão: no perfil Web Browser SSO do SAML V2.0, é correto afirmar que (A) a resposta com asserção pode usar HTTP Redirect Binding; (B) pedido e resposta devem usar o mesmo binding; (C) o pedido de autenticação pode usar HTTP Redirect, POST ou Artifact; (D) o fluxo IdP-initiated é o cenário mais comum; (E) o SP constrói a asserção. Gabarito: C. A erra porque a resposta só aceita POST ou Artifact; B erra porque SAML permite assimetria; D erra porque o mais comum é SP-initiated; E erra porque quem constrói a asserção é o IdP. Próximo passo: refazer de memória a tabela de bindings de pedido e resposta.",
+ "lacunas": [
+  "As fontes fornecidas não expandem nem definem OASIS, OAuth, SAML bindings como conceito, HTTP Artifact, Access Token, Token Endpoint, scope (escopo) nem a sigla RFC; por isso não foram explicados além do uso nos trechos.",
+  "Não há trecho que defina scope do OpenID Connect/OAuth: o tema 'escopos' só é sustentado pelo parâmetro scope=openid profile email em um exemplo de requisição.",
+  "Authorization Code Flow aparece só na lista de caminhos e no mapeamento de response_type; seus passos e validações não foram usados.",
+  "SSL e TLS aparecem em recomendações de transporte do SAML, mas foram deixados fora do escopo desta lousa.",
+  "Não há trecho sobre fluxos em questões Vunesp: as pegadinhas citadas decorrem do texto das especificações, não de provas anteriores."
+ ],
+ "diagramas": [
+  {
+   "titulo": "SAML: fluxo iniciado pelo SP",
+   "tipo": "mermaid",
+   "mermaid": "sequenceDiagram\nparticipant U as \"Usuário\"\nparticipant SP as \"SP\"\nparticipant IdP as \"IdP\"\nU->>SP: \"acessa recurso sem sessão\"\nSP->>IdP: \"envia o usuário para autenticar\"\nIdP->>U: \"autentica\"\nIdP->>U: \"devolve o usuário com a asserção (resposta assinada)\"\nU->>SP: \"entrega a asserção\"\nSP->>U: \"concede ou nega acesso\"",
+   "como_desenhar": "Desenhe três colunas (Usuário, SP, IdP) e seis setas em ordem vertical: acesso ao SP, envio ao IdP, autenticação do usuário pelo IdP, IdP devolvendo o usuário com a asserção (resposta assinada), usuário entregando a asserção ao SP e decisão final do SP ao usuário. A resposta não vai direto do IdP ao SP: passa pelo navegador do usuário.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Fluxos de autenticação do OpenID Connect",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"OpenID Connect: fluxos\"))\n    n1[\"Quem decide\"]\n      n2[\"response_type do pedido\"]\n      n3[\"Cliente = Relying Party (RP)\"]\n    n4[\"Authorization Code\"]\n      n5[\"response_type=code\"]\n    n6[\"Implicit\"]\n      n7[\"id_token ou id_token token\"]\n      n8[\"Não autentica o cliente\"]\n      n9[\"Tokens podem ser expostos ao usuário\"]\n    n10[\"Hybrid\"]\n      n11[\"code sempre retorna\"]\n      n12[\"nonce obrigatório em code id_token\"]\n      n13[\"Opcional em code token\"]",
+   "como_desenhar": "Escreva o tema no centro e trace quatro ramos: quem decide o fluxo, Authorization Code, Implicit e Hybrid, com os filhos curtos indicados em cada ramo.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "IS03-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 0–168. Passagem que expande a sigla SAML.",
+   "evidencia_literal": "Security Assertion Markup Language (SAML) V2.0 Technical Overview",
+   "alegacao_sustentada": "Security Assertion Markup Language (SAML) V2.0 usa dois papéis"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23227–23387. Passagem que expande a sigla SP.",
+   "evidencia_literal": "SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "identity provider (IdP), que autentica o usuário e monta a asserção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The SP processes the assertion and determines whether to grant the user access to the resource.",
+   "alegacao_sustentada": "service provider (SP), que decide o acesso ao recurso"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 4594–5194. Passagem que expande a sigla SSO.",
+   "evidencia_literal": "SINGLE SIGN-ON(SSO) - é uma solução tecnológica que permite que diversos aplicativos com senhas de acesso diferentes possam ser acessados de forma transparente e segura pela utilização de uma única senha principal",
+   "alegacao_sustentada": "Single Sign-On (SSO) é a solução que permite acessar vários aplicativos com uma única senha principal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common scenario for starting a web SSO exchange is the SP-initiated web SSO model",
+   "alegacao_sustentada": "SP-initiated (o mais comum) começa no SP"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "In an IdP-initiated scenario, the user is visiting an IdP where they are already authenticated and they click on a link to a partner SP.",
+   "alegacao_sustentada": "IdP-initiated começa no IdP, onde o usuário já está autenticado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML V2.0 supports both the IdP-initiated and SP-initiated flows.",
+   "alegacao_sustentada": "SAML V2.0 aceita os dois fluxos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "Specifically, an Authentication Request message can be sent from an SP to an IdP using either the HTTP Redirect Binding, HTTP POST Binding, or HTTP Artifact […]",
+   "alegacao_sustentada": "o pedido de autenticação pode ir por HTTP Redirect, HTTP POST ou HTTP Artifact",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The Response message can be sent from an IdP to an SP using either the HTTP POST Binding or the HTTP Artifact Binding.",
+   "alegacao_sustentada": "a resposta só por HTTP POST ou HTTP Artifact"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 12 na extração do PDF; caracteres 757–952. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "pedidos ou “requests” baseados no protocolo de comunicação chamado de HTTP",
+   "alegacao_sustentada": "HTTP (HyperText Transfer Protocol) é o protocolo das requisições do cliente ao servidor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "When a response message containing an assertion is delivered to a relying party via a user's web browser (for example using the HTTP POST binding), then to […]",
+   "alegacao_sustentada": "a resposta entregue pelo navegador é assinada digitalmente, para garantir integridade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "OpenID Connect 1.0 is a simple identity layer on top of the OAuth 2.0",
+   "alegacao_sustentada": "camada de identidade sobre o OAuth 2.0"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Hardt, D., Ed., “The OAuth 2.0 Authorization Framework,” October 2012.",
+   "alegacao_sustentada": "(The OAuth 2.0 Authorization Framework)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "Authentication can follow one of three paths:",
+   "alegacao_sustentada": "autentica por três caminhos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "O response_type do pedido decide o fluxo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "For this reason, the Client is called Relying Party (RP) in this case.",
+   "alegacao_sustentada": "o cliente passa a ser chamado de Relying Party (RP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The Response message can be sent from an IdP to an SP using either the HTTP POST Binding or the HTTP Artifact Binding.",
+   "alegacao_sustentada": "resposta SAML só por POST ou Artifact"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Server does not perform Client Authentication.",
+   "alegacao_sustentada": "Implicit não autentica o cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "directly to the Client, which may expose them to the End-User and",
+   "alegacao_sustentada": "pode expor tokens ao usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "fluxo OpenID Connect (response_type)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "first whether the message flows are IdP-initiated or SP-initiated, and second, which bindings are used to deliver messages between the IdP and the SP.",
+   "alegacao_sustentada": "quem inicia o fluxo (IdP ou SP) e quais bindings transportam as mensagens entre IdP e SP"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The decision of which bindings to use is typically driven by configuration settings at the IdP and SP systems.",
+   "alegacao_sustentada": "dirigida por configuração nos dois sistemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "the SP sends the user to an IdP to authenticate. The IdP builds an assertion representing the user's authentication at the IdP and then sends the user back to […]",
+   "alegacao_sustentada": "o SP o envia ao IdP, o IdP constrói a asserção da autenticação e devolve o usuário ao SP",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "which processes the assertion and creates a local security context for the user at the SP.",
+   "alegacao_sustentada": "o SP cria um contexto de segurança local"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "This approach is useful in certain environments, but requires the IdP to be configured with inter-site transfer links to the SP's site.",
+   "alegacao_sustentada": "o IdP precisa ter links de transferência entre sites configurados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "Sometimes a binding-specific field called RelayState is used to coordinate messages and actions of IdPs and SPs",
+   "alegacao_sustentada": "O campo RelayState, específico do binding, coordena as ações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 35869–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "URL (Uniform Resource Locator)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "Specifically, an Authentication Request message can be sent from an SP to an IdP using either the HTTP Redirect Binding, HTTP POST Binding, or HTTP Artifact […]",
+   "alegacao_sustentada": "aceita Redirect, POST ou Artifact",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML permits asymmetry in the choice of bindings used.",
+   "alegacao_sustentada": "pedido e resposta podem usar bindings diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "then to ensure message integrity, it is mandated that the response message be digitally signed using XML Signature",
+   "alegacao_sustentada": "a fonte determina assinatura digital para garantir a integridade da mensagem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authentication result is returned in an",
+   "alegacao_sustentada": "o resultado da autenticação volta em um ID Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "It has Claims expressing such information as the Issuer,",
+   "alegacao_sustentada": "com claims que expressam informações como o emissor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "For this reason, the Client is called Relying Party (RP) in this case.",
+   "alegacao_sustentada": "O cliente que confia nesse resultado é o Relying Party"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "o response_type do pedido seleciona qual deles vale"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Implicit Flow is mainly used by Clients implemented in a browser",
+   "alegacao_sustentada": "O Implicit é usado sobretudo por clientes em navegador"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Server does not perform Client Authentication.",
+   "alegacao_sustentada": "não autentica o cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "No Access Token is returned when the value is",
+   "alegacao_sustentada": "com response_type id_token não há Access Token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 77700–80300. Numeração impressa não presumida.",
+   "evidencia_literal": "Client requests a response using the Authorization Code at the",
+   "alegacao_sustentada": "o cliente o apresenta no Token Endpoint"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "It is a string value used to associate a Client session",
+   "alegacao_sustentada": "O nonce associa a sessão do cliente ao ID Token e mitiga replay"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "or code id_token token and OPTIONAL when the Response Type of",
+   "alegacao_sustentada": "opcional em code token"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "&scope=openid%20profile%20email",
+   "alegacao_sustentada": "apenas como parâmetro do exemplo (openid profile email)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "the SP sends the user to an IdP to authenticate. The IdP builds an assertion representing the user's authentication at the IdP and then sends the user back to […]",
+   "alegacao_sustentada": "o SP envia o usuário ao IdP",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "it is mandated that the response message be digitally signed using XML Signature",
+   "alegacao_sustentada": "deve vir assinada digitalmente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "This approach is useful in certain environments, but requires the IdP to be configured with inter-site transfer links to the SP's site.",
+   "alegacao_sustentada": "o IdP precisa ter o link de transferência configurado para esse SP"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "which illustrates the fact that the user is not required to re-authenticate when directed over to the cars.example.co.uk site.",
+   "alegacao_sustentada": "o usuário não reautentica ao ser direcionado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "No Access Token is returned when the value is",
+   "alegacao_sustentada": "não receber Access Token"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 67200–69800. Numeração impressa não presumida.",
+   "evidencia_literal": "The Authorization Server does not perform Client Authentication.",
+   "alegacao_sustentada": "não haver autenticação do cliente pelo servidor de autorização"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The SP processes the assertion and determines whether to grant the user access to the resource.",
+   "alegacao_sustentada": "o IdP emite a asserção e o SP decide o acesso"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The Response message can be sent from an IdP to an SP using either the HTTP POST Binding or the HTTP Artifact Binding.",
+   "alegacao_sustentada": "resposta por POST ou Artifact"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "it is mandated that the response message be digitally signed using XML Signature",
+   "alegacao_sustentada": "resposta pelo navegador assinada digitalmente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The Response message can be sent from an IdP to an SP using either the HTTP POST Binding or the HTTP Artifact Binding.",
+   "alegacao_sustentada": "a resposta com asserção só aceita POST ou Artifact"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "Specifically, an Authentication Request message can be sent from an SP to an IdP using either the HTTP Redirect Binding, HTTP POST Binding, or HTTP Artifact […]",
+   "alegacao_sustentada": "o pedido de autenticação aceita Redirect, POST ou Artifact",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 29400–31999. Numeração impressa não presumida.",
+   "evidencia_literal": "The flow used is determined by the response_type",
+   "alegacao_sustentada": "o response_type do pedido determina o fluxo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T24:oidc",
+   "localizador": "Extração textual; caracteres 79800–82399. Numeração impressa não presumida.",
+   "evidencia_literal": "The following is a non-normative example request using the Hybrid Flow",
+   "alegacao_sustentada": "scope=openid profile email aparece no exemplo de requisição Hybrid"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "Specifically, an Authentication Request message can be sent from an SP to an IdP using either the HTTP Redirect Binding, HTTP POST Binding, or HTTP Artifact […]",
+   "alegacao_sustentada": "o pedido de autenticação pode usar HTTP Redirect, POST ou Artifact",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML permits asymmetry in the choice of bindings used.",
+   "alegacao_sustentada": "B erra porque SAML permite assimetria"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 56700–59300. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common scenario for starting a web SSO exchange is the SP-initiated web SSO model",
+   "alegacao_sustentada": "D erra porque o mais comum é SP-initiated"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 58800–61399. Numeração impressa não presumida.",
+   "evidencia_literal": "The IdP builds an assertion representing the user's authentication at the IdP and then sends the user back to the SP with the assertion.",
+   "alegacao_sustentada": "E erra porque quem constrói a asserção é o IdP"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

@@ -1,0 +1,254 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR02-01",
+ "titulo": "Listas lineares, pilhas e filas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Relacionar o contrato de pilha (LIFO) e de fila (FIFO) à implementação com nós encadeados. O aluno deve justificar onde cada operação mexe na lista (início ou fim), por que a fila exige referências aos dois extremos e por que um TAD deve limitar as operações expostas.",
+ "escopo_coberto": "As fontes sustentam: nós e encadeamento simples; percurso a partir de first até null; inserção e remoção no início; inserção no fim com referência ao último nó; pilha encadeada com topo no início; fila encadeada com first e last; definições de LIFO e FIFO; o argumento de que um TAD vale por limitar operações; composição em vez de herança na classe Stack; aplicações (botão voltar do navegador, interrupções em ordem de chegada, conversão de expressão infixa para posfixa); fila com uma única referência sobre lista circular, citada como exercício; erro de redeclarar first no push. Os subtemas TI01-01 a TI01-05 e TI01-15 e o detalhamento de TI01-09 e TI01-16 não estão cobertos.",
+ "sintese_para_caderno": "A pilha segue a política LIFO: o último elemento inserido é o primeiro a sair. A fila segue a política FIFO: sai primeiro quem chegou primeiro. As duas são coleções que diferem na regra que decide qual objeto é removido ou examinado em seguida.\n\nEm lista encadeada, cada nó guarda um item e uma referência ao próximo. Inserir e remover no início é simples; inserir no fim exige manter uma referência ao último nó. Por isso a pilha encadeada mantém o topo no início (first), e a fila encadeada insere no fim (last) e remove do início (first).\n\nUm TAD vale pelo que proíbe: se o problema exige mais do que acesso LIFO, troque de tipo de dado em vez de expor get/set na pilha.",
+ "explicacao_encadeada": "O ponto de partida é o nó: uma pequena estrutura com dois campos, o item armazenado e a referência next para o nó seguinte. Construir uma lista é criar um nó por item e ajustar os campos next para encadeá-los. O percurso segue a mesma lógica: começa-se em first e avança-se por next até encontrar null, que marca o fim. O próprio idioma de percurso mostra que só se chega a um nó passando pelos anteriores.\n\nA posição da operação determina quais referências precisam ser mantidas. Inserir um novo nó no início é o caso mais fácil, e remover o primeiro nó também é simples. Inserir no fim só é prático se a estrutura mantiver um link para o último nó. Daí as duas implementações: a pilha encadeada usa apenas o início (push insere no início, pop remove do início). Já a fila encadeada precisa de duas referências: first, para o início, de onde sai o dequeue, e last, para o fim, onde entra o enqueue.\n\nSeparar contrato e implementação evita que a estrutura interna vaze. Engenharia de Software Moderna compara Stack extends ArrayList com uma Stack que possui um atributo ArrayList: na herança, a pilha herda get e set, que não fazem parte da especificação de pilhas. O booksite de Algorithms critica pelo mesmo motivo a classe Stack da biblioteca Java, que permite pegar o i-ésimo elemento e adicionar no fundo. A composição ainda permite trocar a estrutura interna: se receber um List no construtor, a mesma Stack pode guardar os elementos em ArrayList ou em Vector.\n\nFixado o contrato, a escolha decorre da ordem exigida pelo problema. Interrupções que devem ser tratadas na ordem de chegada pedem uma fila FIFO. O botão voltar do navegador funciona como pilha: cada página nova é empilhada, e voltar desempilha. A pilha também resolve aninhamento: na conversão de expressão infixa para posfixa, o parêntese esquerdo é empilhado e o direito desempilha até reencontrar o esquerdo. A representação também pode variar sem mudar o contrato, como numa fila com uma única referência sobre lista encadeada circular, que aponta para o último nó.",
+ "exemplo_resolvido": "Situação: uma central de suporte registra chamados na ordem em que chegam e precisa atendê-los nessa mesma ordem. Os chamados são A, B e C. Como a regra é atender na ordem de chegada, o contrato adequado é a fila FIFO, implementada com nós, first e last.\n\nPasso a passo: enqueue(A) cria o nó A, que é ao mesmo tempo first e last. enqueue(B) liga A.next a B e move last para B. enqueue(C) liga B.next a C e move last para C. Do início ao fim, a lista fica A → B → C. dequeue() remove do início: devolve A, e first passa a ser B. Nenhum percurso foi necessário, porque cada operação mexe só em um extremo.\n\nConsequência: se o mesmo fluxo fosse guardado numa pilha encadeada, cada push inseriria no início (C → B → A) e o primeiro pop devolveria C, o chamado mais recente. O atendimento violaria a regra de chegada. A estrutura certa não é a mais rápida em abstrato, e sim a que realiza a política de remoção exigida.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que uma pilha com operações extras é melhor, por exemplo declarando Stack extends ArrayList ou usando uma classe que aceita get(i). Contraexemplo: no histórico do botão voltar, um cliente insere uma página no fundo da pilha. O topo continua o mesmo, mas a sequência de voltas passa a incluir uma página que nunca foi visitada naquela ordem. Assim, o histórico deixa de refletir a navegação real. Ler por índice também expõe posições internas que o contrato LIFO não promete. Nos dois casos, a pilha deixa de garantir que só o topo é acessível.\n\nCondição que muda a decisão: se o problema realmente exige mais do que acesso LIFO, como consultar por índice, a resposta não é enfeitar a pilha, e sim escolher outro tipo de dado. A pilha pode até usar internamente um ArrayList, desde que seja por composição e com operações limitadas.\n\nErro de implementação aparentado: no push encadeado, escrever Node first = new Node(); redeclara first como variável local. O nó novo nunca chega ao atributo da pilha, e o topo continua sendo o antigo. A correção é atribuir ao atributo first já existente.",
+ "lacunas": [
+  "Lista sequencial em vetor, capacidade e posição lógica (TI01-01, TI01-02): as fontes não tratam disso.",
+  "Busca e percurso sequencial em vetor; inserção e remoção em lista sequencial com deslocamento de elementos (TI01-03 a TI01-05): não há base.",
+  "Remoção no meio de lista encadeada e inserção após um nó qualquer (parte de TI01-07 e TI01-08): as fontes cobrem só início e fim.",
+  "Listas duplamente encadeadas (TI01-09): só aparece a menção a uma lista com iterador para frente e para trás, sem explicação; listas circulares aparecem apenas como dica de exercício.",
+  "Fila circular em vetor (TI01-15): não coberta; ResizingArrayStack é citada sem explicação do redimensionamento.",
+  "Análise formal de custo das operações (TI01-16): as fontes falam em tempo constante apenas em enunciados de exercícios, sem demonstração.",
+  "Tratamento de pilha ou fila vazia (underflow) e a atualização de last quando a fila esvazia: não descritos nos trechos.",
+  "Regras de precedência quando há pilha vazia ou parêntese no topo, na conversão de infixa para posfixa: o trecho não detalha.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "PR02",
+  "filhos": [
+   "PR02-01-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A pushdown stack is a collection that is based on the \nlast-in-first-out (LIFO) policy.",
+   "alegacao_sustentada": "A pilha segue a política LIFO: o último elemento inserido é o primeiro a sair."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "that is based on the first-in-first-out (FIFO) policy.",
+   "alegacao_sustentada": "A fila segue a política FIFO: sai primeiro quem chegou primeiro."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "They differ in the specification of which object is to be \nremoved or examined next.",
+   "alegacao_sustentada": "diferem na regra que decide qual objeto é removido ou examinado em seguida"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "To insert a node at the end of a linked list, we maintain a link to the last node in the list.",
+   "alegacao_sustentada": "inserir no fim exige manter uma referência ao último nó"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "to dequeue() an item, we remove it from the beginning of the list.",
+   "alegacao_sustentada": "a fila encadeada insere no fim (last) e remove do início (first)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 35700–38298. Numeração impressa não presumida.",
+   "evidencia_literal": "If we need more than just LIFO access, we should use a different",
+   "alegacao_sustentada": "se o problema exige mais do que acesso LIFO, troque de tipo de dado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "and set the next fields to build the linked list.",
+   "alegacao_sustentada": "Construir uma lista é criar um nó por item e ajustar os campos next para encadeá-los."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "for (Node x = first; x != null; x = x.next) {",
+   "alegacao_sustentada": "começa-se em first e avança-se por next até encontrar null"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "The easiest place to insert a new node in a linked list is at the beginning.",
+   "alegacao_sustentada": "Inserir um novo nó no início é o caso mais fácil, e remover o primeiro nó também é simples."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "referenced by an instance variable first and the end of \nthe queue referenced by an instance variable last.",
+   "alegacao_sustentada": "a fila encadeada precisa de duas referências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 46200–48800. Numeração impressa não presumida.",
+   "evidencia_literal": "set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "na herança, a pilha herda get e set, que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "getting the ith element and adding an element to the bottom of the stack",
+   "alegacao_sustentada": "permite pegar o i-ésimo elemento e adicionar no fundo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "elementos da pilha são armazenados em um ArrayList e outro",
+   "alegacao_sustentada": "a mesma Stack pode guardar os elementos em ArrayList ou em Vector"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "handles in the same order they arrive, then a FIFO queue is the appropriate data",
+   "alegacao_sustentada": "Interrupções que devem ser tratadas na ordem de chegada pedem uma fila FIFO."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "When you click a hyperlink, your browser displays the new page (and pushes onto a stack).",
+   "alegacao_sustentada": "cada página nova é empilhada, e voltar desempilha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": " Right parentheses: repeatedly pop elements from the stack and output them\nuntil a left parenthesis is encountered.",
+   "alegacao_sustentada": "o parêntese esquerdo é empilhado e o direito desempilha até reencontrar o esquerdo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Hint: use a circular linked list, maintaining a pointer\nto the last item.",
+   "alegacao_sustentada": "uma fila com uma única referência sobre lista encadeada circular"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "handles in the same order they arrive, then a FIFO queue is the appropriate data",
+   "alegacao_sustentada": "Como a regra é atender na ordem de chegada, o contrato adequado é a fila FIFO"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "To enqueue() an item, we add it to the end of the list;",
+   "alegacao_sustentada": "enqueue(B) liga A.next a B e move last para B"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "to dequeue() an item, we remove it from the beginning of the list.",
+   "alegacao_sustentada": "dequeue() remove do início: devolve A, e first passa a ser B"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 6300–8898. Numeração impressa não presumida.",
+   "evidencia_literal": "It maintains the stack as a linked list, with the top of the stack at the\nbeginning, referenced by an instance variable first.",
+   "alegacao_sustentada": "cada push inseriria no início (C → B → A) e o primeiro pop devolveria C"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "Although having such extra operations may appear\nto be a bonus, it is actually a curse.",
+   "alegacao_sustentada": "achar que uma pilha com operações extras é melhor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 33600–36200. Numeração impressa não presumida.",
+   "evidencia_literal": "getting the ith element and adding an element to the bottom of the stack",
+   "alegacao_sustentada": "um cliente insere uma página no fundo da pilha"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 35700–38298. Numeração impressa não presumida.",
+   "evidencia_literal": "prevents us from performing operations that we don't actually want.",
+   "alegacao_sustentada": "a pilha deixa de garantir que só o topo é acessível"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 35700–38298. Numeração impressa não presumida.",
+   "evidencia_literal": "If we need more than just LIFO access, we should use a different",
+   "alegacao_sustentada": "se o problema realmente exige mais do que acesso LIFO"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 35700–38298. Numeração impressa não presumida.",
+   "evidencia_literal": "but we are careful to limit the types of operations.",
+   "alegacao_sustentada": "desde que seja por composição e com operações limitadas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R38:princeton-13stacks",
+   "localizador": "Extração textual; caracteres 37800–40399. Numeração impressa não presumida.",
+   "evidencia_literal": "create a new local variable named first, which is different from\nthe instance variable named first.",
+   "alegacao_sustentada": "redeclara first como variável local"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

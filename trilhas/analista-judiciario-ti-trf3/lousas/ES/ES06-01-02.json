@@ -1,0 +1,547 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES06-01-02",
+ "titulo": "Caso: API de interoperabilidade entre sistemas",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Montar, a partir das fontes, o raciocínio para responder a um caso discursivo sobre API de interoperabilidade entre sistemas: quando a ePING vincula o órgão, como desenhar os recursos, como tratar requisitos não funcionais e como escrever a resposta segundo o item 9.38 do edital.",
+ "escopo_coberto": "As fontes sustentam: o conceito de API; a interoperabilidade como capacidade de interagir com outros sistemas (contexto de qualidade de produto) e como tratada pela ePING; a obrigatoriedade e as políticas da ePING (padrões abertos, escalabilidade, segurança, semântica); regras de desenho de URIs REST; o padrão Bulkhead; a regra de que requisitos não funcionais não contam Pontos de Função; e os itens 9.35, 9.36 e 9.38 do edital. Não sustentam autenticação específica, versionamento, códigos de resposta, normas do Judiciário nem o espelho de correção.",
+ "sintese_para_caderno": "1) Conceito: API (application programming interface) é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações. Interoperabilidade aparece em dois contextos distintos: na qualidade de produto (CTI Renato Archer), é a capacidade de interagir com outros sistemas especificados; na ePING, é tratada em três dimensões (técnica, semântica e organizacional). Lacuna: os trechos detalham as dimensões técnica e semântica; a organizacional é citada, mas não explicada.\n\n2) ePING (Padrões de Interoperabilidade de Governo Eletrônico): define um conjunto mínimo de premissas, políticas e especificações técnicas que regulamentam a utilização da Tecnologia da Informação e Comunicação (TIC) na interoperabilidade de serviços de governo eletrônico. As fontes fornecidas não informam quem a mantém. Regra: a adoção é obrigatória para os órgãos do Executivo federal (Portaria SLTI/MP nº 92, de 24 de dezembro de 2014, citada no documento) quanto a: (i) todos os novos sistemas de informação no escopo de interação; (ii) sistemas legados que sejam objeto de implementações que envolvam provimento de serviços de governo eletrônico ou interação entre sistemas; (iii) aquisição ou atualização de equipamentos de TIC. Exceção: o escopo da ePING não atinge o legado em geral, mas na manutenção ou atualização de qualquer solução de TI (Tecnologia de Informação) o órgão deve se preocupar em seguir os padrões da ePING e substituir os padrões proprietários. Razão: a ePING estabelece as condições de interação com os demais Poderes e esferas de governo e com a sociedade em geral. Confusão cobrada: obrigatória para o Executivo federal × adesão voluntária dos demais Poderes.\n\n3) Desenho REST: REST (Representational State Transfer) é técnica de engenharia de software para sistemas hipermídia distribuídos. Os recursos são identificados por URI (Uniform Resource Identifier). Use substantivos no plural para nomear URIs de coleções. Dica da fonte: Evite exigir URIs de recurso mais complexas do que coleção/item/coleção. Razão: APIs Web que expõem um grande número de recursos pequenos são conhecidas como APIs Web tagarelas.\n\n4) Requisitos não funcionais: a ePING exige que a interoperabilidade deva considerar o nível de segurança requerido pelo serviço e que as especificações atendam alterações de demanda. Em contrato baseado na métrica Ponto de Função (PF), usada em estimativas e dimensionamento de tamanho funcional de projetos de software, esses requisitos não contam pontos, mas impactam esforço, custo e prazo. Bulkhead é a estratégia de isolamento de falhas por segmentação entre componentes, que tenta conter as falhas no compartimento que apresenta o problema.\n\n5) Prova: o item 9.38 avalia o candidato \"em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade\". Pelo item 9.35, o campo reservado para a resposta definitiva será o único válido para a avaliação da resposta do candidato. Identificação do candidato nessa folha acarretará a atribuição de nota zero (9.36).",
+ "explicacao_encadeada": "O ponto de partida é saber se a ePING vincula o órgão. Para o Poder Executivo federal a adoção é obrigatória, e outros Poderes entram por adesão, pois a estrutura é aplicada ao governo federal, não restringindo a participação, por adesão voluntária, de outros Poderes. Definido isso, a escolha de tecnologia segue a política de padrões: a ePING define que serão adotados, preferencialmente, padrões abertos, e os proprietários só são aceitos de forma transitória, em soluções de TIC do legado, ou quando não existir padrão aberto.\n\nA segunda decisão é semântica. A ePING trata a interoperabilidade como técnica, semântica e organizacional (a dimensão organizacional não é detalhada nas fontes). Razão: facilitar o cruzamento de dados de diferentes fontes de informação, o que leva a ePING a determinar que devem ser utilizados vocabulários controlados, taxonomias, ontologias e outros métodos de organização e recuperação de informações quando outras organizações públicas, a sociedade civil ou o cidadão usam esses dados. Segundo o glossário da ePING, são sistemas de organização do conhecimento os tesauros, esquemas de classificação, listas de assuntos, taxonomias e outros tipos de vocabulários controlados.\n\nA terceira decisão é o desenho dos recursos. Uma rota como /customers/5/orders é aceitável, mas cadeias como /customers/1/orders/99/products são difíceis de manter e inflexíveis se as relações mudarem. É melhor incluir links no corpo da mensagem de resposta para que os clientes acessem os recursos relacionados. Razão: todas as solicitações da Web impõem uma carga no servidor Web, e as APIs tagarelas multiplicam essas solicitações.\n\nPor fim, os requisitos não funcionais determinam proteção e escala. A ePING pede que a interoperabilidade considere o nível de segurança requerido pelo serviço e que os padrões atendam desde pequenos volumes até abrangência nacional. Quando uma dependência puder derrubar o conjunto, usa-se o padrão Bulkhead (anteparo), estratégia de isolamento de falhas por segmentação entre componentes, descrita no Azure Architecture Center, que isola recursos para que uma interrupção em um serviço não afete todo o aplicativo; ele pode não ser adequado se o uso menos eficiente de recursos não for aceitável ou se a complexidade adicionada não for necessária.",
+ "exemplo_resolvido": "Situação autoral: o órgão A, do Poder Executivo federal, vai construir uma API para que o órgão B consulte dados cadastrais. Passo 1: por ser sistema novo, aplica-se a ePING, porque as especificações são obrigatórias para todos os novos sistemas de informação desenvolvidos e implantados no governo federal. Passo 2: modela-se /citizens como coleção e /citizens/{id} como item, e evita-se ir além de coleção/item/coleção.\n\nPasso 3: segurança e desempenho não contam PF, mas impactam as estimativas de esforço, custo e prazo do projeto.\n\nConsequência: se o órgão A quiser isolar consumidores críticos de consumidores padrão ou proteger o aplicativo contra falhas em cascata, o padrão Bulkhead (isolamento de falhas por segmentação entre componentes) é indicado. Ele pode não ser adequado se o uso menos eficiente de recursos não for aceitável ou se a complexidade adicionada não for necessária.",
+ "erro_comum_e_contraexemplo": "Erro: nomear a rota com verbo, como POST /create-order. Contraexemplo correto: POST /orders; a ação (criar) está no método HTTP (HyperText Transfer Protocol, protocolo de comunicação usado nas solicitações do cliente ao servidor), e a URI nomeia a coleção no plural, porque os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal. A condição que muda a decisão: se a ação já vem no método, o verbo não entra na URI, que traz só coleção e item.\n\nErro: concluir que requisito não funcional é irrelevante para o contrato porque não conta pontos de função. Contraexemplo: segurança e desempenho não contam PF, mas impactam esforço, custo e prazo; a condição que muda a decisão é a estimativa do projeto, que deve incorporá-los.\n\nErro: afirmar que a ePING proíbe todo padrão proprietário ou vale como obrigação para qualquer Poder. Contraexemplo: padrões proprietários são aceitos nas seguintes condições: de forma transitória no legado ou quando não houver padrão aberto. Quanto ao alcance, a obrigatoriedade é para o Executivo federal, e os demais Poderes participam por adesão voluntária.",
+ "lacunas": [
+  "As fontes não trazem o espelho de correção nem o limite de linhas da resposta; o objetivo do catálogo não foi usado como fonte.",
+  "Não há trecho sobre autenticação, autorização, versionamento ou códigos de resposta de API; esses pontos não foram tratados.",
+  "Não há trecho sobre normas específicas do Judiciário para interoperabilidade; a lousa só afirma o que a ePING diz sobre outros Poderes (adesão voluntária).",
+  "As fontes fornecidas não informam quem mantém a ePING, e a dimensão organizacional da interoperabilidade é citada, mas não explicada.",
+  "O quadro de memorização e as questões de fixação não cabem no formato de saída pedido e ficam para outra etapa."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Decisões para a API entre órgãos",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Órgão do Executivo federal?\"] -->|\"sim\"| B[\"ePING obrigatória\"]\nA -->|\"não\"| C[\"Pode aderir voluntariamente (outros Poderes e esferas)\"]\nB --> D[\"Padrão aberto preferencial\"]\nC -->|\"se aderir\"| D\nD --> E[\"Vocabulário comum dos dados\"]\nE --> F[\"URIs: coleção/item/coleção\"]\nF --> G[\"Requisitos não funcionais\"]\nG --> H[\"Bulkhead, se isolar falhas for necessário e o custo de recursos e complexidade for aceitável\"]",
+   "como_desenhar": "Desenhe uma coluna de caixas ligadas por setas. A primeira é um losango com a pergunta sobre o Executivo federal: a saída 'sim' leva a ePING obrigatória; a saída 'não' leva a 'Pode aderir voluntariamente (outros Poderes e esferas)', que só segue para padrão aberto com a seta rotulada 'se aderir'. Depois siga: vocabulário comum, desenho das URIs, requisitos não funcionais e Bulkhead (condicionado a isolar falhas ser necessário e o custo de recursos e a complexidade serem aceitáveis). Observação: a ordem das caixas é didática; as fontes não fixam uma sequência de decisão.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES06-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "é o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E10:cti_qualidade",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–2548. Numeração impressa não presumida.",
+   "evidencia_literal": "Interoperabilidade              Capacidade de interagir com outros sistemas especificados",
+   "alegacao_sustentada": "é a capacidade de interagir com outros sistemas especificados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ePING considera que a interoperabilidade envolve elementos técnicos, semânticos e\norganizacionais, sendo políticas gerais direcionadoras dessas dimensões:",
+   "alegacao_sustentada": "na ePING, é tratada em três dimensões (técnica, semântica e organizacional)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 363–760. Passagem que expande a sigla TIC.",
+   "evidencia_literal": "A arquitetura ePING – Padrões de Interoperabilidade de Governo Eletrônico – define um conjunto\nmínimo de premissas, políticas e especificações técnicas que regulamentam a utilização da",
+   "alegacao_sustentada": "define um conjunto mínimo de premissas, políticas e especificações técnicas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 3 na extração do PDF; caracteres 363–760. Passagem que expande a sigla TIC.",
+   "evidencia_literal": "eletrônico, estabelecendo as condições de interação com os demais Poderes e esferas de governo\ne com a sociedade em geral.",
+   "alegacao_sustentada": "estabelece as condições de interação com os demais Poderes e esferas de governo e com a sociedade em geral"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para os órgãos do governo federal, Poder Executivo brasileiro, a adoção dos padrões e políticas",
+   "alegacao_sustentada": "a adoção é obrigatória para os órgãos do Executivo federal"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "contidos na ePING é obrigatória (Portaria SLTI/MP nº 92, de 24 de dezembro de 2014).",
+   "alegacao_sustentada": "Portaria SLTI/MP nº 92, de 24 de dezembro de 2014"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Todos os novos sistemas de informação que vierem a ser desenvolvidos e implantados",
+   "alegacao_sustentada": "todos os novos sistemas de informação no escopo de interação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Sistemas de informação legados que sejam objeto de implementações que envolvam",
+   "alegacao_sustentada": "sistemas legados que sejam objeto de implementações que envolvam provimento de serviços de governo eletrônico ou interação entre sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Aquisição ou atualização de equipamentos de TIC.",
+   "alegacao_sustentada": "aquisição ou atualização de equipamentos de TIC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O escopo da ePING não\n                  atinge o legado, mas no caso de manutenção/atualização de qualquer solução de",
+   "alegacao_sustentada": "na manutenção ou atualização de qualquer solução de TI"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 10 na extração do PDF; caracteres 855–1268. Passagem que expande a sigla TI.",
+   "evidencia_literal": "TI       -   Tecnologia de Informação",
+   "alegacao_sustentada": "TI (Tecnologia de Informação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ao governo federal – Poder Executivo, não restringindo a participação, por adesão voluntária, de",
+   "alegacao_sustentada": "adesão voluntária dos demais Poderes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 41 na extração do PDF; caracteres 936–1215. Passagem que expande a sigla W3C.",
+   "evidencia_literal": "TIC: Tecnologia da Informação e Comunicação",
+   "alegacao_sustentada": "Tecnologia da Informação e Comunicação (TIC)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 40 na extração do PDF; caracteres 2100–3685. Numeração impressa não presumida.",
+   "evidencia_literal": "REST: Representational State Transfer (Transferência de Estado Representacional). Técnica de",
+   "alegacao_sustentada": "REST (Representational State Transfer) é técnica de engenharia de software para sistemas hipermídia distribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 1928–2090. Passagem que expande a sigla URI.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "URI (Uniform Resource Identifier)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "Use substantivos no plural para nomear URIs de coleções."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite exigir URIs de recurso mais complexas do que coleção/item/coleção.",
+   "alegacao_sustentada": "Evite exigir URIs de recurso mais complexas do que coleção/item/coleção."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "APIs Web que expõem um grande número de recursos pequenos são conhecidas como APIs Web tagarelas.",
+   "alegacao_sustentada": "APIs Web que expõem um grande número de recursos pequenos são conhecidas como APIs Web tagarelas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A interoperabilidade na prestação dos serviços de governo eletrônico deve considerar o",
+   "alegacao_sustentada": "deva considerar o nível de segurança requerido pelo serviço"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "As especificações selecionadas deverão ter a capacidade de atender alterações de",
+   "alegacao_sustentada": "as especificações atendam alterações de demanda"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 121–514. Passagem que expande a sigla PF.",
+   "evidencia_literal": "Diversas instituições públicas e privadas têm utilizado a métrica Ponto de Função (PF)",
+   "alegacao_sustentada": "métrica Ponto de Função (PF)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 121–514. Passagem que expande a sigla PF.",
+   "evidencia_literal": "nas estimativas e dimensionamento de tamanho funcional de projetos de software devido",
+   "alegacao_sustentada": "usada em estimativas e dimensionamento de tamanho funcional de projetos de software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 87 na extração do PDF; caracteres 0–2587. Numeração impressa não presumida.",
+   "evidencia_literal": "funcionais (performance, segurança, padrão de interface, etc) não contam pontos de",
+   "alegacao_sustentada": "esses requisitos não contam pontos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 87 na extração do PDF; caracteres 0–2587. Numeração impressa não presumida.",
+   "evidencia_literal": "função, no entanto, impactam nas estimativas de esforço, custo e prazo do projeto.",
+   "alegacao_sustentada": "impactam esforço, custo e prazo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A estratégia de isolamento de falhas introduzida por meio da segmentação intencional e completa entre componentes tenta conter as falhas no compartimento que apresenta o problema, evitando, assim, o impacto em outros compartimentos.",
+   "alegacao_sustentada": "Bulkhead é a estratégia de isolamento de falhas por segmentação entre componentes, que tenta conter as falhas no compartimento que apresenta o problema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "candidato em desenvolver a proposta de forma precisa, com clareza, coerência e objetividade. Serão avaliados, ainda, a",
+   "alegacao_sustentada": "com clareza, coerência e objetividade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O campo reservado para a resposta definitiva será o único válido para a avaliação da resposta do candidato.",
+   "alegacao_sustentada": "o campo reservado para a resposta definitiva será o único válido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "destinada à resposta definitiva, que possa permitir a sua identificação, acarretará a atribuição de nota zero à prova de estudo de",
+   "alegacao_sustentada": "acarretará a atribuição de nota zero"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "ao governo federal – Poder Executivo, não restringindo a participação, por adesão voluntária, de",
+   "alegacao_sustentada": "não restringindo a participação, por adesão voluntária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ePING define que serão adotados, preferencialmente, padrões abertos nas",
+   "alegacao_sustentada": "a ePING define que serão adotados, preferencialmente, padrões abertos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "De forma transitória, em soluções de TIC do legado.",
+   "alegacao_sustentada": "de forma transitória, em soluções de TIC do legado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando da inexistência de padrão aberto, na qual poderão ser adotados padrões",
+   "alegacao_sustentada": "quando não existir padrão aberto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A ePING considera que a interoperabilidade envolve elementos técnicos, semânticos e\norganizacionais, sendo políticas gerais direcionadoras dessas dimensões:",
+   "alegacao_sustentada": "A ePING trata a interoperabilidade como técnica, semântica e organizacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Visando facilitar o cruzamento de dados de diferentes fontes de informação, quando da sua",
+   "alegacao_sustentada": "facilitar o cruzamento de dados de diferentes fontes de informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "organizações\n         da sociedade civil ou pelo cidadão, devem ser utilizados recursos tais como vocabulários",
+   "alegacao_sustentada": "devem ser utilizados vocabulários controlados, taxonomias, ontologias"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 40 na extração do PDF; caracteres 2100–3685. Numeração impressa não presumida.",
+   "evidencia_literal": "considerados sistemas de organização do conhecimento os tesauros, esquemas de classificação,",
+   "alegacao_sustentada": "são sistemas de organização do conhecimento os tesauros, esquemas de classificação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, esse nível de complexidade pode ser difícil de manter e é inflexível no caso de as relações entre os recursos mudarem no futuro.",
+   "alegacao_sustentada": "são difíceis de manter e inflexíveis se as relações mudarem"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma abordagem melhor é incluir links no corpo da mensagem de resposta HTTP para que os clientes possam acessar facilmente os recursos relacionados.",
+   "alegacao_sustentada": "incluir links no corpo da mensagem de resposta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Todas as solicitações da Web impõem uma carga no servidor Web.",
+   "alegacao_sustentada": "todas as solicitações da Web impõem uma carga no servidor Web"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "A interoperabilidade na prestação dos serviços de governo eletrônico deve considerar o",
+   "alegacao_sustentada": "o nível de segurança requerido pelo serviço"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "atendam desde necessidades mais localizadas, envolvendo pequenos volumes de",
+   "alegacao_sustentada": "desde pequenos volumes até abrangência nacional"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A estratégia de isolamento de falhas introduzida por meio da segmentação intencional e completa entre componentes tenta conter as falhas no compartimento que apresenta o problema, evitando, assim, o impacto em outros compartimentos.",
+   "alegacao_sustentada": "estratégia de isolamento de falhas por segmentação entre componentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Você deseja isolar recursos para dependências específicas para que uma interrupção em um serviço não afete todo o aplicativo.",
+   "alegacao_sustentada": "uma interrupção em um serviço não afete todo o aplicativo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O padrão pode não ser adequado nestes casos:",
+   "alegacao_sustentada": "ele pode não ser adequado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso menos eficiente de recursos pode não ser aceitável no projeto.",
+   "alegacao_sustentada": "o uso menos eficiente de recursos não for aceitável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Todos os novos sistemas de informação que vierem a ser desenvolvidos e implantados",
+   "alegacao_sustentada": "todos os novos sistemas de informação desenvolvidos e implantados no governo federal"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite exigir URIs de recurso mais complexas do que coleção/item/coleção.",
+   "alegacao_sustentada": "evita-se ir além de coleção/item/coleção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 87 na extração do PDF; caracteres 0–2587. Numeração impressa não presumida.",
+   "evidencia_literal": "funcionais (performance, segurança, padrão de interface, etc) não contam pontos de",
+   "alegacao_sustentada": "segurança e desempenho não contam PF"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 87 na extração do PDF; caracteres 0–2587. Numeração impressa não presumida.",
+   "evidencia_literal": "função, no entanto, impactam nas estimativas de esforço, custo e prazo do projeto.",
+   "alegacao_sustentada": "mas impactam as estimativas de esforço, custo e prazo do projeto"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Você deseja isolar consumidores críticos de consumidores padrão.",
+   "alegacao_sustentada": "isolar consumidores críticos de consumidores padrão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Você precisa proteger o aplicativo contra falhas em cascata.",
+   "alegacao_sustentada": "proteger o aplicativo contra falhas em cascata"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A estratégia de isolamento de falhas introduzida por meio da segmentação intencional e completa entre componentes tenta conter as falhas no compartimento que apresenta o problema, evitando, assim, o impacto em outros compartimentos.",
+   "alegacao_sustentada": "isolamento de falhas por segmentação entre componentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "O uso menos eficiente de recursos pode não ser aceitável no projeto.",
+   "alegacao_sustentada": "o uso menos eficiente de recursos não for aceitável"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "E08:ms_bulkhead",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A complexidade adicionada não é necessária.",
+   "alegacao_sustentada": "se a complexidade adicionada não for necessária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "/orders ao invés de /create-order. Os métodos HTTP GET, POST, PUT, PATCH e DELETE já implicam a ação verbal.",
+   "alegacao_sustentada": "já implicam a ação verbal"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "E03:ms_apidesign",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "a URI nomeia a coleção no plural"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "M04:gsic701",
+   "localizador": "Posição 12 na extração do PDF; caracteres 757–952. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "baseados no protocolo de comunicação chamado de HTTP\n         (HyperText Transfer Protocol11).",
+   "alegacao_sustentada": "protocolo de comunicação usado nas solicitações do cliente ao servidor"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 87 na extração do PDF; caracteres 0–2587. Numeração impressa não presumida.",
+   "evidencia_literal": "função, no entanto, impactam nas estimativas de esforço, custo e prazo do projeto.",
+   "alegacao_sustentada": "mas impactam esforço, custo e prazo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Padrões proprietários são aceitos nas seguintes condições:",
+   "alegacao_sustentada": "padrões proprietários são aceitos nas seguintes condições"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "E06:eping",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Para os órgãos do governo federal, Poder Executivo brasileiro, a adoção dos padrões e políticas",
+   "alegacao_sustentada": "a obrigatoriedade é para o Executivo federal"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

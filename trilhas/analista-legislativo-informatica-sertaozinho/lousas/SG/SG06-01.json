@@ -1,0 +1,241 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "SG06-01",
+ "titulo": "ICP-Brasil: AC-Raiz, AC, AR e certificados A1 e A3",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Distinguir Autoridade Certificadora Raiz, Autoridade Certificadora e Autoridade de Registro na ICP-Brasil, entender o que há num certificado digital e como funcionam a cadeia de confiança e a revogação, e reconhecer o que ainda falta estudar sobre os tipos A1 e A3.",
+ "escopo_coberto": "Coberto pelos trechos: modelo de raiz única; papéis do Comitê Gestor, do Instituto Nacional de Tecnologia da Informação, das autoridades certificadoras e de registro; conteúdo do certificado; cadeia de certificação; lista de revogados; relação com a assinatura digital.\n\nNão coberto: a diferença entre os certificados A1 e A3 e o funcionamento de tokens e smartcards. O edital cobra esses itens, mas nenhum trecho os explica.",
+ "sintese_para_caderno": "ICP-Brasil (Infraestrutura de Chaves Públicas Brasileira): cadeia hierárquica de confiança que viabiliza a emissão de certificados digitais. Adota raiz única.\n\nComitê Gestor estabelece as normas e políticas. A AC-Raiz (Autoridade Certificadora Raiz), que é o ITI (Instituto Nacional de Tecnologia da Informação), executa essas normas, credencia, supervisiona e audita.\n\nAC (Autoridade Certificadora): emite e gerencia certificados. AR (Autoridade de Registro): vinculada a uma AC, identifica o interessado e encaminha pedidos de emissão ou revogação.\n\nCertificado: associa uma entidade a uma chave pública. Certificado não confiável vai para a LCR (Lista de Certificados Revogados), publicada periodicamente pela AC.",
+ "explicacao_encadeada": "O problema de partida é saber de quem é uma chave pública: um impostor poderia divulgar uma chave falsa em nome de outra pessoa. O certificado digital responde a isso, pois distingue uma entidade e associa a ela uma chave pública. Ele traz versão e número de série, dados da AC emissora, dados do dono, a chave pública do dono, a validade e a assinatura digital da AC. Confusão clássica: o certificado carrega a chave pública, e não a privada.\n\nPara confiar no certificado, é preciso confiar em quem o assinou. O certificado de uma AC é, geralmente, emitido por outra AC, o que forma a cadeia de certificação. No topo está a AC-Raiz, âncora de confiança. Como não existe AC acima dela, seu certificado é autoassinado. A ICP-Brasil é de raiz única, ou seja, há uma só AC-Raiz.\n\nSepare quem decide de quem executa. O Comitê Gestor estabelece as normas técnicas, operacionais e as políticas de certificados; a AC-Raiz as executa. Ela pode emitir, expedir, distribuir, revogar e gerenciar os certificados das autoridades certificadoras abaixo dela. Também credencia os demais participantes, supervisiona e audita. A banca pode trocar os sujeitos e atribuir ao Comitê Gestor a emissão de certificados.\n\nA AC emite e gerencia. A AR é a interface com o usuário: vincula-se a uma AC e recebe, valida e encaminha pedidos de emissão ou revogação. O porquê da separação: a identificação do solicitante fica na ponta, e a emissão fica com a autoridade que assina o certificado. O glossário descreve a AR como intermediário presencial. Portanto, alternativa que diga que a AR emite o certificado está errada.\n\nA validade escrita no certificado não basta. Se a AC descobre ou é informada de que ele deixou de ser confiável, inclui-o na LCR, que contém o número de série e a data de revogação. Assim, um certificado ainda dentro do prazo pode já não ser aceitável.\n\nNa assinatura digital, quem assina usa a chave privada, e o resultado permite verificar que o arquivo não foi alterado e quem o assinou. Não confunda com sigilo: integridade e autenticidade não significam que o conteúdo ficou escondido. Na classificação citada pelo modelo de requisitos do Judiciário, a assinatura qualificada utiliza certificado digital nos termos do § 1º do art. 10 da Medida Provisória nº 2.200-2/2001, a norma que instituiu a ICP-Brasil. Já a avançada utiliza certificados não emitidos pela ICP-Brasil, admitidos pelas partes como válidos. A lista tem ainda um item anterior (a), que aparece cortado no trecho disponível e por isso não é descrito aqui; não conclua que existem só a avançada e a qualificada.",
+ "exemplo_resolvido": "Situação fictícia: Marina, servidora da Câmara, precisa de um certificado para assinar documentos. Meses depois, comunica que outra pessoa pode ter tido acesso à sua chave privada. O que a equipe de informática deve orientar?\n\nPasso 1, pedido: Marina procura a AR, que a identifica, valida a solicitação e a encaminha à AC à qual se vincula. A AC emite o certificado. O ITI não é o balcão de atendimento dela, pois a AC-Raiz cuida dos certificados das autoridades abaixo.\n\nPasso 2, uso: Marina assina com a chave privada. Quem recebe o documento usa o certificado, que leva a chave pública, e confere a cadeia até a AC-Raiz. Por isso, os certificados da AC-Raiz devem estar instalados nos navegadores e visualizadores de arquivos, conforme o padrão de interoperabilidade do governo federal.\n\nPasso 3, incidente: como a chave privada pode estar exposta, a posse dela já não garante que quem assina é Marina. Ela pede a revogação, que a AR recebe e encaminha; a AC publica o número de série na LCR. Consequência para a rotina: a equipe não deve olhar só a data de validade, mas também consultar a situação de revogação.",
+ "erro_comum_e_contraexemplo": "Erro comum: “todo certificado autoassinado é confiável, porque o da AC-Raiz também é autoassinado”. Contraexemplo: um servidor de testes do site da Câmara usa um certificado que ele próprio assinou, e o navegador não reconhece a cadeia. A conexão pode ter integridade e confidencialidade, mas não provê autenticação. O que muda a decisão é o certificado pertencer a uma raiz em que o sistema já confia.\n\nQUADRO DE MEMORIZAÇÃO\nComitê Gestor → estabelece normas e políticas\nAC-Raiz (ITI) → executa, credencia, supervisiona, audita\nAC → emite e gerencia; publica a LCR\nAR → identifica, valida, encaminha; não emite\nCertificado → chave pública\nAssinatura → usa a chave privada\n\nFixação 1 (autoral). Na ICP-Brasil, receber, validar e encaminhar à autoridade emissora a solicitação de um certificado é função da\nA) Autoridade Certificadora Raiz.\nB) Autoridade de Registro.\nC) Lista de Certificados Revogados.\nD) entidade que estabelece as políticas, o Comitê Gestor.\nE) própria chave pública do solicitante.\n\nFixação 2 (autoral). Sobre a AC-Raiz da ICP-Brasil, é correto afirmar que\nA) está vinculada a uma Autoridade de Registro.\nB) tem certificado assinado por uma AC superior.\nC) é uma entre várias raízes do modelo brasileiro.\nD) possui certificado autoassinado e é a âncora de confiança da hierarquia.\nE) estabelece sozinha as políticas que o Comitê Gestor executa.\n\nGabarito: 1-B, porque a AR é a interface entre usuário e AC. 2-D, porque não há AC acima da raiz; a alternativa E inverte os papéis. Próximo passo de revisão: redesenhe a hierarquia de memória e depois estude A1, A3, tokens e smartcards em fonte oficial do ITI.",
+ "lacunas": [
+  "Diferença entre certificados A1 e A3 (armazenamento, validade, forma de uso): o edital cobra, mas nenhum trecho explica.",
+  "Funcionamento de tokens e smartcards: os trechos apenas citam tokens como algo que o usuário possui.",
+  "Demais tipos de certificado da ICP-Brasil e suas finalidades: não descritos nos trechos.",
+  "Texto literal da Medida Provisória nº 2.200-2/2001 (artigos, composição e competências do Comitê Gestor): não fornecido.",
+  "Formas de identificação do solicitante além da presencial, e regras atuais das resoluções do Comitê Gestor: não constam nos trechos.",
+  "Passo a passo para importar, exportar e gerenciar certificados nos navegadores: não consta nos trechos.",
+  "Classificação das assinaturas eletrônicas: a lista tem ainda um item anterior (a), que aparece cortado no trecho disponível e por isso não é descrito; não conclua que existem só a avançada e a qualificada."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Quem faz o quê na ICP-Brasil",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n  CG[\"Comitê Gestor: normas\"] --> R[\"AC-Raiz (ITI): executa\"]\n  R --> AC[\"AC: emite\"]\n  U[\"Interessado\"] --> AR[\"AR: identifica\"]\n  AR --> AC\n  AC --> C[\"Certificado: chave pública\"]\n  AC --> L[\"LCR: revogados\"]",
+   "como_desenhar": "Desenhe de cima para baixo a coluna Comitê Gestor, AC-Raiz e AC. Ao lado, ligue o interessado à AR e a AR à AC. Da AC saem duas setas: certificado e LCR.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "SG06",
+  "filhos": [
+   "SG06-01-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F48:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "cadeia hierárquica de confiança que viabiliza a emissão de certificados digitais, para identificação virtual do cidadão",
+   "alegacao_sustentada": "cadeia hierárquica de confiança que viabiliza a emissão de certificados digitais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "Sua função é executar as normas técnicas e operacionais e as políticas de certificados estabelecidas pelo Comitê Gestor",
+   "alegacao_sustentada": "Comitê Gestor estabelece as normas e políticas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_i",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "a AC-Raiz credencia os demais participantes da cadeia, além de supervisionar e auditar os processos.",
+   "alegacao_sustentada": "executa essas normas, credencia, supervisiona e audita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 18900–20761. Numeração impressa não presumida.",
+   "evidencia_literal": "A AR vincula-se à AC e tem como principal objetivo ser o intermediário presencial entre a AC e o interessado pelo certificado digital",
+   "alegacao_sustentada": "AR (Autoridade de Registro): vinculada a uma AC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 18900–20761. Numeração impressa não presumida.",
+   "evidencia_literal": "recebendo, validando e encaminhando as solicitações de emissão ou revogação dos certificados digitais, além de identificar os solicitantes de certificados digitais de forma presencial",
+   "alegacao_sustentada": "identifica o interessado e encaminha pedidos de emissão ou revogação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "ela o inclui em uma “lista negra”, chamada de “Lista de Certificados Revogados” (LCR)",
+   "alegacao_sustentada": "Certificado não confiável vai para a LCR (Lista de Certificados Revogados)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O certificado digital é um registro eletrônico composto por um conjunto de dados que distingue\numa entidade e associa a ela uma chave pública.",
+   "alegacao_sustentada": "distingue uma entidade e associa a ela uma chave pública"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 2100–3527. Numeração impressa não presumida.",
+   "evidencia_literal": "A AC raiz, primeira autoridade da cadeia, é a âncora de confiança para toda a hierarquia e,\npor não existir outra AC acima dela, possui um certificado autoassinado",
+   "alegacao_sustentada": "Como não existe AC acima dela, seu certificado é autoassinado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "a AC-Raiz pode emitir, distribuir, expedir, revogar e gerenciar os certificados das autoridades que estão abaixo de seu nível hierárquico",
+   "alegacao_sustentada": "Ela pode emitir, expedir, distribuir, revogar e gerenciar os certificados das autoridades certificadoras abaixo dela."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 18900–20761. Numeração impressa não presumida.",
+   "evidencia_literal": "recebendo, validando e encaminhando as solicitações de emissão ou revogação dos certificados digitais",
+   "alegacao_sustentada": "vincula-se a uma AC e recebe, valida e encaminha pedidos de emissão ou revogação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A LCR é um arquivo eletrônico publicado periodicamente\npela AC, contendo o número de série dos certificados que não são mais válidos e a data de revogação.",
+   "alegacao_sustentada": "inclui-o na LCR, que contém o número de série e a data de revogação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 101 na extração do PDF; caracteres 0–2536. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital prova que a mensa-\ngem ou arquivo não foi alterado, e que foi assinado pela entidade ou pessoa que\npossui a chave privada",
+   "alegacao_sustentada": "quem assina usa a chave privada, e o resultado permite verificar que o arquivo não foi alterado e quem o assinou"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 102 na extração do PDF; caracteres 0–2598. Numeração impressa não presumida.",
+   "evidencia_literal": "assinatura qualificada: a que utiliza certificado digital, nos termos do § 1º do",
+   "alegacao_sustentada": "a assinatura qualificada utiliza certificado digital nos termos do § 1º do art. 10"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 102 na extração do PDF; caracteres 0–2598. Numeração impressa não presumida.",
+   "evidencia_literal": "b) assinatura avançada: utiliza\n       certificados não emitidos pela ICP-Brasil admitidos pelas partes como válidos;",
+   "alegacao_sustentada": "a avançada utiliza certificados não emitidos pela ICP-Brasil, admitidos pelas partes como válidos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F40:moreqjus2",
+   "localizador": "Posição 101 na extração do PDF; caracteres 0–2536. Numeração impressa não presumida.",
+   "evidencia_literal": "A assinatura digital é um mecanismo para dar garantia de integridade e\nautenticidade a arquivos eletrônicos.",
+   "alegacao_sustentada": "precisa de um certificado para assinar documentos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 18900–20761. Numeração impressa não presumida.",
+   "evidencia_literal": "recebendo, validando e encaminhando as solicitações de emissão ou revogação dos certificados digitais, além de identificar os solicitantes de certificados digitais de forma presencial",
+   "alegacao_sustentada": "Marina procura a AR, que a identifica, valida a solicitação e a encaminha à AC à qual se vincula."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F24:eping",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3725. Numeração impressa não presumida.",
+   "evidencia_literal": "Os certificados da AC-raiz devem\nAC-raiz para           ICP – Brasil.                                        ser instalados nos navegadores e\nNavegadores e                                                               visualizadores de arquivos",
+   "alegacao_sustentada": "os certificados da AC-Raiz devem estar instalados nos navegadores e visualizadores de arquivos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "A LCR é um arquivo eletrônico publicado periodicamente\npela AC, contendo o número de série dos certificados que não são mais válidos e a data de revogação.",
+   "alegacao_sustentada": "a AC publica o número de série na LCR"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 96 na extração do PDF; caracteres 0–2496. Numeração impressa não presumida.",
+   "evidencia_literal": "apesar de prover integridade e\nconfidencialidade, não provê autenticação, já que não há garantias relativas ao certificado em uso.",
+   "alegacao_sustentada": "A conexão pode ter integridade e confidencialidade, mas não provê autenticação."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 16800–19400. Numeração impressa não presumida.",
+   "evidencia_literal": "as políticas de certificados estabelecidas pelo Comitê Gestor da Infraestrutura de Chaves Públicas Brasileira",
+   "alegacao_sustentada": "Comitê Gestor → estabelece normas e políticas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F48:gsi_glossario_a",
+   "localizador": "Extração textual; caracteres 18900–20761. Numeração impressa não presumida.",
+   "evidencia_literal": "recebendo, validando e encaminhando as solicitações de emissão ou revogação dos certificados digitais",
+   "alegacao_sustentada": "receber, validar e encaminhar à autoridade emissora a solicitação de um certificado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "F79:certbr_cartilha",
+   "localizador": "Posição 86 na extração do PDF; caracteres 2100–3527. Numeração impressa não presumida.",
+   "evidencia_literal": "é a âncora de confiança para toda a hierarquia e,\npor não existir outra AC acima dela, possui um certificado autoassinado",
+   "alegacao_sustentada": "possui certificado autoassinado e é a âncora de confiança da hierarquia"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E01:ed01",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2557. Numeração impressa não presumida.",
+   "evidencia_literal": "autoridades certificadoras, tipos de certificados (A1, A3), tokens e smartcards.",
+   "alegacao_sustentada": "depois estude A1, A3, tokens e smartcards"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

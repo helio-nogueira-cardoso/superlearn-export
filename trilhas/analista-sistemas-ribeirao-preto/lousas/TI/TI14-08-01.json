@@ -1,0 +1,141 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-08-01",
+ "titulo": "Nome da relação intermediária",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Distinguir as duas maneiras que os slides apresentam de dar nome a um resultado intermediário (atribuição e renomeação) e saber usá-las sem alterar o conteúdo da relação.",
+ "escopo_coberto": "As fontes sustentam: que resultados de expressões não têm nome próprio; a forma ρx(E); a forma ρx(A1,...,An)(E); a atribuição ← a variáveis de relação temporárias; a composição de operações; e a exigência de mesma aridade e domínios compatíveis na união. Ficam fora do escopo, sem preenchimento por conhecimento presumido: regras de sombreamento ou de reuso de nomes; equivalentes em SQL (views, subconsultas nomeadas); plano físico; tratamento de null; junção natural, que os trechos não definem.",
+ "sintese_para_caderno": "Um resultado de expressão algébrica não tem nome próprio; para referi-lo, usa-se ρx(E), que devolve o resultado de E sob o nome x. O nome é apenas um rótulo de acesso.\n\nA atribuição ← é a segunda via: guarda partes da consulta em variáveis temporárias, e a consulta passa a ser uma sequência de atribuições seguida de uma expressão final.\n\nInferência: dar nome à relação não filtra, não projeta nem recupera atributos removidos. Seleção filtra tuplas e projeção remove colunas; renomeação de atributos muda seus nomes, preservando os valores. A forma ρx(A1,...,An)(E) também explicita os nomes dos atributos.",
+ "explicacao_encadeada": "Como o resultado de uma operação é uma relação, operações se compõem em expressões: no lugar do nome de uma relação, a projeção recebe uma expressão que avalia para uma relação. Isso dispensa nomes, mas, por inferência, deixa o resultado intermediário preso ao interior da expressão aninhada, sem um rótulo para citá-lo de novo. É essa necessidade que as duas ferramentas de nomeação atendem.\n\nA atribuição dá nome a uma parte da expressão, como nos slides: Physics ← σ dept_name=“Physics” (instructor) e Music ← σ dept_name=“Music” (instructor), seguidas da expressão final Physics ∪ Music. A consulta vira um pequeno programa sequencial, e cada variável guarda exatamente o que a expressão à direita produziu.\n\nA renomeação tem duas formas que não devem ser confundidas. A forma ρx(E) devolve o resultado de E sob o nome x, isto é, nomeia a relação. A forma ρx(A1,...,An)(E) acrescenta a lista de nomes dos atributos. Na primeira forma, a leitura da expressão como o resultado de E sob outro nome preserva seus atributos; é uma inferência da descrição e do contraste com a forma que fornece a lista de novos nomes, não uma regra de escopo de variáveis ou de SQL.\n\nA consequência é que nomear não decide a legalidade de operações posteriores: a união exige mesma aridade e domínios compatíveis entre os dois resultados nomeados. Se os resultados forem compatíveis, o nome é indiferente ao conteúdo; se não forem, nomeá-los não corrige a incompatibilidade.",
+ "exemplo_resolvido": "Hipóteses: as relações são conjuntos, sem valores nulos, e ID é tomado como chave por suposição. A instância hipotética de instructor(ID, name, dept_name, salary) tem as tuplas (10, Ana, Physics, 95000), (20, Bruno, Music, 70000) e (30, Clara, Physics, 80000). Ela é só um retrato num instante e não prova chave alguma.\n\nPasso 1: Fis ← σ dept_name=“Physics” (instructor). A seleção devolve tuplas completas: (10, Ana, Physics, 95000) e (30, Clara, Physics, 80000). Fis passa a nomear esse resultado intermediário, com duas tuplas.\n\nPasso 2: ρFisica(I, N, D, S)(Fis). O conteúdo continua sendo as mesmas duas tuplas, com o mesmo número de elementos; mudam apenas o nome da relação e os nomes das colunas (I, N, D, S). A composição σ S>90000 (ρFisica(I, N, D, S)(Fis)) devolve (10, Ana, Physics, 95000), no esquema (I, N, D, S).\n\nPasso 3: Music ← σ dept_name=“Music” (instructor) dá (20, Bruno, Music, 70000). Fis ∪ Music é válida porque ambas têm aridade 4 e, por hipótese, domínios compatíveis posição a posição. O resultado tem as três tuplas, coincidindo com instructor apenas nesta instância; isso não demonstra identidade geral.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que renomear recupera atributos apagados ou altera o conteúdo. Contraexemplo: π name (Fis) tem apenas Ana e Clara; ρNomes(nome)(π name (Fis)) continua com essas duas tuplas e uma única coluna. O salário não volta, e σ salary>90000 (ρNomes(nome)(π name(Fis))) não está bem formada, porque salary não pertence ao esquema.\n\nA condição que muda a decisão é a forma de ρ usada. Com ρFisica(I, N, D, S)(Fis), o predicado deve citar S, não salary; σ salary>90000 (ρFisica(I, N, D, S)(Fis)) usaria um nome que a lista não contém. Já ρx(E), sem lista de atributos, dá nome ao mesmo resultado de E; pela leitura delimitada acima, os nomes dos atributos são mantidos. As expressões compostas não pressupõem criação de variável global por executar ρ isoladamente.",
+ "lacunas": [
+  "Não há regras sobre reuso, sobrescrita ou escopo de variáveis de atribuição e de nomes de relações.",
+  "Não há equivalência com SQL (views, CTEs, subconsultas nomeadas) nem com plano físico.",
+  "Junção natural não está definida nos trechos e não foi usada.",
+  "Tratamento de null em operações não está definido além do aviso de que causa complicações; o exemplo assume valores não nulos.",
+  "A política de compatibilidade de domínios na união foi tomada como hipótese do exemplo."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-08",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The results of relational-algebra expressions do not have a name that we\n                 can use to refer to them. The rename operator, r , is provided for […]",
+   "alegacao_sustentada": "Um resultado de expressão algébrica não tem nome próprio",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "With the assignment operation, a query can be written as a sequential\n                 program consisting of a series of assignments followed by an expression\n […]",
+   "alegacao_sustentada": "guarda partes da consulta em variáveis temporárias",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "Inferência: dar nome à relação não filtra, não projeta nem recupera atributos removidos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "operações se compõem em expressões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 25 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.27.",
+   "evidencia_literal": "Example: Find all instructor in the “Physics” and Music department.\n                          Physics ¬ s dept_name=“Physics” (instructor)\n                     […]",
+   "alegacao_sustentada": "A atribuição dá nome a uma parte da expressão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "The expression:\n                             rx (E)\n                 returns the result of expression E under the name x",
+   "alegacao_sustentada": "A forma ρx(E) devolve o resultado de E sob o nome x"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "a união exige mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "A instância hipotética de instructor(ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "A seleção devolve tuplas completas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "Passo 2: ρFisica(I, N, D, S)(Fis)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "Fis ∪ Music é válida porque ambas têm aridade 4",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "The result is defined as the relation of k columns obtained by erasing the\n                 columns that are not listed",
+   "alegacao_sustentada": "Erro comum: achar que renomear recupera atributos apagados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 26 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.28.",
+   "evidencia_literal": "Another form of the rename operation:\n                            rx(A1,A2, .. An) (E)",
+   "alegacao_sustentada": "A condição que muda a decisão é a forma de ρ usada"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

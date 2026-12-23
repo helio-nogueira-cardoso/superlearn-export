@@ -1,0 +1,288 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-11",
+ "titulo": "Processamento e otimização de consultas",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Explicar como o otimizador escolhe, por estimativa de custo, entre algoritmos de junção (nested-loop com índice, merge-join e hash join) e entre ordens de junção. A aula também mostra como as condições de aplicabilidade, a ordenação útil do resultado e a reescrita de subconsultas aninhadas mudam essa escolha.",
+ "escopo_coberto": "Os trechos sustentam: os algoritmos de junção (indexed nested-loop, merge-join e merge-join híbrido, hash join), com fórmula de custo apenas para o indexed nested-loop e o merge-join; para o hash join, só o procedimento de particionamento, construção e sondagem; as junções com condição conjuntiva ou disjuntiva, a projeção com eliminação de duplicatas, as operações de conjunto por ordenação ou hashing, o algoritmo de programação dinâmica para a ordem das junções, as ordens de classificação úteis para operações posteriores (\"interesting sort orders\"), a estrutura dos otimizadores (heurística seguida de custo, orçamento de otimização, cache de planos), a descorrelação de subconsultas, a otimização de múltiplas consultas e o custo de manter índices. A cobertura dos subtemas TI18-06, 07, 08 e 11 é parcial; os demais subtemas quase não aparecem nas fontes.",
+ "sintese_para_caderno": "O sistema dispõe de vários algoritmos para implementar uma junção e escolhe entre eles por estimativa de custo. Em consultas mais caras, a ordem das junções é escolhida por um algoritmo de programação dinâmica (para consultas muito baratas, usam-se heurísticas simples): combinam-se subplanos, e cada algoritmo candidato é avaliado sobre eles.\n\nCada algoritmo tem condições de uso. O nested-loop com índice exige equijunção (ou junção natural) e um índice no atributo de junção da relação interna. O merge-join também exige equijunção ou junção natural e entradas ordenadas; se elas não estiverem ordenadas, paga-se o custo da ordenação. O hash join particiona as duas entradas e, para cada partição, constrói em memória um índice hash sobre a entrada de construção (build input).\n\nAntes da escolha por custo, o otimizador costuma reescrever por heurística as subconsultas aninhadas (descorrelação) e só depois otimizar a ordem das junções em cada bloco. A avaliação correlacionada fica para os casos difíceis, como uma subconsulta com agregação ou uma subconsulta escalar.",
+ "explicacao_encadeada": "O ponto de partida é que a mesma junção pode ser executada de várias formas, e a decisão vem de uma estimativa de custo. No nested-loop com índice, cada tupla da relação externa r dispara uma busca no índice de s. No pior caso o custo é br(tT + tS) + nr·c, em que c é o custo de percorrer o índice e trazer as tuplas correspondentes; c pode ser estimado como o custo de uma seleção em s. Como c se multiplica pelo número de tuplas externas, a cardinalidade da relação externa pesa muito. Por isso, quando há índice nos dois lados, a relação com menos tuplas deve ficar como externa.\n\nO merge-join segue outra lógica. Primeiro ordena as duas relações pelo atributo de junção, se ainda não estiverem ordenadas; depois as intercala, combinando todo par de tuplas com o mesmo valor. Se as tuplas de cada valor couberem na memória, cada bloco é lido uma única vez, e o custo fica em br + bs transferências de blocos mais os seeks, acrescido da ordenação quando necessária. O hash join troca a ordenação por particionamento: s e r são particionados pela mesma função h; cada partição si é carregada em memória com um índice hash construído por outra função, e as tuplas de ri sondam esse índice. Por isso s se chama entrada de construção (build input) e r, entrada de sondagem (probe input).\n\nNa escolha da ordem das junções, o algoritmo de programação dinâmica avalia, para dois subplanos P1 e P2, cada algoritmo A. O nested-loop com índice só é aceito se a entrada interna for uma única relação com índice no atributo de junção; caso contrário, seu custo é tratado como infinito. Para os demais algoritmos, o custo é P1.cost + P2.cost + o custo de A. Isso ainda não basta, porque um subplano mais caro pode entregar o resultado ordenado e baratear a operação seguinte. Assim, guarda-se o melhor plano de cada subconjunto de relações para cada ordem de classificação útil (interesting sort order), e não apenas o melhor plano geral.\n\nPor fim, a otimização baseada em custo tem um custo próprio considerável. Os otimizadores o limitam com um orçamento de otimização, com cache de planos e com heurísticas simples para consultas baratas. A reescrita também abre caminho para algoritmos eficientes: a avaliação correlacionada executa a subconsulta muitas vezes e pode gerar E/S aleatória desnecessária, por isso o otimizador tenta transformá-la em junção ou semijunção. Pelo mesmo raciocínio de decompor condições, uma junção com condição conjuntiva pode ser calculada por uma das junções simples, aplicando-se depois as condições restantes como filtro.",
+ "exemplo_resolvido": "Situação proposta: calcular student ⨝ takes usando os tamanhos do material, ou seja, student com 5.000 tuplas em 100 blocos e takes com 10.000 tuplas em 400 blocos. Para fins do exemplo, suponha que a junção é uma equijunção por ID e que existe um índice em takes.ID. Os valores c = 2 acessos por busca e bb = 50 blocos de buffer por relação também são hipóteses minhas, não dados da fonte.\n\nPasso 1, nested-loop com índice, tendo student como externa. Pela fórmula br(tT + tS) + nr·c, ficam 100 transferências e 100 seeks para ler student, mais 5.000 × 2 = 10.000 acessos ao índice e a takes. O termo nr·c domina o resultado.\n\nPasso 2, merge-join, supondo as duas relações já ordenadas por ID: br + bs = 100 + 400 = 500 transferências e 100/50 + 400/50 = 10 seeks. Nessas condições, o merge-join é muito mais barato. Se as relações não estiverem ordenadas, soma-se o custo de ordená-las, e a vantagem pode diminuir ou sumir.\n\nConsequência: mesmo que, nessa hipótese, o hash join custasse um pouco menos que um merge-join com ordenação, o merge-join ainda pode vencer quando a operação seguinte (outra junção por ID, um GROUP BY ou um ORDER BY) aproveita o resultado já ordenado. Por isso o planejador guarda as duas alternativas até comparar o custo total.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que basta escolher, em cada junção isolada, o algoritmo mais barato. Contraexemplo: em (r1 ⨝ r2) ⨝ r3, com A como atributo comum, um merge-join em r1 ⨝ r2 pode custar mais que um hash join, mas entrega o resultado ordenado por A, o que pode baratear o merge-join com r3 e reduzir o custo total. Isso não é garantido: a decisão só muda se houver uma operação posterior que se beneficie dessa ordenação e se a economia obtida nela superar o custo adicional do merge-join. Por isso o otimizador guarda as duas alternativas (o melhor plano para cada ordem de classificação útil) e compara o custo total do plano. Se nenhuma operação posterior aproveitar a ordem, vale o algoritmo mais barato localmente.\n\nSegundo erro: tratar a reescrita de uma subconsulta EXISTS como uma junção comum, sem nenhum ajuste. A junção simples pode gerar um número diferente de duplicatas em relação à consulta original. A correção é usar semijunção. E se a subconsulta usar agregação ou for escalar, a descorrelação fica mais complicada e usa-se a avaliação correlacionada.",
+ "lacunas": [
+  "TI18-01: as fontes não descrevem as etapas de processamento de uma consulta (análise sintática, tradução, avaliação).",
+  "TI18-02 e TI18-03: faltam a representação em árvores de operadores e o conjunto de regras de equivalência algébrica.",
+  "TI18-04: não há trecho específico sobre antecipar seleções e projeções; só aparecem a decomposição de junções com condições complexas e a projeção seguida de eliminação de duplicatas.",
+  "TI18-05: falta o custo da varredura completa comparado ao do acesso por índice; há apenas a observação de que índices aceleram buscas mas encarecem atualizações.",
+  "TI18-06: falta a fórmula do nested-loop simples e do block nested-loop; só há a do nested-loop com índice.",
+  "TI18-08: faltam o custo do hash join, o tratamento de transbordamento e o particionamento recursivo.",
+  "TI18-09: não há fonte sobre materialização ou execução em pipeline.",
+  "TI18-10: não há fonte sobre estatísticas, histogramas ou estimativa de cardinalidade.",
+  "TI18-12: não há fonte sobre a leitura de planos de execução em SGBDs reais.",
+  "O trecho do booksite Algorithms (tabelas de símbolos em Java) não se aplica ao tema e não foi usado.",
+  "Lousa reaproveitada da trilha analista-sistemas-ribeirao-preto (TI18), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "BD01",
+  "filhos": [
+   "BD01-11-01"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–509. Numeração impressa não presumida.",
+   "evidencia_literal": "Several different algorithms to implement joins",
+   "alegacao_sustentada": "vários algoritmos para implementar uma junção e escolhe entre eles por estimativa de custo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "Simple extension of earlier dynamic programming algorithms",
+   "alegacao_sustentada": "a ordem das junções é escolhida por um algoritmo de programação dinâmica"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–1236. Numeração impressa não presumida.",
+   "evidencia_literal": "Optimizers often use simple heuristics for very cheap queries, and",
+   "alegacao_sustentada": "para consultas muito baratas, usam-se heurísticas simples"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–1202. Numeração impressa não presumida.",
+   "evidencia_literal": "for each algorithm A for joining results of P1 and P2",
+   "alegacao_sustentada": "combinam-se subplanos, e cada algoritmo candidato é avaliado sobre eles"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1083. Numeração impressa não presumida.",
+   "evidencia_literal": "an index is available on the inner relation’s join attribute",
+   "alegacao_sustentada": "O nested-loop com índice exige equijunção (ou junção natural) e um índice no atributo de junção da relação interna"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1042. Numeração impressa não presumida.",
+   "evidencia_literal": "+ the cost of sorting if relations are unsorted.",
+   "alegacao_sustentada": "se elas não estiverem ordenadas, paga-se o custo da ordenação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–1026. Numeração impressa não presumida.",
+   "evidencia_literal": "Relation s is called the build input and r is called the probe input.",
+   "alegacao_sustentada": "constrói em memória um índice hash sobre a entrada de construção (build input)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–1236. Numeração impressa não presumida.",
+   "evidencia_literal": "followed by cost-based join-order optimization for each block",
+   "alegacao_sustentada": "só depois otimizar a ordem das junções em cada bloco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–1070. Numeração impressa não presumida.",
+   "evidencia_literal": "The nested subquery uses aggregation, or",
+   "alegacao_sustentada": "A avaliação correlacionada fica para os casos difíceis, como uma subconsulta com agregação ou uma subconsulta escalar."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–1070. Numeração impressa não presumida.",
+   "evidencia_literal": "Correlated evaluation used in these cases",
+   "alegacao_sustentada": "A avaliação correlacionada fica para os casos difíceis"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1083. Numeração impressa não presumida.",
+   "evidencia_literal": "Cost of the join: br (tT + tS) + nr ∗ c",
+   "alegacao_sustentada": "No pior caso o custo é br(tT + tS) + nr·c"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1083. Numeração impressa não presumida.",
+   "evidencia_literal": "Where c is the cost of traversing index and fetching all matching s tuples",
+   "alegacao_sustentada": "c é o custo de percorrer o índice e trazer as tuplas correspondentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1083. Numeração impressa não presumida.",
+   "evidencia_literal": "use the relation with fewer tuples as the outer relation.",
+   "alegacao_sustentada": "a relação com menos tuplas deve ficar como externa"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–573. Numeração impressa não presumida.",
+   "evidencia_literal": "every pair with same value on join attribute must be matched",
+   "alegacao_sustentada": "combinando todo par de tuplas com o mesmo valor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1042. Numeração impressa não presumida.",
+   "evidencia_literal": "Each block needs to be read only once",
+   "alegacao_sustentada": "cada bloco é lido uma única vez, e o custo fica em br + bs transferências de blocos mais os seeks"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–1026. Numeração impressa não presumida.",
+   "evidencia_literal": "Load si into memory and build an in-memory hash index",
+   "alegacao_sustentada": "cada partição si é carregada em memória com um índice hash construído por outra função"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–1202. Numeração impressa não presumida.",
+   "evidencia_literal": "else cost = ∞; /* cannot use indexed nested loops join */",
+   "alegacao_sustentada": "caso contrário, seu custo é tratado como infinito"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "must find the best join order for each subset, for each interesting sort",
+   "alegacao_sustentada": "guarda-se o melhor plano de cada subconjunto de relações para cada ordem de classificação útil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–1236. Numeração impressa não presumida.",
+   "evidencia_literal": "Plan caching to reuse previously computed plan if query is resubmitted",
+   "alegacao_sustentada": "Os otimizadores o limitam com um orçamento de otimização, com cache de planos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; caracteres 0–768. Numeração impressa não presumida.",
+   "evidencia_literal": "a large number of calls may be made to the nested query",
+   "alegacao_sustentada": "a avaliação correlacionada executa a subconsulta muitas vezes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1031. Numeração impressa não presumida.",
+   "evidencia_literal": "Compute the result of one of the simpler joins r ⨝ θi s",
+   "alegacao_sustentada": "uma junção com condição conjuntiva pode ser calculada por uma das junções simples"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 24 na extração do PDF; caracteres 0–509. Numeração impressa não presumida.",
+   "evidencia_literal": "Number of records of student: 5,000 takes: 10,000",
+   "alegacao_sustentada": "student com 5.000 tuplas em 100 blocos e takes com 10.000 tuplas em 400 blocos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 28 na extração do PDF; caracteres 0–1083. Numeração impressa não presumida.",
+   "evidencia_literal": "Cost of the join: br (tT + tS) + nr ∗ c",
+   "alegacao_sustentada": "Pela fórmula br(tT + tS) + nr·c, ficam 100 transferências e 100 seeks"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R45:dbbook-ch15",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1042. Numeração impressa não presumida.",
+   "evidencia_literal": "+ the cost of sorting if relations are unsorted.",
+   "alegacao_sustentada": "Se as relações não estiverem ordenadas, soma-se o custo de ordená-las"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "could make a later operation (join/group by/order by) cheaper",
+   "alegacao_sustentada": "aproveita o resultado já ordenado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "Using merge-join to compute r1 ⨝ r2 may be costlier than hash join but",
+   "alegacao_sustentada": "um merge-join em r1 ⨝ r2 pode custar mais que um hash join"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "Which in turn may make merge-join with r3 cheaper, which may reduce",
+   "alegacao_sustentada": "o que pode baratear o merge-join com r3 e reduzir o custo total"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–1084. Numeração impressa não presumida.",
+   "evidencia_literal": "must find the best join order for each subset, for each interesting sort",
+   "alegacao_sustentada": "o otimizador guarda as duas alternativas (o melhor plano para cada ordem de classificação útil)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; caracteres 0–768. Numeração impressa não presumida.",
+   "evidencia_literal": "Can be modified to handle duplicates correctly using semijoins",
+   "alegacao_sustentada": "A correção é usar semijunção."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 54 na extração do PDF; caracteres 0–768. Numeração impressa não presumida.",
+   "evidencia_literal": "Note: the two queries generate different numbers of duplicates (why?)",
+   "alegacao_sustentada": "pode gerar um número diferente de duplicatas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R45:dbbook-ch16",
+   "localizador": "Posição 57 na extração do PDF; caracteres 0–1070. Numeração impressa não presumida.",
+   "evidencia_literal": "Decorrelation is more complicated in several cases, e.g.",
+   "alegacao_sustentada": "a descorrelação fica mais complicada e usa-se a avaliação correlacionada"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

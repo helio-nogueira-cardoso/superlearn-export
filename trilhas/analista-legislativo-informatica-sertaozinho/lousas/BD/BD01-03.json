@@ -1,0 +1,538 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "BD01-03",
+ "titulo": "Normalização: 1FN, 2FN, 3FN e FNBC",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Aplicar 1FN, 2FN, 3FN e FNBC a uma relação com dependências funcionais dadas, decidindo em qual forma ela está, qual dependência a viola e se vale decompor.",
+ "escopo_coberto": "As fontes sustentam: definições de 1FN, 2FN, 3FN e FNBC; atributo primo; dependência funcional como propriedade do esquema; exemplos de lotes, gerentes e leciona; decomposição para a FNBC; o conflito entre FNBC e preservação de dependências; e limites em tabelas dimensão de data warehouse. Não sustentam: 4FN, dependência multivalorada, cálculo de fecho de atributos e algoritmos de achar chaves (ver lacunas).",
+ "sintese_para_caderno": "Conceito: normalização é o processo de reorganizar atributos em relações conforme as formas normais, para evitar as anomalias de atualização que dependências parciais e transitivas causam. O edital lista “Normalização de dados” com 1FN, 2FN, 3FN e FNBC, isto é, primeira forma normal (1FN), segunda forma normal (2FN), terceira forma normal (3FN) e forma normal de Boyce-Codd (FNBC).\n\n1FN: todos os domínios contêm apenas valores atômicos; historicamente foi definida para não permitir atributos multivalorados e compostos. Por quê: é parte da definição formal de relação. Não confundir com 2FN e 3FN, que tratam de dependências.\n\n2FN: todo atributo não-primo depende totalmente de toda chave; viola quando depende de apenas parte de uma chave candidata (dependência parcial). Atributo primo é o que integra alguma chave candidata. Por quê: a dependência parcial gera anomalia de atualização.\n\n3FN: em toda dependência funcional não trivial X → A, X deve ser superchave ou A deve ser atributo primo. Viola quando há dependência transitiva por atributo não-primo, como Área → Preço em LOTES1. As fontes usam “superchave” sem defini-la (ver lacunas).\n\nFNBC: em toda dependência funcional não trivial, X deve ser superchave; a alternativa “A é atributo primo” da 3FN deixa de existir. Logo, toda relação na FNBC está na 3FN, mas não o inverso. BCNF é o nome em inglês da FNBC.\n\nDecisão de projeto: o ideal é chegar à FNBC ou à 3FN; parar na 1FN ou na 2FN não é adequado, pois são etapas rumo à 3FN e à FNBC. Quando não houver decomposição FNBC com preservação de dependências, opta-se pela 3FN. Quem decide: o projetista, que conhece a semântica das dependências.\n\nLimites: a 3FN pode deixar alguma redundância e a decomposição tem custo de junções; em tabelas dimensão de data warehouse, resiste-se a normalizar. Data warehouse é a base construída para responder questões de negócio que não se limitam a transações individuais; dimensões são os parâmetros pelos quais as métricas são vistas. Atenção à pegadinha: uma fonte da Microsoft chama a quarta forma normal de BCNF, mas as fontes acadêmicas (Takai et al. e IME-USP) tratam a FNBC como forma mais restrita que a 3FN, e o edital lista a FNBC como item distinto da 3FN.\n\nQuadro de memorização: 2FN = sem dependência parcial; 3FN = sem dependência transitiva por não-primo; FNBC = todo determinante é superchave. Armadilha clássica: a 3FN aceita determinante não superchave se o dependente for primo; a FNBC, não.\n\nQuestão de fixação: a relação leciona(aluno, disciplina, instrutor) tem (aluno, disciplina) → instrutor e instrutor → disciplina, e (aluno, disciplina) é chave candidata. Ela está:\nA) na 2FN, mas não na 1FN.\nB) na FNBC, mas não na 3FN.\nC) na 3FN, mas não na FNBC.\nD) fora da 1FN, por ter atributo multivalorado.\nE) na FNBC, pois instrutor é superchave.\nGabarito: C, porque instrutor determina disciplina sem ser superchave, e disciplina é atributo primo.",
+ "explicacao_encadeada": "Toda a cadeia parte das dependências funcionais (DF). Uma DF é propriedade do esquema da relação, e não de uma instância particular, de modo que não se deduz olhando as linhas: quem a define é quem conhece a semântica dos atributos. Sem esse passo nenhuma forma normal pode ser verificada, porque as formas normais fornecem critérios para decidir se o esquema de uma relação deve ser decomposto.\n\nA 1FN exige valores atômicos. A 2FN acrescenta que todo atributo não-primo dependa da chave inteira; a 3FN, que ele não dependa dela por intermédio de outro atributo não-primo. As definições gerais valem para todas as chaves candidatas, não só para a primária, e por isso a apostila define atributo primo como o atributo que integra qualquer chave candidata.\n\nNo exemplo de lotes, IMPOSTO viola a 2FN porque depende só de Nome_Municipio, parte da chave candidata (Nome_Municipio, #Lote). Já PREÇO viola a 3FN porque depende de Área, atributo não-primo que não é superchave; a correção retira PREÇO e o associa a Área em outra relação, LOTES1B.\n\nA diferença entre 3FN e FNBC está num único ponto: a 3FN aceita a dependência cujo lado direito é atributo primo mesmo que o determinante não seja superchave; a FNBC não aceita. Em Gerentes(Nome_agência, Nome_cliente, Nome_gerente), com {Nome_gerente} → {Nome_agência}, todos os atributos são primos: a tabela está na 3FN, mas não na FNBC, e a associação entre gerente e agência se repete para cada cliente. Por isso a FNBC garante ausência de redundância detectável por DFs, enquanto a 3FN é solução de compromisso.\n\nQuando a relação não está na FNBC, decompõe-se aplicando repetidamente a separação da dependência violadora; dependendo da ordem, obtêm-se decomposições diferentes, e mesmo assim corretas. O custo é que nem sempre a decomposição FNBC preserva as dependências, ao passo que uma decomposição 3FN sem perdas e com preservação é sempre possível. Nos raros casos de conflito a fonte fica com a 3FN, e adverte contra normalizar a todo custo, pois a decomposição gera junções.\n\nO contexto altera a regra. Em tabelas dimensão de um data warehouse, a apostila manda resistir ao impulso de normalizar, porque separar atributos complica as consultas; e uma fonte da Microsoft admite que a 3FN, embora teoricamente desejável, nem sempre é prática, exigindo que a aplicação antecipe redundância e dependências inconsistentes.",
+ "exemplo_resolvido": "Considere a relação fictícia Alocacao(analista, sistema, coordenador), de uma equipe de tecnologia. O gestor define duas dependências funcionais (DF): (analista, sistema) → coordenador, porque cada analista tem um coordenador em cada sistema; e coordenador → sistema, porque cada coordenador cuida de um único sistema. Como a DF só se afirma por conhecimento da semântica, essas regras vêm do gestor, não das linhas da tabela.\n\nPasso 1, chaves candidatas: (analista, sistema) e (analista, coordenador) identificam cada linha; logo analista, sistema e coordenador são todos primos e não existe atributo não-primo, de modo que não há dependência parcial nem transitiva por não-primo. Passo 2, teste da 3FN: em coordenador → sistema o determinante não é superchave, mas sistema é atributo primo; portanto a relação está na 3FN.\n\nPasso 3, teste da FNBC: coordenador → sistema é não trivial e coordenador não é superchave, logo a FNBC é violada. A consequência visível é que a ligação coordenador–sistema se repete a cada analista alocado, redundância semelhante à da tabela de gerentes. Passo 4: decompor em Coordenacao(coordenador, sistema) e Equipe(analista, coordenador), separando a dependência violadora.\n\nConsequência e decisão: na decomposição, a DF (analista, sistema) → coordenador deixa de caber em uma só tabela e só se verifica por junção; isso é raciocínio do exemplo, e a fonte apenas adverte que, ao insistir na FNBC, “poderemos ter que abrir mão da preservação de dependências”. Resposta-modelo em tópicos:\n- Chaves candidatas e atributos primos identificados.\n- 3FN satisfeita porque sistema é primo.\n- FNBC violada porque coordenador não é superchave.\n- Decompor elimina a redundância; a escolha final entre FNBC e preservação de dependências cabe ao projetista, que opta pela 3FN se a preservação for prioritária.",
+ "erro_comum_e_contraexemplo": "Erro: concluir que uma relação na 3FN está também na FNBC. Contraexemplo: leciona(aluno, disciplina, instrutor), com (aluno, disciplina) → instrutor e instrutor → disciplina, está na 3FN mas não na FNBC. A condição que muda a decisão é o lado direito da dependência: se o determinante não é superchave e o atributo dependente é primo, a 3FN aprova e a FNBC reprova.\n\nErro: normalizar sempre ao máximo, em qualquer tipo de tabela. Contraexemplo: em tabela dimensão de data warehouse, a fonte manda resistir à normalização. A condição que muda a decisão é o uso da base: no projeto relacional busca-se a FNBC ou a 3FN, mas as decomposições devem ser reexaminadas segundo os requisitos de desempenho da aplicação. O erro simétrico é parar na 1FN ou na 2FN, o que a apostila considera inadequado.\n\nErro: inferir uma dependência funcional a partir de uma amostra de linhas. Contraexemplo: na relação ENSINO da figura 9.7, cada texto aparece com um só curso, mas isso não prova TEXTO → CURSO. A condição que muda a decisão é saber, pela semântica, que a dependência vale para todas as instâncias da relação.",
+ "lacunas": [
+  "As fontes usam “superchave” e “dependência não trivial” sem definição formal literal nos trechos; “chave candidata” só é definida em inglês, em uma especificação de modelagem de informação.",
+  "“Decomposição sem perdas” e “preservação de dependências” são usadas pelas fontes sem definição nos trechos.",
+  "Nenhum trecho define a 4FN nem dependência multivalorada; a fonte da Microsoft chama a 4FN de BCNF, divergindo das fontes acadêmicas, e a lousa segue o edital e as fontes acadêmicas.",
+  "Não há trecho sobre cálculo de fecho de atributos nem algoritmo para achar chaves candidatas.",
+  "O trecho da apostila termina antes do resultado da decomposição da relação leciona (“três pares possíveis”); esse resultado não é sustentado.",
+  "Foi incluída uma única questão de fixação e o estudo de caso do exemplo; não há avaliação do aluno. O trecho do edital lista o item de normalização, mas não vincula a especialidade.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (BD02-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Teste de 3FN e FNBC para cada dependência funcional",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"DF não trivial X → A\"] --> B{\"X é superchave?\"}\nB -->|\"sim\"| C[\"Respeita 3FN e FNBC\"]\nB -->|\"não\"| D{\"A é atributo primo?\"}\nD -->|\"sim\"| E[\"3FN ok; FNBC violada\"]\nD -->|\"não\"| F[\"Viola 3FN e FNBC\"]",
+   "como_desenhar": "Escreva a dependência funcional no topo. Abaixo, um losango perguntando se X é superchave: o “sim” leva a “respeita 3FN e FNBC”. O “não” leva a um segundo losango sobre A ser atributo primo: “sim” dá 3FN ok e FNBC violada; “não” dá violação das duas. A relação só está na FNBC se todas as dependências passarem no primeiro losango.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD01",
+  "filhos": [
+   "BD01-03-01",
+   "BD01-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F04:fips184",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "2.44 Normalization: the process of refining and regrouping attributes in entities",
+   "alegacao_sustentada": "Conceito: normalização é o processo de reorganizar atributos em relações conforme as formas normais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências parciais nem transitivas. Esses tipos de dependências causam as anomalias de",
+   "alegacao_sustentada": "para evitar as anomalias de atualização que dependências parciais e transitivas causam"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalização de dados: 1FN, 2FN, 3FN e Forma Normal",
+   "alegacao_sustentada": "O edital lista “Normalização de dados” com 1FN, 2FN, 3FN e FNBC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F04:fips184",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "a) First Normal Form (INF) - An entity is in INF if and only if all underlying simple",
+   "alegacao_sustentada": "1FN: todos os domínios contêm apenas valores atômicos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "uma relação; historicamente foi definida para não permitir atributos multivalorados, compostos",
+   "alegacao_sustentada": "historicamente foi definida para não permitir atributos multivalorados e compostos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema de relação R está na 2FN se qualquer atributo não-primo A de R for totalmente",
+   "alegacao_sustentada": "2FN: todo atributo não-primo depende totalmente de toda chave"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "Atributo primo é o que integra alguma chave candidata."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema da relação R está na terceira forma normal (3FN) sempre que uma dependência",
+   "alegacao_sustentada": "3FN: em toda dependência funcional não trivial X → A, X deve ser superchave ou A deve ser atributo primo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "estão na 3FN. LOTES1 viola a 3FN por que PREÇO é transitivamente dependente de cada",
+   "alegacao_sustentada": "Viola quando há dependência transitiva por atributo não-primo, como Área → Preço em LOTES1."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "a alternativa “A é atributo primo” da 3FN deixa de existir"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas foi considerada mais restrita na medida em que toda relação que está na FNBC também",
+   "alegacao_sustentada": "Logo, toda relação na FNBC está na 3FN, mas não o inverso."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma relação está na FNBC (BCNF) se todas as suas",
+   "alegacao_sustentada": "BCNF é o nome em inglês da FNBC."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "na 1FN ou na 2FN não é considerado adequado, uma vez que essas formas foram",
+   "alegacao_sustentada": "parar na 1FN ou na 2FN não é adequado, pois são etapas rumo à 3FN e à FNBC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos (raros) em que for necessário optar entre a FNBC e a",
+   "alegacao_sustentada": "Quando não houver decomposição FNBC com preservação de dependências, opta-se pela 3FN."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "definida por alguém que conheça a semântica dos atributos de R. Por exemplo, na Figura 9.7,",
+   "alegacao_sustentada": "Quem decide: o projetista, que conhece a semântica das dependências."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Com a 3FN, alguma redundância ainda é possível.",
+   "alegacao_sustentada": "a 3FN pode deixar alguma redundância"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Lembrar que a decomposição tem um custo (junções).",
+   "alegacao_sustentada": "a decomposição tem custo de junções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "em tabelas dimensão de data warehouse, resiste-se a normalizar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "O data warehouse é construído para responder questões que não estão limitadas às",
+   "alegacao_sustentada": "Data warehouse é a base construída para responder questões de negócio que não se limitam a transações individuais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 90 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "chamados de fatos ou métricas e os parâmetros, chamados dimensões, através dos quais",
+   "alegacao_sustentada": "dimensões são os parâmetros pelos quais as métricas são vistas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G12:normalizacao",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Fourth normal form, also called Boyce-Codd Normal Form (BCNF), and fifth normal form do exist, but are rarely considered in practical design.",
+   "alegacao_sustentada": "uma fonte da Microsoft chama a quarta forma normal de BCNF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas foi considerada mais restrita na medida em que toda relação que está na FNBC também",
+   "alegacao_sustentada": "as fontes acadêmicas (Takai et al. e IME-USP) tratam a FNBC como forma mais restrita que a 3FN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "A 3FN é uma forma normal mais fraca (menos restritiva) que a",
+   "alegacao_sustentada": "tratam a FNBC como forma mais restrita que a 3FN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "F96:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalização de dados: 1FN, 2FN, 3FN e Forma Normal",
+   "alegacao_sustentada": "o edital lista a FNBC como item distinto da 3FN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema de relação R está na segunda forma normal (2FN) se todo atributo A em R não",
+   "alegacao_sustentada": "Quadro de memorização: 2FN = sem dependência parcial; 3FN = sem dependência transitiva por não-primo; FNBC = todo determinante é superchave."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "a 3FN aceita determinante não superchave se o dependente for primo; a FNBC, não"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "Gabarito: C, porque instrutor determina disciplina sem ser superchave, e disciplina é atributo primo."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "definida por alguém que conheça a semântica dos atributos de R. Por exemplo, na Figura 9.7,",
+   "alegacao_sustentada": "Uma DF é propriedade do esquema da relação, e não de uma instância particular"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "Elas nos fornecem critérios para decidir o esquema de uma relação",
+   "alegacao_sustentada": "as formas normais fornecem critérios para decidir se o esquema de uma relação deve ser decomposto"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um esquema de relação R está na 2FN se qualquer atributo não-primo A de R for totalmente",
+   "alegacao_sustentada": "A 2FN acrescenta que todo atributo não-primo dependa da chave inteira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F04:fips184",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "every attribute that is not a part of the primary key is non-transitively dependent",
+   "alegacao_sustentada": "a 3FN, que ele não dependa dela por intermédio de outro atributo não-primo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências transitivas serão agora com relação a todas as chaves candidatas de uma",
+   "alegacao_sustentada": "As definições gerais valem para todas as chaves candidatas, não só para a primária"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "porque IMPOSTO é parcialmente dependente da chave candidata (Nome_Municipio, #Lote),",
+   "alegacao_sustentada": "No exemplo de lotes, IMPOSTO viola a 2FN porque depende só de Nome_Municipio, parte da chave candidata (Nome_Municipio, #Lote)."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "Construímos LOTES1A retirando o atributo PREÇO que viola a 3FN de LOTES1",
+   "alegacao_sustentada": "a correção retira PREÇO e o associa a Área em outra relação, LOTES1B"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa tabela não está na FNBC, mas está na 3FN!",
+   "alegacao_sustentada": "a tabela está na 3FN, mas não na FNBC"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "A associação entre um gerente e sua agência é repetida para cada",
+   "alegacao_sustentada": "a associação entre gerente e agência se repete para cada cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "A FNBC nos assegura que uma relação está livre de redundâncias",
+   "alegacao_sustentada": "Por isso a FNBC garante ausência de redundância detectável por DFs, enquanto a 3FN é solução de compromisso."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Em geral, mais de uma DF pode violar a FNBC. Dependendo da",
+   "alegacao_sustentada": "dependendo da ordem, obtêm-se decomposições diferentes, e mesmo assim corretas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Dada uma relação que não está na FNBC, nem sempre é possível",
+   "alegacao_sustentada": "O custo é que nem sempre a decomposição FNBC preserva as dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas é sempre possível uma decomposição 3FN que seja sem perdas e",
+   "alegacao_sustentada": "uma decomposição 3FN sem perdas e com preservação é sempre possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos (raros) em que for necessário optar entre a FNBC e a",
+   "alegacao_sustentada": "Nos raros casos de conflito a fonte fica com a 3FN"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Não assuma a postura rígida, dogmática, de normalizar a todo",
+   "alegacao_sustentada": "adverte contra normalizar a todo custo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "a apostila manda resistir ao impulso de normalizar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "G12:normalizacao",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "EXCEPTION: Adhering to the third normal form, while theoretically desirable, isn't always practical.",
+   "alegacao_sustentada": "uma fonte da Microsoft admite que a 3FN, embora teoricamente desejável, nem sempre é prática"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "definida por alguém que conheça a semântica dos atributos de R. Por exemplo, na Figura 9.7,",
+   "alegacao_sustentada": "Como a DF só se afirma por conhecimento da semântica, essas regras vêm do gestor, não das linhas da tabela."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Utilizaremos aqui a definição de atributo primo (principal), ou seja, um atributo integrante (parte)",
+   "alegacao_sustentada": "logo analista, sistema e coordenador são todos primos e não existe atributo não-primo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela não viola a 3FN, pois Nome_agência é um atributo primo.",
+   "alegacao_sustentada": "portanto a relação está na 3FN"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "coordenador → sistema é não trivial e coordenador não é superchave, logo a FNBC é violada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "A associação entre um gerente e sua agência é repetida para cada",
+   "alegacao_sustentada": "a ligação coordenador–sistema se repete a cada analista alocado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Aplicando esta idéia repetidamente, obteremos uma decomposição",
+   "alegacao_sustentada": "Passo 4: decompor em Coordenacao(coordenador, sistema) e Equipe(analista, coordenador), separando a dependência violadora."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Se insistirmos numa decomposição FNBC, poderemos ter que abrir mão",
+   "alegacao_sustentada": "a fonte apenas adverte que, ao insistir na FNBC, “poderemos ter que abrir mão da preservação de dependências”"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos (raros) em que for necessário optar entre a FNBC e a",
+   "alegacao_sustentada": "que opta pela 3FN se a preservação for prioritária"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 0–1700. Numeração impressa não presumida.",
+   "evidencia_literal": "mas foi considerada mais restrita na medida em que toda relação que está na FNBC também",
+   "alegacao_sustentada": "Erro: concluir que uma relação na 3FN está também na FNBC."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "está na 3FN mas não na FNBC"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "se o determinante não é superchave e o atributo dependente é primo, a 3FN aprova e a FNBC reprova"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 97 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve-se resistir ao impulso de aplicar as regras de normalização nas tabelas dimensão.",
+   "alegacao_sustentada": "em tabela dimensão de data warehouse, a fonte manda resistir à normalização"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F10:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Decomposições devem ser efetuadas e reexaminadas tendo em",
+   "alegacao_sustentada": "as decomposições devem ser reexaminadas segundo os requisitos de desempenho da aplicação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "na 1FN ou na 2FN não é considerado adequado, uma vez que essas formas foram",
+   "alegacao_sustentada": "O erro simétrico é parar na 1FN ou na 2FN, o que a apostila considera inadequado."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "definida por alguém que conheça a semântica dos atributos de R. Por exemplo, na Figura 9.7,",
+   "alegacao_sustentada": "Erro: inferir uma dependência funcional a partir de uma amostra de linhas."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F05:mer_usp_takai",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "não se pode afirmar isso a menos que se",
+   "alegacao_sustentada": "A condição que muda a decisão é saber, pela semântica, que a dependência vale para todas as instâncias da relação."
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

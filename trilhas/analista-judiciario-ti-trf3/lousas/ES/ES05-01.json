@@ -1,0 +1,387 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES05-01",
+ "titulo": "Diagrama de casos de uso",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Modelar atores, casos de uso e as relações include e extend segundo a especificação Unified Modeling Language (UML) 2.5.1. A meta é usar as restrições formais da especificação para separar um modelo válido de um inválido e responder às questões objetivas e à discursiva.",
+ "escopo_coberto": "Os trechos sustentam os seguintes pontos da Unified Modeling Language (UML) 2.5.1:\n\n- definições e restrições de Actor, UseCase, Include, Extend e ExtensionPoint (seções 18.2.1 a 18.2.5);\n- a descrição do Extend na seção 18.1.3.2;\n- o exemplo de multiplicidade entre ator e caso de uso na seção 18.1.5.\n\nDo Guide to the Software Engineering Body of Knowledge (SWEBOK), versão 3.0, vem a finalidade do diagrama de casos de uso.\n\nFicam fora do que as fontes sustentam: a generalização entre atores e entre casos de uso (parte do recorte ES05-01-02) e o detalhe gráfico da notação. Os demais trechos recebidos não tratam do tema e não foram usados. Eles abordam modelagem de processos, documentação e design de APIs, arquitetura de software, métricas de software, segurança no desenvolvimento e o edital do concurso.",
+ "sintese_para_caderno": "Ator (seção 18.2.1 da UML 2.5.1)\n- Conceito: papel desempenhado por um usuário ou por outro sistema que interage com o sujeito.\n- Quando se aplica: usuários humanos, hardware externo ou outros sistemas.\n- Restrições: o ator só pode ter associações com casos de uso, componentes e classes, e elas devem ser binárias. Todo ator deve ter nome.\n- Por quê: o ator é papel, não pessoa física, então uma mesma instância pode desempenhar vários atores.\n\nCaso de uso (seção 18.2.5)\n- Conceito: conjunto de ações executadas pelos sujeitos que gera resultado observável de valor para atores ou outros interessados.\n- Restrições: participa apenas de associações binárias; não se associa a outro caso de uso do mesmo sujeito; não pode incluir, direta ou indiretamente, a si mesmo; deve ter nome.\n- Por quê da vedação de autoinclusão: a operação allIncludedUseCases() calcula o fecho transitivo das inclusões, e o próprio caso não pode constar dele.\n- Dono: um pacote ou um classificador.\n\nInclude (seção 18.2.4)\n- Regra: o caso que inclui (includingCase) contém o comportamento do caso incluído (addition).\n- Direção: origem no caso que inclui, que é o dono da relação; destino no caso incluído.\n- Quando: comportamento definido de forma independente e contido no caso base.\n- Limite: nenhum ciclo de inclusão.\n\nExtend (seção 18.2.2)\n- Regra: relação do caso que estende (extension) para o caso estendido (extendedCase), que especifica como e quando o comportamento extra é inserido.\n- Quando: acréscimo possivelmente condicional.\n- Exceção que a prova pode explorar: a condição é opcional, e sem ela a extensão é incondicional.\n- Pontos de extensão: têm nome e pertencem ao caso estendido.\n- Por quê: o caso estendido é definido e significativo independentemente da extensão.\n\nQuadro de memorização: confusões prováveis\n- (a) Include × extend: o include pertence a quem inclui; o extend pertence a quem estende, e não ao caso base.\n- (b) Ator × pessoa: ator é papel.\n- (c) Multiplicidade, no exemplo da seção 18.1.5: 0..1 significa que o ator pode ou não participar, e 1 significa que todo caso de uso precisa de um ator que o inicie.\n- (d) A subseção \"Generalizations\" de cada metaclasse lista superclasses do metamodelo (por exemplo, Include sob DirectedRelationship). Não é a generalização entre casos de uso.",
+ "explicacao_encadeada": "A Unified Modeling Language (UML) é o conjunto de notações de modelagem do qual o diagrama de casos de uso faz parte; aqui se estuda a especificação UML 2.5.1, cláusula 18. O Guide to the Software Engineering Body of Knowledge (SWEBOK, versão 3.0) é o guia do corpo de conhecimento de engenharia de software e explica para que serve o diagrama: nele, uma fronteira separa os atores (usuários ou sistemas do ambiente externo) do comportamento interno, e cada caso de uso retrata uma funcionalidade. Essa fronteira é o sujeito (subject), isto é, o classificador ao qual o caso se aplica. O sujeito ou suas partes realizam todos os casos de uso que se aplicam a ele.\n\nAtor e caso de uso se definem um em função do outro. O ator é um papel, não uma pessoa: uma mesma instância física pode desempenhar vários atores, e um mesmo ator pode ser desempenhado por várias instâncias. O caso de uso só existe se produzir resultado observável de valor para um ator ou outro interessado. A multiplicidade da associação detalha a participação: no exemplo da especificação, 0..1 indica que o ator pode ou não participar, e 1 indica que todo caso de uso precisa de um ator para iniciá-lo.\n\nO include indica que um caso de uso contém o comportamento definido em outro caso de uso, definido de forma independente (como \"Card Identification\", incluído por \"Withdraw\"). A direção é fixa. A origem é o caso que inclui (includingCase), dono da relação, e o destino é o caso incluído (addition). A operação allIncludedUseCases() devolve o fecho transitivo de tudo o que é incluído, direta ou indiretamente. Por isso a restrição cannot_include_self veda ciclos: um caso não pode incluir quem o inclui, nem por caminho indireto.\n\nO extend serve para acrescentar comportamento, possivelmente sob condição. A relação parte do caso que estende (extension), que é o seu dono, rumo ao caso estendido (extendedCase). A consequência estrutural é a independência do caso base: ele tem significado sem a extensão, enquanto o caso que estende, em geral, não tem sentido sozinho. A inserção ocorre em pontos de extensão (ExtensionPoint), que precisam pertencer ao caso estendido. A lista desses pontos é ordenada: o primeiro fragmento corresponde ao primeiro ponto, e assim por diante. Sem restrição associada, a extensão é incondicional.\n\nProcedimento para modelar:\n1. Delimitar o sujeito.\n2. Listar os papéis externos como atores nomeados.\n3. Nomear cada caso de uso pelo resultado de valor que entrega.\n4. Ligar ator a caso por associação binária.\n5. Modelar com include o comportamento que o caso base contém, conferindo que não há ciclo.\n6. Modelar os acréscimos com extend, criando antes o ponto de extensão no caso base.",
+ "exemplo_resolvido": "Situação autoral: a equipe de sistemas de um tribunal modela o peticionamento eletrônico. Os atores são o Advogado, o Servidor da secretaria e o Serviço de Certificação Digital (sistema externo). Os casos de uso são \"Protocolar petição\", \"Autenticar usuário\" e \"Anexar documento sigiloso\".\n\nPasso 1, atores: o Serviço de Certificação Digital é ator, porque atores podem representar outros sistemas. Se a mesma pessoa for advogado e servidor, ela desempenha dois papéis, sem que se crie um ator novo. Cada ator recebe nome e só se associa, de forma binária, a casos de uso, componentes ou classes.\n\nPasso 2, include: todo protocolo exige autenticação, e \"Autenticar usuário\" é definido de forma independente. Logo, \"Protocolar petição\" inclui \"Autenticar usuário\", com origem em \"Protocolar petição\", que é a dona da relação. É a mesma estrutura do exemplo da especificação em que \"Withdraw\" inclui \"Card Identification\".\n\nPasso 3, extend: o anexo sigiloso só ocorre se a petição for marcada como sigilosa. Cria-se em \"Protocolar petição\" o ponto de extensão \"Envio\", e \"Anexar documento sigiloso\" estende o caso base nesse ponto, com a condição {petição marcada como sigilosa}. O caso base continua completo sem a extensão, como no exemplo da especificação em que a transação no caixa eletrônico é definida independentemente da ajuda on-line.\n\nConsequência: o modelo atende às restrições. Duas modelagens o tornariam inválido:\n- associar diretamente \"Protocolar petição\" a \"Autenticar usuário\" por associação simples, o que viola a regra de que casos de uso do mesmo sujeito não se associam;\n- fazer \"Autenticar usuário\" incluir \"Protocolar petição\", o que cria um ciclo vedado por cannot_include_self.",
+ "erro_comum_e_contraexemplo": "Erro comum: inverter a direção e a propriedade do extend, tratando-o como um include opcional que sai do caso base. Pela especificação, a relação Extend pertence ao caso que estende e aponta para o caso estendido, ao passo que o Include pertence ao caso que inclui. Pôr a origem do extend no caso base é o erro típico.\n\nContraexemplo: no peticionamento, modelar \"Anexar documento sigiloso\" como incluído por \"Protocolar petição\" afirmaria que todo protocolo contém o anexo sigiloso, o que é falso. Condição que muda a decisão:\n- se o comportamento está contido no caso base, cabe include;\n- se é um acréscimo que pode ocorrer em ponto de extensão do caso base, cabe extend.\nCuidado: o extend é possivelmente condicional, não obrigatoriamente condicional.\n\nQuestão 1. Segundo a UML 2.5.1, sobre a relação Extend, é correto afirmar:\n(A) O caso de uso estendido depende do caso que o estende para ter significado.\n(B) Os pontos de extensão referenciados devem pertencer ao caso que estende.\n(C) Se não houver restrição associada à relação, a extensão é incondicional.\n(D) A relação Extend pertence ao caso de uso estendido.\n(E) A extensão só pode ocorrer em um único ponto de extensão.\n\nGabarito comentado da questão 1: alternativa C (seção 18.2.2.4). Se você marcou C, acertou o ponto central: a condição é opcional.\n- A está errada, porque o caso estendido tem significado próprio.\n- B está errada, porque, pela restrição extension_points, os pontos pertencem ao caso estendido.\n- D está errada, porque a relação pertence ao caso que estende.\n- E está errada, porque extensionLocation admite 1..* pontos.\n\nQuestão 2. Sobre atores e casos de uso na UML 2.5.1, assinale a alternativa correta:\n(A) Um ator representa sempre uma pessoa física específica.\n(B) Um ator pode ter associações ternárias com casos de uso.\n(C) Um caso de uso pode incluir outro caso que, indiretamente, o inclui.\n(D) Uma mesma instância física pode desempenhar o papel de vários atores.\n(E) Casos de uso podem ter associações com outros casos de uso do mesmo sujeito.\n\nGabarito comentado da questão 2: alternativa D, que reproduz a nota da descrição de Actor. Se você marcou D, fixou que ator é papel.\n- A está errada pela mesma nota: o ator não representa necessariamente uma entidade física.\n- B está errada, porque as associações do ator devem ser binárias.\n- C está errada pela restrição cannot_include_self.\n- E está errada pela restrição no_association_to_use_case.\n\nEstudo de caso (discursiva curta): no sistema de consulta processual de um tribunal, \"Consultar processo\" sempre exige \"Registrar acesso\", e \"Gerar certidão\" só ocorre se o usuário a pedir ao fim da consulta. Modele as relações e justifique cada escolha pela definição de Include (comportamento contido no caso base) e de Extend (acréscimo possivelmente condicional).\n\nResposta-modelo:\n- Ator Cidadão como papel nomeado, ligado a \"Consultar processo\" por associação binária.\n- \"Consultar processo\" inclui \"Registrar acesso\", pois comportamento contido no caso base é modelado com include; a origem é o caso que inclui.\n- \"Gerar certidão\" estende \"Consultar processo\" no ponto de extensão nomeado \"Fim da consulta\", que pertence ao caso base, com a condição {usuário pediu certidão}, pois acréscimo que ocorre sob condição é modelado com extend.\n- O caso base tem sentido sem a extensão.\n- Não há associação entre casos do mesmo sujeito nem ciclo de include.\n\nPróximo passo de revisão: (1) reler as restrições formais must_have_name, binary_associations, no_association_to_use_case, cannot_include_self e extension_points; (2) treinar a identificação de origem e destino em include e extend; (3) estudar a generalização entre casos de uso em fonte complementar, pois ela não consta dos trechos.",
+ "lacunas": [
+  "Generalização entre atores e entre casos de uso (recorte ES05-01-02): os trechos não a descrevem. As subseções \"Generalizations\" que aparecem neles listam superclasses do metamodelo.",
+  "Notação gráfica detalhada (formato e tracejado das setas, estereótipo «include», retângulo do sujeito): os trechos trazem só os títulos das figuras 18.1 a 18.12 e, como texto, apenas o «extend» da Figura 18.3.",
+  "A organização que mantém a UML aparece só como sigla no título da fonte, sem expansão nem descrição; também não há informação sobre quem mantém o SWEBOK.",
+  "Os trechos não nomeiam a linguagem das expressões \"inv:\" usadas nas restrições.",
+  "Especificação textual de casos de uso (fluxo principal, fluxos alternativos, pré e pós-condições): não coberta.",
+  "Padrões de cobrança da Vunesp sobre o tema e o item exato do conteúdo programático: não constam dos trechos fornecidos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Peticionamento: include e extend",
+   "mermaid": "flowchart TD\nA[\"Protocolar petição (caso base)\"]\nB[\"Autenticar usuário\"]\nC[\"Ponto de extensão: Envio\"]\nD[\"Anexar documento sigiloso\"]\nA -->|\"include\"| B\nA --- C\nD -->|\"extend, se petição sigilosa\"| A",
+   "como_desenhar": "Desenhe no centro \"Protocolar petição\" e, abaixo dele, o ponto de extensão \"Envio\" ligado a ele por um traço simples. À direita, \"Autenticar usuário\" com uma seta rotulada \"include\" saindo de \"Protocolar petição\". À esquerda, \"Anexar documento sigiloso\" com seta rotulada \"extend, se petição sigilosa\" saindo dele e chegando a \"Protocolar petição\". Confira que a origem do include é o caso que inclui e a origem do extend é o caso que estende.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    }
+   ]
+  },
+  {
+   "titulo": "Procedimento para modelar casos de uso",
+   "mermaid": "flowchart TD\nA[\"1. Delimitar o sujeito\"]\nB[\"2. Listar atores nomeados\"]\nC[\"3. Nomear casos pelo resultado\"]\nD[\"4. Ligar ator e caso (binária)\"]\nE[\"5. Include, sem ciclo\"]\nF[\"6. Extend, com ponto de extensão\"]\nA --> B --> C --> D --> E --> F",
+   "como_desenhar": "Desenhe seis caixas em coluna, numeradas de 1 a 6, ligadas por setas para baixo. Copie em cada caixa o rótulo do passo. Ao lado das caixas 5 e 6, anote que o include não pode ter ciclo e que o ponto de extensão é criado antes no caso base.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES05",
+  "filhos": [
+   "ES05-01-01",
+   "ES05-01-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "An Actor specifies a role played by a user or any other system that interacts with the subject.",
+   "alegacao_sustentada": "papel desempenhado por um usuário ou por outro sistema que interage com o sujeito"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "An Actor can only have Associations to UseCases, Components, and Classes. Furthermore these Associations",
+   "alegacao_sustentada": "o ator só pode ter associações com casos de uso, componentes e classes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase specifies a set of actions performed by its subjects, which yields an observable result that is of value for one",
+   "alegacao_sustentada": "conjunto de ações executadas pelos sujeitos que gera resultado observável de valor"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase cannot include UseCases that directly or indirectly include it.",
+   "alegacao_sustentada": "não pode incluir, direta ou indiretamente, a si mesmo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase may be owned either by a Package or by a Classifier.",
+   "alegacao_sustentada": "Dono: um pacote ou um classificador."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "The UseCase which includes the addition and owns the Include relationship.",
+   "alegacao_sustentada": "origem no caso que inclui, que é o dono da relação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is intended to be used when there is some additional behavior that should be added, possibly conditionally, to",
+   "alegacao_sustentada": "Quando: acréscimo possivelmente condicional."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The ExtensionPoints referenced by the Extend relationship must belong to the UseCase that is being extended.",
+   "alegacao_sustentada": "Pontos de extensão: têm nome e pertencem ao caso estendido"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "The example shows that a Customer or Administrator may or may not participate in any of their associated UseCases",
+   "alegacao_sustentada": "0..1 significa que o ator pode ou não participar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The UseCase that represents the extension and owns the Extend relationship.",
+   "alegacao_sustentada": "o extend pertence a quem estende, e não ao caso base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T71:swebok",
+   "localizador": "Posição 38 na extração do PDF; caracteres 2100–3908. Numeração impressa não presumida.",
+   "evidencia_literal": "the actors (users or systems in the external environment) from the internal behavior where each",
+   "alegacao_sustentada": "uma fronteira separa os atores (usuários ou sistemas do ambiente externo) do comportamento interno"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "The subjects to which this UseCase applies. Each subject or its parts realize all the UseCases that apply to it.",
+   "alegacao_sustentada": "O sujeito ou suas partes realizam todos os casos de uso que se aplicam a ele."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, a single physical instance may play the role of",
+   "alegacao_sustentada": "uma mesma instância física pode desempenhar vários atores"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "From the UseCase perspective, every UseCase in the example must have an Actor to",
+   "alegacao_sustentada": "1 indica que todo caso de uso precisa de um ator para iniciá-lo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "An Include relationship specifies that a UseCase contains the behavior defined in another UseCase.",
+   "alegacao_sustentada": "O include indica que um caso de uso contém o comportamento definido em outro caso de uso"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "In Figure 18.4 below a UseCase “Withdraw” includes an independently defined UseCase “Card Identification.”",
+   "alegacao_sustentada": "como \"Card Identification\", incluído por \"Withdraw\""
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "The query allIncludedUseCases() returns the transitive closure of all UseCases (directly or indirectly) included",
+   "alegacao_sustentada": "A operação allIncludedUseCases() devolve o fecho transitivo de tudo o que é incluído"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The extended UseCase is defined independently of the extending UseCase and is meaningful independently of the",
+   "alegacao_sustentada": "A consequência estrutural é a independência do caso base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "Sem restrição associada, a extensão é incondicional."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "UseCases can only be involved in binary Associations.",
+   "alegacao_sustentada": "Ligar ator a caso por associação binária."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Actors may represent roles played by human users, external hardware, or other systems.",
+   "alegacao_sustentada": "Serviço de Certificação Digital (sistema externo)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "An Actor can only have Associations to UseCases, Components, and Classes. Furthermore these Associations",
+   "alegacao_sustentada": "Cada ator recebe nome e só se associa, de forma binária, a casos de uso, componentes ou classes."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "In Figure 18.4 below a UseCase “Withdraw” includes an independently defined UseCase “Card Identification.”",
+   "alegacao_sustentada": "É a mesma estrutura do exemplo da especificação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 683 na extração do PDF; caracteres 0–1935. Numeração impressa não presumida.",
+   "evidencia_literal": "NOTE. The “Perform ATM Transaction” UseCase is defined independently of the “On-Line Help” UseCase.",
+   "alegacao_sustentada": "O caso base continua completo sem a extensão"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "UseCases cannot have Associations to UseCases specifying the same subject.",
+   "alegacao_sustentada": "casos de uso do mesmo sujeito não se associam"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The UseCase that represents the extension and owns the Extend relationship.",
+   "alegacao_sustentada": "a relação Extend pertence ao caso que estende e aponta para o caso estendido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is intended to be used when there is some additional behavior that should be added, possibly conditionally, to",
+   "alegacao_sustentada": "o extend é possivelmente condicional, não obrigatoriamente condicional"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 687 na extração do PDF; caracteres 0–1932. Numeração impressa não presumida.",
+   "evidencia_literal": "If no constraint is associated with the Extend relationship, the extension is unconditional.",
+   "alegacao_sustentada": "Se não houver restrição associada à relação, a extensão é incondicional."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The ExtensionPoints referenced by the Extend relationship must belong to the UseCase that is being extended.",
+   "alegacao_sustentada": "os pontos pertencem ao caso estendido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Thus, a single physical instance may play the role of",
+   "alegacao_sustentada": "Uma mesma instância física pode desempenhar o papel de vários atores."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "A UseCase cannot include UseCases that directly or indirectly include it.",
+   "alegacao_sustentada": "C está errada pela restrição cannot_include_self"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "An Include relationship specifies that a UseCase contains the behavior defined in another UseCase.",
+   "alegacao_sustentada": "Include (comportamento contido no caso base)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is intended to be used when there is some additional behavior that should be added, possibly conditionally, to",
+   "alegacao_sustentada": "Extend (acréscimo possivelmente condicional)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "An Include relationship specifies that a UseCase contains the behavior defined in another UseCase.",
+   "alegacao_sustentada": "comportamento contido no caso base é modelado com include"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 680 na extração do PDF; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Extend is intended to be used when there is some additional behavior that should be added, possibly conditionally, to",
+   "alegacao_sustentada": "acréscimo que ocorre sob condição é modelado com extend"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "The ExtensionPoints referenced by the Extend relationship must belong to the UseCase that is being extended.",
+   "alegacao_sustentada": "no ponto de extensão nomeado \"Fim da consulta\", que pertence ao caso base"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 688 na extração do PDF; caracteres 0–2285. Numeração impressa não presumida.",
+   "evidencia_literal": "An ExtensionPoint must have a name.",
+   "alegacao_sustentada": "no ponto de extensão nomeado \"Fim da consulta\""
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 9,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 690 na extração do PDF; caracteres 0–1760. Numeração impressa não presumida.",
+   "evidencia_literal": "UseCases cannot have Associations to UseCases specifying the same subject.",
+   "alegacao_sustentada": "reler as restrições formais must_have_name, binary_associations, no_association_to_use_case, cannot_include_self e extension_points"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 9,
+   "id_arquivo": "T38:uml",
+   "localizador": "Posição 689 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "The UseCase which includes the addition and owns the Include relationship.",
+   "alegacao_sustentada": "treinar a identificação de origem e destino em include e extend"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

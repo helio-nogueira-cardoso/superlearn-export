@@ -1,0 +1,348 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR01-02-01",
+ "titulo": "Associação, agregação e composição",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir composição de herança e justificar, pela recomendação Prefira Composição a Herança, qual solução de projeto adotar quando ambas são possíveis.",
+ "escopo_coberto": "Atenção: esta lousa cobre apenas a composição no sentido da fonte (a classe A possui um atributo do tipo B). Associação e agregação, que compõem o título do ponto, dependem de fonte adicional: nenhum trecho fornecido as define, e esta lousa não afirma nenhuma distinção entre agregação e composição. Na prova, a diferença entre os três termos (ciclo de vida, parte-todo) não está sustentada por estas fontes. Coberto pelas fontes: composição como classe A com atributo do tipo B; herança de classes e herança de interfaces; a recomendação e sua exceção; motivos de encapsulamento, acoplamento estático e métodos herdados indevidos; reúso caixa-branca × caixa-preta (herança é caixa-branca porque as subclasses costumam ter acesso a detalhes de implementação da classe base; composição é caixa-preta); Padrão Decorador como alternativa à herança. Nota: ArrayList, List e Vector são tipos Java citados no trecho; List é uma interface e ArrayList, LinkedList e Vector são implementações concretas (classes) dela.",
+ "sintese_para_caderno": "Composição (no sentido da fonte): a classe A possui um atributo do tipo B. Por quê: a herança acopla a subclasse à implementação da classe pai, e a mudança na classe pai pode forçar modificações nas subclasses. Herança de classes: reúso de código, relação é-um, caixa-branca. Herança de interfaces: não envolve reúso de código (não confundir as duas). Exceção: o princípio não proíbe herança. Quem decide: as fontes não nomeiam agente (ver lacunas).\n\nQuadro de memorização: composição é caixa-preta e permite trocar a estrutura interna; o Padrão Decorador é alternativa à herança para adicionar funcionalidades a uma classe base, usando composição.",
+ "explicacao_encadeada": "Herança de classes (class A extends B) envolve reúso de código; herança de interfaces (interface I extends J) não envolve, e por isso não suscita preocupações. Quando o texto diz apenas herança, refere-se à de classes. Na década de 80 ela foi vista como bala de prata para o reúso, mas se percebeu que herança tende a introduzir problemas na manutenção e evolução, porque a subclasse acompanha os detalhes de implementação da classe pai: qualquer mudança nela pode forçar modificações nas subclasses.\n\nO princípio Prefira Composição a Herança não proíbe herança. Havendo duas soluções, uma por herança e outra por composição, a de composição normalmente é a melhor. Há composição entre A e B quando A possui um atributo do tipo B. Para o Stack, a fonte conclui que devemos preferir a solução baseada em composição, class Stack { private ArrayList elementos; ... }, e não class Stack extends ArrayList, pois uma pilha não é conceitualmente um ArrayList, e a herança faria a classe herdar get e set, que não fazem parte da especificação de pilhas. Além disso, a herança acopla Stack estaticamente a ArrayList, e não seria possível mudar essa decisão em tempo de execução. Na composição, a estrutura de dados pode ser parâmetro do construtor, com atributo do tipo List; a fonte chama esse uso do tipo List no atributo de Princípio de Inversão de Dependências (ou Prefira Interfaces a Classes). Os trechos fornecidos não definem esse princípio além dessa menção.\n\nHerança é classificada como um mecanismo de reúso caixa-branca, porque subclasses costumam acessar detalhes da classe base; composição é caixa-preta. Esse contraste conecta-se ao acoplamento discutido acima. O Padrão Decorador é uma alternativa à herança para adicionar funcionalidades a uma classe base. Usa composição: o decorador implementa a mesma interface (Channel) e delega ao objeto que referencia. Sem ele, a solução via herança gera uma explosão combinatória do número de classes, pois exigiria uma subclasse para cada combinação de funcionalidades.",
+ "exemplo_resolvido": "Situação autoral (analogia ao Stack da fonte): uma equipe precisa de uma classe Carrinho que guarde itens de um pedido. Avalia duas soluções: class Carrinho extends ArrayList ou class Carrinho { private List itens; Carrinho(List itens) { ... } }, isto é, com atributo do tipo List recebido no construtor.\n\nRaciocínio: pelo mesmo critério conceitual da fonte, um carrinho não é uma lista, mas pode usar uma lista internamente. A herança faria Carrinho herdar operações de lista que não pertencem ao domínio do carrinho. Como há duas soluções, o princípio recomenda composição.\n\nConsequência: escolhe-se a composição. Como na fonte, com o atributo do tipo List recebido no construtor, é possível instanciar Carrinho com ArrayList ou Vector (analogia ao Stack). A herança, como no Stack, prenderia a classe a ArrayList de forma estática.\n\nQuestão de fixação. Em um sistema, a classe Pedido precisa manter uma lista de itens. Assinale a alternativa correta.\nA) Pedido deve estender ArrayList, pois herança de classes sempre é a melhor solução.\nB) Pedido possui um atributo do tipo lista de itens, caracterizando composição.\nC) Pedido deve estender ArrayList, pois a herança de classes não expõe detalhes de implementação da classe pai.\nD) Pedido deve usar herança de interfaces, pois ela envolve reúso de código.\nE) Pedido deve estender ArrayList, pois a herança de classes não acopla subclasses e superclasses.\nGabarito: B.\nRetorno: você acertou a B, porque há composição quando a classe A possui um atributo do tipo B. A é errada: a fonte diz que herança tende a introduzir problemas na manutenção e evolução das classes de um sistema. C é errada: herança expõe para subclasses detalhes de implementação das classes pai. D é errada: a herança de interfaces não envolve reúso de código. E é errada: há forte acoplamento entre subclasses e superclasses. Próximo passo de revisão: reler a seção 5.6.4 (Prefira Composição a Herança) e refazer, de memória, o exemplo do Stack nas duas versões.\n\nEstudo de caso discursivo: uma equipe propõe que a classe Relatorio herde da classe concreta Lista (hipotética) para reusar operações de coleção. Discuta a escolha de projeto.\nResposta-modelo:\n- Duas soluções: herança (Relatorio extends Lista) ou composição (atributo do tipo Lista).\n- Critério conceitual: um relatório é uma lista? Se não, herança não é adequada.\n- Métodos fora do escopo: a herança forçaria a classe a herdar métodos que não fazem parte da especificação de pilhas, no caso da fonte get e set no Stack; analogamente, Relatorio herdaria operações de lista alheias ao domínio.\n- Acoplamento estático: com herança, como no Stack, não seria possível mudar essa decisão em tempo de execução.\n- Encapsulamento: herança expõe detalhes de implementação da classe pai (reúso caixa-branca); composição é caixa-preta.\n- Substituto: o Padrão Decorador ajuda a substituir uma solução baseada em herança por uma baseada em composição.\n- Conclusão: preferir composição, pois a solução por meio de composição, normalmente, é a melhor; herança só quando houver relação é-um conceitual, já que a fonte diz que alguns casos de uso ainda são justificados.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, como a composição normalmente é a melhor, a herança é proibida ou sempre errada. Contraexemplo: o princípio não proíbe o uso de herança, e o texto da fonte, em outra seção, reconhece que alguns casos de uso de herança ainda são justificados.\n\nA recomendação trata de escolher entre duas soluções, uma por herança de classes e outra por composição. A herança de interfaces (interface I extends J) não envolve reúso de código e, segundo a fonte, não suscita preocupações.",
+ "lacunas": [
+  "Associação e agregação não são definidas nem distinguidas da composição em nenhum trecho fornecido; a lousa não as explica e o ponto exige fonte adicional.",
+  "Os conceitos de dependência de existência (ciclo de vida das partes), parte-todo e multiplicidade não constam nas fontes; logo, a diferença entre composição e agregação não está sustentada.",
+  "A notação gráfica padronizada de diagramas de classes (losangos, setas, multiplicidades) não aparece nos trechos; o diagrama usa apenas rótulos textuais.",
+  "As fontes não identificam agente competente para decidir entre herança e composição; o 'quem decide' fica como lacuna.",
+  "Os trechos fornecidos não definem o Princípio de Inversão de Dependências além de citá-lo como nome alternativo (Prefira Interfaces a Classes) do uso do tipo List no atributo; a lousa não usa a sigla SOLID.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (ES05-02-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Herança × composição",
+   "tipo": "mermaid",
+   "mermaid": "flowchart LR\n  A[\"Stack por herança\"] -->|\"extends\"| B[\"ArrayList\"]\n  C[\"Stack por composição\"] -->|\"atributo elementos\"| D[\"List\"]",
+   "como_desenhar": "Desenhe duas caixas para cada solução. Na herança, ligue Stack a ArrayList com a seta rotulada extends. Na composição, ligue Stack a List com a seta rotulada atributo elementos. Use rótulos curtos e sem cores.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR01-02",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Só para deixar claro, existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B.",
+   "alegacao_sustentada": "a classe A possui um atributo do tipo B"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "A implementação das subclasses se torna tão acoplada à implementação da classe pai que qualquer mudança nessas últimas pode forçar modificações nas subclasses.",
+   "alegacao_sustentada": "a herança acopla a subclasse à implementação da classe pai, e a mudança na classe pai pode forçar modificações nas subclasses"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "o princípio não proíbe herança"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "Herança de interfaces: não envolve reúso de código"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "Por outro lado, composição é um mecanismo de reúso caixa-preta.",
+   "alegacao_sustentada": "composição é caixa-preta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Com isso, torna-se possível instanciar objetos Stack com estruturas de dados distintas.",
+   "alegacao_sustentada": "permite trocar a estrutura interna"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "O Padrão Decorador representa uma alternativa a herança quando se precisa adicionar novas funcionalidades em uma classe base.",
+   "alegacao_sustentada": "o Padrão Decorador é alternativa à herança para adicionar funcionalidades a uma classe base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Pelo contrário, herança tende a introduzir problemas na manutenção e evolução das classes de um sistema.",
+   "alegacao_sustentada": "herança tende a introduzir problemas na manutenção e evolução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "herança de interfaces (interface I extends J) não envolve, e por isso não suscita preocupações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "se existirem duas soluções de projeto, uma baseada em herança e outra em composição, a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "a de composição normalmente é a melhor"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, nesse caso, devemos preferir a solução baseada em composição.",
+   "alegacao_sustentada": "devemos preferir a solução baseada em composição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "a herança acopla Stack estaticamente a ArrayList, e não seria possível mudar essa decisão em tempo de execução"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Como uma observação final, veja que o tipo do atributo elementos de Stack passou a ser um List; ou seja, fizemos uso também do Princípio de Inversão de […]",
+   "alegacao_sustentada": "Princípio de Inversão de Dependências (ou Prefira Interfaces a Classes)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 48300–50899. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança é classificada como um mecanismo de reúso caixa-branca, pois as subclasses costumam ter acesso a detalhes de implementação da classe base.",
+   "alegacao_sustentada": "Herança é classificada como um mecanismo de reúso caixa-branca"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "O Padrão Decorador representa uma alternativa a herança quando se precisa adicionar novas funcionalidades em uma classe base.",
+   "alegacao_sustentada": "O Padrão Decorador é uma alternativa à herança para adicionar funcionalidades a uma classe base"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela é uma Channel, isto é, ela implementa essa interface e, portanto, os seus dois métodos.",
+   "alegacao_sustentada": "o decorador implementa a mesma interface (Channel) e delega ao objeto que referencia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_padroes",
+   "localizador": "Extração textual; caracteres 25200–27799. Numeração impressa não presumida.",
+   "evidencia_literal": "uma solução via herança é quase que inviável, pois ela gera uma explosão combinatória do número de classes relacionadas com canais de comunicação.",
+   "alegacao_sustentada": "gera uma explosão combinatória do número de classes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "class Stack { private List elementos; Stack(List elementos) { this.elementos = elementos; } ... }",
+   "alegacao_sustentada": "private List itens; Carrinho(List itens)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "um Stack, em termos conceituais, não é um ArrayList, mas sim uma estrutura que pode usar um ArrayList na sua implementação interna",
+   "alegacao_sustentada": "pelo mesmo critério conceitual da fonte"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Por exemplo, um objeto no qual os elementos da pilha são armazenados em um ArrayList e outro objeto no qual eles são armazenado em um Vector.",
+   "alegacao_sustentada": "é possível instanciar Carrinho com ArrayList ou Vector"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "prenderia a classe a ArrayList de forma estática"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "existe uma relação de composição entre duas classes A e B quando a classe A possui um atributo do tipo B",
+   "alegacao_sustentada": "Pedido possui um atributo do tipo lista de itens"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Pelo contrário, herança tende a introduzir problemas na manutenção e evolução das classes de um sistema.",
+   "alegacao_sustentada": "herança tende a introduzir problemas na manutenção e evolução das classes de um sistema"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "a herança de interfaces não envolve reúso de código"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Esses problemas têm sua origem no forte acoplamento que existe entre subclasses e superclasses",
+   "alegacao_sustentada": "há forte acoplamento entre subclasses e superclasses"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança expõe para subclasses detalhes de implementação das classes pai.",
+   "alegacao_sustentada": "herança expõe para subclasses detalhes de implementação das classes pai"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "se existirem duas soluções de projeto, uma baseada em herança e outra em composição, a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "a solução por meio de composição, normalmente, é a melhor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Hoje, o emprego de herança é mais restrito e raro. No entanto, alguns casos de uso ainda são justificados.",
+   "alegacao_sustentada": "alguns casos de uso ainda são justificados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "(2) quando se força uma solução via herança, a class Stack irá herdar métodos como get e set, que não fazem parte da especificação de pilhas.",
+   "alegacao_sustentada": "que não fazem parte da especificação de pilhas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "No exemplo, se optássemos por herança, a classe Stack estaria acoplada estaticamente a ArrayList; e não seria possível mudar essa decisão em tempo de execução.",
+   "alegacao_sustentada": "não seria possível mudar essa decisão em tempo de execução"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança expõe para subclasses detalhes de implementação das classes pai.",
+   "alegacao_sustentada": "herança expõe detalhes de implementação da classe pai (reúso caixa-branca)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 46200–48799. Numeração impressa não presumida.",
+   "evidencia_literal": "Um padrão de projeto que ajuda a substituir uma solução baseada em herança por uma solução baseada em composição é o Padrão Decorador, que vamos estudar no […]",
+   "alegacao_sustentada": "o Padrão Decorador ajuda a substituir uma solução baseada em herança por uma baseada em composição",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "O princípio, porém, não proíbe o uso de herança.",
+   "alegacao_sustentada": "o princípio não proíbe o uso de herança"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 54600–57200. Numeração impressa não presumida.",
+   "evidencia_literal": "Hoje, o emprego de herança é mais restrito e raro. No entanto, alguns casos de uso ainda são justificados.",
+   "alegacao_sustentada": "alguns casos de uso de herança ainda são justificados"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "se existirem duas soluções de projeto, uma baseada em herança e outra em composição, a solução por meio de composição, normalmente, é a melhor.",
+   "alegacao_sustentada": "escolher entre duas soluções"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Herança de interfaces (exemplo: interface I extends J), que não envolve reúso de código.",
+   "alegacao_sustentada": "A herança de interfaces (interface I extends J) não envolve reúso de código"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 44100–46700. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa forma de herança é mais simples e não suscita preocupações.",
+   "alegacao_sustentada": "não suscita preocupações"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

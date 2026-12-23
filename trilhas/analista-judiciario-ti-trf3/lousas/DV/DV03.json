@@ -1,0 +1,560 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03",
+ "titulo": "Testes de software",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Ligar os três subtemas do item de testes do edital (planejamento e estratégia, TDD e automação de testes unitários e de integração) em uma linha de raciocínio: por que automatizar, como o TDD produz código autotestável, como distribuir os testes por granularidade e como ordenar os estágios do pipeline. O vocabulário é o que serve à prova objetiva e à questão dissertativa.",
+ "escopo_coberto": "As fontes sustentam:\n- o texto do edital sobre testes;\n- o TDD segundo Martin Fowler (11/12/2023);\n- o artigo \"The Practical Test Pyramid\", de Ham Vocke (26/02/2018), publicado no site de Fowler: pirâmide, teste unitário com stub e estrutura arrange-act-assert, integração estreita e ampla, testes de ponta a ponta (E2E), de aceitação e exploratórios, estágios do pipeline e a falta de consenso sobre os nomes;\n- o artigo \"Continuous Integration\", de Fowler: código autotestável, a relação entre TDD e CI e os testes de contrato.\n\nAs fontes não sustentam técnicas formais de projeto de casos de teste nem modelos de documento de planejamento.",
+ "sintese_para_caderno": "O que o edital pede: o bloco \"Devops, Devsecops e Testes de Software\" cobra planejamento, estratégias, técnicas, metodologia TDD e automação de testes unitários e de integração.\n\nTDD\n- Regra: ciclo Red–Green–Refactor. (1) Escrever o teste da próxima funcionalidade. (2) Escrever o código funcional até o teste passar. (3) Refatorar o código novo e o antigo.\n- Quando se aplica: antes de tudo, escreve-se uma lista de casos de teste; depois, aplica-se o ciclo a um caso por vez.\n- Falha mais comum: negligenciar a refatoração.\n- Quem decide a ordem: quem pratica o TDD, ao sequenciar a lista; sequenciar bem os testes é uma habilidade.\n\nTeste unitário\n- Regra: normalmente deixa de fora banco, sistema de arquivos e rede, para ganhar isolamento e velocidade. A própria fonte ressalva que 'teste unitário' é termo vago.\n- Estrutura: arrange, act, assert (preparar, agir, verificar).\n- Stub: devolve respostas pré-definidas.\n- Quando se aplica: nos estágios iniciais do pipeline, por ser rápido.\n\nTeste de integração\n- Regra: testa a aplicação junto com as partes que ficam fora dela, o que exige executar também o componente integrado (por exemplo, subir o banco).\n- Visão estreita: um ponto de integração por vez, com dublês nos demais serviços.\n- Exceção de nomenclatura: a comunidade não fixou termos.\n\nEstratégia (pirâmide)\n- Agrupa testes por granularidade e dá uma ideia de quantos ter em cada grupo.\n- E2E: maior confiança, porém instável (flaky).\n- Aceitação: é ortogonal à pirâmide, ou seja, não depende de nível.\n- Exploratório: manual, complementa a automação.\n\nPipeline\n- Regra: estágios definidos por velocidade e escopo, não pelo tipo formal do teste; os rápidos vêm primeiro.\n- Exceção: uma integração estreita e rápida pode ficar no mesmo estágio dos unitários.\n\nQuadro de memorização\n- Red–Green–Refactor + lista de testes\n- AAA (arrange, act, assert)\n- stub = resposta pré-definida\n- integração = aplicação + parte externa\n- E2E = broad stack, flaky\n- aceitação ortogonal à pirâmide\n- código autotestável é pré-requisito da CI; o TDD, não\n- 99,9% verde ainda é vermelho\n- testes não provam ausência de bugs",
+ "explicacao_encadeada": "O ponto de partida é uma relação de causa. Tradicionalmente, testar era implantar a aplicação em ambiente de teste e clicar pela interface, em estilo caixa-preta, seguindo roteiros. Com integração contínua, isso deixa de funcionar, porque o teste manual é lento demais para a frequência das mudanças. A saída é uma suíte abrangente executada antes de cada integração, o chamado código autotestável, que avisa em segundos ou minutos se algo quebrou, e não em dias. Por isso Fowler trata o código autotestável como pré-requisito da CI: sem testes decentes, não se mantém a linha principal saudável.\n\nO TDD é o caminho mais natural para obter esse código autotestável, mas não o único. Kent Beck o criou no fim dos anos 1990, dentro da Extreme Programming. Ele traz dois benefícios: só se escreve código funcional para fazer um teste passar, e pensar no teste primeiro obriga a pensar na interface antes da implementação. Uma distinção que pode virar pegadinha: o TDD não é essencial para a CI, pois os testes podem ser escritos depois do código de produção, desde que antes da integração. O indispensável é o código autotestável, não o método usado para produzi-lo.\n\nA automação se organiza por granularidade. O teste unitário isola a unidade e normalmente deixa de fora o que é externo. O de integração traz de volta justamente esse externo, porque a aplicação vai interagir com ele e isso precisa ser verificado. Na versão estreita, testa-se um ponto de integração por vez com dublês no restante; somada a testes de contrato, ela gera testes mais rápidos e independentes. Daí a lógica da pirâmide: agrupar os testes por granularidade e ter uma ideia de quantos testes manter em cada grupo. Os trechos não fixam a proporção entre os níveis. Ao tratar dos testes de aceitação, porém, a fonte afirma que, se o design da aplicação e o cenário permitirem, convém escrevê-los em nível mais baixo, porque um teste de baixo nível é melhor que um de alto nível.\n\nA automação tem limites. Testes não provam a ausência de bugs. Usabilidade e aparência saem do campo da automação e pedem teste exploratório, teste de usabilidade e demonstrações aos usuários. A consequência prática fecha o ciclo: a maior parte dos achados do exploratório pode virar teste automatizado. Escrever testes para os bugs encontrados impede regressões e ajuda a localizar a causa-raiz. E, como testes imperfeitos executados com frequência valem mais que testes perfeitos nunca escritos, a estratégia busca cobertura útil e rápida, não perfeição.",
+ "exemplo_resolvido": "Estudo de caso discursivo (situação criada para esta lousa): uma equipe mantém um serviço que busca partes por sobrenome em um repositório e grava o resultado num banco relacional. A suíte é quase toda E2E pela interface web, o pipeline leva 50 minutos e falha de vez em quando sem defeito real. Pergunta: proponha uma estratégia de automação e justifique a ordem dos estágios.\n\nPasso 1, diagnóstico: E2E dá a maior confiança, mas é instável e frequentemente acusa falso positivo. Concentrar a suíte nele atrasa o retorno ao desenvolvedor. Além disso, ao tratar dos testes de aceitação, a fonte recomenda escrevê-los em nível mais baixo sempre que o design e o cenário permitirem, porque um teste de baixo nível é melhor que um de alto nível.\n\nPasso 2, unitários: substituir o repositório por um stub com respostas pré-definidas e escrever, no padrão arrange, act, assert, ao menos dois casos: sobrenome encontrado e sobrenome inexistente.\n\nPasso 3, integração: para a gravação, executar um banco real durante o teste, um ponto de integração por vez. Para os serviços de outras equipes, rodar testes de contrato com frequência. Se ficarem vermelhos, exigem ação rápida, mas não \"param a linha\" como uma falha comum de build.\n\nPasso 4, pipeline: unitários e integrações estreitas e rápidas no primeiro estágio; os E2E que restarem nos estágios finais. A ordem segue velocidade e escopo.\n\nResposta-modelo em tópicos:\n• usar a pirâmide para agrupar os testes por granularidade;\n• unitários com stub e AAA;\n• integração estreita com banco real;\n• testes de contrato para dependências externas;\n• estágios ordenados por velocidade e escopo;\n• E2E restantes nos estágios finais, já que são mais lentos e de escopo mais amplo; por serem instáveis (flaky), convém manter poucos;\n• teste exploratório periódico, convertendo a maior parte dos achados em testes automatizados.\n\nConsequência: o desenvolvedor descobre uma quebra simples em minutos, em vez de esperar quase uma hora.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que o estágio do pipeline depende do tipo formal do teste (\"unitário no estágio 1, integração no estágio 2, sempre\"). O critério das fontes é velocidade e escopo.\n\nContraexemplo: um teste de integração estreito, que verifica uma única leitura de arquivo em disco e roda rápido, pode ficar no mesmo estágio dos unitários, simplesmente porque dá retorno mais rápido. O que muda a decisão: se esse teste passar a atravessar vários serviços e demorar, ele vai para um estágio posterior, para não atrasar o retorno dos testes rápidos.\n\nSegundo erro: afirmar que o TDD é pré-requisito da CI. Contraexemplo: testes escritos depois do código de produção atendem à CI, desde que existam antes da integração. O que muda a decisão: se o código chega à linha principal sem testes, a CI fica comprometida, porque o pré-requisito é o código autotestável.\n\nQuestão 1. Sobre o TDD, assinale a alternativa correta.\n(A) O ciclo consiste em escrever o código funcional, depois o teste e, por fim, a documentação.\n(B) A refatoração é opcional quando os testes já passam.\n(C) Antes do ciclo, elabora-se uma lista de casos de teste, e o ciclo Red–Green–Refactor é aplicado a um caso por vez.\n(D) O TDD foi criado por Kent Beck como prática do Scrum.\n(E) Pensar no teste primeiro desvia a atenção da interface do código.\n\nQuestão 2. Em um pipeline de implantação, os estágios devem ser definidos principalmente\n(A) pelo tipo formal de teste, sendo vedado misturar tipos no mesmo estágio.\n(B) pela velocidade e pelo escopo dos testes, com os rápidos nos estágios iniciais.\n(C) pela ordem de criação dos módulos.\n(D) por uma equipe centralizada de QA responsável pelos testes E2E.\n(E) pelos testes exploratórios, que devem rodar primeiro.\n\nQuestão 3. Segundo Fowler, na integração contínua,\n(A) o TDD é pré-requisito indispensável.\n(B) um build com 99,9% dos testes aprovados é considerado saudável.\n(C) o código autotestável é pré-requisito, e os testes podem ser escritos depois do código de produção, desde que antes da integração.\n(D) testes bem escritos provam a ausência de bugs.\n(E) testes manuais acompanham bem a frequência das mudanças.\n\nGabarito comentado: Q1, C. A inverte a ordem; B contraria o alerta sobre a refatoração; D erra o contexto, que é a Extreme Programming, e não o Scrum; E inverte o benefício. Q2, B. A é a pegadinha do \"vedado\": a integração estreita pode dividir estágio com os unitários. Q3, C. B cai na regra dos 99,9%, que ainda é vermelho; D contraria a ideia de que testes não provam ausência de bugs.\n\nPróximo passo de revisão: ainda não há respostas suas registradas, então não tenho como apontar acertos. Responda às três questões sem consultar e reescreva de memória a resposta-modelo. Depois, busque material próprio sobre técnicas de projeto de casos de teste e plano de testes, porque o edital cobra também técnicas e planejamento, e esses pontos não estão nas fontes desta lousa.",
+ "lacunas": [
+  "Técnicas de projeto de casos de teste (caixa-preta, caixa-branca, particionamento, valores-limite, critérios de cobertura): não aparecem nos trechos.",
+  "Planejamento formal de testes (plano de teste, critérios de entrada e saída, normas de documentação): os trechos não trazem nenhum documento nem norma.",
+  "Taxonomia completa de dublês de teste (mock, fake, spy, dummy) e a distinção entre testes unitários 'sociable' e 'solitary': esses itens aparecem só no sumário do artigo.",
+  "Detalhes dos testes de contrato (consumidor/provedor): só aparecem como títulos e menções.",
+  "A proporção entre os níveis da pirâmide não está detalhada nos trechos.",
+  "O trecho do edital não mostra o cabeçalho da especialidade acima do bloco de testes; não dá para confirmar só por ele que o bloco é de Análise de Sistemas de Informação.",
+  "Não há nas fontes histórico de questões da Vunesp; as pegadinhas indicadas saem só das distinções presentes nos textos.",
+  "Testes no contexto do DevSecOps (por exemplo, análise de segurança) aparecem só como menção a scanners de vulnerabilidade."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Testes de software no edital: da automação ao pipeline",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Testes de software (edital)\"))\n    n1[\"Por que automatizar\"]\n      n2[\"Teste manual é lento demais para a CI\"]\n      n3[\"Código autotestável\"]\n      n4[\"Pré-requisito da CI\"]\n      n5[\"Testes não provam ausência de bugs\"]\n    n6[\"TDD\"]\n      n7[\"Lista de casos de teste\"]\n      n8[\"Red–Green–Refactor, um caso por vez\"]\n      n9[\"Não negligenciar a refatoração\"]\n      n10[\"Caminho natural, não único\"]\n    n11[\"Teste unitário\"]\n      n12[\"Deixa de fora banco, arquivos e rede\"]\n      n13[\"Arrange, act, assert\"]\n      n14[\"Stub: respostas pré-definidas\"]\n    n15[\"Teste de integração\"]\n      n16[\"Aplicação + parte externa\"]\n      n17[\"Estreita: um ponto por vez\"]\n      n18[\"Dublês nos demais serviços\"]\n      n19[\"Testes de contrato\"]\n    n20[\"Estratégia (pirâmide)\"]\n      n21[\"Agrupa por granularidade\"]\n      n22[\"E2E: maior confiança, flaky\"]\n      n23[\"Aceitação ortogonal à pirâmide\"]\n      n24[\"Exploratório complementa\"]\n    n25[\"Pipeline\"]\n      n26[\"Estágios por velocidade e escopo\"]\n      n27[\"Rápidos primeiro\"]\n      n28[\"Integração estreita rápida junto dos unitários\"]",
+   "como_desenhar": "Escreva o tema no centro da página e desenhe seis ramos, um para cada subtema. Em cada ramo, anote as ideias curtas indicadas, na ordem em que aparecem. Se quiser, destaque no ramo de TDD e no de pipeline as pegadinhas: TDD não é pré-requisito da CI, e o estágio segue velocidade e escopo.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 7
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    }
+   ]
+  },
+  {
+   "titulo": "Ciclo do TDD com lista de casos de teste",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"Lista de casos de teste\"] --> B[\"Escolher um caso\"]\n B --> C[\"Red: escrever o teste\"]\n C --> D[\"Green: código até passar\"]\n D --> E[\"Refactor: código novo e antigo\"]\n E --> B",
+   "como_desenhar": "Desenhe primeiro a caixa da lista de casos de teste, no topo. Desça com setas por escolher um caso, Red, Green e Refactor. Do Refactor, volte com uma seta para escolher um caso, mostrando que o ciclo se aplica a um caso por vez.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "DV03-01",
+   "DV03-02",
+   "DV03-03"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Testes de software: planejamento, estratégias, técnicas e metodologia TDD.",
+   "alegacao_sustentada": "cobra planejamento, estratégias, técnicas, metodologia TDD e automação de testes unitários e de integração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "The most common way that I hear to screw up TDD is neglecting",
+   "alegacao_sustentada": "Falha mais comum: negligenciar a refatoração."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "antes de tudo, escreve-se uma lista de casos de teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Sequencing the tests properly is a skill, we want to pick tests that drive us",
+   "alegacao_sustentada": "sequenciar bem os testes é uma habilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "unit tests these are usually the parts you leave out in order to come up",
+   "alegacao_sustentada": "normalmente deixa de fora banco, sistema de arquivos e rede, para ganhar isolamento e velocidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "I mentioned before that “unit tests” is a vague term, this is even more",
+   "alegacao_sustentada": "A própria fonte ressalva que 'teste unitário' é termo vago."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "allows us to define canned responses the stubbed method should return in",
+   "alegacao_sustentada": "Stub: devolve respostas pré-definidas."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "application but also the component you're integrating with. If you're",
+   "alegacao_sustentada": "o que exige executar também o componente integrado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 71400–74000. Numeração impressa não presumida.",
+   "evidencia_literal": "simply hasn't managed to settle on well-defined terms around testing.",
+   "alegacao_sustentada": "a comunidade não fixou termos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tests into buckets of different granularity. It also gives an idea",
+   "alegacao_sustentada": "Agrupa testes por granularidade e dá uma ideia de quantos ter em cada grupo."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "give you the biggest confidence when you need to decide",
+   "alegacao_sustentada": "E2E: maior confiança, porém instável (flaky)."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "flaky and often fail for unexpected and unforeseeable reasons",
+   "alegacao_sustentada": "E2E: maior confiança, porém instável (flaky)."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "orthogonal to your test pyramid.",
+   "alegacao_sustentada": "Aceitação: é ortogonal à pirâmide"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "your deployment pipeline is not driven by the types of tests but rather",
+   "alegacao_sustentada": "estágios definidos por velocidade e escopo, não pelo tipo formal do teste"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "integration tests in the same stage as your unit tests - simply because",
+   "alegacao_sustentada": "uma integração estreita e rápida pode ficar no mesmo estágio dos unitários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "red. And any test failing is enough to fail the build, 99.9% green is",
+   "alegacao_sustentada": "99,9% verde ainda é vermelho"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing e.g. by clicking through your user interface to see if anything's",
+   "alegacao_sustentada": "clicar pela interface, em estilo caixa-preta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 23100–25700. Numeração impressa não presumida.",
+   "evidencia_literal": "Manual testing is too slow to cope with the",
+   "alegacao_sustentada": "o teste manual é lento demais para a frequência das mudanças"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 60900–63500. Numeração impressa não presumida.",
+   "evidencia_literal": "self-testing code because without decent tests, we can't keep a healthy",
+   "alegacao_sustentada": "sem testes decentes, não se mantém a linha principal saudável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "about the test first forces us to think about the interface to the code first.",
+   "alegacao_sustentada": "pensar no teste primeiro obriga a pensar na interface antes da implementação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "written just before. TDD isn't essential for Continuous Integration, as",
+   "alegacao_sustentada": "o TDD não é essencial para a CI"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing more narrowly and test one integration point at a time by",
+   "alegacao_sustentada": "testa-se um ponto de integração por vez com dublês no restante"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tests into buckets of different granularity. It also gives an idea",
+   "alegacao_sustentada": "Daí a lógica da pirâmide: agrupar os testes por granularidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "application design and your scenario at hand permits that you write an",
+   "alegacao_sustentada": "se o design da aplicação e o cenário permitirem, convém escrevê-los em nível mais baixo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "acceptance test at a lower level, go for it. Having a low-level test is",
+   "alegacao_sustentada": "porque um teste de baixo nível é melhor que um de alto nível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "been said: tests don't prove the absence of bugs. However perfection",
+   "alegacao_sustentada": "Testes não provam a ausência de bugs."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "leave the realms of automated testing. This is the area where you should",
+   "alegacao_sustentada": "Usabilidade e aparência saem do campo da automação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "The good news is that you can happily automate most of your findings with",
+   "alegacao_sustentada": "a maior parte dos achados do exploratório pode virar teste automatizado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "automated tests. Writing automated tests for the bugs you spot makes sure there",
+   "alegacao_sustentada": "Escrever testes para os bugs encontrados impede regressões"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Imperfect tests, run frequently, are much better than perfect tests that",
+   "alegacao_sustentada": "testes imperfeitos executados com frequência valem mais que testes perfeitos nunca escritos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "flaky and often fail for unexpected and unforeseeable reasons. Quite often their",
+   "alegacao_sustentada": "falha de vez em quando sem defeito real"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "give you the biggest confidence when you need to decide",
+   "alegacao_sustentada": "E2E dá a maior confiança"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "failure is a false positive. The more sophisticated your user interface, the",
+   "alegacao_sustentada": "frequentemente acusa falso positivo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "You don't want to wait an hour just to find out that your latest change",
+   "alegacao_sustentada": "Concentrar a suíte nele atrasa o retorno ao desenvolvedor"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "application design and your scenario at hand permits that you write an",
+   "alegacao_sustentada": "ao tratar dos testes de aceitação, a fonte recomenda escrevê-los em nível mais baixo sempre que o design e o cenário permitirem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "acceptance test at a lower level, go for it. Having a low-level test is",
+   "alegacao_sustentada": "porque um teste de baixo nível é melhor que um de alto nível"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Following the arrange, act, assert structure, we write two unit tests",
+   "alegacao_sustentada": "no padrão arrange, act, assert, ao menos dois casos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "allows us to define canned responses the stubbed method should return in",
+   "alegacao_sustentada": "substituir o repositório por um stub com respostas pré-definidas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "testing the integration with a database you need to run a database when",
+   "alegacao_sustentada": "executar um banco real durante o teste"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 39900–42499. Numeração impressa não presumida.",
+   "evidencia_literal": "interactions go red, they don't have the same “stop the line” effect as",
+   "alegacao_sustentada": "mas não \"param a linha\" como uma falha comum de build"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "minutes by putting the fast running tests in the earlier stages of your",
+   "alegacao_sustentada": "unitários e integrações estreitas e rápidas no primeiro estágio"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "tests into buckets of different granularity. It also gives an idea",
+   "alegacao_sustentada": "usar a pirâmide para agrupar os testes por granularidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "pipeline. Conversely you put the longer running tests - usually the",
+   "alegacao_sustentada": "E2E restantes nos estágios finais, já que são mais lentos e de escopo mais amplo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "ones with a broader scope - in the later stages to not defer the",
+   "alegacao_sustentada": "E2E restantes nos estágios finais, já que são mais lentos e de escopo mais amplo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "flaky and often fail for unexpected and unforeseeable reasons",
+   "alegacao_sustentada": "por serem instáveis (flaky), convém manter poucos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 69300–71898. Numeração impressa não presumida.",
+   "evidencia_literal": "The good news is that you can happily automate most of your findings with",
+   "alegacao_sustentada": "convertendo a maior parte dos achados em testes automatizados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "You don't want to wait an hour just to find out that your latest change",
+   "alegacao_sustentada": "o desenvolvedor descobre uma quebra simples em minutos, em vez de esperar quase uma hora"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "by their speed and scope. With that in mind it can be a very reasonable",
+   "alegacao_sustentada": "O critério das fontes é velocidade e escopo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "integration tests in the same stage as your unit tests - simply because",
+   "alegacao_sustentada": "pode ficar no mesmo estágio dos unitários, simplesmente porque dá retorno mais rápido"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "ones with a broader scope - in the later stages to not defer the",
+   "alegacao_sustentada": "para não atrasar o retorno dos testes rápidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "tests can be written after production code as long as they are done",
+   "alegacao_sustentada": "testes escritos depois do código de produção atendem à CI, desde que existam antes da integração"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "step where we write out a list of test cases first. We then pick one of these",
+   "alegacao_sustentada": "o ciclo Red–Green–Refactor é aplicado a um caso por vez"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 73500–76099. Numeração impressa não presumida.",
+   "evidencia_literal": "minutes by putting the fast running tests in the earlier stages of your",
+   "alegacao_sustentada": "pela velocidade e pelo escopo dos testes, com os rápidos nos estágios iniciais"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "T42:pyramid",
+   "localizador": "Extração textual; caracteres 56700–59299. Numeração impressa não presumida.",
+   "evidencia_literal": "good fit. Then again having a centralised QA team is a big anti-pattern and",
+   "alegacao_sustentada": "por uma equipe centralizada de QA responsável pelos testes E2E"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "been said: tests don't prove the absence of bugs. However perfection",
+   "alegacao_sustentada": "testes bem escritos provam a ausência de bugs"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T42:tdd",
+   "localizador": "Extração textual; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Extreme Programming. In essence we follow three simple",
+   "alegacao_sustentada": "que é a Extreme Programming, e não o Scrum"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "T43:ci",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "red. And any test failing is enough to fail the build, 99.9% green is",
+   "alegacao_sustentada": "B cai na regra dos 99,9%, que ainda é vermelho"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Testes de software: planejamento, estratégias, técnicas e metodologia TDD.",
+   "alegacao_sustentada": "o edital cobra também técnicas e planejamento"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

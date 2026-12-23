@@ -1,0 +1,693 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "DV03-03",
+ "titulo": "Automação de testes unitários e de integração",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Distinguir teste de unidade (componente) de teste de integração e entender como a automação de ambos se encaixa na integração contínua e no pipeline, conforme as fontes fornecidas.",
+ "escopo_coberto": "Cobre: definição dos níveis de teste de componente/unidade e de integração de componentes (syllabus Certified Tester Foundation Level, versão 4.0); a pirâmide de teste e a variação de nomenclatura; o conceito de self-testing code e sua relação com TDD (Fowler); o papel dos testes automáticos de unidade e integração em CI e CD (Red Hat e livro Engenharia de Software Moderna); riscos da automação de testes. Inclui quadro de memorização, questões de fixação e um estudo de caso discursivo curto. Não cobre o que as fontes só listam em índice ou não trazem (ver lacunas).",
+ "sintese_para_caderno": "Teste de unidade (ou de componente): concentra-se em testar componentes isoladamente. Por quê: na pirâmide de teste, a camada inferior tem testes pequenos, isolados e rápidos; o teste de componente costuma ocupar essa base (inferência a partir de unidade (componente) na pirâmide). Quem executa: normalmente os desenvolvedores, em seus ambientes de desenvolvimento. Confusão a evitar: o teste de unidade isola a peça; o de integração testa interfaces e interações entre componentes.\n\nTeste de integração (de componentes): concentra-se no teste das interfaces e interações entre os componentes, também conhecido como Teste de Integração de Unidades. Por quê: o objeto do teste deixa de ser a peça isolada e passa a ser o contato entre peças. Pegadinha: a versão 4.0 do syllabus separou integração de componentes e integração de sistemas.\n\nAutomação no pipeline: com CI (Continuous Integration, integração contínua), o servidor clona o repositório, executa o build e roda os testes após cada commit, para evitar a integração de código com problemas, de build ou de comportamento. Se falhar, o desenvolvedor deve parar o que está fazendo e corrigir; reverter ao commit anterior é uma saída possível.\n\nConfusão cobrada: CD (Continuous Delivery, segundo o syllabus; a Red Hat usa a sigla para implantação e/ou entrega contínua) abrange duas práticas distintas. Entrega contínua: o código validado fica pronto no repositório e a equipe de operações pode implantar em produção. Implantação contínua: extensão da entrega contínua, com liberação automática do repositório à produção. Por quê depende dos testes: não há interferência manual no estágio final do pipeline, então ela depende de uma automação de testes bem desenvolvida. Quem decide qual usar: a equipe, conforme a tolerância a riscos e as necessidades de desenvolvimento e operações.\n\nQuadro de memorização:\n- Unidade (componente): testa o componente isolado; quem executa: desenvolvedores; por quê: o objeto do teste é a peça isolada.\n- Integração de componentes: testa interfaces e interações entre componentes; confusão: não é teste de sistema, que olha o comportamento geral de todo um sistema ou produto.\n- CI: o servidor roda build e testes após cada commit para evitar integrar código com problemas.\n- Entrega contínua × implantação contínua: na entrega, a equipe de operações implanta; na implantação, a liberação à produção é automática; a escolha depende da tolerância a riscos.\n- Self-testing code: o importante é ter os testes, não como se chegou a eles.",
+ "explicacao_encadeada": "CI (Continuous Integration, integração contínua) é, segundo a Red Hat, a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado. Build é a compilação de todos os arquivos de um sistema até a geração de uma versão executável, segundo o livro Engenharia de Software Moderna. A integração frequente só protege a equipe se vier acompanhada de testes: Fowler afirma que não se faz CI de verdade sem self-testing code (a prática de escrever testes automatizados abrangentes junto com o software funcional). Segundo a Red Hat, normalmente são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a aplicação, e são testados desde classes e funções até os módulos que formam a aplicação inteira.\n\nO syllabus Certified Tester Foundation Level, na versão 4.0, é um programa de estudos que consiste em objetivos gerais de instrução, uma lista de termos e objetivos de aprendizagem (LO) para cada área de conhecimento. Ele descreve os níveis de teste. Os dois que interessam aqui são o Teste de Componente (também chamado Teste de Unidade), que testa componentes isoladamente, e o Teste de Integração de Componentes, que se concentra nas interfaces e interações entre eles. A distinção é o objeto testado: a peça isolada ou o contato entre peças. A versão 4.0 do syllabus dividiu o nível de integração em dois, integração de componentes e integração de sistemas. Esta lousa trata apenas do primeiro.\n\nA pirâmide de teste é um modelo que mostra que diferentes testes podem ter diferentes granularidades. Os testes na camada inferior são pequenos, isolados, rápidos e verificam uma pequena parte da funcionalidade, e por isso geralmente são necessários muitos deles. A armadilha de prova está na nomenclatura: o número e a nomenclatura das camadas podem ser diferentes. O modelo original (Cohn 2009) usa testes de unidade, de serviço e de interface do usuário. Outro modelo popular usa unidade (componente), integração (integração de componente) e ponta a ponta.\n\nFowler chama de self-testing code a prática de escrever testes automatizados abrangentes junto com o software funcional. Há self-testing code quando se roda uma série de testes automatizados e, se eles passarem, é possível confiar que o código está livre de defeitos substanciais. TDD (TestDrivenDevelopment, desenvolvimento orientado por teste) é, segundo Fowler, uma prática particular cujos benefícios incluem produzir self-testing code; as fontes fornecidas não detalham seu ciclo. Não é o único caminho: o ponto importante é ter os testes, não como se chegou a eles.\n\nA automação tem limites e custos. Segundo a Red Hat, a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código, e as duas práticas não são iguais. Na entrega contínua, a equipe de operações pode implantar a aplicação em produção; a implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças, do repositório à produção. Como não há interferência manual no estágio final do pipeline, a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes, o que exige muito investimento inicial. No fluxo de Deployment Contínuo descrito no livro Engenharia de Software Moderna, o commit dispara build e testes de unidade; testes mais exaustivos (integração, interface, desempenho) rodam algumas vezes ao dia. Na descrição de servidores de CI da mesma fonte, o servidor roda o build completo e todos os testes. O syllabus também lista riscos da automação, como expectativas irreais sobre os benefícios de uma ferramenta.",
+ "exemplo_resolvido": "Situação hipotética: uma equipe altera a função que calcula prazos em um sistema de consulta processual e faz commit. O controle de versões avisa o servidor de CI, que clona o repositório, executa um build completo e roda todos os testes (o exemplo segue a descrição de servidores de CI do livro Engenharia de Software Moderna, em que o servidor roda todos os testes).\n\nPasso a passo: (1) o teste de unidade da função de prazo passa, pois verifica o componente isoladamente; (2) um teste de integração falha, porque exercita a interface e a interação entre essa função e outro componente, algo que o teste isolado não cobre; (3) o servidor notifica que o código não passou nos testes. Consequência: o desenvolvedor deve parar o que está fazendo e providenciar a correção, e a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.\n\nDepois, um defeito não coberto aparece em produção. A reação típica de uma equipe com self-testing code é escrever primeiro um teste que exponha o defeito e só então corrigi-lo, em geral por uma série de testes que vão estreitando o escopo até chegar a um teste de unidade que dispara o defeito. Consequência: o teste permanece junto aos demais testes e garante que, uma vez corrigido, o defeito continue corrigido.\n\nQuestão 1 (fixação). Segundo o syllabus Certified Tester Foundation Level 4.0, o teste de integração de componentes concentra-se em\nA) testar componentes isoladamente.\nB) testar as interfaces e interações entre os componentes.\nC) avaliar o comportamento geral de todo um sistema ou produto.\nD) liberar automaticamente as mudanças do repositório à produção.\nE) escrever o teste obrigatoriamente antes do código.\nGabarito: B. Você acertou se percebeu que o objeto do teste é o contato entre peças. A) descreve o teste de componente (unidade); C) é o teste de sistema; D) é a implantação contínua; E) contraria Fowler, que admite escrever testes depois do código. Próximo passo: refazer a tabela dos níveis de teste (componente, integração de componentes, sistema).\n\nQuestão 2 (fixação). Segundo a Red Hat, a implantação contínua\nA) é sinônimo de integração contínua.\nB) refere-se à liberação automática das mudanças do repositório à produção e depende de uma automação de testes bem desenvolvida.\nC) exige interferência manual no estágio final antes da produção.\nD) dispensa os testes automatizados de unidade e integração.\nE) deve ser escolhida sempre, independentemente da tolerância a riscos.\nGabarito: B. Você acertou ao ligar liberação automática e dependência dos testes. C) é falsa porque não há interferência manual nesse estágio; E) contraria o texto, pois a escolha entre entrega e implantação contínua depende da tolerância a riscos e das necessidades das equipes. Próximo passo: revisar a diferença entre entrega contínua e implantação contínua.",
+ "erro_comum_e_contraexemplo": "Erro: tratar entrega contínua e implantação contínua como sinônimos porque a sigla CD cobre ambas. Contraexemplo: na entrega contínua, a equipe de operações pode implantar a aplicação em produção rapidamente; na implantação contínua, a liberação é automática, do repositório à produção. Condição que muda a decisão: a escolha depende da tolerância a riscos e das necessidades das equipes de desenvolvimento e operações, e a implantação contínua só é sustentável com testes automatizados bem desenvolvidos.\n\nErro: achar que só há testes automatizados de verdade com TDD. Contraexemplo: Fowler admite produzir self-testing code escrevendo testes depois do código. Condição que muda a decisão: o trabalho só pode ser considerado pronto quando os testes existem e passam.\n\nEstudo de caso (discursivo curto). Uma equipe adota CI, mas um build passa na máquina do desenvolvedor e falha no servidor de CI. Explique possíveis causas e a conduta esperada.\nResposta-modelo:\n- Causas possíveis: o desenvolvedor esqueceu de realizar o commit de algum arquivo, ou há dependências incorretas (por exemplo, versão 2.0 de uma biblioteca na máquina e 1.0 no servidor).\n- Objetivo do servidor de CI: evitar a integração de código com problemas, de build ou de comportamento; ele roda o build e todos os testes, inclusive os de unidade e integração.\n- Conduta: o desenvolvedor deve parar tudo o que está fazendo e providenciar a correção, pois build quebrado impacta os demais desenvolvedores.\n- Saída possível: reverter o código para a versão anterior ao commit com problemas.\n- Comportamento: só avançar para a próxima tarefa após o resultado do servidor de CI.",
+ "lacunas": [
+  "Mocks, stubs, testes sociáveis e solitários, testes de contrato e integração com banco de dados aparecem apenas no índice do artigo da pirâmide prática (Vocke); as fontes fornecidas não os explicam.",
+  "Não há nas fontes: ferramentas específicas de teste unitário, metas de cobertura, proporção numérica entre camadas da pirâmide ou detalhamento das estratégias de integração (bottom-up, top-down, big-bang), que o syllabus apenas cita.",
+  "O texto do edital para este item e o estilo de cobrança da Vunesp não constam dos trechos; a lousa não afirma como a banca cobra o tema.",
+  "O fluxo de testes por frequência (unidade no commit, integração algumas vezes ao dia) vem de um único material sobre CD e não é generalizado a todo pipeline.",
+  "As fontes fornecidas não detalham o ciclo do TDD; ele aparece só como prática cujos benefícios incluem produzir self-testing code.",
+  "As fontes não definem ISTQB nem BSTQB; o syllabus é citado pelo título e descrito pelo que o próprio texto diz sobre sua estrutura.",
+  "Os trechos não trazem definição formal de pipeline, commit e repositório; os termos são usados como aparecem nas fontes, sem definição própria.",
+  "Nenhum trecho expande a sigla UFMG; a lousa cita o material apenas pelo título, Engenharia de Software Moderna.",
+  "A sigla CD tem usos distintos nas fontes: o syllabus a expande como Continuous Delivery e a Red Hat a usa para implantação e/ou entrega contínua; a lousa distingue as duas práticas conforme a Red Hat."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Fluxo de testes automáticos após o commit (CI)",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Commit no repositório\"] --> B[\"Servidor de CI clona e faz build\"]\nB --> C[\"Roda os testes automatizados (no exemplo: unidade e integração)\"]\nC --> D{\"Passaram?\"}\nD -- \"Sim\" --> E[\"Build e testes aprovados\"]\nD -- \"Não\" --> F[\"Desenvolvedor para e corrige ou reverte\"]",
+   "como_desenhar": "Desenhe seis formas em coluna: commit, servidor de CI clona e faz build, roda os testes automatizados, losango 'Passaram?'. Do losango saem duas setas: 'Sim' para 'Build e testes aprovados' e 'Não' para 'Desenvolvedor para e corrige ou reverte'. O exemplo segue a descrição de servidores de CI do livro Engenharia de Software Moderna, em que o servidor roda o build completo e todos os testes (no exemplo, unidade e integração). No fluxo de Deployment Contínuo da mesma fonte, que é um fluxo diferente, o commit dispara build e testes de unidade, e os de integração rodam algumas vezes ao dia.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "DV03",
+  "filhos": [
+   "DV03-03-01",
+   "DV03-03-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Componente (também conhecido como Teste de Unidade) concentra-se em testar",
+   "alegacao_sustentada": "concentra-se em testar componentes isoladamente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, os testes de componentes são realizados por",
+   "alegacao_sustentada": "normalmente os desenvolvedores, em seus ambientes de desenvolvimento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes na camada inferior são pequenos, isolados, rápidos e verificam uma",
+   "alegacao_sustentada": "na pirâmide de teste, a camada inferior tem testes pequenos, isolados e rápidos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro modelo popular define testes de unidade (componente), testes de integração (integração de",
+   "alegacao_sustentada": "o teste de componente costuma ocupar essa base (inferência a partir de unidade (componente) na pirâmide)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "o teste de unidade isola a peça; o de integração testa interfaces e interações entre componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "concentra-se no teste das interfaces e interações entre os componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Integração de Componentes (também conhecido como Teste de Integração de Unidades)",
+   "alegacao_sustentada": "também conhecido como Teste de Integração de Unidades"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 65 na extração do PDF; caracteres 2100–4210. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível de teste de integração dividido em dois níveis de teste separados: teste de integração de",
+   "alegacao_sustentada": "a versão 4.0 do syllabus separou integração de componentes e integração de sistemas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "Integração Contínua (CI Continuous\nIntegration)",
+   "alegacao_sustentada": "CI (Continuous Integration, integração contínua)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de um servidor de integração contínua é evitar a integração de código com problemas, sejam eles de build ou de comportamento.",
+   "alegacao_sustentada": "evitar a integração de código com problemas, de build ou de comportamento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o servidor de CI notificar o desenvolvedor de que seu código não passou nos testes ou quebrou o build, ele deve parar tudo o que está fazendo e providenciar a correção.",
+   "alegacao_sustentada": "o desenvolvedor deve parar o que está fazendo e corrigir"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "reverter ao commit anterior é uma saída possível"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "Integration) e Entrega Contínua (CD Continuous Delivery). Isso permite",
+   "alegacao_sustentada": "Continuous Delivery, segundo o syllabus"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "Já a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código.",
+   "alegacao_sustentada": "implantação e/ou entrega contínua"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "Entrega contínua se refere à automação da liberação do código validado para um repositório",
+   "alegacao_sustentada": "o código validado fica pronto no repositório"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar em produção"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "extensão da entrega contínua, com liberação automática do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "não há interferência manual no estágio final do pipeline",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "depende de uma automação de testes bem desenvolvida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "conforme a tolerância a riscos e as necessidades de desenvolvimento e operações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "Integração de componentes: testa interfaces e interações entre componentes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Sistema concentra-se no comportamento geral e nos recursos de todo um sistema ou produto,",
+   "alegacao_sustentada": "comportamento geral de todo um sistema ou produto"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The important point of self-testing code is that you have the tests, not how you got to them.",
+   "alegacao_sustentada": "o importante é ter os testes, não como se chegou a eles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 24 na extração do PDF; caracteres 2100–3767. Numeração impressa não presumida.",
+   "evidencia_literal": "Integração Contínua (CI Continuous\nIntegration)",
+   "alegacao_sustentada": "CI (Continuous Integration, integração contínua)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "é a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado.",
+   "alegacao_sustentada": "a prática de integrar, de forma automática e frequente, mudanças a um repositório de código-fonte compartilhado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Build é o nome usado para designar a compilação de todos os arquivos de um sistema, até a geração de uma versão executável.",
+   "alegacao_sustentada": "Build é a compilação de todos os arquivos de um sistema até a geração de uma versão executável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-testing code is a key part of Continuous Integration, indeed I say that you aren't really doing continuous integration unless you have self-testing code.",
+   "alegacao_sustentada": "Fowler afirma que não se faz CI de verdade sem self-testing code"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-Testing Code is the name I used in Refactoring to refer to the practice of writing comprehensive automated tests in conjunction with the functional […]",
+   "alegacao_sustentada": "a prática de escrever testes automatizados abrangentes junto com o software funcional",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a app.",
+   "alegacao_sustentada": "normalmente são executados testes automáticos de unidade e integração para garantir que as mudanças não danificaram a aplicação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "Para isso, são testados desde classes e funções até os módulos que formam a aplicação inteira.",
+   "alegacao_sustentada": "são testados desde classes e funções até os módulos que formam a aplicação inteira"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 11 na extração do PDF; caracteres 559–1038. Passagem que expande a sigla LO.",
+   "evidencia_literal": "Objetivos de aprendizagem (LO) para cada área de conhecimento, descrevendo os resultados cognitivos",
+   "alegacao_sustentada": "consiste em objetivos gerais de instrução, uma lista de termos e objetivos de aprendizagem (LO) para cada área de conhecimento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Componente (também conhecido como Teste de Unidade) concentra-se em testar",
+   "alegacao_sustentada": "o Teste de Componente (também chamado Teste de Unidade), que testa componentes isoladamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "o Teste de Integração de Componentes, que se concentra nas interfaces e interações entre eles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 65 na extração do PDF; caracteres 2100–4210. Numeração impressa não presumida.",
+   "evidencia_literal": "Nível de teste de integração dividido em dois níveis de teste separados: teste de integração de",
+   "alegacao_sustentada": "A versão 4.0 do syllabus dividiu o nível de integração em dois, integração de componentes e integração de sistemas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "A pirâmide de teste é um modelo que mostra que diferentes testes podem ter diferentes granularidades.",
+   "alegacao_sustentada": "A pirâmide de teste é um modelo que mostra que diferentes testes podem ter diferentes granularidades"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Os testes na camada inferior são pequenos, isolados, rápidos e verificam uma",
+   "alegacao_sustentada": "Os testes na camada inferior são pequenos, isolados, rápidos e verificam uma pequena parte da funcionalidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "O número e a nomenclatura das camadas podem ser diferentes.",
+   "alegacao_sustentada": "o número e a nomenclatura das camadas podem ser diferentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 45 na extração do PDF; caracteres 2100–4608. Numeração impressa não presumida.",
+   "evidencia_literal": "Outro modelo popular define testes de unidade (componente), testes de integração (integração de",
+   "alegacao_sustentada": "Outro modelo popular usa unidade (componente), integração (integração de componente) e ponta a ponta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Self-Testing Code is the name I used in Refactoring to refer to the practice of writing comprehensive automated tests in conjunction with the functional […]",
+   "alegacao_sustentada": "a prática de escrever testes automatizados abrangentes junto com o software funcional",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "You have self-testing code when you can run a series of automated tests against the code base and be confident that, should the tests pass, your code is free […]",
+   "alegacao_sustentada": "é possível confiar que o código está livre de defeitos substanciais",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "These kinds of benefits are often talked about with respect to TestDrivenDevelopment (TDD), but",
+   "alegacao_sustentada": "TDD (TestDrivenDevelopment, desenvolvimento orientado por teste)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "I think of TDD as a particular practice whose benefits include producing self-testing code.",
+   "alegacao_sustentada": "uma prática particular cujos benefícios incluem produzir self-testing code"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The important point of self-testing code is that you have the tests, not how you got to them.",
+   "alegacao_sustentada": "o ponto importante é ter os testes, não como se chegou a eles"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 4364–4954. Passagem que expande a sigla CI.",
+   "evidencia_literal": "Já a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código.",
+   "alegacao_sustentada": "a implantação e/ou entrega contínua (CD) é um processo em duas etapas relacionado a integração, teste e entrega de mudanças no código"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar a aplicação em produção"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "a implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças, do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "não há interferência manual no estágio final do pipeline, a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Ele realiza um commit e o servidor de CI executa novamente um build e os testes de unidade.",
+   "alegacao_sustentada": "o commit dispara build e testes de unidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 31500–34100. Numeração impressa não presumida.",
+   "evidencia_literal": "Algumas vezes no dia, o servidor de CI realiza testes mais exaustivos com os novos commits que ainda não entraram em produção.",
+   "alegacao_sustentada": "testes mais exaustivos (integração, interface, desempenho) rodam algumas vezes ao dia"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "o servidor roda o build completo e todos os testes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 53 na extração do PDF; caracteres 2100–3711. Numeração impressa não presumida.",
+   "evidencia_literal": "Expectativas irreais sobre os benefícios de uma ferramenta (incluindo funcionalidade e facilidade de uso);",
+   "alegacao_sustentada": "expectativas irreais sobre os benefícios de uma ferramenta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Após um novo commit, o sistema de controle de versões avisa o servidor de CI, que clona o repositório e executa um build completo do sistema, bem como roda todos os testes.",
+   "alegacao_sustentada": "clona o repositório, executa um build completo e roda todos os testes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "exercita a interface e a interação entre essa função e outro componente"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o servidor de CI notificar o desenvolvedor de que seu código não passou nos testes ou quebrou o build, ele deve parar tudo o que está fazendo e providenciar a correção.",
+   "alegacao_sustentada": "o desenvolvedor deve parar o que está fazendo e providenciar a correção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "reverter o código para a versão anterior ao commit com problemas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The usual reaction of a team using self-testing code is to first write a test that exposes the bug, and only then to try to fix it.",
+   "alegacao_sustentada": "escrever primeiro um teste que exponha o defeito e só então corrigi-lo"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Often writing this test may really be a series of tests that gradually narrow the scope until you reach a UnitTest that triggers the bug.",
+   "alegacao_sustentada": "até chegar a um teste de unidade que dispara o defeito"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "it's also essential to ensure that once the bug is fixed it stays fixed.",
+   "alegacao_sustentada": "garante que, uma vez corrigido, o defeito continue corrigido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "concentra-se no teste das interfaces e interações entre os componentes.",
+   "alegacao_sustentada": "testar as interfaces e interações entre os componentes"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V05:ctfl4_br",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "O Teste de Sistema concentra-se no comportamento geral e nos recursos de todo um sistema ou produto,",
+   "alegacao_sustentada": "C) é o teste de sistema"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "E) contraria Fowler, que admite escrever testes depois do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "refere-se à liberação automática das mudanças do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, como não há interferência manual no estágio final do pipeline antes da entrada em produção, a implantação contínua é altamente dependente de uma […]",
+   "alegacao_sustentada": "depende de uma automação de testes bem desenvolvida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a escolha entre entrega e implantação contínua depende da tolerância a riscos e das necessidades das equipes",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "No final do processo, a equipe de operações pode implantar uma app em produção rapidamente.",
+   "alegacao_sustentada": "a equipe de operações pode implantar a aplicação em produção rapidamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 8400–11000. Numeração impressa não presumida.",
+   "evidencia_literal": "A implantação contínua é uma extensão da entrega contínua que se refere à liberação automática das mudanças feitas por desenvolvedores, do repositório à […]",
+   "alegacao_sustentada": "na implantação contínua, a liberação é automática, do repositório à produção",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "A escolha entre entrega contínua e implantação contínua depende da tolerância a riscos e das necessidades específicas das equipes de desenvolvimento e […]",
+   "alegacao_sustentada": "a escolha depende da tolerância a riscos e das necessidades das equipes de desenvolvimento e operações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "D06:cicd_redhat",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "a implantação contínua é altamente dependente de uma automação bem desenvolvida dos testes.",
+   "alegacao_sustentada": "a implantação contínua só é sustentável com testes automatizados bem desenvolvidos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "Fowler admite produzir self-testing code escrevendo testes depois do código",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "V09:fowler_selftesting",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "But you can also produce self-testing code by writing tests after writing code - although you can't consider your work to be done until you have the tests (and […]",
+   "alegacao_sustentada": "o trabalho só pode ser considerado pronto quando os testes existem e passam",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso ocorre, por exemplo, quando o desenvolvedor esquece de realizar o commit de algum arquivo.",
+   "alegacao_sustentada": "o desenvolvedor esqueceu de realizar o commit de algum arquivo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Dependências incorretas são um outro motivo para quebra de builds.",
+   "alegacao_sustentada": "há dependências incorretas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "O objetivo principal de um servidor de integração contínua é evitar a integração de código com problemas, sejam eles de build ou de comportamento.",
+   "alegacao_sustentada": "evitar a integração de código com problemas, de build ou de comportamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Se o servidor de CI notificar o desenvolvedor de que seu código não passou nos testes ou quebrou o build, ele deve parar tudo o que está fazendo e providenciar a correção.",
+   "alegacao_sustentada": "o desenvolvedor deve parar tudo o que está fazendo e providenciar a correção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é importante porque um build quebrado impacta o trabalho dos outros desenvolvedores, pois eles não vão conseguir mais compilar ou executar o sistema.",
+   "alegacao_sustentada": "build quebrado impacta os demais desenvolvedores"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, a solução pode ser simplesmente reverter o código para a versão anterior ao commit com problemas.",
+   "alegacao_sustentada": "reverter o código para a versão anterior ao commit com problemas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "V06:esm_devops",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "um desenvolvedor somente deve avançar para uma próxima tarefa de programação após receber o resultado do servidor de CI.",
+   "alegacao_sustentada": "só avançar para a próxima tarefa após o resultado do servidor de CI"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

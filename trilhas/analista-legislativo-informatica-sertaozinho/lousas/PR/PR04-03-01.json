@@ -1,0 +1,621 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR04-03-01",
+ "titulo": "Restrições REST",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-21",
+ "objetivo": "Distinguir as restrições do estilo REST (cliente-servidor, sem estado, interface uniforme, camadas, código sob demanda), dizer qual é opcional e aplicá-las ao desenho de uma API web.",
+ "escopo_coberto": "As fontes sustentam: definição de REST, as restrições derivadas por Fielding (cliente-servidor, sem estado, interface uniforme, camadas, código sob demanda), HATEOAS e as convenções de URI e métodos HTTP do guia da Microsoft. Não sustentam: a restrição de cache em detalhe, códigos de status além dos citados, qualquer norma ou agente competente, nem o texto do edital.",
+ "sintese_para_caderno": "REST: Representational State Transfer (Transferência de Estado Representacional) é técnica de engenharia de software para sistemas hipermídia distribuídos. É um conjunto de restrições arquiteturais, não um protocolo específico. Por isso o estilo não se confunde com a tecnologia que o implementa.\n\nRestrições: cliente-servidor; sem estado; interface uniforme, com quatro restrições (identificação de recursos, manipulação por representações, mensagens autodescritivas e HATEOAS, Hipertexto como o Mecanismo de Estado do Aplicativo); sistema em camadas; código sob demanda, que é opcional. HATEOAS: cada resposta traz hiperlinks para os recursos relacionados e as operações disponíveis, de modo que o cliente navega pelos recursos sem conhecimento prévio do esquema de URI; a resposta contém as informações necessárias para passar de um estado a outro.\n\nSem estado: cada requisição leva toda a informação necessária e o estado de sessão fica no cliente. Razão: induz visibilidade, confiabilidade e escalabilidade.\n\nCódigo sob demanda é uma restrição opcional. Razão: reduz a visibilidade. Pegadinha: as demais restrições não têm essa ressalva.\n\nEm uma API (application programming interface, interface de programação de aplicações), definida como o conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações, o recurso é identificado por URI (Uniform Resource Identifier, identificador uniforme de recurso). HTTP (Hypertext Transfer Protocol, Protocolo de Transferência de Hipertexto) é o protocolo sobre o qual as APIs REST aqui tratadas são criadas; é nele que se definem os métodos GET, POST, PUT, PATCH e DELETE. Os nomes de recurso usam substantivos, porque esses métodos já implicam a ação verbal: use /orders, não /create-order.\n\nConfusões da banca: estado do recurso × estado de sessão; POST (cliente envia à coleção e o servidor atribui o URI) × PUT (cliente informa o URI e a representação completa).\n\nQuadro de memorização: (1) cliente-servidor: separa interface e dados, para os componentes evoluírem independentemente; (2) sem estado: requisição autossuficiente, com sessão no cliente; (3) interface uniforme: traço que distingue o REST dos demais estilos de rede, ao custo de eficiência; (4) camadas: conhecimento limitado à camada vizinha, ao custo de sobrecarga e latência; (5) código sob demanda: restrição opcional, porque reduz a visibilidade. Confusão: sem estado não é sem dados, pois o estado dos recursos persiste.",
+ "explicacao_encadeada": "Fielding deriva o REST por restrição progressiva: parte do estilo nulo, que é um conjunto vazio de restrições, e acrescenta restrições uma a uma, observando a propriedade que cada uma induz. A primeira é cliente-servidor, cujo princípio é a separação de preocupações. Separar interface de usuário e armazenamento de dados melhora a portabilidade da interface e a escalabilidade, e permite que os componentes evoluam independentemente.\n\nA restrição sem estado vem a seguir: cada requisição deve conter toda a informação para ser compreendida, sem apoio em contexto guardado no servidor. O ganho é visibilidade, porque o monitoramento não precisa olhar além de uma única requisição. O custo existe: o guia da Microsoft observa que o modelo sem estado também pode limitar a escalabilidade pelo armazenamento de back-end.\n\nA interface uniforme é o traço que distingue o REST de outros estilos de rede. Generalizar a interface simplifica a arquitetura e desacopla implementações dos serviços, mas o preço é eficiência, pois a informação trafega em forma padronizada. Em APIs sobre HTTP, isso se materializa nos verbos padrão e, pelo HATEOAS, nos hiperlinks de cada resposta. A Microsoft ressalva que não há padrões de uso geral para modelar o HATEOAS.\n\nCamadas limitam o conhecimento de cada componente à camada vizinha, o que delimita a complexidade e admite intermediários, ao custo de sobrecarga e latência. O código sob demanda amplia clientes baixando scripts, mas reduz a visibilidade e por isso é opcional: o benefício vale apenas onde se sabe que a restrição está em vigor.\n\nNo desenho de APIs web, as restrições viram regras práticas: URIs com substantivos plurais para coleções, métodos HTTP coerentes com o recurso e nenhuma tabela do banco exposta como recurso, pois isso aumenta a superfície de ataque e pode vazar dados. Evitam-se também as APIs tagarelas, com muitos recursos pequenos que obrigam o cliente a fazer várias requisições.",
+ "exemplo_resolvido": "Suponha um serviço fictício de um tribunal para agendar audiências. A primeira versão expõe /criar-audiencia e guarda no servidor em qual passo do formulário cada usuário está. O objetivo é corrigir o desenho segundo as restrições REST.\n\nPasso 1: o URI vira /audiencias e a criação usa POST na coleção, pois o servidor, e não o cliente, atribui o URI do novo recurso. Passo 2: a resposta bem-sucedida é 201, com o URI no cabeçalho Location. Passo 3: o cliente passa a enviar em cada requisição tudo o que o passo exige, o que elimina a afinidade com um servidor específico.\n\nConsequência: o modelo sem estado dá suporte à alta escalabilidade, mas o gargalo pode se deslocar para o armazenamento de back-end. Se o cliente tentasse criar o recurso fazendo POST no URI próprio /audiencias/77, o guia diz que o servidor retornaria 400 (Solicitação inválida).\n\nQuestão 1 (estilo Vunesp). Segundo a dissertação de Fielding sobre o REST, a restrição do estilo que é apenas opcional é:\nA) cliente-servidor.\nB) sem estado.\nC) interface uniforme.\nD) sistema em camadas.\nE) código sob demanda.\nGabarito: E. Comentário: o código sob demanda reduz a visibilidade e por isso é restrição opcional (E). Em B, sem estado (B) induz visibilidade, confiabilidade e escalabilidade, e não é opcional; em C, a interface uniforme (C) é o traço que distingue o REST; em A, cliente-servidor separa interface e armazenamento de dados; em D, camadas limitam o conhecimento a uma camada, ao custo de sobrecarga e latência.\n\nQuestão 2 (estilo Vunesp). Segundo o guia de práticas recomendadas da Microsoft para APIs web RESTful, para criar um novo pedido, cabendo ao servidor atribuir o URI do recurso, o cliente deve emitir:\nA) GET https://api.contoso.com/create-order\nB) POST https://api.contoso.com/orders\nC) PUT https://api.contoso.com/orders/1\nD) POST https://api.contoso.com/orders/1\nE) DELETE https://api.contoso.com/orders\nGabarito: B. Comentário: o POST é enviado ao URI da coleção e o servidor atribui o URI (B). A alternativa A usa verbo no URI, o que o guia manda evitar. Em C, o PUT exige que o cliente informe o URI e a representação completa. Em D, o POST em URI específico tenta criar o próprio URI e leva a 400. Em E, o DELETE na coleção remove todos os itens.\n\nQuestão discursiva (estudo de caso). Um tribunal fictício expõe uma API em que o URI /consultar-processos guarda no servidor a página que cada usuário está vendo, e cada tabela do banco de dados é exposta como uma coleção de recursos. Aponte os problemas à luz do REST e proponha a correção. Resposta-modelo:\n- o URI usa verbo; deve-se usar substantivo no plural, como /processos, pois os métodos HTTP já implicam a ação verbal;\n- guardar no servidor o estado de sessão viola a restrição sem estado, segundo a qual cada requisição deve conter toda a informação necessária;\n- expor cada tabela como recurso aumenta a superfície de ataque e pode resultar em vazamento de dados, então a API deve ser uma abstração do banco, com camada de mapeamento;\n- ressalva: o modelo sem estado também pode limitar a escalabilidade pelo armazenamento de back-end.\nPróximo passo de revisão: refazer, de memória, a tabela de métodos para /clientes e /clientes/1.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que sem estado significa que nada é armazenado. Contraexemplo: o estado dos recursos continua existindo, e uma audiência criada por POST persiste. O que não se mantém são informações de estado transitórias entre requisições. A condição que muda a decisão é a natureza da informação: dado do recurso é válido, mas contexto de sessão guardado no servidor viola a restrição.\n\nOutro erro: tratar todas as restrições como obrigatórias. Contraexemplo: o código sob demanda, pois numa organização em que o firewall barra applets externos, os clientes parecem não suportá-lo para o resto da Web. A condição é o domínio em que se sabe que a restrição vigora.\n\nTerceiro erro: achar que o cliente pode criar o recurso com POST no URI que ele escolher. Segundo o guia, se o cliente tentar criar seu próprio URI com POST num URI específico, o servidor retorna 400; o POST se envia à coleção. O POST também pode apenas enviar dados para processamento num recurso existente (200). O 405 indica POST em URI que não suporta POST. O PUT, ao contrário, substitui o recurso existente e, se não existir, o cria se a rota der suporte.",
+ "lacunas": [
+  "As fontes fornecidas não detalham a restrição de cache; só a mencionam de passagem.",
+  "Nenhum trecho fornecido traz definição própria do HTTP: só há a expansão por extenso (em referência bibliográfica da especificação OpenAPI) e a descrição de seu uso pelas APIs REST no guia da Microsoft. Também não há norma, agente competente ou dispositivo numerado.",
+  "Os trechos não trazem o texto do edital nem questões da Vunesp; as questões de fixação e o estudo de caso são autorais, elaborados a partir dos trechos de Fielding e do guia da Microsoft.",
+  "Os detalhes dos métodos PATCH e DELETE e de outros códigos de status não constam nos trechos.",
+  "Lousa reaproveitada da trilha analista-judiciario-ti-trf3 (ES02-04-01), sem mudança no texto: exemplos, siglas e remissões a outros códigos seguem o edital de origem, e não o de Sertãozinho."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Restrições do estilo REST",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Restrições REST\"))\n    n1[\"Cliente-servidor\"]\n      n2[\"Separa interface e dados\"]\n      n3[\"Evolução independente\"]\n    n4[\"Sem estado\"]\n      n5[\"Requisição traz tudo\"]\n      n6[\"Sessão no cliente\"]\n      n7[\"Visibilidade e escalabilidade\"]\n    n8[\"Interface uniforme\"]\n      n9[\"Identificação de recursos\"]\n      n10[\"Representações\"]\n      n11[\"Mensagens autodescritivas\"]\n      n12[\"HATEOAS\"]\n    n13[\"Sistema em camadas\"]\n      n14[\"Vê só a camada vizinha\"]\n      n15[\"Custo: latência\"]\n    n16[\"Código sob demanda\"]\n      n17[\"Opcional\"]\n      n18[\"Reduz visibilidade\"]",
+   "como_desenhar": "Escreva Restrições REST no centro e trace cinco ramos, um por restrição. Sob cada ramo, anote os filhos curtos; marque o ramo Código sob demanda como opcional.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR04-03",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "F24:eping",
+   "localizador": "Posição 40 na extração do PDF; caracteres 2100–3685. Numeração impressa não presumida.",
+   "evidencia_literal": "REST: Representational State Transfer (Transferência de Estado Representacional). Técnica de\nengenharia de software para sistemas hipermídia distribuídos.",
+   "alegacao_sustentada": "técnica de engenharia de software para sistemas hipermídia distribuídos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 44100–46699. Numeração impressa não presumida.",
+   "evidencia_literal": "REST provides a set of architectural constraints that, when applied as a whole, emphasizes scalability of component interactions",
+   "alegacao_sustentada": "conjunto de restrições arquiteturais"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 33600–36199. Numeração impressa não presumida.",
+   "evidencia_literal": "REST does not restrict communication to a particular protocol, but it does constrain the interface between components",
+   "alegacao_sustentada": "não um protocolo específico"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "REST is defined by four interface constraints: identification of resources; manipulation of resources through representations; self-descriptive messages; and, […]",
+   "alegacao_sustentada": "interface uniforme, com quatro restrições",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Esse conceito é conhecido como HATEOAS, ou Hipertexto como o Mecanismo de Estado do Aplicativo.",
+   "alegacao_sustentada": "Hipertexto como o Mecanismo de Estado do Aplicativo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada solicitação HTTP GET deve retornar as informações necessárias para localizar os recursos relacionados diretamente ao objeto solicitado por meio de […]",
+   "alegacao_sustentada": "cada resposta traz hiperlinks para os recursos relacionados e as operações disponíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Um dos principais motivos para usar REST é a capacidade de navegar por todo o conjunto de recursos sem conhecimento prévio do esquema de URI.",
+   "alegacao_sustentada": "o cliente navega pelos recursos sem conhecimento prévio do esquema de URI"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "O sistema é efetivamente um computador de estado finito e a resposta a cada solicitação contém as informações necessárias para mover de um estado para outro.",
+   "alegacao_sustentada": "a resposta contém as informações necessárias para passar de um estado a outro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "However, it also reduces visibility, and thus is only an optional constraint within REST.",
+   "alegacao_sustentada": "código sob demanda, que é opcional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "each request from client to server must contain all of the information necessary to understand the request, and cannot take advantage of any stored context on […]",
+   "alegacao_sustentada": "cada requisição leva toda a informação necessária",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Session state is therefore kept entirely on the client.",
+   "alegacao_sustentada": "o estado de sessão fica no cliente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "This constraint induces the properties of visibility, reliability, and scalability.",
+   "alegacao_sustentada": "induz visibilidade, confiabilidade e escalabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "However, it also reduces visibility, and thus is only an optional constraint within REST.",
+   "alegacao_sustentada": "Razão: reduz a visibilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "G21:swebok",
+   "localizador": "Posição 72 na extração do PDF; caracteres 1229–1398. Passagem que expande a sigla API.",
+   "evidencia_literal": "An application programming interface (API) is the\nset of signatures that are exported and available to\nthe users of a library or a framework to write […]",
+   "alegacao_sustentada": "conjunto de assinaturas exportadas e disponíveis aos usuários de uma biblioteca ou framework para escreverem suas aplicações",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos, que são qualquer tipo de objeto, dados ou serviço que o cliente pode […]",
+   "alegacao_sustentada": "URI (Uniform Resource Identifier, identificador uniforme de recurso)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F20:openapi",
+   "localizador": "Extração textual; caracteres 101457–101586. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Hypertext Transfer Protocol (HTTP) Authentication Scheme Registry.",
+   "alegacao_sustentada": "HTTP (Hypertext Transfer Protocol, Protocolo de Transferência de Hipertexto)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Para APIs REST que são criadas em HTTP, a interface uniforme inclui o uso de verbos HTTP padrão",
+   "alegacao_sustentada": "é o protocolo sobre o qual as APIs REST aqui tratadas são criadas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos para nomes de recursos. Use substantivos para representar recursos. Por exemplo, use /orders ao invés de /create-order. Os métodos HTTP GET, […]",
+   "alegacao_sustentada": "já implicam a ação verbal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente especifica o URI do recurso e inclui um corpo de solicitação que contém uma representação completa do recurso.",
+   "alegacao_sustentada": "PUT (cliente informa o URI e a representação completa)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente deve enviar a solicitação para o URI da coleção e o servidor deve atribuir um URI ao novo recurso.",
+   "alegacao_sustentada": "o servidor atribui o URI"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Perhaps most significant to the Web, however, is that the separation allows the components to evolve independently",
+   "alegacao_sustentada": "separa interface e dados, para os componentes evoluírem independentemente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "The central feature that distinguishes the REST architectural style from other network-based styles is its emphasis on a uniform interface between components",
+   "alegacao_sustentada": "traço que distingue o REST dos demais estilos de rede"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "By restricting knowledge of the system to a single layer, we place a bound on the overall system complexity and promote substrate independence.",
+   "alegacao_sustentada": "conhecimento limitado à camada vizinha"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "However, it also reduces visibility, and thus is only an optional constraint within REST.",
+   "alegacao_sustentada": "restrição opcional, porque reduz a visibilidade"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "The Null style ( Figure 5-1 ) is simply an empty set of constraints.",
+   "alegacao_sustentada": "parte do estilo nulo, que é um conjunto vazio de restrições"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Separation of concerns is the principle behind the client-server constraints.",
+   "alegacao_sustentada": "cujo princípio é a separação de preocupações"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "By separating the user interface concerns from the data storage concerns, we improve the portability of the user interface across multiple platforms and […]",
+   "alegacao_sustentada": "melhora a portabilidade da interface e a escalabilidade",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "each request from client to server must contain all of the information necessary to understand the request, and cannot take advantage of any stored context on […]",
+   "alegacao_sustentada": "cada requisição deve conter toda a informação para ser compreendida",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Visibility is improved because a monitoring system does not have to look beyond a single request datum in order to determine the full nature of the request.",
+   "alegacao_sustentada": "o monitoramento não precisa olhar além de uma única requisição"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o modelo sem estado também pode limitar a escalabilidade devido a desafios com a escalabilidade do armazenamento de back-end do serviço Web.",
+   "alegacao_sustentada": "também pode limitar a escalabilidade pelo armazenamento de back-end"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "The central feature that distinguishes the REST architectural style from other network-based styles is its emphasis on a uniform interface between components",
+   "alegacao_sustentada": "A interface uniforme é o traço que distingue o REST de outros estilos de rede"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "The trade-off, though, is that a uniform interface degrades efficiency, since information is transferred in a standardized form rather than one which is […]",
+   "alegacao_sustentada": "o preço é eficiência",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 27300–29899. Numeração impressa não presumida.",
+   "evidencia_literal": "Não há padrões de uso geral que definam como modelar o princípio HATEOAS.",
+   "alegacao_sustentada": "não há padrões de uso geral para modelar o HATEOAS"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "By restricting knowledge of the system to a single layer, we place a bound on the overall system complexity and promote substrate independence.",
+   "alegacao_sustentada": "limitam o conhecimento de cada componente à camada vizinha"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Intermediaries can also be used to improve system scalability by enabling load balancing of services across multiple networks and processors.",
+   "alegacao_sustentada": "admite intermediários"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary disadvantage of layered systems is that they add overhead and latency to the processing of data, reducing user-perceived performance",
+   "alegacao_sustentada": "ao custo de sobrecarga e latência"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "It means that the architecture only gains the benefit (and suffers the disadvantages) of the optional constraints when they are known to be in effect for some […]",
+   "alegacao_sustentada": "o benefício vale apenas onde se sabe que a restrição está em vigor",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "URIs com substantivos plurais para coleções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem aumenta a superfície de ataque e pode resultar em vazamento de dados.",
+   "alegacao_sustentada": "aumenta a superfície de ataque e pode vazar dados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite usar verbos em URIs para representar operações.",
+   "alegacao_sustentada": "A primeira versão expõe /criar-audiencia"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Session state is therefore kept entirely on the client.",
+   "alegacao_sustentada": "guarda no servidor em qual passo do formulário cada usuário está"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente deve enviar a solicitação para o URI da coleção e o servidor deve atribuir um URI ao novo recurso.",
+   "alegacao_sustentada": "a criação usa POST na coleção"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O recurso foi criado com êxito. O URI do novo recurso está incluído no cabeçalho Location da resposta.",
+   "alegacao_sustentada": "a resposta bem-sucedida é 201, com o URI no cabeçalho Location"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Um modelo de solicitação sem estado dá suporte à alta escalabilidade porque não precisa manter nenhuma afinidade entre clientes e servidores específicos.",
+   "alegacao_sustentada": "elimina a afinidade com um servidor específico"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o modelo sem estado também pode limitar a escalabilidade devido a desafios com a escalabilidade do armazenamento de back-end do serviço Web.",
+   "alegacao_sustentada": "o gargalo pode se deslocar para o armazenamento de back-end"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um cliente tentar criar seu próprio URI e emitir uma solicitação POST para um URI específico, o servidor retornará o código de status HTTP 400 (BAD REQUEST) […]",
+   "alegacao_sustentada": "o guia diz que o servidor retornaria 400 (Solicitação inválida)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "However, it also reduces visibility, and thus is only an optional constraint within REST.",
+   "alegacao_sustentada": "o código sob demanda reduz a visibilidade e por isso é restrição opcional"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "This constraint induces the properties of visibility, reliability, and scalability.",
+   "alegacao_sustentada": "sem estado (B) induz visibilidade, confiabilidade e escalabilidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 6300–8899. Numeração impressa não presumida.",
+   "evidencia_literal": "The central feature that distinguishes the REST architectural style from other network-based styles is its emphasis on a uniform interface between components",
+   "alegacao_sustentada": "a interface uniforme (C) é o traço que distingue o REST"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "The primary disadvantage of layered systems is that they add overhead and latency to the processing of data, reducing user-perceived performance",
+   "alegacao_sustentada": "camadas limitam o conhecimento a uma camada, ao custo de sobrecarga e latência"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente deve enviar a solicitação para o URI da coleção e o servidor deve atribuir um URI ao novo recurso.",
+   "alegacao_sustentada": "o POST é enviado ao URI da coleção e o servidor atribui o URI"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Evite usar verbos em URIs para representar operações.",
+   "alegacao_sustentada": "usa verbo no URI, o que o guia manda evitar"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente especifica o URI do recurso e inclui um corpo de solicitação que contém uma representação completa do recurso.",
+   "alegacao_sustentada": "o PUT exige que o cliente informe o URI e a representação completa"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um cliente tentar criar seu próprio URI e emitir uma solicitação POST para um URI específico, o servidor retornará o código de status HTTP 400 (BAD REQUEST) […]",
+   "alegacao_sustentada": "o POST em URI específico tenta criar o próprio URI e leva a 400",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Atualização em massa de clientes\nRemover todos os clientes",
+   "alegacao_sustentada": "o DELETE na coleção remove todos os itens"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos para nomes de recursos. Use substantivos para representar recursos. Por exemplo, use /orders ao invés de /create-order. Os métodos HTTP GET, […]",
+   "alegacao_sustentada": "os métodos HTTP já implicam a ação verbal",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 4200–6799. Numeração impressa não presumida.",
+   "evidencia_literal": "Use substantivos no plural para nomear URIs de coleções.",
+   "alegacao_sustentada": "usar substantivo no plural"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "each request from client to server must contain all of the information necessary to understand the request, and cannot take advantage of any stored context on […]",
+   "alegacao_sustentada": "cada requisição deve conter toda a informação necessária",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa abordagem aumenta a superfície de ataque e pode resultar em vazamento de dados.",
+   "alegacao_sustentada": "aumenta a superfície de ataque e pode resultar em vazamento de dados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Se necessário, introduza uma camada de mapeamento entre o banco de dados e a API da Web.",
+   "alegacao_sustentada": "camada de mapeamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, o modelo sem estado também pode limitar a escalabilidade devido a desafios com a escalabilidade do armazenamento de back-end do serviço Web.",
+   "alegacao_sustentada": "também pode limitar a escalabilidade pelo armazenamento de back-end"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "O único local onde as informações são armazenadas é nos próprios recursos, e cada solicitação deve ser uma operação atômica.",
+   "alegacao_sustentada": "o estado dos recursos continua existindo"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "não é viável manter informações de estado transitórias entre solicitações",
+   "alegacao_sustentada": "informações de estado transitórias entre requisições"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "G07:rest",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "the organization's firewall may prevent the transfer of Java applets from external sources, and thus to the rest of the Web it will appear as if those clients […]",
+   "alegacao_sustentada": "o firewall barra applets externos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se um cliente tentar criar seu próprio URI e emitir uma solicitação POST para um URI específico, o servidor retornará o código de status HTTP 400 (BAD REQUEST) […]",
+   "alegacao_sustentada": "se o cliente tentar criar seu próprio URI com POST num URI específico, o servidor retorna 400",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "No entanto, uma solicitação POST também pode ser usada para enviar dados para processamento em um recurso existente, sem a criação de nenhum novo recurso.",
+   "alegacao_sustentada": "enviar dados para processamento num recurso existente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "O cliente tentou fazer uma solicitação POST para um URI que não dá suporte a solicitações POST.",
+   "alegacao_sustentada": "O 405 indica POST em URI que não suporta POST"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "Se já existir um recurso com esse URI, ele será substituído. Caso contrário, um novo recurso será criado, se a rota der suporte a ele.",
+   "alegacao_sustentada": "substitui o recurso existente e, se não existir, o cria se a rota der suporte"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

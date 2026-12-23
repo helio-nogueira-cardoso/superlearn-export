@@ -1,0 +1,341 @@
+# Analista de Sistemas · Ribeirão Preto
+
+Português, Matemática, Estatuto do Servidor e Tecnologia da Informação (edital CP 03/2024).
+
+324 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+
+## Estatuto
+
+- [ES01](lousas/ES/ES01.md) · Regime Jurídico dos Funcionários do Município — Lei 3.181, de 23/07/1976
+- [ES01-01](lousas/ES/ES01-01.md) · Alcance do Estatuto e autoridades
+- [ES01-01-01](lousas/ES/ES01-01-01.md) · Regime jurídico como conjunto de regras
+- [ES01-02](lousas/ES/ES01-02.md) · Funcionário, cargo e base legal do vencimento
+- [ES01-03](lousas/ES/ES01-03.md) · Cargos, classes, carreiras e quadro
+- [ES01-04](lousas/ES/ES01-04.md) · Acessibilidade aos cargos e requisitos de ingresso
+- [ES01-04-02](lousas/ES/ES01-04-02.md) · Nacionalidade e redação histórica
+- [ES01-04-03](lousas/ES/ES01-04-03.md) · Idade e marco de comprovação
+- [ES01-04-04](lousas/ES/ES01-04-04.md) · Direitos políticos e documento comprobatório
+- [ES01-04-06](lousas/ES/ES01-04-06.md) · Saúde e aptidão para atribuições
+- [ES01-04-07](lousas/ES/ES01-04-07.md) · Escolaridade e habilitação profissional
+- [ES01-04-08](lousas/ES/ES01-04-08.md) · Inscrição e posse como etapas
+- [ES01-04-09](lousas/ES/ES01-04-09.md) · Exigência legal e regra do edital
+- [ES01-05](lousas/ES/ES01-05.md) · Formas de provimento e competência para prover
+- [ES01-06](lousas/ES/ES01-06.md) · Nomeação e classificação do concurso
+- [ES01-07](lousas/ES/ES01-07.md) · Estágio probatório e avaliação de desempenho
+- [ES01-08](lousas/ES/ES01-08.md) · Concurso: provas, títulos, habilitação e validade
+- [ES01-09](lousas/ES/ES01-09.md) · Posse: requisitos, competência e termo
+- [ES01-10](lousas/ES/ES01-10.md) · Exercício: início, lotação e afastamentos
+- [ES01-11](lousas/ES/ES01-11.md) · Promoção e movimentação na carreira
+- [ES01-12](lousas/ES/ES01-12.md) · Transferência: texto histórico e compatibilidade
+- [ES01-13](lousas/ES/ES01-13.md) · Reintegração e efeitos do retorno
+- [ES01-14](lousas/ES/ES01-14.md) · Aproveitamento e disponibilidade
+- [ES01-15](lousas/ES/ES01-15.md) · Reversão e aposentadoria anterior
+- [ES01-16](lousas/ES/ES01-16.md) · Substituição de ocupantes e efeitos funcionais
+- [ES01-17](lousas/ES/ES01-17.md) · Readaptação e capacidade para o trabalho
+- [ES01-18](lousas/ES/ES01-18.md) · Remoção e permuta
+- [ES01-19](lousas/ES/ES01-19.md) · Função gratificada e cargo
+- [ES01-20](lousas/ES/ES01-20.md) · Vacância e exoneração
+- [ES01-23](lousas/ES/ES01-23.md) · Estabilidade e distinção de estágio
+- [ES01-27](lousas/ES/ES01-27.md) · Licenças: disposições comuns
+- [ES01-28](lousas/ES/ES01-28.md) · Licença para tratamento de saúde
+- [ES01-29](lousas/ES/ES01-29.md) · Licença por doença em pessoa da família
+- [ES01-30](lousas/ES/ES01-30.md) · Gestação, amamentação e afastamento de atividade insalubre ou perigosa
+- [ES01-31](lousas/ES/ES01-31.md) · Licença para serviço militar
+- [ES01-32](lousas/ES/ES01-32.md) · Acompanhamento de cônjuge: dispositivo histórico
+- [ES01-33](lousas/ES/ES01-33.md) · Licença para interesses particulares
+- [ES01-34](lousas/ES/ES01-34.md) · Licença-prêmio e período aquisitivo
+- [ES01-35](lousas/ES/ES01-35.md) · Mandato eletivo e afastamento
+- [ES01-36](lousas/ES/ES01-36.md) · Espécies de vantagens funcionais
+- [ES01-37](lousas/ES/ES01-37.md) · Vencimento, remuneração, descontos e reposições
+- [ES01-38](lousas/ES/ES01-38.md) · Diárias em deslocamento a serviço
+- [ES01-39](lousas/ES/ES01-39.md) · Auxílio para diferença de caixa
+- [ES01-40](lousas/ES/ES01-40.md) · Salário-família e dependentes
+- [ES01-41](lousas/ES/ES01-41.md) · Auxílios doença e funerário
+- [ES01-42](lousas/ES/ES01-42.md) · Gratificações e fatos geradores
+- [ES01-44](lousas/ES/ES01-44.md) · Regime de tempo integral
+- [ES01-46](lousas/ES/ES01-46.md) · Petição, reconsideração e recursos
+- [ES01-47](lousas/ES/ES01-47.md) · Funcionário estudante
+- [ES01-48](lousas/ES/ES01-48.md) · Assistência ao funcionário e à família
+- [ES01-49](lousas/ES/ES01-49.md) · Concessões e ausências justificadas
+- [ES01-50](lousas/ES/ES01-50.md) · Acumulação de cargos e remissões constitucionais
+- [ES01-51](lousas/ES/ES01-51.md) · Incompatibilidades no exercício do cargo
+- [ES01-52](lousas/ES/ES01-52.md) · Deveres funcionais
+- [ES01-53](lousas/ES/ES01-53.md) · Proibições funcionais
+- [ES01-55](lousas/ES/ES01-55.md) · Infração disciplinar e elenco de penalidades
+- [ES01-56](lousas/ES/ES01-56.md) · Advertência, repreensão, suspensão e destituição
+- [ES01-57](lousas/ES/ES01-57.md) · Demissão, abandono e falta de assiduidade
+- [ES01-58](lousas/ES/ES01-58.md) · Cassação de aposentadoria ou disponibilidade
+- [ES01-59](lousas/ES/ES01-59.md) · Graduação, prescrição e competência disciplinar
+- [ES01-62](lousas/ES/ES01-62.md) · Processo administrativo: comissão e instrução
+- [ES01-63](lousas/ES/ES01-63.md) · Defesa do indiciado
+- [ES01-64](lousas/ES/ES01-64.md) · Relatório e decisão administrativa
+- [ES01-65](lousas/ES/ES01-65.md) · Revisão do processo disciplinar
+- [ES01-66](lousas/ES/ES01-66.md) · Disposições gerais e contagem de prazos
+
+## Matemática
+
+- [MA01](lousas/MA/MA01.md) · Resolução de situações-problema
+- [MA01-03](lousas/MA/MA01-03.md) · Tradução de expressões verbais em relações numéricas
+- [MA01-04](lousas/MA/MA01-04.md) · Representação por esquema, desenho ou tabela
+- [MA01-05](lousas/MA/MA01-05.md) · Identificação da estrutura de cálculo
+- [MA01-07](lousas/MA/MA01-07.md) · Estimativa de ordem de grandeza
+- [MA01-08](lousas/MA/MA01-08.md) · Dados excedentes e suficiência da informação
+- [MA01-09](lousas/MA/MA01-09.md) · Raciocínio inverso a partir do resultado
+- [MA02](lousas/MA/MA02.md) · Inteiros: operações, propriedades, múltiplos e divisores
+- [MA02-01](lousas/MA/MA02-01.md) · Inteiros, ordem, oposto e valor absoluto
+- [MA02-02](lousas/MA/MA02-02.md) · Adição de inteiros e variação acumulada
+- [MA02-03](lousas/MA/MA02-03.md) · Subtração de inteiros e diferença entre valores
+- [MA02-04](lousas/MA/MA02-04.md) · Multiplicação e divisão de inteiros
+- [MA02-05](lousas/MA/MA02-05.md) · Potências inteiras não negativas e ordem das operações
+- [MA02-06](lousas/MA/MA02-06.md) · Propriedades das operações e cálculo eficiente
+- [MA02-07](lousas/MA/MA02-07.md) · Múltiplos, divisores e critérios de divisibilidade
+- [MA02-08](lousas/MA/MA02-08.md) · Números primos e decomposição em fatores
+- [MA02-09](lousas/MA/MA02-09.md) · Máximo divisor comum e agrupamentos
+- [MA02-10](lousas/MA/MA02-10.md) · Mínimo múltiplo comum e coincidência de ciclos
+- [MA03](lousas/MA/MA03.md) · Racionais: operações e propriedades
+- [MA03-01](lousas/MA/MA03-01.md) · Frações, sinal e representação de racionais
+- [MA03-02](lousas/MA/MA03-02.md) · Frações equivalentes e simplificação
+- [MA03-07](lousas/MA/MA03-07.md) · Decimais finitos e operações
+- [MA03-08](lousas/MA/MA03-08.md) · Potências de racionais e propriedades operatórias
+- [MA04](lousas/MA/MA04.md) · Razões e proporções
+- [MA04-01](lousas/MA/MA04-01.md) · Razão como comparação ordenada
+- [MA04-01-01](lousas/MA/MA04-01-01.md) · Ordem dos termos
+- [MA04-05](lousas/MA/MA04-05.md) · Proporção como igualdade de razões
+- [MA04-06](lousas/MA/MA04-06.md) · Termo desconhecido e propriedade fundamental
+- [MA04-07](lousas/MA/MA04-07.md) · Transformações equivalentes de proporções
+- [MA04-08](lousas/MA/MA04-08.md) · Soma e diferença de termos proporcionais
+- [MA04-09](lousas/MA/MA04-09.md) · Grandezas diretamente proporcionais
+- [MA04-10](lousas/MA/MA04-10.md) · Grandezas inversamente proporcionais
+- [MA05-01](lousas/MA/MA05-01.md) · Partilha direta entre duas partes
+- [MA05-02](lousas/MA/MA05-02.md) · Partilha direta entre várias partes
+- [MA05-03](lousas/MA/MA05-03.md) · Pesos fracionários ou decimais
+- [MA05-05](lousas/MA/MA05-05.md) · Partilha inversa entre duas partes
+- [MA05-07](lousas/MA/MA05-07.md) · Recuperação de peso desconhecido
+- [MA05-09](lousas/MA/MA05-09.md) · Partilha de quantidades indivisíveis
+- [MA05-10](lousas/MA/MA05-10.md) · Escolha entre rateio direto e inverso
+- [MA06-01](lousas/MA/MA06-01.md) · Condição de proporcionalidade do problema
+- [MA06-02](lousas/MA/MA06-02.md) · Tabela de correspondência entre grandezas
+- [MA06-03](lousas/MA/MA06-03.md) · Resolução de regra simples direta
+- [MA06-04](lousas/MA/MA06-04.md) · Resolução de regra simples inversa
+- [MA06-05](lousas/MA/MA06-05.md) · Redução à unidade como método alternativo
+- [MA06-06](lousas/MA/MA06-06.md) · Conversão de unidades antes da proporção
+- [MA06-07](lousas/MA/MA06-07.md) · Distância, velocidade e condição fixa
+- [MA06-08](lousas/MA/MA06-08.md) · Produção, vazão e tempo com tarefa fixa
+- [MA06-09](lousas/MA/MA06-09.md) · Reconstrução do valor inicial
+- [MA06-10](lousas/MA/MA06-10.md) · Situações que não admitem regra de três simples
+- [MA07-01](lousas/MA/MA07-01.md) · Percentual como razão de base cem
+- [MA07-02](lousas/MA/MA07-02.md) · Conversão entre percentual, fração e decimal
+- [MA07-04](lousas/MA/MA07-04.md) · Recuperação da base a partir da parte
+- [MA07-05](lousas/MA/MA07-05.md) · Determinação da taxa percentual
+- [MA07-09](lousas/MA/MA07-09.md) · Alterações percentuais sucessivas
+- [MA08](lousas/MA/MA08.md) · Juros simples
+- [MA08-02](lousas/MA/MA08-02.md) · Compatibilidade entre taxa e unidade de tempo
+- [MA08-04](lousas/MA/MA08-04.md) · Cálculo do montante
+- [MA08-05](lousas/MA/MA08-05.md) · Determinação do capital
+- [MA08-06](lousas/MA/MA08-06.md) · Determinação da taxa
+- [MA08-07](lousas/MA/MA08-07.md) · Determinação do prazo
+- [MA08-08](lousas/MA/MA08-08.md) · Taxas proporcionais em diferentes períodos
+- [MA08-09](lousas/MA/MA08-09.md) · Frações de período e convenções do enunciado
+- [MA08-10](lousas/MA/MA08-10.md) · Comparação de situações de juros simples
+- [MA09](lousas/MA/MA09.md) · Sistema de medidas legais
+- [MA09-02](lousas/MA/MA09-02.md) · Prefixos e escala decimal das unidades
+- [MA09-05](lousas/MA/MA09-05.md) · Medidas de tempo e sistema sexagesimal
+- [MA09-06](lousas/MA/MA09-06.md) · Medidas de área e fatores quadráticos
+- [MA09-07](lousas/MA/MA09-07.md) · Medidas de volume e fatores cúbicos
+- [MA09-08](lousas/MA/MA09-08.md) · Medidas de capacidade
+- [MA10](lousas/MA/MA10.md) · Geometria básica: áreas e volumes
+- [MA10-01](lousas/MA/MA10-01.md) · Área, contorno e unidade de medida
+- [MA10-02](lousas/MA/MA10-02.md) · Áreas de quadrados e retângulos
+- [MA10-03](lousas/MA/MA10-03.md) · Área do triângulo e identificação da altura
+- [MA10-06](lousas/MA/MA10-06.md) · Área do losango por diagonais
+- [MA10-07](lousas/MA/MA10-07.md) · Área do círculo e recortes proporcionais
+- [MA10-08](lousas/MA/MA10-08.md) · Áreas de figuras compostas e regiões vazadas
+- [MA10-09](lousas/MA/MA10-09.md) · Escala linear e variação da área
+- [MA10-10](lousas/MA/MA10-10.md) · Volume de cubos e blocos retangulares
+- [MA10-11](lousas/MA/MA10-11.md) · Volume de prismas
+- [MA10-13](lousas/MA/MA10-13.md) · Volume de pirâmides
+- [MA10-15](lousas/MA/MA10-15.md) · Volume de esferas
+- [MA11](lousas/MA/MA11.md) · Relações entre grandezas: tabelas e gráficos
+- [MA11-01](lousas/MA/MA11-01.md) · Título, variável, legenda e unidade
+- [MA11-02](lousas/MA/MA11-02.md) · Escalas, intervalos e origem dos eixos
+- [MA11-05](lousas/MA/MA11-05.md) · Gráficos de barras ou colunas
+- [MA11-07](lousas/MA/MA11-07.md) · Gráficos de setores e participação no total
+- [MA11-09](lousas/MA/MA11-09.md) · Conversão entre tabela e gráfico
+- [MA11-10](lousas/MA/MA11-10.md) · Distorções visuais e conclusões além dos dados
+- [MA12](lousas/MA/MA12.md) · Raciocínio lógico
+- [MA12-01](lousas/MA/MA12-01.md) · Proposição, sentença aberta e valor lógico
+- [MA12-02](lousas/MA/MA12-02.md) · Negação de proposições simples
+- [MA12-04](lousas/MA/MA12-04.md) · Disjunção inclusiva e exclusiva
+- [MA12-05](lousas/MA/MA12-05.md) · Condicional e implicação
+- [MA12-06](lousas/MA/MA12-06.md) · Bicondicional e equivalência de condições
+- [MA12-07](lousas/MA/MA12-07.md) · Tabelas-verdade e composição de conectivos
+- [MA12-08](lousas/MA/MA12-08.md) · Negação de conjunções e disjunções
+- [MA12-09](lousas/MA/MA12-09.md) · Negação de condicional e bicondicional
+- [MA12-10](lousas/MA/MA12-10.md) · Equivalência, contraposição e inversões indevidas
+- [MA12-11](lousas/MA/MA12-11.md) · Validade de argumentos e contraexemplo
+- [MA13](lousas/MA/MA13.md) · Estatística básica
+- [MA13-01](lousas/MA/MA13-01.md) · População, amostra e variável
+- [MA13-03](lousas/MA/MA13-03.md) · Rol e organização de dados brutos
+- [MA13-06](lousas/MA/MA13-06.md) · Frequência acumulada e limiares
+- [MA13-07](lousas/MA/MA13-07.md) · Média aritmética simples
+- [MA13-08](lousas/MA/MA13-08.md) · Média ponderada e dados com frequências
+- [MA13-12](lousas/MA/MA13-12.md) · Variância e desvio-padrão em interpretação elementar
+
+## Português
+
+- [PT01](lousas/PT/PT01.md) · Interpretação de texto
+- [PT01-01](lousas/PT/PT01-01.md) · Informação explícita e localização de evidência
+- [PT01-04](lousas/PT/PT01-04.md) · Progressão entre parágrafos
+- [PT01-05](lousas/PT/PT01-05.md) · Referentes e retomadas textuais
+- [PT01-06](lousas/PT/PT01-06.md) · Relações de causa, consequência, oposição e conclusão
+- [PT01-09](lousas/PT/PT01-09.md) · Paráfrase e preservação de sentido
+- [PT02](lousas/PT/PT02.md) · Sinônimos, antônimos, parônimos e homônimos
+- [PT02-01](lousas/PT/PT02-01.md) · Sinonímia dependente do contexto
+- [PT02-03](lousas/PT/PT02-03.md) · Antonímia gradual
+- [PT02-05](lousas/PT/PT02-05.md) · Paronímia: proximidade formal e sentidos distintos
+- [PT02-06](lousas/PT/PT02-06.md) · Seleção contextual de parônimos
+- [PT02-10](lousas/PT/PT02-10.md) · Desambiguação e classificação de relações lexicais
+- [PT03-06](lousas/PT/PT03-06.md) · Personificação e atribuição de ação humana
+- [PT03-09](lousas/PT/PT03-09.md) · Eufemismo e atenuação de sentido
+- [PT03-10](lousas/PT/PT03-10.md) · Expressões figuradas cristalizadas e polissemia
+- [PT04-01](lousas/PT/PT04-01.md) · Grafias com s e z
+- [PT04-02](lousas/PT/PT04-02.md) · Grafias com ss, ç, c, sc e xc
+- [PT04-03](lousas/PT/PT04-03.md) · Grafias com g e j
+- [PT04-04](lousas/PT/PT04-04.md) · Grafias com x e ch
+- [PT04-05](lousas/PT/PT04-05.md) · Emprego e ausência de h
+- [PT04-06](lousas/PT/PT04-06.md) · Hífen em formações usuais
+- [PT04-07](lousas/PT/PT04-07.md) · Por que, porque, por quê e porquê
+- [PT04-08](lousas/PT/PT04-08.md) · Mal e mau em contexto
+- [PT04-09](lousas/PT/PT04-09.md) · A e há em expressões de tempo
+- [PT04-10](lousas/PT/PT04-10.md) · Onde e aonde na escrita formal
+- [PT05-03](lousas/PT/PT05-03.md) · Vocativo e aposto explicativo
+- [PT05-04](lousas/PT/PT05-04.md) · Adjuntos adverbiais deslocados e intercalações
+- [PT05-05](lousas/PT/PT05-05.md) · Orações coordenadas e conectivos
+- [PT05-07](lousas/PT/PT05-07.md) · Orações adjetivas restritivas e explicativas
+- [PT05-08](lousas/PT/PT05-08.md) · Ponto e vírgula na organização do período
+- [PT05-10](lousas/PT/PT05-10.md) · Travessões e parênteses em intercalações
+- [PT05-11](lousas/PT/PT05-11.md) · Aspas, citação e distanciamento
+- [PT06](lousas/PT/PT06.md) · Acentuação
+- [PT06-01-01](lousas/PT/PT06-01-01.md) · Sílaba de maior proeminência
+- [PT06-03](lousas/PT/PT06-03.md) · Acentuação das oxítonas
+- [PT06-04](lousas/PT/PT06-04.md) · Acentuação das paroxítonas
+- [PT06-06](lousas/PT/PT06-06.md) · Ditongos abertos e posição tônica
+- [PT06-07](lousas/PT/PT06-07.md) · Hiatos com i e u tônicos
+- [PT06-09](lousas/PT/PT06-09.md) · Acentos diferenciais e formas de ter e vir
+- [PT06-10](lousas/PT/PT06-10.md) · Acentuação em flexões e derivações
+- [PT07-01](lousas/PT/PT07-01.md) · Substantivos: identificação e classificação semântica
+- [PT07-02](lousas/PT/PT07-02.md) · Substantivos: flexões e efeito de sentido
+- [PT07-03](lousas/PT/PT07-03.md) · Adjetivos e locuções adjetivas
+- [PT07-06](lousas/PT/PT07-06.md) · Numerais: emprego e distinção contextual
+- [PT07-07](lousas/PT/PT07-07.md) · Pronomes: subclasses e referência
+- [PT07-08](lousas/PT/PT07-08.md) · Pronomes pessoais: formas e funções no enunciado
+- [PT07-09](lousas/PT/PT07-09.md) · Verbos: tempo, modo, pessoa e valor contextual
+- [PT07-10](lousas/PT/PT07-10.md) · Verbos: formas nominais, locuções e vozes
+- [PT07-11](lousas/PT/PT07-11.md) · Advérbios e locuções adverbiais
+- [PT07-12](lousas/PT/PT07-12.md) · Advérbios: posição, escopo e mudança de sentido
+- [PT07-13](lousas/PT/PT07-13.md) · Preposições e locuções prepositivas
+- [PT07-14](lousas/PT/PT07-14.md) · Preposições: relações de sentido e combinações
+- [PT07-16](lousas/PT/PT07-16.md) · Conjunções subordinativas e valor contextual
+- [PT08](lousas/PT/PT08.md) · Concordância verbal e nominal
+- [PT08-01](lousas/PT/PT08-01.md) · Sujeito simples e núcleo distante do verbo
+- [PT08-02](lousas/PT/PT08-02.md) · Sujeito composto e posição relativa ao verbo
+- [PT08-03](lousas/PT/PT08-03.md) · Expressões coletivas, partitivas e quantificadoras
+- [PT08-04](lousas/PT/PT08-04.md) · Porcentagens, numerais e expressões de quantidade
+- [PT08-06](lousas/PT/PT08-06.md) · Verbos impessoais e locuções correspondentes
+- [PT08-07](lousas/PT/PT08-07.md) · Se apassivador e indeterminação do sujeito
+
+## Tecnologia da Informação
+
+- [TI01](lousas/TI/TI01.md) · Listas lineares, pilhas e filas
+- [TI02](lousas/TI/TI02.md) · Matrizes esparsas
+- [TI03](lousas/TI/TI03.md) · Árvores de busca e balanceadas
+- [TI04](lousas/TI/TI04.md) · Grafos: conceitos, aplicações, representações e algoritmos
+- [TI04-01](lousas/TI/TI04-01.md) · Vértices, arestas e tipos de grafo
+- [TI05](lousas/TI/TI05.md) · Prática de Java
+- [TI06](lousas/TI/TI06.md) · Prática de JavaScript e PHP
+- [TI07](lousas/TI/TI07.md) · Técnicas de API, resolução de problemas, algoritmos, testes e depuração
+- [TI08](lousas/TI/TI08.md) · OO: encapsulamento, ocultação de informação, separação comportamento/implementação, classes/subclasses, herança e polimorfismo
+- [TI10](lousas/TI/TI10.md) · Padrões de arquitetura e de projeto
+- [TI11](lousas/TI/TI11.md) · Qualidade, gerenciamento e manutenção de software
+- [TI14](lousas/TI/TI14.md) · Modelo e álgebra relacional
+- [TI14-01](lousas/TI/TI14-01.md) · Relação, tupla, atributo e domínio
+- [TI14-01-01](lousas/TI/TI14-01-01.md) · Relação como conjunto de tuplas
+- [TI14-01-02](lousas/TI/TI14-01-02.md) · Atributo como componente nomeado
+- [TI14-01-03](lousas/TI/TI14-01-03.md) · Tupla como associação de valores
+- [TI14-01-04](lousas/TI/TI14-01-04.md) · Domínio como conjunto admissível
+- [TI14-01-08](lousas/TI/TI14-01-08.md) · Relação vazia com esquema
+- [TI14-01-10](lousas/TI/TI14-01-10.md) · Representação tabular e modelo
+- [TI14-02](lousas/TI/TI14-02.md) · Esquema e instância
+- [TI14-02-01](lousas/TI/TI14-02-01.md) · Esquema como definição estrutural
+- [TI14-02-02](lousas/TI/TI14-02-02.md) · Instância como estado dos dados
+- [TI14-02-04](lousas/TI/TI14-02-04.md) · Instâncias admissíveis
+- [TI14-02-09](lousas/TI/TI14-02-09.md) · Amostra não define regra universal
+- [TI14-03](lousas/TI/TI14-03.md) · Semântica de conjunto e ausência de ordem
+- [TI14-03-01](lousas/TI/TI14-03-01.md) · Independência da ordem das tuplas
+- [TI14-03-02](lousas/TI/TI14-03-02.md) · Ausência de duplicatas idênticas
+- [TI14-03-07](lousas/TI/TI14-03-07.md) · Igualdade de relações
+- [TI14-04](lousas/TI/TI14-04.md) · Superchave, chave candidata e chave primária
+- [TI14-04-01](lousas/TI/TI14-04-01.md) · Superchave como garantia de unicidade
+- [TI14-04-02](lousas/TI/TI14-04-02.md) · Minimalidade da chave candidata
+- [TI14-04-03](lousas/TI/TI14-04-03.md) · Chave candidata composta
+- [TI14-04-04](lousas/TI/TI14-04-04.md) · Várias chaves candidatas
+- [TI14-04-05](lousas/TI/TI14-04-05.md) · Escolha da chave primária
+- [TI14-04-07](lousas/TI/TI14-04-07.md) · Unicidade acidental da amostra
+- [TI14-05](lousas/TI/TI14-05.md) · Chave estrangeira e integridade referencial
+- [TI14-05-01](lousas/TI/TI14-05-01.md) · Referência entre relações
+- [TI14-05-04](lousas/TI/TI14-05-04.md) · Inserção de referência inexistente
+- [TI14-05-09](lousas/TI/TI14-05-09.md) · Referência não garante cardinalidade inversa
+- [TI14-06](lousas/TI/TI14-06.md) · Seleção de tuplas
+- [TI14-06-01](lousas/TI/TI14-06-01.md) · Predicado aplicado a cada tupla
+- [TI14-06-02](lousas/TI/TI14-06-02.md) · Comparação com constante
+- [TI14-06-03](lousas/TI/TI14-06-03.md) · Comparação entre atributos
+- [TI14-06-04](lousas/TI/TI14-06-04.md) · Conjunção de condições
+- [TI14-06-05](lousas/TI/TI14-06-05.md) · Disjunção de condições
+- [TI14-06-06](lousas/TI/TI14-06-06.md) · Negação do predicado
+- [TI14-06-07](lousas/TI/TI14-06-07.md) · Seleção que não encontra tuplas
+- [TI14-07](lousas/TI/TI14-07.md) · Projeção de atributos
+- [TI14-07-01](lousas/TI/TI14-07-01.md) · Lista de atributos preservados
+- [TI14-07-02](lousas/TI/TI14-07-02.md) · Eliminação de duplicatas
+- [TI14-07-03](lousas/TI/TI14-07-03.md) · Projeção sobre todos os atributos
+- [TI14-07-04](lousas/TI/TI14-07-04.md) · Perda de informação identificadora
+- [TI14-07-05](lousas/TI/TI14-07-05.md) · Composição de projeções
+- [TI14-07-06](lousas/TI/TI14-07-06.md) · Projeção e seleção dependente
+- [TI14-07-07](lousas/TI/TI14-07-07.md) · Projeção e chaves
+- [TI14-07-08](lousas/TI/TI14-07-08.md) · Cardinalidade limitada pela entrada
+- [TI14-07-09](lousas/TI/TI14-07-09.md) · Atributos necessários à junção
+- [TI14-08](lousas/TI/TI14-08.md) · Renomeação e desambiguação
+- [TI14-08-01](lousas/TI/TI14-08-01.md) · Nome da relação intermediária
+- [TI14-08-02](lousas/TI/TI14-08-02.md) · Renomeação de atributos
+- [TI14-08-03](lousas/TI/TI14-08-03.md) · Duas ocorrências da mesma relação
+- [TI14-08-04](lousas/TI/TI14-08-04.md) · Desambiguação em produto
+- [TI14-08-05](lousas/TI/TI14-08-05.md) · Nome versus valor
+- [TI14-08-06](lousas/TI/TI14-08-06.md) · Renomeação para compatibilidade
+- [TI14-08-08](lousas/TI/TI14-08-08.md) · Escopo de nomes intermediários
+- [TI14-08-09](lousas/TI/TI14-08-09.md) · Renomeações consistentes
+- [TI14-08-10](lousas/TI/TI14-08-10.md) · Legibilidade da expressão
+- [TI14-09](lousas/TI/TI14-09.md) · União, interseção e diferença
+- [TI14-09-01](lousas/TI/TI14-09-01.md) · Compatibilidade dos operandos
+- [TI14-09-02](lousas/TI/TI14-09-02.md) · União de ocorrências
+- [TI14-09-03](lousas/TI/TI14-09-03.md) · Interseção de ocorrências
+- [TI14-09-04](lousas/TI/TI14-09-04.md) · Diferença orientada
+- [TI14-09-05](lousas/TI/TI14-09-05.md) · Idempotência em conjuntos
+- [TI14-09-06](lousas/TI/TI14-09-06.md) · Relação vazia como operando
+- [TI14-09-07](lousas/TI/TI14-09-07.md) · Cardinalidade e sobreposição
+- [TI14-09-08](lousas/TI/TI14-09-08.md) · Comutatividade e assimetria
+- [TI14-09-09](lousas/TI/TI14-09-09.md) · Interseção por diferenças
+- [TI14-10](lousas/TI/TI14-10.md) · Produto cartesiano
+- [TI14-10-01](lousas/TI/TI14-10-01.md) · Combinação de todas as tuplas
+- [TI14-10-02](lousas/TI/TI14-10-02.md) · Multiplicação das cardinalidades
+- [TI14-10-03](lousas/TI/TI14-10-03.md) · Concatenação dos atributos
+- [TI14-10-04](lousas/TI/TI14-10-04.md) · Produto com relação vazia
+- [TI14-11](lousas/TI/TI14-11.md) · Junção por condição e junção natural
+- [TI14-13](lousas/TI/TI14-13.md) · Composição de expressões algébricas
+- [TI14-14](lousas/TI/TI14-14.md) · Equivalência de expressões e fronteira com SQL
+- [TI14-14-01](lousas/TI/TI14-14-01.md) · Equivalência para todas as instâncias válidas
+- [TI15](lousas/TI/TI15.md) · Normalização
+- [TI15-02](lousas/TI/TI15-02.md) · Dependência funcional como regra
+- [TI18](lousas/TI/TI18.md) · Processamento e otimização de consultas
+- [TI19](lousas/TI/TI19.md) · Transações, controle de concorrência e recuperação de falhas
+- [TI24](lousas/TI/TI24.md) · Vírus, worm, cavalo de Troia, spyware, adware, keylogger, backdoor e rootkit
+- [TI26](lousas/TI/TI26.md) · Controle de acesso: autenticação, autorização, auditoria e RBAC
+- [TI30](lousas/TI/TI30.md) · Data Warehouse e Business Intelligence

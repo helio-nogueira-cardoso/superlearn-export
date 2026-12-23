@@ -1,0 +1,455 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD05-01-02",
+ "titulo": "Caso: normalizar uma tabela com anomalias",
+ "nivel": 3,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Resolver o caso de uma tabela com anomalias: identificar a dependência funcional que causa a redundância, decompor a tabela até a FNBC, verificar se a decomposição é sem perdas e com preservação de dependências, e saber quando parar na 3FN.",
+ "escopo_coberto": "As fontes sustentam: dependência funcional (DF), Forma Normal de Boyce-Codd (FNBC), terceira forma normal (3FN; a expansão por extenso dessa sigla não consta literalmente nos trechos), atributo primo (Takai, seção 9.4), o procedimento de decomposição, os critérios de qualidade da decomposição (sem perdas, preservação de dependências, custo de junções), o alerta de que o fecho do conjunto de DFs deve ser considerado (sem defini-lo) e o critério 9.38 do edital. Elas não sustentam: normalização formal até a primeira e a quarta formas normais (a expansão por extenso dessas duas siglas não consta literalmente nos trechos) nem até a segunda forma normal (2FN), além de menções; algoritmo de fecho de DFs, definição formal de superchave, nem a regra das 30 linhas (que vem só da nota do catálogo). Os trechos de esquema em estrela, NoSQL (sigla sem expansão literal nos trechos) e ODBC (Open Database Connectivity) não foram usados.",
+ "sintese_para_caderno": "DF (dependência funcional): restrição de integridade mais geral que a chave. Leia-se: \"Sigla_convênio determina funcionalmente\" Nome, Endereço e Telefone do convênio. A chave é um caso especial de DF. Por quê: é a DF cujo lado esquerdo não é chave que repete dados.\n\nFNBC (Forma Normal de Boyce-Codd): toda DF não trivial tem superchave à esquerda. Por quê: assim a relação fica livre de redundâncias detectáveis por DFs. Confusão clássica: a FNBC é mais restrita que a 3FN.\n\nProcedimento: se X → Y viola a FNBC, decomponha R em XY e R − Y e repita até restarem só relações na FNBC. A ordem das DFs violadoras pode gerar decomposições diferentes e igualmente corretas.\n\n3FN (terceira forma normal; a expansão por extenso não consta literalmente nos trechos): cada DF X → A é trivial, ou X é superchave, ou A é atributo primo. Toda relação na FNBC está na 3FN, mas o inverso é falso. Exceção: se a FNBC exigir perder dependências, fica-se com a 3FN, que sempre admite decomposição sem perdas e com preservação de dependências.\n\nAtributo primo: atributo que integra qualquer chave candidata (apostila de Takai, Italiano e Ferreira, seção 9.4). Por quê: a 3FN usa esse conceito para aceitar DFs cujo lado esquerdo não é superchave. Superchave: nenhum trecho a define formalmente (ver lacunas); a fonte diz que a chave (ou superchave) determina funcionalmente todos os outros atributos da tabela.\n\nQuem decide: as fontes não nomeiam agente; na prova discursiva, a correção segue o item 9.38 do edital, que avalia \"o conhecimento e a capacidade teórico-prática\" do candidato.",
+ "explicacao_encadeada": "A anomalia tem causa precisa. Uma dependência funcional (DF) é uma restrição de integridade mais geral que a chave; a Forma Normal de Boyce-Codd (FNBC) exige que toda DF não trivial tenha superchave à esquerda; a terceira forma normal (3FN, a expansão por extenso não consta literalmente nos trechos) é uma forma mais fraca. Superchave e fecho não são definidos nos trechos: as fontes só mandam considerar o fecho do conjunto de DFs. A fonte afirma: Certas DFs causam redundância! Na tabela Pacientes, os dados do convênio se repetem para cada associado porque Sigla_convênio determina esses dados, mas não é chave da tabela. Por isso a DF é uma violação da FNBC. O diagnóstico, portanto, não olha a tabela \"à vista\", e sim as DFs: o exame de uma instância nunca prova que uma DF deva ser imposta, pois ela vale para todas as instâncias possíveis.\n\nA correção é decompor, e a decomposição deve ser avaliada por três critérios: sem perdas (exigência inegociável, pois a perda de informação é inaceitável), preservação de dependências (que pode ser sacrificada, como no caso Gerentes, ao se optar pela FNBC) e custo de junções. Primeiro, ser sem perdas: uma decomposição é sem perdas se for sempre possível reconstruir a tabela original pela junção das partes. Segundo, preservar dependências: as DFs aplicáveis a cada tabela decomposta (as que envolvem somente atributos dela) devem estar satisfeitas, e o fecho do conjunto de DFs deve ser considerado. Terceiro, avaliar o custo: certas consultas passam a exigir junções. Pelo procedimento, se X → Y viola a FNBC, decompõe-se R em XY e R − Y, repetindo o passo.\n\nHá limite: a FNBC nem sempre é alcançável sem sacrifício. No exemplo Gerentes(Nome_agência, Nome_cliente, Nome_gerente), as DFs são {Nome_gerente} → {Nome_agência} e {Nome_cliente, Nome_agência} → {Nome_gerente}. A decomposição FNBC, Gerentes_agências(Nome_gerente, Nome_agência) e Gerentes_clientes(Nome_cliente, Nome_gerente), perde a DF {Nome_cliente, Nome_agência} → {Nome_gerente}, e verificá-la exigiria junção após cada atualização. A 3FN tolera a DF cujo lado direito é atributo primo e sempre permite decomposição sem perdas e com preservação. Nos casos raros em que é preciso optar entre a FNBC e a preservação de dependências, ficamos com a preservação de dependências e com uma forma normal mais fraca, a 3FN. Daí a orientação de não assumir a postura rígida, dogmática, de normalizar a todo custo, e de reexaminar a decomposição à luz dos requisitos de desempenho.\n\nNa prova dissertativa, o item 9.38 avalia conhecimento teórico-prático, clareza, coerência e fundamentação. Por isso a resposta deve nomear a DF, dizer por que ela viola a forma normal e justificar a decomposição escolhida.\n\nQuadro de memorização.\n• FNBC: toda DF não trivial tem superchave à esquerda. Por quê: a relação fica livre de redundâncias detectáveis por DFs. Quem decide: as fontes não indicam agente. Confusão: a FNBC é mais restrita que a 3FN.\n• 3FN: DF trivial, ou superchave à esquerda, ou atributo primo à direita. Por quê: é uma solução de compromisso e alguma redundância ainda é possível. Confusão: a 3FN aceita o que a FNBC rejeita (caso Gerentes).\n• Sem perdas × com preservação de dependências: a primeira exige reconstruir a tabela pela junção; a segunda exige que as DFs de cada parte estejam satisfeitas. Por quê: a perda de informação é inaceitável e a verificação por junção é custosa. Confusão: uma propriedade não garante a outra.\n• Atributo primo: integra qualquer chave candidata.\n\nEstudo de caso discursivo (na prova, em prosa e até 30 linhas, segundo a nota do catálogo). Enunciado: a tabela Matrículas(Id_aluno, Nome_aluno, Sigla_curso, Nome_curso, Coord_curso) repete nome e coordenador do curso em cada aluno; valem {Id_aluno} → {Nome_aluno, Sigla_curso, Nome_curso, Coord_curso} e {Sigla_curso} → {Nome_curso, Coord_curso}. Explique a anomalia e proponha a normalização. Resposta-modelo em tópicos:\n1) Nomear a DF causadora: {Sigla_curso} → {Nome_curso, Coord_curso}.\n2) Mostrar que Sigla_curso não é superchave, logo há violação da FNBC e a repetição de dados.\n3) Decompor em XY e R − Y: Cursos(Sigla_curso, Nome_curso, Coord_curso) e Matrículas1(Id_aluno, Nome_aluno, Sigla_curso).\n4) Verificar que é sem perdas: a junção por Sigla_curso reconstrói a tabela original.\n5) Verificar a preservação: as DFs {Sigla_curso} → {Nome_curso, Coord_curso} (em Cursos) e {Id_aluno} → {Nome_aluno, Sigla_curso} (em Matrículas1) ficam cada uma dentro de uma tabela. A DF original de Id_aluno sobre Nome_curso e Coord_curso decorre delas por transitividade; a fonte apenas alerta que o fecho do conjunto de DFs deve ser considerado, e a dedução é raciocínio autoral.\n6) Citar o custo: consultar o coordenador de um aluno passa a exigir junção; reexaminar conforme o desempenho.\n\nQuestão 1. Sobre FNBC e 3FN, assinale a alternativa correta.\n(A) Toda relação na 3FN está também na FNBC.\n(B) Toda relação que estiver na FNBC estará também na 3FN, mas a recíproca não é verdadeira.\n(C) A 3FN é mais restritiva que a FNBC.\n(D) Na 3FN só são admitidas DFs cujo lado esquerdo é superchave.\n(E) A FNBC admite DF não trivial com lado esquerdo que não seja superchave, se o lado direito for atributo primo.\nQuestão 2. Em Gerentes(Nome_agência, Nome_cliente, Nome_gerente), com as DFs {Nome_gerente} → {Nome_agência} e {Nome_cliente, Nome_agência} → {Nome_gerente}, decompõe-se em Gerentes_agências(Nome_gerente, Nome_agência) e Gerentes_clientes(Nome_cliente, Nome_gerente). Assinale a alternativa correta.\n(A) A decomposição preserva todas as DFs, sem necessidade de junção.\n(B) Perde a DF {Nome_cliente, Nome_agência} → {Nome_gerente}, cuja verificação exigiria junção; nos casos raros em que é preciso optar, fica-se com a preservação de dependências e com a 3FN.\n(C) A tabela original viola a 3FN, pois Nome_agência não é atributo primo.\n(D) A 3FN nunca admite decomposição sem perdas.\n(E) A FNBC deve ser sempre buscada, ainda que perca dependências.\n\nGabarito e retorno. Se marcou B na questão 1, acertou: a FNBC implica a 3FN, e o inverso é falso; a alternativa E descreve a 3FN, não a FNBC. Se marcou B na questão 2, acertou: a decomposição FNBC perde a DF composta; a C é falsa, pois a tabela Gerentes não está na FNBC, mas está na 3FN, e a E ignora a orientação de não normalizar a todo custo. Próximo passo de revisão: redija a resposta do estudo de caso em prosa e confira-a com o item 9.38 do edital, que avalia o conhecimento e a capacidade teórico-prática, clareza, coerência e fundamentação.",
+ "exemplo_resolvido": "Situação autoral: a tabela Matrículas(Id_aluno, Nome_aluno, Sigla_curso, Nome_curso, Coord_curso) repete o nome e o coordenador do curso em cada aluno. Suponha as DFs {Id_aluno} → {Nome_aluno, Sigla_curso, Nome_curso, Coord_curso} e {Sigla_curso} → {Nome_curso, Coord_curso}. A primeira é restrição de chave, pois Id_aluno determina todos os atributos. A segunda tem a mesma forma da DF de Sigla_convênio em Pacientes.\n\nPasso a passo: Sigla_curso não é superchave, logo a segunda DF viola a FNBC. Aplicando \"decomponha R em XY e R − Y\", com X = Sigla_curso e Y = Nome_curso, Coord_curso, obtém-se Cursos(Sigla_curso, Nome_curso, Coord_curso) e Matrículas1(Id_aluno, Nome_aluno, Sigla_curso). Em Cursos, Sigla_curso passa a ser chave; a DF {Sigla_curso} → {Nome_curso, Coord_curso} fica dentro de Cursos e {Id_aluno} → {Nome_aluno, Sigla_curso} fica dentro de Matrículas1. A DF original de Id_aluno envolve atributos das duas tabelas, mas decorre dessas duas (Id_aluno → Sigla_curso → Nome_curso, Coord_curso). Por isso o fecho do conjunto de DFs deve ser considerado, como a fonte alerta. Essa conclusão sobre o fecho é raciocínio autoral, não afirmação literal da fonte.\n\nConsequência: nome e coordenador de cada curso são gravados uma vez, e a junção de Matrículas1 com Cursos por Sigla_curso reconstrói a tabela original, o que a torna sem perdas. O preço é que consultar o coordenador de um aluno passa a exigir junção, como no caso do telefone do convênio do paciente.",
+ "erro_comum_e_contraexemplo": "Erro comum: concluir que, se nenhuma DF fere a 3FN, a tabela está livre de redundância, ou que decompor até a FNBC é sempre a resposta. Contraexemplo: Gerentes(Nome_agência, Nome_cliente, Nome_gerente), com as DFs {Nome_gerente} → {Nome_agência} e {Nome_cliente, Nome_agência} → {Nome_gerente}. As chaves candidatas são {Nome_cliente, Nome_agência} e {Nome_cliente, Nome_gerente}; todos os atributos são primos. A tabela não está na FNBC, mas está na 3FN: a DF {Nome_gerente} → {Nome_agência} é violação da FNBC, pois Nome_gerente não é chave. A fonte diz: Ela não viola a 3FN, pois Nome_agência é um atributo primo. Mesmo assim a associação entre gerente e agência se repete para cada cliente. A condição que muda a decisão: a 3FN aceita quando o lado esquerdo não é superchave, mas o lado direito é atributo primo (todos os atributos aqui são primos); a FNBC rejeita porque Nome_gerente não é superchave.\n\nSegundo erro: decompor Gerentes em FNBC sem checar a preservação. A decomposição FNBC é Gerentes_agências(Nome_gerente, Nome_agência) e Gerentes_clientes(Nome_cliente, Nome_gerente); nela a DF {Nome_cliente, Nome_agência} → {Nome_gerente} se perde, e verificá-la exigiria junção após cada atualização. A condição que inverte a decisão é essa perda: quando é preciso optar entre a FNBC e a preservação de dependências, a fonte orienta que \"ficamos com a preservação de dependências e com uma forma normal mais fraca, a 3FN\".",
+ "lacunas": [
+  "Nenhum trecho expande literalmente a sigla 3FN; ela é usada pela definição por regra (trivial, superchave ou atributo primo).",
+  "Nenhum trecho fornecido define formalmente superchave; usa-se o sentido implícito de conjunto de atributos que determina todos os demais, como na restrição de chave (a fonte diz que a chave, ou superchave, determina funcionalmente todos os outros atributos).",
+  "Nenhum trecho define fecho de um conjunto de DFs; as fontes apenas mandam considerá-lo.",
+  "As fontes não indicam agente competente (quem decide a normalização); apenas o item 9.38 do edital trata da correção da prova.",
+  "O limite de 30 linhas e o espelho de correção vêm da nota do catálogo, não de trecho-fonte; a resposta-modelo em tópicos é elaboração autoral a partir das fontes (inclusive a dedução por transitividade).",
+  "Não há trecho sobre algoritmo de fecho de DFs além do alerta de que ele deve ser considerado, nem sobre a primeira, a segunda ou a quarta formas normais, nem sobre desnormalização intencional para desempenho em detalhe.",
+  "Os trechos de esquema em estrela, NoSQL e ODBC fornecidos não foram necessários para este caso."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Decisão de normalização por DF",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Listar DFs e chaves\"] --> B{\"Lado esquerdo é superchave?\"}\nB -- \"Sim\" --> C[\"Relação na FNBC\"]\nB -- \"Não\" --> D[\"Decompor em XY e R − Y\"]\nD --> E{\"Sem perdas?\"}\nE -- \"Não\" --> G[\"Decomposição inaceitável: refazer\"]\nG --> D\nE -- \"Sim\" --> H{\"Preserva DFs?\"}\nH -- \"Sim\" --> I[\"Reexaminar as partes até a FNBC\"]\nI --> B\nH -- \"Não\" --> F[\"Casos raros: optar pela preservação e pela 3FN\"]",
+   "como_desenhar": "Desenhe uma caixa inicial com as DFs e chaves e um losango perguntando se o lado esquerdo é superchave: Sim leva à FNBC; Não leva a decompor em XY e R − Y. Depois, um losango 'Sem perdas?': Não leva a 'decomposição inaceitável, refazer' (volta a decompor); Sim leva a um segundo losango 'Preserva DFs?'. Nele, Sim leva a reexaminar as partes até a FNBC (volta ao primeiro losango); Não leva a, nos casos raros, optar pela preservação e pela 3FN.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 2
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "BD05-01",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1925. Numeração impressa não presumida.",
+   "evidencia_literal": "Leia-se: Sigla_convênio determina funcionalmente",
+   "alegacao_sustentada": "Sigla_convênio determina funcionalmente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1925. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma restrição de chave é um caso especial de DF: a chave",
+   "alegacao_sustentada": "A chave é um caso especial de DF."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma relação está na FNBC (BCNF) se todas as suas",
+   "alegacao_sustentada": "toda DF não trivial tem superchave à esquerda"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "A FNBC nos assegura que uma relação está livre de redundâncias",
+   "alegacao_sustentada": "livre de redundâncias detectáveis por DFs"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 85 na extração do PDF; caracteres 1474–1701. Passagem que expande a sigla FNBC.",
+   "evidencia_literal": "mas foi considerada mais restrita na medida em que toda relação que está na FNBC também",
+   "alegacao_sustentada": "a FNBC é mais restrita que a 3FN"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Se X → Y violar a FNBC, decomponha R em XY e R − Y.",
+   "alegacao_sustentada": "se X → Y viola a FNBC, decomponha R em XY e R − Y"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma relação R está na 3FN (3NF) se cada uma de suas",
+   "alegacao_sustentada": "cada DF X → A é trivial, ou X é superchave, ou A é atributo primo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "A 3FN é uma forma normal mais fraca (menos restritiva) que a",
+   "alegacao_sustentada": "Toda relação na FNBC está na 3FN, mas o inverso é falso."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas é sempre possível uma decomposição 3FN que seja sem perdas e",
+   "alegacao_sustentada": "que sempre admite decomposição sem perdas e com preservação de dependências"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 84 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "ou seja, um atributo integrante (parte)\nde qualquer chave candidata.",
+   "alegacao_sustentada": "atributo que integra qualquer chave candidata"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1925. Numeração impressa não presumida.",
+   "evidencia_literal": "(ou superchave) determina funcionalmente todos os outros",
+   "alegacao_sustentada": "a chave (ou superchave) determina funcionalmente todos os outros atributos da tabela"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "o conhecimento e a capacidade teórico-prática"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1925. Numeração impressa não presumida.",
+   "evidencia_literal": "Dependências funcionais (DFs) são restrições de",
+   "alegacao_sustentada": "restrição de integridade mais geral que a chave"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "Certas DFs causam redundância!",
+   "alegacao_sustentada": "Certas DFs causam redundância!"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "é uma violação da FNBC, pois Sigla_convênio não é chave.",
+   "alegacao_sustentada": "Por isso a DF é uma violação da FNBC."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma decomposição é sem perdas se for sempre possível",
+   "alegacao_sustentada": "uma decomposição é sem perdas se for sempre possível reconstruir a tabela original"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "somente atributos de Ri) estão satisfeitas, então podemos ter",
+   "alegacao_sustentada": "as DFs aplicáveis a cada tabela decomposta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "É importante considerar o fecho do conjunto de DFs!",
+   "alegacao_sustentada": "o fecho do conjunto de DFs deve ser considerado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Certas consultas requerem mais processamento (junções).",
+   "alegacao_sustentada": "certas consultas passam a exigir junções"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é inaceitável e não acontece no caso de nosso exemplo.",
+   "alegacao_sustentada": "a perda de informação é inaceitável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Se X → Y violar a FNBC, decomponha R em XY e R − Y.",
+   "alegacao_sustentada": "se X → Y viola a FNBC, decompõe-se R em XY e R − Y"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "A dependência {Nome_cliente, Nome_agência} → {Nome_gerente}",
+   "alegacao_sustentada": "perde a DF {Nome_cliente, Nome_agência} → {Nome_gerente}"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "Inaceitável! Teríamos que fazer uma junção após cada atualização",
+   "alegacao_sustentada": "verificá-la exigiria junção após cada atualização"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Nos casos (raros) em que for necessário optar entre a FNBC e a",
+   "alegacao_sustentada": "Nos casos raros em que é preciso optar entre a FNBC e a preservação de dependências"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências e com uma forma normal mais fraca, a 3FN.",
+   "alegacao_sustentada": "ficamos com a preservação de dependências e com uma forma normal mais fraca, a 3FN"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Não assuma a postura rígida, dogmática, de normalizar a todo",
+   "alegacao_sustentada": "não assumir a postura rígida, dogmática, de normalizar a todo custo"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "o item 9.38 avalia conhecimento teórico-prático"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "Com a 3FN, alguma redundância ainda é possível.",
+   "alegacao_sustentada": "alguma redundância ainda é possível"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Isso é inaceitável e não acontece no caso de nosso exemplo.",
+   "alegacao_sustentada": "a perda de informação é inaceitável"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Toda relação que estiver na FNBC estará também na 3FN,",
+   "alegacao_sustentada": "a FNBC é mais restrita que a 3FN"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Se X → Y violar a FNBC, decomponha R em XY e R − Y.",
+   "alegacao_sustentada": "Decompor em XY e R − Y"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Aplicando esta idéia repetidamente, obteremos uma decomposição",
+   "alegacao_sustentada": "Verificar que é sem perdas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "É importante considerar o fecho do conjunto de DFs!",
+   "alegacao_sustentada": "o fecho do conjunto de DFs deve ser considerado, e a dedução é raciocínio autoral"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 7,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Toda relação que estiver na FNBC estará também na 3FN,",
+   "alegacao_sustentada": "Toda relação que estiver na FNBC estará também na 3FN, mas a recíproca não é verdadeira."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 7,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "A dependência {Nome_cliente, Nome_agência} → {Nome_gerente}",
+   "alegacao_sustentada": "Perde a DF {Nome_cliente, Nome_agência} → {Nome_gerente}"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 7,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências e com uma forma normal mais fraca, a 3FN.",
+   "alegacao_sustentada": "fica-se com a preservação de dependências e com a 3FN"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 8,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa tabela não está na FNBC, mas está na 3FN!",
+   "alegacao_sustentada": "não está na FNBC, mas está na 3FN"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 8,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Na correção da prova discursiva – estudo de caso serão analisados o conhecimento e a capacidade teórico-prática do",
+   "alegacao_sustentada": "o item 9.38 do edital, que avalia o conhecimento e a capacidade teórico-prática"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1925. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma restrição de chave é um caso especial de DF: a chave",
+   "alegacao_sustentada": "A primeira é restrição de chave"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2197. Numeração impressa não presumida.",
+   "evidencia_literal": "Se X → Y violar a FNBC, decomponha R em XY e R − Y.",
+   "alegacao_sustentada": "Aplicando \"decomponha R em XY e R − Y\""
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–1739. Numeração impressa não presumida.",
+   "evidencia_literal": "é uma violação da FNBC, pois Sigla_convênio não é chave.",
+   "alegacao_sustentada": "Sigla_curso não é superchave, logo a segunda DF viola a FNBC."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "É importante considerar o fecho do conjunto de DFs!",
+   "alegacao_sustentada": "o fecho do conjunto de DFs deve ser considerado, como a fonte alerta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–2599. Numeração impressa não presumida.",
+   "evidencia_literal": "Uma decomposição é sem perdas se for sempre possível",
+   "alegacao_sustentada": "reconstrói a tabela original, o que a torna sem perdas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–1775. Numeração impressa não presumida.",
+   "evidencia_literal": "Certas consultas requerem mais processamento (junções).",
+   "alegacao_sustentada": "consultar o coordenador de um aluno passa a exigir junção"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Todos os atributos são primos!",
+   "alegacao_sustentada": "todos os atributos são primos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "é uma violação da FNBC, pois Nome_gerente não é chave.",
+   "alegacao_sustentada": "é violação da FNBC, pois Nome_gerente não é chave"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1957. Numeração impressa não presumida.",
+   "evidencia_literal": "Ela não viola a 3FN, pois Nome_agência é um atributo primo.",
+   "alegacao_sustentada": "Ela não viola a 3FN, pois Nome_agência é um atributo primo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "A dependência {Nome_cliente, Nome_agência} → {Nome_gerente}",
+   "alegacao_sustentada": "a DF {Nome_cliente, Nome_agência} → {Nome_gerente} se perde"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1940. Numeração impressa não presumida.",
+   "evidencia_literal": "Inaceitável! Teríamos que fazer uma junção após cada atualização",
+   "alegacao_sustentada": "verificá-la exigiria junção após cada atualização"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B11:ime_normalizacao",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–1763. Numeração impressa não presumida.",
+   "evidencia_literal": "dependências e com uma forma normal mais fraca, a 3FN.",
+   "alegacao_sustentada": "ficamos com a preservação de dependências e com uma forma normal mais fraca, a 3FN"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

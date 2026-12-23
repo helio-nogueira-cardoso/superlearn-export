@@ -1,0 +1,715 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "IS04",
+ "titulo": "Estudos de caso de Segurança e Inteligência Artificial",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-25",
+ "objetivo": "Integrar, em um caso só, três frentes de segurança que a prova pode cruzar: resposta a incidente e a evento adverso, desenvolvimento seguro com dados íntegros, e identidade federada com governança de inteligência artificial no Judiciário.",
+ "escopo_coberto": "As fontes sustentam cinco blocos. (1) Resolução CNJ nº 615/2025: evento adverso com prazo de 72 horas, dados de treinamento, categorização de risco, reconhecimento facial e cadastro no Sinapses. (2) Portaria CNJ 162/2021 compilada: equipe de resposta, fases da gestão de incidentes, comunicação de incidente penalmente relevante e lições aprendidas. (3) NIST CSF 2.0: Funções de cibersegurança. (4) OWASP Top 10:2021: prevenção de falhas de projeto. (5) Visão geral do SAML V2.0: federação de identidades e single sign-on. Não há trecho sobre o Anexo VI de Gestão de Identidades da Portaria, nem sobre DevSecOps (o trecho da Red Hat é só rodapé), nem sobre o Anexo de Classificação de Riscos.",
+ "sintese_para_caderno": "Evento adverso em inteligência artificial: os órgãos do Poder Judiciário deverão informar ao Comitê Nacional de Inteligência Artificial do Judiciário todos os eventos adversos, no prazo de até 72 horas após a identificação, com descrição, causas e medidas adotadas (Resolução do Conselho Nacional de Justiça (CNJ) nº 615/2025, art. 42). Razão: o Comitê analisará as informações e poderá recomendar ações corretivas. Confusão da banca: a Resolução trata como eventos adversos os incidentes com impacto negativo, e a Portaria CNJ 162/2021 define incidente de segurança como qualquer evento adverso, confirmado ou sob suspeita.\n\nIncidente cibernético no Judiciário (Portaria CNJ 162/2021 compilada): item 5.1, a Equipe de Tratamento e Resposta a Incidentes de Segurança Cibernética (ETIR) deverá ser formalmente instituída em todos os órgãos do Poder Judiciário, à exceção do órgão citado só pela sigla STF; item 4.1 da seção Gestão de Incidentes de Segurança Cibernética: processo definido e formal, com detecção, triagem, análise e resposta; item 5.2, a ETIR poderá solicitar apoio multidisciplinar, o que permite resposta adequada e tempestiva; item 4.1 da seção Comunicação do Incidente de Segurança: assim que tomar conhecimento de incidente penalmente relevante, o responsável pelo órgão afetado comunica de imediato à polícia judiciária com atribuição e ao Ministério Público. Os trechos não nomeiam os protocolos a que cada seção pertence.\n\nDados de treinamento: coletar apenas os dados estritamente necessários e não manter conjuntos sem uso ou controle (Resolução 615, art. 26, § 4º). O sistema deverá impedir que os dados recebidos sejam alterados antes da utilização, com controle de versões, tokens e registros para auditoria, e manter cópia de cada conjunto de dados (dataset) usado em versões relevantes dos modelos (art. 27 e § 1º). Razão: garantir integridade e rastreabilidade dos dados para que possam ser auditados.\n\nProjeto seguro (OWASP, The Open Web Application Security Project, Top 10:2021): estabelecer ciclo de vida de desenvolvimento seguro, aplicar modelagem de ameaças aos fluxos críticos de autenticação, controle de acesso e lógica de negócio, e escrever testes unitários e de integração que validem esses fluxos. Razão do texto-fonte: perguntas e respostas na recuperação de credenciais não servem como prova de identidade, porque mais de uma pessoa pode saber as respostas.\n\nRisco e supervisão da inteligência artificial: os tribunais deverão avaliar o grau de risco das soluções, e a avaliação cabe ao tribunal desenvolvedor ou contratante (art. 9º e § 1º). O Comitê fixa as diretrizes e os critérios de avaliação de risco, ouvidos tribunais, desenvolvedores e sociedade civil (art. 9º, § 2º), e poderá, de ofício ou mediante provocação fundamentada, determinar a reclassificação do grau de risco (art. 9º, § 3º). O uso de modelos de reconhecimento facial ou análise biométrica que configurem alto risco (Anexo de Classificação de Risco, item AR5) requer autorização prévia do Comitê Nacional de Inteligência Artificial do Judiciário para desenvolvimento e implementação, com apresentação de um plano (trecho cortado, art. 37, § 2º). Outro princípio, distinto dessa regra: a supervisão humana efetiva é princípio do uso responsável de soluções de inteligência artificial (art. 3º, VII).\n\nIdentidade federada (Security Assertion Markup Language, SAML): a identidade é federada quando os provedores acordam identificadores ou atributos pelos quais se referirão ao usuário; quem define o identificador é o acordo entre os provedores. Pelo SAML, o identity provider (IdP) afirma ao service provider (SP) que o usuário foi autenticado, e o usuário não precisa se autenticar de novo no single sign-on (SSO). Asserção: declaração que o IdP produz e o SP usa para validar o direito de acesso do usuário ao recurso protegido. Modalidades da seção 5.4.1: pseudônimo persistente, com identificador SAML persistente, e pseudônimo transitório, com identificador temporário durante a vida da sessão de web SSO; confusão: o transitório é temporário e vale pela sessão de SSO, e o out-of-band account linking é outra modalidade, feita sem protocolos e asserções SAML.",
+ "explicacao_encadeada": "Comece pelo que separa prevenção de gestão do incidente. O Cybersecurity Framework (CSF) 2.0 do National Institute of Standards and Technology (NIST) afirma que GOVERN, IDENTIFY e PROTECT ajudam a prevenir e preparar, enquanto GOVERN, DETECT, RESPOND e RECOVER ajudam a descobrir e gerenciar incidentes; RECOVER restaura ativos e operações afetados. Na Portaria 162/2021 do Conselho Nacional de Justiça (CNJ), a gestão formal tem detecção, triagem, análise e resposta. As fontes não declaram equivalência entre os dois modelos, então a comparação serve só como leitura paralela.\n\nDepois que as operações voltam à normalidade, o Comitê de Crises Cibernéticas deverá analisar criteriosamente as ações tomadas, avaliando, entre outros itens, a causa-raiz do incidente. As lições aprendidas devem ser usadas para elaborar ou revisar os procedimentos específicos de resposta (playbooks). Há ainda o Relatório de Comunicação de Incidente de Segurança Cibernética, com a descrição da crise e o plano de ação para evitar reincidência ou reduzir danos.\n\nA prevenção entra no projeto e nos dados. O Open Web Application Security Project (OWASP) Top 10:2021 recomenda modelagem de ameaças em autenticação, controle de acesso, lógica de negócio e fluxos-chave. No cenário do cinema, atacantes poderiam modelar o fluxo de reserva e tentar reservar seiscentos assentos de uma só vez. Na inteligência artificial do Judiciário, a preocupação equivalente é a integridade dos dados: o texto exige controle de versões, tokens e registros para auditoria e monitoramento.\n\nNo acesso, a identidade federada liga sistemas de organizações diferentes. O padrão Security Assertion Markup Language (SAML) foi desenvolvido pelo Security Services Technical Committee (SSTC) da OASIS (Organization for the Advancement of Structured Information Standards). O SAML define os papéis de provedor de identidade (identity provider, IdP) e provedor de serviço (service provider, SP). No fluxo iniciado pelo SP, o SP envia o usuário ao IdP com um pedido de autenticação, e o IdP produz uma asserção para o SP validar o direito de acesso. O glossário de segurança da informação usado nas fontes define single sign-on (SSO) como solução que permite acessar aplicativos com senhas diferentes por uma única senha principal. Vincular conta local ao identificador federado chama-se account linking. No pseudônimo persistente, o IdP usa um identificador SAML persistente, e no transitório usa um identificador temporário para a sessão. O trecho lista ainda, como decisão de projeto, se o usuário precisa consentir explicitamente.\n\nA inteligência artificial (IA) une as duas pontas. A Resolução 615 considera que as soluções devem ser auditadas sob a ótica da segurança da informação, entre outros aspectos, e o art. 24 determina que as soluções sejam cadastradas no Sinapses, plataforma que mantém um catálogo organizado pela categorização de risco. Para soluções de alto risco, o sumário público da avaliação de impacto algorítmico também deve ser incluído no Sinapses (art. 24, § 1º).",
+ "exemplo_resolvido": "Situação hipotética, criada para estudo: um tribunal usa uma solução de inteligência artificial de triagem acessada por login federado, em que o provedor de identidade afirma ao provedor de serviço que o usuário foi autenticado. Numa segunda-feira, o conjunto de dados de treinamento aparece alterado antes da utilização e a solução passa a classificar processos de modo errado.\n\nPasso 1, classificar: como a alteração dos dados resultou em impacto negativo sobre a operação do sistema e a prestação de serviços (classificação errada de processos), enquadra-se no conceito de evento adverso do art. 42, § 1º. O órgão deverá informar o Comitê em até 72 horas após a identificação, com descrição do incidente, causas e medidas adotadas (art. 42, § 2º).\n\nPasso 2, tratar como incidente cibernético: a gestão segue as fases de detecção, triagem, análise e resposta. Se a alteração indevida se revelar penalmente relevante, o responsável pelo órgão comunica de imediato a polícia judiciária e o Ministério Público; esses destinatários são diferentes do Comitê da etapa anterior.\n\nPasso 3, consequência: a cópia de cada conjunto de dados usado nas versões relevantes do modelo permite que os dados possam ser auditados e revisados. Se o caso virar crise cibernética, as lições aprendidas alimentam os playbooks e a revisão da preparação.",
+ "erro_comum_e_contraexemplo": "Erro comum: achar que o prazo de 72 horas conta do início do incidente e só vale para vazamento de dados. Correção: o prazo conta após a identificação, e evento adverso abrange impacto negativo sobre a operação do sistema, a segurança dos dados ou a prestação de serviços. Contraexemplo: uma solução que deixa de prestar o serviço, sem vazamento algum, ainda é evento adverso. A condição que muda a decisão é haver impacto negativo.\n\nErro comum: concluir que informar o Comitê dispensa ou substitui a comunicação à polícia judiciária e ao Ministério Público. Correção: o item 4.1 da Portaria condiciona essa comunicação ao incidente penalmente relevante, e o responsável pelo órgão afetado a faz de imediato. Contraexemplo: um incidente penalmente relevante que também seja evento adverso de solução de inteligência artificial exige as duas comunicações, a de imediato à polícia judiciária e ao Ministério Público e a do art. 42 ao Comitê em até 72 horas; um incidente sem relevância penal não aciona o item 4.1, mas, se for evento adverso de inteligência artificial, ainda exige o art. 42. A condição é a relevância penal para o item 4.1 e o impacto negativo para o art. 42.\n\nErro comum: confundir pseudônimo persistente com transitório. Correção: o identificador transitório é temporário e vale pela vida da sessão de web single sign-on (SSO); o persistente é um identificador do padrão Security Assertion Markup Language (SAML) usado pelo provedor de identidade para federar a identidade do usuário com a do provedor de serviço. Contraexemplo: um identificador temporário, usado só pela vida da sessão de web SSO, é transitório, e não persistente. A condição é a duração do identificador.",
+ "lacunas": [
+  "As fontes citam a sigla STF na Portaria sem expandi-la; a lousa não a utiliza como conhecida e registra só que há uma exceção.",
+  "O Sinapses aparece como plataforma de cadastro e catálogo (art. 24), mas nenhum trecho expande a sigla nem detalha sua operação; a lousa o descreve apenas pelo que o art. 24 diz.",
+  "Os trechos usam 'IA' e 'inteligência artificial' como equivalentes (por exemplo, 'soluções de IA'), mas nenhum traz a expansão formal da sigla IA; a lousa usa a forma por extenso e a sigla entre parênteses uma só vez.",
+  "Os trechos da Portaria não nomeiam os protocolos a que pertencem a seção Gestão de Incidentes de Segurança Cibernética e a seção Comunicação do Incidente de Segurança; por isso a lousa cita as seções, e não os protocolos.",
+  "O § 3º sobre explicabilidade consta em trecho que não mostra o número do artigo; por isso não foi citado.",
+  "O trecho do art. 37, § 2º está cortado: o plano exigido para reconhecimento facial ou análise biométrica de alto risco não é detalhado.",
+  "Não há trecho sobre o Anexo VI de Gestão de Identidades da Portaria, nem sobre o Anexo de Classificação de Riscos além da menção ao item AR5.",
+  "O trecho da Red Hat é só rodapé de menu e não sustenta nenhuma definição de DevSecOps.",
+  "PDPJ-Br e LLM aparecem nos trechos sem expansão ou definição; não foram usados.",
+  "O formato de saída pedido não tem campo para quadro de memorização, questões de múltipla escolha e estudo de caso discursivo com resposta-modelo; esses itens ficam para outra entrega."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: segurança e inteligência artificial no Judiciário",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"Segurança e inteligência artificial no Judiciário\"))\n    n1[\"Evento adverso\"]\n      n2[\"Comitê informado\"]\n      n3[\"Até 72 h após identificar\"]\n      n4[\"Descrição, causas, medidas\"]\n    n5[\"Incidente cibernético\"]\n      n6[\"ETIR\"]\n      n7[\"Detecção, triagem, análise, resposta\"]\n      n8[\"Penalmente relevante: polícia e Ministério Público\"]\n    n9[\"Dados de treinamento\"]\n      n10[\"Só o necessário\"]\n      n11[\"Versões, tokens, registros\"]\n      n12[\"Cópia do dataset\"]\n    n13[\"Projeto seguro\"]\n      n14[\"Ciclo de vida seguro\"]\n      n15[\"Modelagem de ameaças\"]\n      n16[\"Testes\"]\n    n17[\"Risco da inteligência artificial\"]\n      n18[\"Avaliação pelo tribunal\"]\n      n19[\"Comitê reclassifica\"]\n      n20[\"Alto risco: autorização prévia\"]\n    n21[\"Identidade federada\"]\n      n22[\"IdP e SP\"]\n      n23[\"SSO\"]\n      n24[\"Pseudônimo persistente × transitório\"]",
+   "como_desenhar": "Escreva o tema no centro do caderno e trace seis ramos, um por bloco da síntese. Em cada ramo, anote até três palavras-chave, na ordem em que aparecem na lousa.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 2
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  },
+  {
+   "titulo": "Fluxo do caso: da identificação às lições aprendidas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n A[\"Evento identificado\"] --> B{\"Impacto negativo na operação, na segurança dos dados ou no serviço?\"}\n B -->|\"Sim\"| K[\"Evento adverso\"]\n K --> C[\"Informar o Comitê em até 72 h\"]\n A --> D[\"ETIR: detecção, triagem, análise, resposta\"]\n D --> E{\"Penalmente relevante?\"}\n E -->|\"Sim\"| F[\"Comunicar de imediato polícia judiciária e Ministério Público\"]\n D --> J[\"Se for considerado crise cibernética\"]\n J --> G[\"Retorno à normalidade\"]\n G --> H[\"Causa-raiz e lições aprendidas (Comitê de Crises)\"]\n H --> I[\"Revisar playbooks\"]",
+   "como_desenhar": "Desenhe a caixa inicial \"Evento identificado\" e abra duas setas: uma para o losango \"Impacto negativo na operação, na segurança dos dados ou no serviço?\", cuja seta \"Sim\" leva a \"Evento adverso\" e depois ao prazo de 72 horas para informar o Comitê, e outra para a ETIR. Da ETIR, coloque um losango \"Penalmente relevante?\", com a seta \"Sim\" para polícia judiciária e Ministério Público. Da ETIR, coloque também uma caixa \"Se for considerado crise cibernética\", sem criar critério além do que a fonte diz; dela siga para \"Retorno à normalidade\", depois \"Causa-raiz e lições aprendidas (Comitê de Crises)\" e, por fim, \"Revisar playbooks\".",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 2
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 4
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 2
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "IS04-01",
+   "IS04-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "no prazo de até 72 horas após a identificação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 3º O Comitê analisará as informações recebidas e poderá recomendar",
+   "alegacao_sustentada": "poderá recomendar ações corretivas"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º Consideram-se eventos adversos os incidentes que resultem em",
+   "alegacao_sustentada": "a Resolução trata como eventos adversos os incidentes com impacto negativo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 1 na extração do PDF; caracteres 498–598. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA (CNJ),",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 105 na extração do PDF; caracteres 0–2141. Numeração impressa não presumida.",
+   "evidencia_literal": "41. Incidente de segurança: qualquer evento adverso, confirmado ou sob suspeita,",
+   "alegacao_sustentada": "incidente de segurança como qualquer evento adverso, confirmado ou sob suspeita"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "Deverá ser formalmente instituída Equipe de Tratamento e Resposta a Incidentes",
+   "alegacao_sustentada": "a Equipe de Tratamento e Resposta a Incidentes de Segurança Cibernética (ETIR) deverá ser formalmente instituída"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "de Segurança Cibernética (ETIR), em todos os órgãos do Poder Judiciário, à exceção do",
+   "alegacao_sustentada": "à exceção do órgão citado só pela sigla STF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "A ETIR poderá solicitar apoio multidisciplinar para responder aos incidentes de",
+   "alegacao_sustentada": "a ETIR poderá solicitar apoio multidisciplinar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "definido e constituída formalmente, contendo as fases de detecção, triagem, análise e",
+   "alegacao_sustentada": "processo definido e formal, com detecção, triagem, análise e resposta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–1847. Numeração impressa não presumida.",
+   "evidencia_literal": "4.1. Assim que tomar conhecimento de Incidente de Segurança Cibernética penalmente",
+   "alegacao_sustentada": "assim que tomar conhecimento de incidente penalmente relevante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–1847. Numeração impressa não presumida.",
+   "evidencia_literal": "imediato ao órgão de polícia judiciária com atribuição para apurar os fatos e ao Ministério",
+   "alegacao_sustentada": "comunica de imediato à polícia judiciária com atribuição e ao Ministério Público"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 4º Deverão ser coletados apenas os dados estritamente necessários ao",
+   "alegacao_sustentada": "coletar apenas os dados estritamente necessários"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 27. O sistema deverá impedir que os dados recebidos sejam alterados",
+   "alegacao_sustentada": "O sistema deverá impedir que os dados recebidos sejam alterados antes da utilização"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º Deverá ser mantida uma cópia de cada conjunto de dados (dataset)",
+   "alegacao_sustentada": "manter cópia de cada conjunto de dados (dataset)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "monitoramento que garantam a integridade e rastreabilidade dos dados.",
+   "alegacao_sustentada": "garantir integridade e rastreabilidade dos dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Establish and use a secure development lifecycle with AppSec",
+   "alegacao_sustentada": "estabelecer ciclo de vida de desenvolvimento seguro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Use threat modeling for critical authentication, access control,",
+   "alegacao_sustentada": "aplicar modelagem de ameaças aos fluxos críticos"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Write unit and integration tests to validate that all critical flows",
+   "alegacao_sustentada": "escrever testes unitários e de integração"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Questions and answers cannot be trusted as evidence of",
+   "alegacao_sustentada": "perguntas e respostas na recuperação de credenciais não servem como prova de identidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 1074–1379. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "– The Open Web Application Security Project (OWASP) Application Threat Modeling",
+   "alegacao_sustentada": "The Open Web Application Security Project"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 9º Os tribunais deverão realizar a avaliação das soluções que utilizem",
+   "alegacao_sustentada": "os tribunais deverão avaliar o grau de risco das soluções"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º A avaliação deverá ser realizada pelo tribunal desenvolvedor ou",
+   "alegacao_sustentada": "a avaliação cabe ao tribunal desenvolvedor ou contratante"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 2º O Comitê Nacional de Inteligência Artificial do Judiciário fixará as",
+   "alegacao_sustentada": "O Comitê fixa as diretrizes e os critérios de avaliação de risco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 11 na extração do PDF; caracteres 0–2114. Numeração impressa não presumida.",
+   "evidencia_literal": "ofício ou mediante provocação fundamentada, determinar a reclassificação do grau de",
+   "alegacao_sustentada": "determinar a reclassificação do grau de risco"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2304. Numeração impressa não presumida.",
+   "evidencia_literal": "autorização prévia do Comitê Nacional de Inteligência Artificial do Judiciário para o seu",
+   "alegacao_sustentada": "requer autorização prévia do Comitê Nacional de Inteligência Artificial do Judiciário para desenvolvimento e implementação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–2304. Numeração impressa não presumida.",
+   "evidencia_literal": "sendo imprescindível a apresentação de um plano que",
+   "alegacao_sustentada": "com apresentação de um plano"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 6 na extração do PDF; caracteres 0–2053. Numeração impressa não presumida.",
+   "evidencia_literal": "VII – a supervisão humana efetiva, periódica e adequada no ciclo de vida",
+   "alegacao_sustentada": "a supervisão humana efetiva é princípio do uso responsável"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) standard defines a framework for exchanging security information between online business partners.",
+   "alegacao_sustentada": "Security Assertion Markup Language, SAML"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 25200–27800. Numeração impressa não presumida.",
+   "evidencia_literal": "a user's identity is said to be federated between a set of providers when there is an agreement between the providers on a set of identifiers and/or identity […]",
+   "alegacao_sustentada": "a identidade é federada quando os provedores acordam identificadores ou atributos",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "o identity provider (IdP) afirma ao service provider (SP)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "Figure 2, which illustrates the fact that the user is not required to re-authenticate when directed over to the cars.example.co.uk site.",
+   "alegacao_sustentada": "o usuário não precisa se autenticar de novo"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 4594–5194. Passagem que expande a sigla SSO.",
+   "evidencia_literal": "SINGLE SIGN-ON(SSO) - é uma solução tecnológica que permite que diversos aplicativos com senhas de acesso diferentes possam ser acessados de forma transparente e segura",
+   "alegacao_sustentada": "single sign-on (SSO)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Persistent Pseudonym Identifiers: An identity provider federates the user's local identity principal with the principal's identity at the […]",
+   "alegacao_sustentada": "pseudônimo persistente, com identificador SAML persistente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Transient Pseudonym Identifiers: A temporary identifier is used to federate between the IdP and the SP for the life of the user's web SSO […]",
+   "alegacao_sustentada": "o transitório é temporário e vale pela sessão de SSO",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Out-of-Band Account Linking: The establishment of federated identities for users and the association of those identities to local user […]",
+   "alegacao_sustentada": "o out-of-band account linking é outra modalidade, feita sem protocolos e asserções SAML",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S24:nist_csf20",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1548. Numeração impressa não presumida.",
+   "evidencia_literal": "prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER outcomes help",
+   "alegacao_sustentada": "GOVERN, DETECT, RESPOND e RECOVER ajudam a descobrir e gerenciar incidentes"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S24:nist_csf20",
+   "localizador": "Posição 10 na extração do PDF; caracteres 0–1548. Numeração impressa não presumida.",
+   "evidencia_literal": "The NIST Cybersecurity Framework (CSF) 2.0",
+   "alegacao_sustentada": "Cybersecurity Framework (CSF) 2.0"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S20:nist_ai100_2",
+   "localizador": "Posição 4 na extração do PDF; caracteres 1137–1208. Passagem que expande a sigla NIST.",
+   "evidencia_literal": "The National Institute of Standards and Technology (NIST) promotes U.S.",
+   "alegacao_sustentada": "National Institute of Standards and Technology (NIST)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "S24:nist_csf20",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "RECOVER (RC) — Assets and operations affected by a cybersecurity incident are restored.",
+   "alegacao_sustentada": "RECOVER restaura ativos e operações afetados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "definido e constituída formalmente, contendo as fases de detecção, triagem, análise e",
+   "alegacao_sustentada": "a gestão formal tem detecção, triagem, análise e resposta"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 1 na extração do PDF; caracteres 498–598. Passagem que expande a sigla CNJ.",
+   "evidencia_literal": "O PRESIDENTE DO CONSELHO NACIONAL DE JUSTIÇA (CNJ),",
+   "alegacao_sustentada": "Conselho Nacional de Justiça (CNJ)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1936. Numeração impressa não presumida.",
+   "evidencia_literal": "6.1 Após o retorno das operações à normalidade, o Comitê de Crises Cibernéticas deverá",
+   "alegacao_sustentada": "o Comitê de Crises Cibernéticas deverá analisar criteriosamente as ações tomadas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1936. Numeração impressa não presumida.",
+   "evidencia_literal": "a) a identificação e análise da causa-raiz do incidente;",
+   "alegacao_sustentada": "a causa-raiz do incidente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1936. Numeração impressa não presumida.",
+   "evidencia_literal": "6.3 As lições aprendidas devem ser utilizadas para a elaboração ou revisão dos",
+   "alegacao_sustentada": "As lições aprendidas devem ser usadas para elaborar ou revisar os procedimentos específicos de resposta (playbooks)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1936. Numeração impressa não presumida.",
+   "evidencia_literal": "6.4 Deve ser elaborado Relatório de Comunicação de Incidente de Segurança Cibernética,\nque contenha a descrição e o detalhamento da",
+   "alegacao_sustentada": "Relatório de Comunicação de Incidente de Segurança Cibernética"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "threat model this flow and test if they could book six hundred seats and",
+   "alegacao_sustentada": "atacantes poderiam modelar o fluxo de reserva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T26:a04",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Use threat modeling for critical authentication, access control,",
+   "alegacao_sustentada": "recomenda modelagem de ameaças"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "S03:aws_stride",
+   "localizador": "Extração textual; caracteres 1074–1379. Passagem que expande a sigla OWASP.",
+   "evidencia_literal": "– The Open Web Application Security Project (OWASP) Application Threat Modeling",
+   "alegacao_sustentada": "Open Web Application Security Project (OWASP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "por meio de mecanismos de controle de versões, tokens e registros para auditoria e",
+   "alegacao_sustentada": "o texto exige controle de versões, tokens e registros para auditoria e monitoramento"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "It was developed by the Security Services Technical Committee (SSTC) of the standards organization OASIS",
+   "alegacao_sustentada": "Security Services Technical Committee (SSTC)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) standard defines a framework for exchanging security information between online business partners.",
+   "alegacao_sustentada": "Security Assertion Markup Language (SAML)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S27:nist_siglas",
+   "localizador": "Extração textual; caracteres 22016–22093. Passagem que expande a sigla OASIS.",
+   "evidencia_literal": "OASIS — Organization for the Advancement of Structured Information Standards.",
+   "alegacao_sustentada": "Organization for the Advancement of Structured Information Standards"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "SAML defines the roles called identity provider (IdP) and service provider (SP).",
+   "alegacao_sustentada": "provedor de identidade (identity provider, IdP) e provedor de serviço (service provider, SP)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "N22:gsi_glossario_s",
+   "localizador": "Extração textual; caracteres 4594–5194. Passagem que expande a sigla SSO.",
+   "evidencia_literal": "permite que diversos aplicativos com senhas de acesso diferentes possam ser acessados de forma transparente e segura pela utilização de uma única senha principal",
+   "alegacao_sustentada": "permite acessar aplicativos com senhas diferentes por uma única senha principal"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "The process of associating a federated identifier with the local identity at a partner (or partners) where the federated identity will be used is often called […]",
+   "alegacao_sustentada": "Vincular conta local ao identificador federado chama-se account linking",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Persistent Pseudonym Identifiers: An identity provider federates the user's local identity principal with the principal's identity at the […]",
+   "alegacao_sustentada": "No pseudônimo persistente, o IdP usa um identificador SAML persistente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Transient Pseudonym Identifiers: A temporary identifier is used to federate between the IdP and the SP for the life of the user's web SSO […]",
+   "alegacao_sustentada": "no transitório usa um identificador temporário para a sessão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 27300–29900. Numeração impressa não presumida.",
+   "evidencia_literal": "Do users need to explicitly consent to establishment of the federated identity?",
+   "alegacao_sustentada": "se o usuário precisa consentir explicitamente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 3 na extração do PDF; caracteres 0–1527. Numeração impressa não presumida.",
+   "evidencia_literal": "auditadas sob a ótica da segurança da informação, proteção de dados, performance,",
+   "alegacao_sustentada": "as soluções devem ser auditadas sob a ótica da segurança da informação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2229. Numeração impressa não presumida.",
+   "evidencia_literal": "em desenvolvimento quanto em uso no Poder Judiciário, deverão ser cadastradas no",
+   "alegacao_sustentada": "o art. 24 determina que as soluções sejam cadastradas no Sinapses"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 27 na extração do PDF; caracteres 0–2229. Numeração impressa não presumida.",
+   "evidencia_literal": "Sinapses, que manterá um catálogo de sistemas de IA no Judiciário brasileiro e organizado",
+   "alegacao_sustentada": "plataforma que mantém um catálogo organizado pela categorização de risco"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "asserts to the service provider site (cars.example.co.uk) that the user is known (by referring to the user by their federated identity), has authenticated to […]",
+   "alegacao_sustentada": "o provedor de identidade afirma ao provedor de serviço que o usuário foi autenticado",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "impactos negativos sobre a operação do sistema, a segurança dos dados ou a prestação de",
+   "alegacao_sustentada": "como a alteração dos dados resultou em impacto negativo sobre a operação do sistema e a prestação de serviços"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "§ 1º Consideram-se eventos adversos os incidentes que resultem em",
+   "alegacao_sustentada": "enquadra-se no conceito de evento adverso do art. 42, § 1º"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "O órgão deverá informar o Comitê em até 72 horas após a identificação"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2094. Numeração impressa não presumida.",
+   "evidencia_literal": "definido e constituída formalmente, contendo as fases de detecção, triagem, análise e",
+   "alegacao_sustentada": "a gestão segue as fases de detecção, triagem, análise e resposta"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–1847. Numeração impressa não presumida.",
+   "evidencia_literal": "imediato ao órgão de polícia judiciária com atribuição para apurar os fatos e ao Ministério",
+   "alegacao_sustentada": "o responsável pelo órgão comunica de imediato a polícia judiciária e o Ministério Público"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 29 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "possam ser auditados e revisados quando necessário.",
+   "alegacao_sustentada": "possam ser auditados e revisados"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–1936. Numeração impressa não presumida.",
+   "evidencia_literal": "6.3 As lições aprendidas devem ser utilizadas para a elaboração ou revisão dos",
+   "alegacao_sustentada": "as lições aprendidas alimentam os playbooks"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "até 72 (setenta e duas) horas após a sua identificação, contendo descrição do incidente,",
+   "alegacao_sustentada": "o prazo conta após a identificação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "impactos negativos sobre a operação do sistema, a segurança dos dados ou a prestação de",
+   "alegacao_sustentada": "impacto negativo sobre a operação do sistema, a segurança dos dados ou a prestação de serviços"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N02:port162_compilado",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–1847. Numeração impressa não presumida.",
+   "evidencia_literal": "4.1. Assim que tomar conhecimento de Incidente de Segurança Cibernética penalmente",
+   "alegacao_sustentada": "o item 4.1 da Portaria condiciona essa comunicação ao incidente penalmente relevante"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "N03:cnj_res615",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–1923. Numeração impressa não presumida.",
+   "evidencia_literal": "Art. 42. Os órgãos do Poder Judiciário deverão informar ao Comitê",
+   "alegacao_sustentada": "a do art. 42 ao Comitê em até 72 horas"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Transient Pseudonym Identifiers: A temporary identifier is used to federate between the IdP and the SP for the life of the user's web SSO […]",
+   "alegacao_sustentada": "o identificador transitório é temporário e vale pela vida da sessão de web single sign-on (SSO)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 79800–82400. Numeração impressa não presumida.",
+   "evidencia_literal": "Federation via Persistent Pseudonym Identifiers: An identity provider federates the user's local identity principal with the principal's identity at the […]",
+   "alegacao_sustentada": "usado pelo provedor de identidade para federar a identidade do usuário com a do provedor de serviço",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "S22:oasis_saml_overview",
+   "localizador": "Extração textual; caracteres 6300–8900. Numeração impressa não presumida.",
+   "evidencia_literal": "The Security Assertion Markup Language (SAML) standard defines a framework for exchanging security information between online business partners.",
+   "alegacao_sustentada": "Security Assertion Markup Language (SAML)"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

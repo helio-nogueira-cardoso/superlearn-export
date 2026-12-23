@@ -1,0 +1,180 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI14-06-07",
+ "titulo": "Seleção que não encontra tuplas",
+ "nivel": 3,
+ "cobertura": "escopo_delimitado_com_pendencias",
+ "criado_em": "2026-10-30",
+ "objetivo": "Determinar quais atributos e quantas tuplas tem σp(r) quando nenhuma tupla de r satisfaz p, e o que esse resultado vazio autoriza concluir.",
+ "escopo_coberto": "As fontes sustentam a definição de seleção, o fato de operações da álgebra relacional produzirem relações, a distinção entre esquema e instância, a projeção, a validade da união e a composição de operações. Que o resultado vazio conserva o esquema de r e tem cardinalidade 0 é inferência elementar de conjuntos desta lousa, não citação.\n\nFora do escopo: efeito de null em predicados, agregações sobre relação vazia e comportamento em SQL.",
+ "sintese_para_caderno": "Seleção σp(r): conjunto das tuplas de r que satisfazem p. Se nenhuma satisfaz, o resultado é o conjunto vazio: cardinalidade 0, e nunca mais que |r|.\n\nEsquema do resultado vazio = esquema de r. A seleção devolve tuplas inteiras e não apaga colunas (inferência); apagar colunas é papel da projeção. Zero linhas, todos os atributos.\n\nVazio continua sendo relação e operando válido: na união importam aridade e domínios compatíveis, não a quantidade de tuplas.",
+ "explicacao_encadeada": "A decisão começa na definição: a seleção σp(r) devolve as tuplas de r que satisfazem p. Por pertencimento (inferência elementar, não citação), t está em σp(r) se, e somente se, t está em r e p vale para t. Se nenhuma tupla de r torna p verdadeiro, o resultado não tem elementos: a cardinalidade é 0, dentro de um intervalo que vai de 0 a |r|.\n\nO esquema depende de uma distinção entre operações. A projeção é a operação que apaga colunas; a seleção escolhe tuplas inteiras (inferência por contraste). Assim, o resultado vazio de σ dept_name=“Physics” (instructor) mantém o esquema instructor (ID, name, dept_name, salary): zero linhas, quatro colunas.\n\nIsso importa porque o resultado de uma operação é uma relação e pode ser argumento de outra. Projetar o resultado vazio mantém as colunas listadas e segue sem linhas (inferência: apagar colunas e remover duplicatas não cria tuplas). Uma união exige mesma aridade e domínios compatíveis, requisito sobre atributos e não sobre tuplas; logo a seleção vazia continua sendo operando válido.\n\nHá dois limites. Primeiro, um resultado sem tuplas descreve a instância corrente, retrato dos dados em um instante; o vazio observado, sozinho, não informa se dados futuros satisfariam p; para decidir essa possibilidade, também é preciso examinar os domínios e as restrições do esquema. Segundo, a análise supõe valores não nulos, pois o valor null complica a definição de muitas operações e as fontes não detalham seu efeito sobre predicados.",
+ "exemplo_resolvido": "Hipóteses: relações como conjuntos; valores não nulos; esquema instructor (ID, name, dept_name, salary), com ID assumido como chave (suposição; a amostra não a prova); department contém Biology, Music e Physics, de modo que dept_name respeite a chave estrangeira de instructor para department. Instância hipotética r = {(10, Ana, Music, 80000), (20, Bruno, Music, 95000), (30, Carla, Biology, 70000)}.\n\nConsulta: σ dept_name=“Physics” (instructor). Passo 1: o esquema de entrada tem quatro atributos. Passo 2: o predicado compara dept_name com uma constante; Music≠Physics (duas vezes) e Biology≠Physics, logo nenhuma das três tuplas satisfaz o predicado. Passo 3: o resultado não tem elementos, cardinalidade 0, e conserva ID, name, dept_name e salary.\n\nPasso 4: seja A = Π name (σ dept_name=“Physics” (instructor)) e B = Π name (σ dept_name=“Music” (instructor)). A tem uma coluna e zero linhas; B = {(Ana), (Bruno)}. Passo 5: A ∪ B é válida porque ambas têm aridade 1 e o mesmo domínio em name. Consequência: A ∪ B = {(Ana), (Bruno)}; o vazio não gerou erro nem alterou B, e a ausência de instrutores de Physics aparece como ausência de tuplas.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar “zero tuplas” como propriedade da expressão e concluir que σ dept_name=“Physics” (instructor) está errada ou nunca devolverá resultado. Zero tuplas é fato sobre r no instante analisado.\n\nContraexemplo: seja r′ = r ∪ {(40, Davi, Physics, 92000)}, com ID ainda como chave assumida e Physics presente em department. Então σ dept_name=“Physics” (r′) = {(40, Davi, Physics, 92000)}: a mesma expressão passa a ter cardinalidade 1, com o mesmo esquema de quatro atributos. Mesmo assim, r′ só é admissível se todas as restrições assumidas continuarem valendo.\n\nA condição que muda a decisão é a satisfazibilidade do predicado por alguma tupla legal. Com dept_name=“Physics” ∧ dept_name=“Music”, valores atômicos e não nulos impedem que um mesmo atributo seja igual a duas constantes distintas (inferência); nenhuma instância devolve tuplas, embora o esquema do resultado continue o de r. No primeiro exemplo, novos dados legais podem produzir correspondências. Já no predicado contraditório, sob os pressupostos fixados, mudar somente a instância não produz correspondência; uma mudança no predicado ou nas hipóteses exige nova análise.",
+ "lacunas": [
+  "Os slides não enunciam literalmente que o esquema do resultado de uma seleção é o da relação de entrada, nem que a cardinalidade sem correspondência é 0; ambos são inferência por pertencimento e por contraste com a projeção.",
+  "As tabelas-resultado dos slides não aparecem no texto extraído, então nenhum resultado vazio ilustrado nos slides pôde ser conferido.",
+  "Efeito de null em predicados de seleção: as fontes dizem apenas que null complica a definição de muitas operações.",
+  "Resultado de avg, min, max, sum e count sobre relação vazia não é especificado nos trechos.",
+  "Comportamento de SQL (multiconjuntos, consultas sem linhas) não é tratado; a lousa usa álgebra com relações como conjuntos.",
+  "Os trechos não fornecem método geral para decidir se um predicado arbitrário é satisfazível por alguma instância legal."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": "TI14-06",
+  "filhos": [],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "Seleção σp(r): conjunto das tuplas de r que satisfazem p."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "A unary operation that returns its argument relation, with certain attributes\n                 left out.",
+   "alegacao_sustentada": "Esquema do resultado vazio = esquema de r."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "na união importam aridade e domínios compatíveis, não a quantidade de tuplas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a seleção σp(r) devolve as tuplas de r que satisfazem p"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "A unary operation that returns its argument relation, with certain attributes\n                 left out.",
+   "alegacao_sustentada": "A projeção é a operação que apaga colunas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "schema: instructor (ID, name, dept_name, salary)",
+   "alegacao_sustentada": "mantém o esquema instructor (ID, name, dept_name, salary)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 15 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.16.",
+   "evidencia_literal": "Instead of giving the name of a relation as the argument of the projection\n                 operation, we give an expression that evaluates to a relation.",
+   "alegacao_sustentada": "o resultado de uma operação é uma relação e pode ser argumento de outra"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 14 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.15.",
+   "evidencia_literal": "Duplicate rows removed from result, since relations are sets",
+   "alegacao_sustentada": "apagar colunas e remover duplicatas não cria tuplas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "Uma união exige mesma aridade e domínios compatíveis",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "um resultado sem tuplas descreve a instância corrente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "The null value causes complications in the definition of many operations",
+   "alegacao_sustentada": "o valor null complica a definição de muitas operações"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "dept_name respeite a chave estrangeira de instructor para department"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "nenhuma das três tuplas satisfaz o predicado"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 20 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.22.",
+   "evidencia_literal": "For r È s to be valid.\n                 1. r, s must have the same arity (same number of attributes)\n                 2. The attribute domains must be […]",
+   "alegacao_sustentada": "A ∪ B é válida porque ambas têm aridade 1 e o mesmo domínio em name",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 6 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.7.",
+   "evidencia_literal": "Database instance -- is a snapshot of the data in the database at a\n                 given instant in time.",
+   "alegacao_sustentada": "Zero tuplas é fato sobre r no instante analisado"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 11 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.12.",
+   "evidencia_literal": "The select operation selects tuples that satisfy a given predicate.",
+   "alegacao_sustentada": "a mesma expressão passa a ter cardinalidade 1"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 7 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.8.",
+   "evidencia_literal": "Foreign key constraint: Value in one relation must appear in another",
+   "alegacao_sustentada": "com ID ainda como chave assumida e Physics presente em department"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T10:dbbook-ch2",
+   "localizador": "Posição 4 na extração do PDF; página integral disponível em texto. Numeração impressa não presumida. Marcador impresso 2.5.",
+   "evidencia_literal": "Attribute values are (normally) required to be atomic; that is, indivisible",
+   "alegacao_sustentada": "valores atômicos e não nulos impedem que um mesmo atributo seja igual a duas constantes distintas"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

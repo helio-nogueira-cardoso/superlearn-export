@@ -1,0 +1,300 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-sistemas-ribeirao-preto",
+ "codigo": "TI11",
+ "titulo": "Qualidade, gerenciamento e manutenção de software",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-10-31",
+ "objetivo": "Relacionar tipos de manutenção, qualidade interna, métricas, code smells, testes e refactoring. A ideia é decidir quando e como alterar código com segurança, usando o refactoring como resposta à deterioração descrita pela segunda Lei de Lehman.",
+ "escopo_coberto": "As fontes sustentam parcialmente o tema TI11. Estão cobertos: tipos de manutenção (corretiva, evolutiva e adaptativa); as duas primeiras Leis de Lehman; manutenibilidade como requisito não funcional e suas subcaracterísticas na ISO/IEC 25010; métricas de código (LOC e LCOM) e seus limites; definição de regressão e papel dos testes de unidade; definição de refactoring e preservação de comportamento; refactoring oportunista; code smells como indicadores, incluindo código duplicado; e dívida técnica como troca entre velocidade e qualidade. Corresponde principalmente a TI11-03, TI11-04, TI11-11, TI11-12, TI11-15, TI11-16 e parte de TI11-17. Os subtemas de gerenciamento de projeto, V&V, garantia de qualidade, controle de configuração e decisão de liberação não têm base nas fontes.",
+ "sintese_para_caderno": "Os tipos de manutenção se distinguem pelo que provoca a mudança. Bug detectado exige manutenção corretiva. Nova funcionalidade pedida pelos usuários ou pelo dono do produto exige manutenção evolutiva. Mudança de regra de negócio ou de tecnologia exige manutenção adaptativa.\n\nRefactoring é o trabalho que contém a deterioração prevista pela segunda Lei de Lehman. Ele melhora a manutenibilidade sem alterar o comportamento. Por isso, refatorar não inclui implementar funcionalidade nova nem corrigir bug.\n\nMétricas e code smells são indicadores, não metas nem ordens. A leitura de uma métrica depende do contexto. A decisão de refatorar depende da importância do trecho e da frequência com que ele será mantido. Refatorar com segurança depende de uma boa suíte de testes, principalmente de testes de unidade.",
+ "explicacao_encadeada": "O ponto de partida é a evolução do software. A primeira Lei de Lehman diz que um sistema precisa ser mantido continuamente para se adaptar ao ambiente, até que substituí-lo seja mais vantajoso. A segunda diz que, à medida que o sistema sofre manutenções, aumenta a complexidade interna e se degrada a estrutura, a não ser que se trabalhe para conter esse efeito. Isso tem peso econômico: a fonte afirma que a manutenção pode chegar a 90% do custo total de um sistema ao longo da vida útil. Assim, a qualidade interna é um investimento contínuo, não só uma preocupação estética.\n\nEssa qualidade interna tem nome: manutenibilidade, um requisito não funcional. A ISO/IEC 25010 a decompõe em modularidade, reusabilidade, analisabilidade, modificabilidade e testabilidade. As métricas de código tentam expressar em números tamanho, coesão, acoplamento e complexidade. Por exemplo, LCOM mede a falta de coesão: quanto maior o valor, pior o projeto da classe. Há duas limitações. Primeiro, coesão e acoplamento têm um grau de subjetividade. Segundo, a mesma faixa de valores pode ser aceitável em um sistema e inaceitável em outro. Por isso, uma métrica orienta a investigação, mas não decide sozinha.\n\nO elo entre qualidade e mudança segura é o teste. Uma regressão ocorre quando uma modificação faz algo que funcionava deixar de funcionar. Isso vale para correção de bug, nova funcionalidade ou refatoração. Uma suíte de testes de unidade aumenta a chance de detectar a regressão: se testes que passavam antes da mudança passam a falhar depois, a regressão aparece. Isso não é garantia, porque uma regressão em comportamento não coberto pelos testes pode passar despercebida. Sem essa rede, os desenvolvedores tendem a evitar refatorar e fazem apenas as mudanças obrigatórias. A complexidade então se acumula, como prevê a segunda lei. Ou seja, a falta de testes acelera a deterioração.\n\nResta decidir quando refatorar. O refactoring oportunista é feito no meio de outra tarefa, ao se encontrar código mal implementado. A metáfora da dívida técnica explica o custo de adiar: pode-se priorizar uma entrega, mas a dívida cobra juros na forma de código mais difícil de manter e mais sujeito a bugs e regressões.",
+ "exemplo_resolvido": "Situação autoral: em um sistema de pedidos, o cálculo do frete está duplicado em duas classes, uma usada no checkout e outra no orçamento. Código duplicado obriga a replicar alterações em mais de uma parte do código. Um usuário relata que o orçamento mostra um frete diferente do cobrado no checkout. A equipe quer corrigir o problema e, na mesma tarefa, \"refatorar\".\n\nPasso 1, classificar: o relato descreve um bug, então a tarefa é de manutenção corretiva. Corrigir o valor muda o comportamento observável. Por definição, essa parte não pode ser chamada de refatoração, já que refactoring preserva o comportamento. Isso exige separar duas mudanças distintas.\n\nPasso 2, decidir se vale refatorar: a duplicação é o code smell que provavelmente causou o bug, porque alguém alterou uma cópia e esqueceu a outra. Como o frete é um trecho importante e alterado com frequência, a refatoração se justifica. A ordem é esta: confirmar que os testes passam; descobrir qual das cópias está correta e corrigir a outra (manutenção corretiva), com um teste novo que reproduza o erro relatado, e rodar a suíte; só então, com as duas cópias já dando o mesmo resultado, extrair o cálculo para um único método, sem mudar resultados (refatoração), e rodar a suíte novamente.\n\nConsequência: se algum teste falhar logo após a extração, que é feita depois da correção, isso é uma regressão. A transformação não preservou o comportamento e deve ser desfeita ou revista. Com as etapas separadas, fica claro qual mudança causou cada efeito, e a extração garante que futuras alterações da regra valham nos dois fluxos de uma vez.",
+ "erro_comum_e_contraexemplo": "Erro comum: tratar métrica ou smell como ordem, por exemplo \"achou duplicação, refatore já\" ou \"quem escreve mais linhas é mais produtivo\". Contraexemplo: um script de importação, executado uma única vez e que não será mais alterado, tem código duplicado. O indicador existe, mas refatorar traz pouco retorno. O que muda a decisão é o trecho ser importante e precisar de manutenção frequente. Da mesma forma, 5 KLOC contra 1 KLOC não provam produtividade cinco vezes maior, e tratar LOC como meta incentiva justamente a duplicação.\n\nErro comum: supor que uma transformação \"estrutural\" é sempre um refactoring seguro. Contraexemplo da fonte, em Java: mover a classe B para outro pacote faz a chamada m(\"abc\") passar a executar m(Object) em vez de m(String). Isso acontece porque um método sem modificador de visibilidade só é visível dentro do mesmo pacote. A condição que muda a decisão é essa regra de visibilidade. Quando a mudança altera o comportamento observável do programa (aqui, a chamada m(\"abc\") passa a executar outro método, o que muda o comportamento), a transformação deixa de ser refactoring. Ela precisa ser barrada (a fonte espera que a IDE detecte isso e avise o usuário) ou tratada explicitamente como mudança de comportamento.",
+ "lacunas": [
+  "Qualidade de produto versus qualidade de processo (TI11-01): as fontes não fazem essa distinção.",
+  "Conflitos entre atributos de qualidade (TI11-02): as fontes apenas listam requisitos não funcionais, sem tratar de compromissos entre eles.",
+  "Coesão e acoplamento como princípios de projeto (TI11-03): só aparecem como propriedades medidas por métricas; a definição conceitual não está nos trechos.",
+  "Cálculo completo do LCOM e métricas de acoplamento e complexidade (TI11-04): o trecho de LCOM está truncado e não há métricas de acoplamento nem de complexidade.",
+  "Verificação e validação, garantia de qualidade e estratégia de testes (TI11-05, TI11-06): só há testes de unidade e regressão; faltam V&V, níveis de teste e plano de QA.",
+  "Escopo, decomposição do trabalho, estimativas, dependências, riscos e acompanhamento (TI11-07 a TI11-09): há apenas menções gerais a estouro de prazos (CHAOS Report) e a riscos em XP, insuficientes para ensinar procedimentos.",
+  "Controle de configuração e de mudanças (TI11-10): há apenas uma menção a modelos de branches e Conventional Commits, sem conteúdo.",
+  "Manutenção perfectiva e preventiva (TI11-13): as fontes usam 'evolutiva'; 'preventiva' aparece só no enunciado de um exercício, sem definição.",
+  "Compreensão de código e análise de impacto (TI11-14): sem base além da menção de que testes ajudam a entender código desconhecido.",
+  "Decisão de liberação (TI11-17): as fontes não dão critérios de release.",
+  "Catálogo de refatorações e demais code smells: os trechos cobrem apenas Código Duplicado e o caso de Movimentação de Classe."
+ ],
+ "diagramas": [],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "TI11-01",
+   "TI11-02",
+   "TI11-03",
+   "TI11-04",
+   "TI11-05",
+   "TI11-06",
+   "TI11-07",
+   "TI11-08",
+   "TI11-09",
+   "TI11-10",
+   "TI11-11",
+   "TI11-12",
+   "TI11-13",
+   "TI11-14",
+   "TI11-15",
+   "TI11-16",
+   "TI11-17"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um bug é detectado, temos que realizar uma\nmanutenção corretiva. Quando os usuários ou o dono do\nproduto solicitam uma nova funcionalidade, temos que […]",
+   "alegacao_sustentada": "Bug detectado exige manutenção corretiva.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "um certo\ntrabalho pode ser realizado para estabilizar ou mesmo evitar esse\ndeclínio natural da qualidade interna de sistemas de software.\nModernamente, esse […]",
+   "alegacao_sustentada": "Refactoring é o trabalho que contém a deterioração prevista pela segunda Lei de Lehman.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T08:ti-manutencao-cap1",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Porém, após\numa refatoração, o comportamento do sistema deve ser preservado; ou\nseja, não podemos implementar novas funcionalidades e nem mesmo corrigir\nbugs.",
+   "alegacao_sustentada": "refatorar não inclui implementar funcionalidade nova nem corrigir bug"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "No\nentanto, nessa definição, o termo indicadores significa que não\ndevemos considerar que todo code smell deve ser imediatamente\nrefatorado. Essa decisão […]",
+   "alegacao_sustentada": "A decisão de refatorar depende da importância do trecho e da frequência com que ele será mantido.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Primeiro, a realização bem sucedida de refactorings depende da\nexistência de bons testes, principalmente testes de unidade.",
+   "alegacao_sustentada": "Refatorar com segurança depende de uma boa suíte de testes, principalmente de testes de unidade."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Um sistema de software deve ser continuamente mantido para se\nadaptar ao seu ambiente. Esse processo deve continuar até o ponto em que\nse torna mais vantajoso […]",
+   "alegacao_sustentada": "um sistema precisa ser mantido continuamente para se adaptar ao ambiente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "À medida que um sistema sofre manutenções, sua complexidade\ninterna aumenta e a qualidade de sua estrutura deteriora-se, a não ser\nque um trabalho seja […]",
+   "alegacao_sustentada": "à medida que o sistema sofre manutenções, aumenta a complexidade interna",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T08:ti-manutencao-cap1",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "os custos com manutenção podem representar até 90% do custo total de um\nsistema ao longo de sua vida útil.",
+   "alegacao_sustentada": "a manutenção pode chegar a 90% do custo total de um sistema ao longo da vida útil"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T08:ti-manutencao-cap1",
+   "localizador": "Extração textual; caracteres 12600–15199. Numeração impressa não presumida.",
+   "evidencia_literal": "Manutenibilidade é um requisito não funcional, assim como desempenho,\nescalabilidade, usabilidade, segurança, privacidade, confiabilidade,\nportabilidade, entre […]",
+   "alegacao_sustentada": "Essa qualidade interna tem nome: manutenibilidade, um requisito não funcional.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 63000–65600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quanto maior o valor\nde LCOM, maior a falta de coesão de uma classe e, portanto, pior o seu\nprojeto.",
+   "alegacao_sustentada": "quanto maior o valor, pior o projeto da classe"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 60900–63497. Numeração impressa não presumida.",
+   "evidencia_literal": "Além disso, a\ninterpretação dos resultados de métricas de software depende de\ninformações de contexto. Uma determinada faixa de valores de uma métrica\npode ser […]",
+   "alegacao_sustentada": "a mesma faixa de valores pode ser aceitável em um sistema e inaceitável em outro",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Dizemos que uma\nregressão ocorre quando uma modificação realizada no código de um\nsistema — seja para corrigir um bug, implementar uma nova funcionalidade\nou […]",
+   "alegacao_sustentada": "Uma regressão ocorre quando uma modificação faz algo que funcionava deixar de funcionar.",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Se a mudança tiver introduzido alguma regressão, existe uma\nboa chance de que ela seja detectada pelos testes.",
+   "alegacao_sustentada": "Uma suíte de testes de unidade aumenta a chance de detectar a regressão"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Como resultado, desenvolvedores tendem a evitar refatorações em sistemas\nsem boas suítes de teste.",
+   "alegacao_sustentada": "Sem essa rede, os desenvolvedores tendem a evitar refatorar"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Consequentemente, a complexidade vai se acumulando e\nerros de projeto não são corrigidos.",
+   "alegacao_sustentada": "A complexidade então se acumula, como prevê a segunda lei."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Refactorings oportunistas são realizados no meio de\numa tarefa de programação, quando se descobre que um trecho de código\nnão está bem implementado e que, […]",
+   "alegacao_sustentada": "O refactoring oportunista é feito no meio de outra tarefa",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "T08:ti-manutencao-cap1",
+   "localizador": "Extração textual; caracteres 23100–25699. Numeração impressa não presumida.",
+   "evidencia_literal": "podemos\nprivilegiar entregas, se for necessário, mas ao custo de uma dívida\ntécnica que mais cedo ou mais tarde vai cobrar juros, na forma de\num código mais […]",
+   "alegacao_sustentada": "a dívida cobra juros na forma de código mais difícil de manter e mais sujeito a bugs e regressões",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Código duplicado\naumenta o esforço de manutenção, pois alterações têm que ser replicadas\nem mais de uma parte do código.",
+   "alegacao_sustentada": "Código duplicado obriga a replicar alterações em mais de uma parte do código."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 2100–4699. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, refactoring deve entregar o\nsistema funcionando exatamente como antes das transformações.",
+   "alegacao_sustentada": "essa parte não pode ser chamada de refatoração, já que refactoring preserva o comportamento"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Consequentemente, corre-se o risco de\nalterar uma parte e esquecer de uma outra.",
+   "alegacao_sustentada": "porque alguém alterou uma cópia e esqueceu a outra"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 29400–32000. Numeração impressa não presumida.",
+   "evidencia_literal": "Sem uma suíte de testes, torna-se arriscado realizar\nmudanças estruturais em um sistema.",
+   "alegacao_sustentada": "A ordem é esta: confirmar que os testes passam"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um bug é detectado, temos que realizar uma\nmanutenção corretiva.",
+   "alegacao_sustentada": "descobrir qual das cópias está correta e corrigir a outra (manutenção corretiva)"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T07:engsoft-cap8",
+   "localizador": "Extração textual; caracteres 18900–21500. Numeração impressa não presumida.",
+   "evidencia_literal": "Ou seja, antes da\nmudança os testes estavam passando, mas após a mudança algum teste\ncomeçou a falhar.",
+   "alegacao_sustentada": "se algum teste falhar logo após a extração, que é feita depois da correção, isso é uma regressão"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa decisão depende de outros fatores, como a importância\ndo trecho de código e a frequência com que ele precisará ser mantido.",
+   "alegacao_sustentada": "O que muda a decisão é o trecho ser importante e precisar de manutenção frequente."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 63000–65600. Numeração impressa não presumida.",
+   "evidencia_literal": "se\num desenvolvedor implementou 1 KLOC em um mês e outro implementou 5\nKLOC, não podemos afirmar que o segundo foi 5 vezes mais produtivo.",
+   "alegacao_sustentada": "5 KLOC contra 1 KLOC não provam produtividade cinco vezes maior"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T07:engsoft-cap5",
+   "localizador": "Extração textual; caracteres 63000–65600. Numeração impressa não presumida.",
+   "evidencia_literal": "Portanto, métricas de software, quaisquer que sejam,\nnão devem ser vistas como uma meta. No caso de LOC, isso poderia, por\nexemplo, incentivar os […]",
+   "alegacao_sustentada": "tratar LOC como meta incentiva justamente a duplicação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Mas métodos sem modificador de visibilidade, como\nm(String), somente podem ser chamados por código do mesmo\npacote.",
+   "alegacao_sustentada": "um método sem modificador de visibilidade só é visível dentro do mesmo pacote"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Em resumo, o exemplo de Movimentação de Classes que apresentamos não\né um refactoring, pois ele não preserva o comportamento do programa.",
+   "alegacao_sustentada": "a transformação deixa de ser refactoring"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T07:engsoft-cap9",
+   "localizador": "Extração textual; caracteres 35700–38300. Numeração impressa não presumida.",
+   "evidencia_literal": "Se\nrealizado com o apoio de uma IDE, caberia a ela detectar tal fato e\navisar ao usuário que o refactoring não poderá ser realizado, pois ele\nmuda o […]",
+   "alegacao_sustentada": "a fonte espera que a IDE detecte isso e avise o usuário",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

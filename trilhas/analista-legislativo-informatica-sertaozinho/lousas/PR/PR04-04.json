@@ -1,0 +1,351 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-legislativo-informatica-sertaozinho",
+ "codigo": "PR04-04",
+ "titulo": "Front-end, back-end, sessão, cookies e persistência (ORM)",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-12-22",
+ "objetivo": "Distinguir cliente, servidor, front-end, back-end e persistência, acompanhar o ciclo requisição-resposta e decidir onde fica cada informação: na requisição, no cookie, na sessão ou no banco de dados.",
+ "escopo_coberto": "O edital cobra, em Programação Web, conceitos fundamentais, persistência, camadas, design patterns e programação de front-end e back-end. Esta lousa cobre o ciclo requisição-resposta, os métodos GET, POST, PUT e DELETE, alguns códigos de status, a divisão em camadas, cookies, sessão web, o uso básico de sessão em PHP (linguagem citada no edital; os trechos não expandem a sigla) e a persistência como isolamento do banco de dados. ORM, presente no título, NÃO está coberto: nenhum trecho expande ou define a sigla.",
+ "sintese_para_caderno": "Cliente pede, servidor responde. Navegadores e servidores Web conversam por HTTP (HyperTextTransfer Protocol), o protocolo dessa conversa: o servidor aguarda a requisição, processa e devolve uma resposta.\n\nFront-end cuida da apresentação (interface com o usuário). Back-end cuida das regras de negócio. O módulo de persistência isola o banco de dados dos demais módulos.\n\nO HTTP foi projetado para sistemas sem estado (stateless). O cookie leva o identificador da sessão; a sessão web reúne os dados guardados no servidor.",
+ "explicacao_encadeada": "1) O pedido. A URL (Uniform Resource Locator) é o endereço usado na requisição. No exemplo da apostila, /cadastro/consulta é o caminho e nome=Maristela&cargo=Aluna é a query. O sinal ? separa a query do resto, = liga nome e valor, e & separa os pares.\n\n2) O método diz a intenção. GET obtém um recurso e leva parâmetros na URL; como o usuário pode alterá-los e reenviá-los, GET não é usado para atualizar dados. POST adiciona recursos, com os dados no corpo. PUT atualiza um recurso existente (ou o cria, se não existir). DELETE apaga. Pegadinha: POST também pode apenas enviar dados para processamento, sem criar nada.\n\n3) A resposta. Ela traz um código de status: 200 indica sucesso; 403, usuário não autorizado a ver o recurso; 404, recurso não encontrado. Na criação por POST, 201 informa que o recurso foi criado, e o cabeçalho Location traz o URI (Uniform Resource Identifier), que identifica o novo recurso. Se vier uma página HTML (Hypertext Markup Language), o navegador a processa e pode fazer novas requisições para baixar arquivos ligados a ela.\n\n4) As camadas. Front-end corresponde às classes de apresentação; back-end, às classes com regras de negócio. O porquê da separação: elas mudam por motivos diferentes, e a mesma regra pode ser reaproveitada em interface web ou de celular. Na arquitetura em três camadas há a interface com o usuário (apresentação), a lógica de negócio (também chamada camada de aplicação) e o banco de dados. Normalmente ela é distribuída: a interface executa na máquina do cliente, a lógica de negócio em um servidor de aplicação, e há ainda o banco de dados. Em duas camadas, interface e aplicação se unem no cliente, e a outra camada é o banco. Não confunda a contagem: front-end e back-end são dois lados, mas isso não torna o sistema uma arquitetura em duas camadas. A camada de aplicação pode ter vários módulos; um deles é o módulo de persistência, cuja função é isolar o banco de dados dos demais módulos. Nesse modelo de três camadas, portanto, o módulo de persistência fica dentro da camada de aplicação e não é contado como camada à parte; o banco de dados é quem armazena os dados. Os trechos não dizem onde fica a persistência em outros modelos de camadas.\n\n5) O estado. Como o HTTP não guarda o estado das sessões de trabalho, criaram-se cookies e sessões web. O cookie vai e volta entre cliente e servidor. A sessão web, identificada pelo número contido no cookie, fica no servidor. Em PHP, session_start() inicia a sessão, os dados aparecem em $_SESSION e, por padrão, são salvos em arquivos no servidor, no local definido por session.save_path.\n\n6) O cookie. Cookies são pequenos arquivos gravados no computador quando você acessa sites e reenviados a esses mesmos sites em novas visitas. São usados para manter informações como carrinho de compras, lista de produtos e preferências de navegação. Quanto à origem, o cookie é primário (first-party) quando definido pelo domínio do site visitado, e de terceiros (third-party) quando pertence a outro domínio, geralmente relacionado a anúncios ou imagens incorporados à página. Quanto à duração, o temporário, ou de sessão, é apagado quando o navegador fecha. O permanente, ou persistente, fica gravado até expirar ou ser apagado. A confusão explorável: \"cookie de sessão\" é o cookie; \"sessão web\" é o conjunto de dados no servidor. Opções como \"Lembre-se de mim\" gravam informações da conta em cookies, o que é arriscado em computador infectado ou de terceiros.",
+ "exemplo_resolvido": "Situação fictícia: no portal de protocolo da Câmara de Vila Exemplo, a servidora Ana entra no sistema, consulta os requerimentos de 2026 e registra um novo. Passo 1, login: o formulário envia usuário e senha por POST. Aqui o POST pede processamento de dados, sem precisar criar um requerimento. O servidor valida e abre a sessão; o navegador recebe um cookie com o identificador e o devolve nas requisições seguintes, para que o servidor recupere os dados da sessão.\n\nPasso 2, consulta: GET /requerimentos?ano=2026. Há ? antes do parâmetro e = entre nome e valor. É leitura, então GET serve. Como Ana pode editar o ano ou outro parâmetro na URL, o servidor não deve confiar neles para alterar dados.\n\nPasso 3, registro: POST com o texto no corpo. A interface coleta a entrada; a lógica de negócio verifica a regra (por exemplo, assunto obrigatório); o módulo de persistência faz o acesso ao banco, onde o requerimento é salvo. Resposta esperada para a criação: 201.\n\nConsequência: se o cookie for temporário, fechar o navegador o apaga. O requerimento já salvo no banco de dados não depende desse cookie para continuar armazenado.",
+ "erro_comum_e_contraexemplo": "Erro comum: \"tudo o que é da sessão fica dentro do cookie\". No modelo de sessão web, o cookie carrega o identificador, e os dados ficam no servidor. Contraexemplo: um carrinho ou rascunho montado ao longo de várias requisições pode estar na sessão, com apenas o identificador no navegador. A condição que muda a resposta: se a aplicação grava o próprio dado do formulário em um cookie, ele passa a estar também no computador do usuário e, caso não esteja criptografado, pode ser coletado por atacantes ou códigos maliciosos e indevidamente acessado.\n\nQUADRO DE MEMORIZAÇÃO\nGET: obter; parâmetros na URL; não atualiza.\nPOST: adicionar ou enviar para processamento; dados no corpo.\nPUT: atualizar (ou criar). DELETE: apagar.\n200 sucesso | 201 criado | 403 não autorizado | 404 não encontrado.\nCookie: no navegador. Sessão web: dados no servidor.\nCookie: temporário (some ao fechar o navegador) ou persistente (até expirar ou ser apagado); primário (domínio visitado) ou de terceiros (outro domínio).\nBanco de dados: armazena. Módulo de persistência: isola o banco dos demais módulos.\n\nQuestão 1. Sobre o mecanismo de sessão web descrito, assinale a alternativa correta.\n(A) O HTTP foi projetado para guardar o estado de todas as sessões.\n(B) O cookie pode levar o identificador que permite localizar os dados da sessão no servidor.\n(C) Todo cookie é apagado quando o navegador fecha.\n(D) Por padrão, o PHP salva os dados da sessão no navegador.\n(E) A sessão web e o banco de dados são necessariamente a mesma coisa.\n\nQuestão 2. Na arquitetura em três camadas, verificar se uma nota está entre zero e o valor da avaliação cabe à camada de\n(A) interface com o usuário.\n(B) apresentação.\n(C) lógica de negócio.\n(D) banco de dados, por ser a que armazena a nota.\n(E) cookie do navegador.\n\nGabarito. 1-B: o cookie identifica; a sessão guarda os dados no servidor. A alternativa C ignora o cookie persistente. 2-C: regra de negócio é verificada na camada de lógica; A e B nomeiam a camada de apresentação, e armazenar não é o mesmo que validar. Próximo passo de revisão: refaça o quadro de memória e depois explique, em voz alta, o caminho login, cookie, sessão e banco; estude ORM em fonte própria, pois esta lousa não o cobre.",
+ "lacunas": [
+  "ORM (título do tema): nenhum trecho expande ou define a sigla, nem trata de mapeamento entre objetos e tabelas, ferramentas ou consultas.",
+  "Cabeçalho com que o servidor cria o cookie e atributos de segurança do cookie: sem base nos trechos.",
+  "Portas do protocolo Web e versão segura com criptografia: os trechos não as explicam.",
+  "Expiração, regeneração e encerramento seguro de sessão: não detalhados.",
+  "Design patterns de programação Web (item do edital): não abordados nos trechos para este recorte.",
+  "JSP, Servlets, JQuery, DHTML, XML e a programação em JavaScript (itens do edital): sem conteúdo suficiente.",
+  "Transações e demais operações de persistência em banco de dados: sem base nos trechos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Login, sessão e cookie",
+   "tipo": "mermaid",
+   "mermaid": "sequenceDiagram\n    participant N as Navegador\n    participant S as Servidor\n    N->>S: POST com usuário e senha\n    S->>S: Valida e abre a sessão\n    S-->>N: Cookie com identificador\n    N->>S: GET com o cookie\n    S->>S: Recupera dados da sessão\n    S-->>N: Resposta 200",
+   "como_desenhar": "Trace duas linhas verticais (Navegador e Servidor). De cima para baixo, faça setas cheias para os pedidos, tracejadas para as respostas e laços no lado do servidor para o que ele faz sozinho.",
+   "baseado_em": [
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 1
+    },
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    }
+   ]
+  },
+  {
+   "titulo": "Três camadas",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\n    A[\"Interface: coleta e exibe\"] --> B\n    subgraph AP[\"Camada de aplicação\"]\n        B[\"Lógica de negócio: verifica regras\"] --> C[\"Módulo de persistência: isola o banco\"]\n    end\n    C --> D[\"Banco de dados: armazena\"]",
+   "como_desenhar": "Desenhe as quatro caixas e envolva a lógica de negócio e a persistência em um mesmo retângulo, a camada de aplicação.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 4
+    },
+    {
+     "campo": "exemplo_resolvido",
+     "paragrafo": 3
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "PR04",
+  "filhos": [
+   "PR04-04-01",
+   "PR04-04-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 7381–7472. Passagem que expande a sigla HTTP.",
+   "evidencia_literal": "Navegadores Web se comunicam com servidores Web usando o HyperTextTransfer Protocol (HTTP).",
+   "alegacao_sustentada": "Navegadores e servidores Web conversam por HTTP (HyperTextTransfer Protocol)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "desenvolvedores que tratam de requisitos de backend (isto é, de classes com regras de negócio).",
+   "alegacao_sustentada": "Back-end cuida das regras de negócio."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "um módulo de persistência, com a função de isolar o banco de\ndados dos demais módulos.",
+   "alegacao_sustentada": "O módulo de persistência isola o banco de dados dos demais módulos."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "foi projetado para uso em sistemas de informação stateless, isso é, em sistemas que\nnão guardam o estado de sessões de trabalho ou de transações.",
+   "alegacao_sustentada": "O HTTP foi projetado para sistemas sem estado (stateless)."
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 15 na extração do PDF; caracteres 2100–3153. Numeração impressa não presumida.",
+   "evidencia_literal": "A sessão web, identificada pelo número\ncontido no cookie, consiste em um conjunto de dados armazenados no servidor web",
+   "alegacao_sustentada": "a sessão web reúne os dados guardados no servidor."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 35708–35928. Passagem que expande a sigla URL.",
+   "evidencia_literal": "URL — Uniform Resource Locator; Universal Resource Locator.",
+   "alegacao_sustentada": "A URL (Uniform Resource Locator) é o endereço usado na requisição."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 15 na extração do PDF; caracteres 0–2573. Numeração impressa não presumida.",
+   "evidencia_literal": "O caminho\nda aplicação é /cadastro/consulta e a query é nome=Maristela&cargo=Aluna.",
+   "alegacao_sustentada": "/cadastro/consulta é o caminho e nome=Maristela&cargo=Aluna é a query."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Como resultado, os parâmetros de URL/ solicitações GET não são usados para solicitações que atualizam dados no servidor.",
+   "alegacao_sustentada": "como o usuário pode alterá-los e reenviá-los, GET não é usado para atualizar dados."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "uma solicitação POST também pode ser usada para enviar dados para processamento em um recurso existente, sem a criação de nenhum novo recurso.",
+   "alegacao_sustentada": "POST também pode apenas enviar dados para processamento, sem criar nada."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "\"404 Not Found\" se o recurso não puder ser encontrado, \"403 Forbidden\" se o usuário não estiver autorizado para ver o recurso",
+   "alegacao_sustentada": "403, usuário não autorizado a ver o recurso; 404, recurso não encontrado."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "201 (Criado)\nO recurso foi criado com êxito. O URI do novo recurso está incluído no cabeçalho Location da resposta.",
+   "alegacao_sustentada": "Na criação por POST, 201 informa que o recurso foi criado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 1928–2090. Passagem que expande a sigla URI.",
+   "evidencia_literal": "URI (Uniform Resource Identifier): As APIs REST são projetadas em torno de recursos",
+   "alegacao_sustentada": "o URI (Uniform Resource Identifier), que identifica o novo recurso."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "F95:nist_siglas",
+   "localizador": "Extração textual; caracteres 14073–14106. Passagem que expande a sigla HTML.",
+   "evidencia_literal": "HTML — Hypertext Markup Language.",
+   "alegacao_sustentada": "uma página HTML (Hypertext Markup Language)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "F23:esm_solid",
+   "localizador": "Extração textual; caracteres 37800–40400. Numeração impressa não presumida.",
+   "evidencia_literal": "desenvolvedores que tratam apenas de requisitos de front-end (isto é, de classes de apresentação) e desenvolvedores que tratam de requisitos de backend",
+   "alegacao_sustentada": "Front-end corresponde às classes de apresentação; back-end, às classes com regras de negócio."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Normalmente, uma arquitetura em três camadas é uma arquitetura\ndistribuída. Isto é, a camada de interface executa na máquina dos\nclientes.",
+   "alegacao_sustentada": "Normalmente ela é distribuída: a interface executa na máquina do cliente"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Em sistemas três camadas, a camada de aplicação pode ter diversos\nmódulos, incluindo uma fachada, para facilitar o acesso ao sistema pelos\nclientes, e um […]",
+   "alegacao_sustentada": "o módulo de persistência fica dentro da camada de aplicação e não é contado como camada à parte",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 15 na extração do PDF; caracteres 2100–3153. Numeração impressa não presumida.",
+   "evidencia_literal": "A sessão web, identificada pelo número\ncontido no cookie, consiste em um conjunto de dados armazenados no servidor web",
+   "alegacao_sustentada": "A sessão web, identificada pelo número contido no cookie, fica no servidor."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "R52:php-session-examples-basic",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Isto salva os dados da sessão no servidor no local configurado pela\n    diretiva de configuração session.save_path.",
+   "alegacao_sustentada": "por padrão, são salvos em arquivos no servidor, no local definido por session.save_path."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Cookies são pequenos arquivos que são gravados em seu computador quando você acessa sites na\nInternet e que são reenviados a estes mesmos sites quando novamente visitados.",
+   "alegacao_sustentada": "Cookies são pequenos arquivos gravados no computador quando você acessa sites"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "São usados para man-\nter informações sobre você, como carrinho de compras, lista de produtos e preferências de navegação.",
+   "alegacao_sustentada": "São usados para manter informações como carrinho de compras, lista de produtos e preferências de navegação."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Também pode ser primário (first-party), quando defi-\nnido pelo domı́nio do site visitado, ou de terceiros (third-party), quando pertencente a outro domı́nio",
+   "alegacao_sustentada": "o cookie é primário (first-party) quando definido pelo domínio do site visitado"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cookie pode ser temporário (de sessão), quando é apagado no momento em que o navega-\ndor Web ou programa leitor de e-mail é fechado",
+   "alegacao_sustentada": "o temporário, ou de sessão, é apagado quando o navegador fecha."
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 6,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Esta prática pode ser arriscada quando usada em computadores infecta-\n     dos ou de terceiros",
+   "alegacao_sustentada": "o que é arriscado em computador infectado ou de terceiros."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "F21:ms_apidesign",
+   "localizador": "Extração textual; caracteres 12600–15200. Numeração impressa não presumida.",
+   "evidencia_literal": "uma solicitação POST também pode ser usada para enviar dados para processamento em um recurso existente, sem a criação de nenhum novo recurso.",
+   "alegacao_sustentada": "Aqui o POST pede processamento de dados, sem precisar criar um requerimento."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "R52:php-session-examples-basic",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "enviados ao navegador através de cookies de sessão e o ID é usado para recuperar dados da sessão existente.",
+   "alegacao_sustentada": "para que o servidor recupere os dados da sessão."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "Os paramêtros URL são inerentemente inseguros, pois podem ser alterados pelos usuários e reenviados.",
+   "alegacao_sustentada": "Como Ana pode editar o ano ou outro parâmetro na URL"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "um módulo de persistência, com a função de isolar o banco de\ndados dos demais módulos.",
+   "alegacao_sustentada": "o módulo de persistência faz o acesso ao banco, onde o requerimento é salvo."
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Um cookie pode ser temporário (de sessão), quando é apagado no momento em que o navega-\ndor Web ou programa leitor de e-mail é fechado",
+   "alegacao_sustentada": "se o cookie for temporário, fechar o navegador o apaga."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "F39:gsic701",
+   "localizador": "Posição 15 na extração do PDF; caracteres 2100–3153. Numeração impressa não presumida.",
+   "evidencia_literal": "A sessão web, identificada pelo número\ncontido no cookie, consiste em um conjunto de dados armazenados no servidor web",
+   "alegacao_sustentada": "o cookie carrega o identificador, e os dados ficam no servidor."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "dados preenchidos por você em formulários Web também podem\n     ser gravados em cookies, coletados por atacantes ou códigos maliciosos e indevidamente aces-\n     sados, caso não estejam criptografados.",
+   "alegacao_sustentada": "caso não esteja criptografado, pode ser coletado por atacantes ou códigos maliciosos e indevidamente acessado."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R42:mdn-cliente-servidor",
+   "localizador": "Extração textual; caracteres 8400–10999. Numeração impressa não presumida.",
+   "evidencia_literal": "As solicitações POST adicionam novos recursos, cujos dados são codificados no corpo da solicitação.",
+   "alegacao_sustentada": "POST: adicionar ou enviar para processamento; dados no corpo."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "R46:cert-cartilha",
+   "localizador": "Posição 56 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Também pode ser primário (first-party), quando defi-\nnido pelo domı́nio do site visitado, ou de terceiros (third-party), quando pertencente a outro domı́nio",
+   "alegacao_sustentada": "primário (domínio visitado) ou de terceiros (outro domínio)."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "R52:php-session-examples-basic",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "enviados ao navegador através de cookies de sessão e o ID é usado para recuperar dados da sessão existente.",
+   "alegacao_sustentada": "O cookie pode levar o identificador que permite localizar os dados da sessão no servidor."
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Quando um professor solicitar o lançamento das notas de uma\ndisciplina, cabe à camada de lógica verificar se essa regra é obedecida.",
+   "alegacao_sustentada": "verificar se uma nota está entre zero e o valor da avaliação cabe à camada de"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "R43:engsoft-cap7",
+   "localizador": "Extração textual; caracteres 10500–13100. Numeração impressa não presumida.",
+   "evidencia_literal": "Lógica de Negócio, também conhecida como camada de aplicação,\nimplementa as regras de negócio do sistema.",
+   "alegacao_sustentada": "regra de negócio é verificada na camada de lógica"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

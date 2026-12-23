@@ -1,0 +1,716 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "ES03-02",
+ "titulo": "Análise de Pontos de Função",
+ "nivel": 2,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-29",
+ "objetivo": "Contar o tamanho funcional de um sistema pela Análise de Pontos de Função (APF): fixar a fronteira, classificar as funções de dados e de transação, converter a complexidade em pontos de função, aplicar a fórmula do tipo de contagem e distinguir o que muda no setor público e no método simplificado.",
+ "escopo_coberto": "As fontes sustentam: o conceito e os passos da contagem; a fronteira; as funções de dados e de transação; as regras para contar dados elementares, registros lógicos e arquivos referenciados; as tabelas de complexidade e de contribuição; os tipos de contagem e as fórmulas do manual de contagem e do roteiro federal de métricas; o fator de ajuste e a posição do Tribunal de Contas da União; o método simplificado; e a diferença entre contagem e estimativa. Não sustentam a descrição dos níveis de influência das características nem o texto integral do manual.\n\nPrioridade para a prova (orientação de estudo do tutor em 29/11/2026; é julgamento, não vem das fontes). Nas 10 provas de TI da Vunesp de 2024 a 2026 (cerca de 550 questões distintas), nenhuma menciona pontos de função, e a classificação automática pôs só 1 questão no tema de qualidade e medição de software, nenhuma no subtema de Análise de Pontos de Função. Isso não zera o risco: o edital do TRF3 cita a Análise de Pontos de Função (APF), essas provas podem ter tido programas diferentes e não mostram como a banca cobraria o assunto.\n\n- Decorar: Arquivo Lógico Interno (ALI) × Arquivo de Interface Externa (AIE), conforme quem mantém o grupo; Entrada Externa (EE) × Consulta Externa (CE) × Saída Externa (SE), pela intenção principal (entre as que apresentam dados, é SE a que tem processamento além da simples recuperação: cálculo, dado derivado, manutenção de ALI ou mudança de comportamento); e o que é a fronteira.\n- Decorar se sobrar tempo: os pontos de função (Baixa, Média, Alta): ALI 7, 10, 15; AIE 5, 7, 10; EE e CE 3, 4, 6; SE 4, 5, 7.\n- Só entender: a complexidade cresce, nas funções de dados, com os dados elementares e os registros lógicos e, nas transações, com os dados elementares e os arquivos referenciados; o fator de ajuste é opcional, e os acórdãos 2.348/2009 e 1.647/2010 do Tribunal de Contas da União (TCU) reforçam a determinação de não usá-lo na contratação de desenvolvimento; no projeto de melhoria as funções excluídas somam, e no tamanho atualizado da aplicação elas saem.\n- Deixar por último: as fórmulas do manual com o fator de ajuste, os fatores da versão 3.0 do roteiro federal de métricas (63%, 84% e 0,50) e as faixas exatas das tabelas de complexidade.",
+ "sintese_para_caderno": "O que é: a Análise de Pontos de Função (APF) é um método de medição de tamanho funcional de software, medido em pontos de função (PF).\n- Quem padroniza: o IFPUG (International Function Point Users Group), organização internacional responsável pela padronização, evolução e disseminação da APF.\n- Onde estão as regras: no CPM (Counting Practices Manual), o Manual de Práticas de Contagem, publicado pelo IFPUG, que define as regras de contagem.\n- Por que usar: regras objetivas, independência da solução tecnológica e facilidade de estimativa nas fases iniciais.\n- No governo federal: o SISP (Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal) tem um Roteiro de Métricas que complementa o manual, porque há questões que o CPM não aborda.\n\nPassos, nesta ordem: reunir a documentação disponível; determinar propósito, tipo de contagem, escopo e fronteira; contar funções de dados; contar funções transacionais; avaliar complexidade e contribuição; calcular o tamanho funcional; documentar e reportar.\n- Documentar: registrar a contagem para garantir rastreabilidade, reprodutibilidade e manutenibilidade.\n\nFronteira: o limite lógico entre o sistema medido e os usuários e outras aplicações.\n- Como se define: pela visão do usuário, sem considerar questões de implementação.\n- Vedação: não pode ser subdividida por contextos gerenciais de desenvolvimento (por exemplo, interno e externo ao órgão) nem por diferenças de plataformas ou tecnologias, porque o posicionamento incorreto da fronteira pode trocar a visão lógica (funcional) da medição por uma visão física.\n- Por que importa: toda contagem acontece dentro dela, e sua posição influencia diretamente o resultado.\n\nFunções de dados (o que o sistema guarda ou consulta):\n- ALI (Arquivo Lógico Interno): grupo de dados logicamente relacionados, reconhecido pelo usuário, mantido por processo elementar da aplicação contada.\n- AIE (Arquivo de Interface Externa): grupo mantido por outra aplicação e referenciado pela contada; é obrigatoriamente um ALI de outra aplicação.\n- Não contam como ALI (orientação do Roteiro do SISP 2.3 para mapear requisitos na estimativa): arquivos físicos, de índices e de trabalho, tabelas de relacionamento sem atributos próprios (só transportam chaves estrangeiras) e entidades fracas.\nPegadinha: o que decide entre ALI e AIE é quem mantém o grupo.\n\nProcesso elementar: a menor unidade de atividade significativa para o usuário, uma transação completa e independente, que deixa o aplicativo em estado consistente. Cada função transacional é um processo elementar:\n- EE (Entrada Externa): processa dados ou informação de controle que entram pela fronteira; objetivo principal: manter um ou mais ALI ou alterar o comportamento do sistema.\n- CE (Consulta Externa): envia dados ou informação de controle para fora; intenção primária: apresentar dados ao usuário por recuperação; sem cálculo nem dado derivado, sem manter ALI e sem alterar o comportamento.\n- SE (Saída Externa): envia dados ou informação de controle para fora; intenção primária: apresentar dados ao usuário com processamento além da simples recuperação: cálculo, dado derivado, manutenção de ALI ou mudança de comportamento.\nPegadinha: EE e SE podem manter ALI; o que as separa é a intenção principal (manter ou mudar: EE; apresentar: SE).\n\nComplexidade das funções de dados (ALI e AIE), por dois números:\n- DER (Dado Elementar Referenciado): campo único, reconhecido pelo usuário e não repetido.\n- RLR (Registro Lógico Referenciado): subgrupo de dados dentro da função de dados; cada função tem ao menos 1.\nResultado para 1 a 19 DER · 20 a 50 DER · mais de 50 DER:\n- 1 RLR: Baixa · Baixa · Média\n- 2 a 5 RLR: Baixa · Média · Alta\n- mais de 5 RLR: Média · Alta · Alta\n\nComplexidade das transações, por DER e ALR:\n- ALR (Arquivo Lógico Referenciado): função de dados (ALI ou AIE) lida e/ou mantida pela transação.\nEE, para 1 a 4 DER · 5 a 15 · mais de 15:\n- 0 a 1 ALR: Baixa · Baixa · Média\n- 2 ALR: Baixa · Média · Alta\n- mais de 2 ALR: Média · Alta · Alta\n\nSE e CE usam outra tabela, para 1 a 5 DER · 6 a 19 · mais de 19:\n- 0 a 1 ALR: Baixa · Baixa · Média\n- 2 a 3 ALR: Baixa · Média · Alta\n- mais de 3 ALR: Média · Alta · Alta\nUma CE tem no mínimo 1 ALR.\n\nContribuição em PF, na ordem Baixa · Média · Alta:\n- ALI: 7 · 10 · 15\n- AIE: 5 · 7 · 10\n- EE: 3 · 4 · 6\n- CE: 3 · 4 · 6\n- SE: 4 · 5 · 7\n\nO que entra e o que não entra na contagem:\n- nas transações, não são DER: constantes literais; rótulos gerados pela aplicação; variáveis de paginação, números de página e informações de posicionamento; auxílios à navegação; atributos gerados dentro da fronteira por uma transação e salvos em ALI sem sair; e atributos recuperados de ALI ou AIE para o processamento sem sair (os dois últimos porque na transação se conta o atributo que atravessa a fronteira);\n- já na função de dados, contam-se só os DER usados pela aplicação medida; o resultado de um cálculo mantido em ALI é um DER desse ALI, e o dado pedido pelo usuário para relacioná-la a outra função de dados (chave estrangeira) também conta;\n- várias mensagens de resposta valem um só DER por transação, e várias formas de iniciar a ação também valem um só;\n- um ALR por função de dados única acessada, lida ou gravada;\n- RLR extra só para subgrupo lógico adicional com mais de um DER: entidade associativa com atributos não chave, subtipo além do primeiro e entidade atributiva em relacionamento que não seja 1-1 obrigatório.\n\nTrês tipos de contagem, definidos pelo propósito:\n- projeto de desenvolvimento: funcionalidades entregues na primeira versão, com eventual conversão de dados;\n- projeto de melhoria: funcionalidades incluídas, alteradas e excluídas, com eventual conversão;\n- aplicação (baseline): funcionalidades de uma aplicação já instalada.\n\nFórmulas do manual do IFPUG, como reproduzidas na fonte, sem e com o VAF (Valor do Fator de Ajuste):\n- desenvolvimento: DFP = UFP + CFP; ajustado: DFP = (UFP + CFP) × VAF;\n- melhoria: EFP = ADD + CHGA + CFP + DEL; ajustado: EFP = [(ADD + CHGA + CFP) × VAFA] + (DEL × VAFB);\n- aplicação: AFP = ADD; ajustado: AFP = ADD × VAF, sem as funções de conversão;\n- aplicação depois da melhoria: AFPA = (AFPB + ADD + CHGA) − (CHGB + DEL); ajustado: AFPA = [(AFPB + ADD + CHGA) − (CHGB + DEL)] × VAFA (a fonte usa o nome AFPA nas duas).\n\nLegenda: DFP, tamanho do projeto de desenvolvimento; UFP, pontos não ajustados das funções disponíveis após a instalação, exceto conversão; CFP, pontos das funções de conversão; EFP, tamanho do projeto de melhoria; ADD, pontos não ajustados das funções incluídas no projeto (em AFP = ADD, primeira contagem da aplicação, são os pontos não ajustados de todas as funções da aplicação instalada, sem a conversão); CHGA e CHGB, pontos não ajustados das funções alteradas, depois e antes do projeto; DEL, pontos não ajustados das funções excluídas; AFP, tamanho da aplicação; AFPB, pontos não ajustados da aplicação antes da melhoria; AFPA, tamanho da aplicação depois da melhoria; VAFB e VAFA, o fator antes e depois.\nPegadinha: no projeto de melhoria as excluídas somam; no tamanho atualizado da aplicação elas são subtraídas.\n\nFator de ajuste (opcional):\n- 14 Características Gerais de Sistema (CGS), cada uma com uma nota de influência; a soma é o Grau de Influência Total (GIT);\n- fórmula (nela a fonte escreve VFA): VFA = (GIT × 0,01) + 0,65; ajusta o tamanho em até ±35%; valor 1,00 é neutro;\n- as 14: comunicação de dados, processamento distribuído, performance, configuração altamente utilizada, volume de transações, entrada de dados on-line, eficiência do usuário final, atualização on-line, complexidade de processamento, reusabilidade, facilidade de instalação, facilidade de operação, múltiplos locais e facilidade de mudanças;\n- por que existe: o cálculo bruto não considera tecnologia nem requisitos não funcionais;\n- quem o tornou opcional: o IFPUG, para adequar o método à norma de medição funcional.\n\nSetor público, segundo o Roteiro do SISP 2.3: o TCU (Tribunal de Contas da União) tem acórdãos que recomendam pontos de função não ajustados.\n- Acórdão 1.910/2007: recomenda medir sem ajustes e diferenciar o custo de funcionalidades novas do de supressões e alterações.\n- Acórdãos 2.348/2009 e 1.647/2010: na contratação de serviços de desenvolvimento, reforçam a determinação de não usar qualquer fator de ajuste, para impedir que a remuneração seja alterada pela interpretação subjetiva dos níveis das características.\n- Acórdãos 1.125/2009 e 1.274/2010: determinam não vincular ponto de função a homem-hora.\n\nRoteiro do SISP 3.0 (instituído em 2026):\n- desenvolvimento: PF_DESENVOLVIMENTO = PF_INCLUÍDO + PF_CONVERSÃO;\n- melhoria: PF_MELHORIA = PF_INCLUÍDO + (FI × PF_ALTERADO) + (0,50 × PF_EXCLUÍDO) + PF_CONVERSÃO;\n- FI (Fator de Impacto): 63% para funcionalidade desenvolvida ou mantida pela própria contratada; 84% para a que ela não desenvolveu nem manteve antes, caso em que a contratada deve documentar ou atualizar a documentação; nas demandas futuras sobre a mesma funcionalidade, considera-se que a contratada já a desenvolveu;\n- exceção: o roteiro recomenda retirar PF_CONVERSÃO das fórmulas quando o esforço de conversão for maior (relativamente maior no desenvolvimento, caso a tratar como projeto separado de migração de dados; significativamente elevado na melhoria).\nPegadinha de versão: o Roteiro 2.3 usava 0,30 para o excluído e FI entre 50% e 90%.\n\nSFP (Simple Function Point, Ponto de Função Simples): método do IFPUG compatível com a APF.\n- Componentes: arquivo lógico (grupo lógico de dados mantido ou referenciado pela aplicação) e processo elementar; cada função de dados, ALI ou AIE, conta como um arquivo lógico, e cada função transacional, como um processo elementar.\n- Não diferencia EE, CE e SE, nem ALI e AIE, nem complexidade; dispensa identificar DER, ALR e RLR.\n- Pesos: 7,0 SFP por arquivo lógico e 4,6 SFP por processo elementar.\n- Por que usar: é mais ágil, e a contribuição de cada função permanece constante ao longo do desenvolvimento ou da melhoria, pois não há classificação de complexidade.\n\nContagem × estimativa:\n- contagem é medir pelas regras do IFPUG; estimativa é avaliar o tamanho de forma aproximada, por método diferente;\n- contagem estimada da NESMA (Netherlands Software Metrics Association): dados em Baixa e transações em Média, sem analisar as funções;\n- CEPF (Contagem Estimativa de Pontos de Função), descrita no Roteiro do SISP 2.3: analisa as funcionalidades para aferir o tamanho a partir dos requisitos iniciais e só recorre à diretriz da NESMA quando não dá para determinar a complexidade; ressalva: ALI com mais de um registro lógico identificado recebe Média.\n\nQuadro de memorização:\n- quem mantém: a própria aplicação, ALI; outra, com a contada apenas referenciando, AIE;\n- intenção principal: manter ALI ou mudar o comportamento, EE; apresentar dados só por recuperação, CE; apresentar dados com processamento além da recuperação (cálculo, dado derivado, manutenção de ALI ou mudança de comportamento), SE;\n- complexidade: dados usam DER × RLR (campos e subgrupos do grupo); transações usam DER × ALR (campos que atravessam a fronteira e funções de dados acessadas);\n- PF (Baixa/Média/Alta): ALI 7/10/15 · AIE 5/7/10 · EE e CE 3/4/6 · SE 4/5/7;\n- ajuste: 14 características, ±35%, opcional; pelos acórdãos 2.348/2009 e 1.647/2010 do TCU, sem fator de ajuste na contratação de desenvolvimento, para impedir mudança de remuneração por interpretação subjetiva;\n- SFP: 7,0 por arquivo lógico e 4,6 por processo elementar, sem classificar complexidade.",
+ "explicacao_encadeada": "A contagem depende de uma decisão de fronteira, porque tudo o que se mede é contado em relação a ela. Em uma aplicação com vários módulos, a fronteira pode ser o módulo, o subsistema ou a aplicação inteira, conforme a visão do usuário. Quando as fronteiras não são definidas, uma das consequências principais é contar em dobro transações e arquivos de dados.\n\nCom a fronteira fixada, separam-se duas famílias. As funções de dados respondem a requisitos de armazenar e manter dados; as transacionais dão ao usuário a funcionalidade de processá-los. Por isso a complexidade mede coisas diferentes: nas funções de dados, quantos campos e subgrupos o grupo tem; nas transações, quantos campos atravessam a fronteira e quantas funções de dados são acessadas. Essa avaliação não pode ser subjetiva: segue o manual e cabe a profissionais capacitados.\n\nO tamanho nasce da soma das contribuições, e o tipo de contagem decide quais funções entram nela. As funções de conversão, como a carga inicial de arquivos, aparecem no projeto porque apoiam o início do uso do software, mas ficam fora do tamanho da aplicação entregue, pois existem somente para a implantação. Na melhoria, uma função de dados é considerada alterada quando sua estrutura muda, com inclusão, alteração ou exclusão de campos ou atributos, e então é contada inteira, não apenas pelos campos afetados.\n\nO fator de ajuste tenta incorporar o que o cálculo bruto ignora. O IFPUG tornou esse passo opcional para adequar o método à norma de medição funcional, e dois dos acórdãos do TCU citados no Roteiro do SISP 2.3, 2.348/2009 e 1.647/2010, vão além: reforçam a determinação de não usar qualquer fator de ajuste na contratação de serviços de desenvolvimento. Em um estudo de caso acadêmico de Controle de Bens Patrimoniais (CBP), as notas somaram 38 (fator 1,03), e os 186 PF não ajustados passaram a 191,58, arredondados no trabalho para 192 PF.\n\nO método simplificado abre mão de classificar tipo e complexidade para ganhar agilidade: basta identificar processos elementares e arquivos lógicos, o que reduz o esforço de contagem e pode reduzir discussões. Como os conceitos correspondem aos da APF, os dois métodos levam à identificação das mesmas funções.",
+ "exemplo_resolvido": "Situação autoral: um órgão vai contratar o desenvolvimento de um sistema de protocolo. Pela visão do usuário, a fronteira deixa de fora o sistema de recursos humanos, que mantém o cadastro de Servidores. Requisitos:\n- guardar Processos, grupo mantido pelo protocolo, com 25 DER e 3 RLR;\n- referenciar o cadastro de Servidores do outro sistema (8 DER, 1 RLR);\n- cadastrar processo: 12 DER, grava em Processos e lê Servidores;\n- consultar processo: 5 DER, só recupera dados de Processos;\n- relatório de prazos: 20 DER, calcula dias de atraso lendo Processos e Servidores;\n- carga única dos processos antigos: 6 DER, grava em Processos.\n\nPasso 1, funções de dados. Processos é mantido pela própria aplicação, logo é ALI; 25 DER (faixa de 20 a 50) com 3 RLR (faixa de 2 a 5) dá complexidade Média: 10 PF. Servidores é mantido por outra aplicação e só referenciado, logo é AIE; 8 DER com 1 RLR dá Baixa: 5 PF.\n\nPasso 2, transações:\n- cadastrar processo entra e mantém o ALI: EE; 12 DER e 2 ALR: Média, 4 PF;\n- consultar processo sai só por recuperação: CE; 5 DER e 1 ALR: Baixa, 3 PF;\n- relatório de prazos sai com cálculo: SE; 20 DER e 2 ALR: Alta, 7 PF;\n- a carga dos processos antigos é função de conversão, do tipo EE; 6 DER e 1 ALR: Baixa, 3 PF.\n\nPasso 3, tamanho do desenvolvimento. Incluídas: 10 + 5 + 4 + 3 + 7 = 29 PF. Conversão: 3 PF. Sem fator de ajuste, como determinam os acórdãos 2.348/2009 e 1.647/2010 para a contratação de desenvolvimento: PF_DESENVOLVIMENTO = 29 + 3 = 32 PF. A baseline depois da implantação fica com 29 PF, porque a conversão não entra nela.\n\nVariação com ajuste, só para treinar a fórmula do IFPUG: com Grau de Influência Total 38, VFA = (38 × 0,01) + 0,65 = 1,03 e DFP = (29 + 3) × 1,03 = 32,96 PF.\n\nVariação com o método simplificado: há 2 arquivos lógicos e 4 processos elementares (a carga incluída), então 2 × 7,0 + 4 × 4,6 = 14,0 + 18,4 = 32,4 SFP.\n\nPasso 4, melhoria um ano depois, feita pela própria contratada, pelo Roteiro 3.0: ela inclui uma SE de 5 PF, altera o cadastro (que continua com 4 PF) e exclui a consulta de 3 PF, sem conversão.\n- PF_MELHORIA = 5 + (0,63 × 4) + (0,50 × 3) = 5 + 2,52 + 1,50 = 9,02 PF.\n- Pela fórmula não ajustada do IFPUG: EFP = 5 + 4 + 0 + 3 = 12 PF.\n- Baseline nova: (29 + 5 + 4) − (4 + 3) = 31 PF.\n\nQuestão 1 (o gabarito fica no fim deste bloco). Um grupo de dados logicamente relacionado, reconhecido pelo usuário, mantido por outra aplicação e referenciado pela aplicação contada é: (A) Arquivo Lógico Interno; (B) Arquivo de Interface Externa; (C) Entrada Externa; (D) Saída Externa; (E) Consulta Externa.\n\nQuestão 2. Uma Entrada Externa com 16 DER e 2 ALR tem complexidade e contribuição: (A) Baixa, 3 PF; (B) Média, 4 PF; (C) Alta, 6 PF; (D) Alta, 7 PF; (E) Média, 5 PF.\n\nQuestão 3. Uma transação apresenta ao usuário o total calculado das multas lidas de um ALI, sem alterar dados. Ela é: (A) Entrada Externa; (B) Consulta Externa; (C) Arquivo Lógico Interno; (D) Saída Externa; (E) Arquivo de Interface Externa.\n\nQuestão 4. No método simplificado, um sistema com 3 arquivos lógicos e 5 processos elementares mede: (A) 36,0 SFP; (B) 44,0 SFP; (C) 46,4 SFP; (D) 56,0 SFP; (E) 58,0 SFP.\n\nQuestão 5. Pelos acórdãos 2.348/2009 e 1.647/2010 do TCU, na contratação de desenvolvimento medida em pontos de função deve-se: (A) aplicar o fator de ajuste com as 14 características; (B) converter os pontos em homem-hora; (C) não usar qualquer tipo de fator de ajuste; (D) usar exclusivamente o manual do IFPUG; (E) pagar pelas horas trabalhadas.\n\nEstudo de caso discursivo (curto): em um contrato público de desenvolvimento de software, um fornecedor entrega uma contagem em que (i) um grupo de dados mantido por outro sistema, e apenas lido pela aplicação contada, virou ALI, (ii) um relatório com totais calculados virou CE e (iii) o total foi multiplicado por fator de ajuste. Aponte e corrija. Resposta-modelo:\n- (i) dado mantido por outra aplicação e só referenciado é AIE (5, 7 ou 10 PF);\n- (ii) apresentar dados com cálculo ou dado derivado caracteriza SE (4, 5 ou 7 PF);\n- (iii) os acórdãos 2.348/2009 e 1.647/2010 do TCU reforçam a determinação de não usar fator de ajuste nessa contratação: medir sem ele;\n- registrar a contagem corrigida, para que seja rastreável, reproduzível e passível de manutenção.\n\nGabarito: 1-B, porque quem mantém é outra aplicação; 2-C, pois 16 DER passa de 15 e, com 2 ALR, a Entrada Externa é Alta (6 PF); 3-D, porque há cálculo; 4-B, pois 3 × 7,0 + 5 × 4,6 = 44,0; 5-C, a determinação expressa dos dois acórdãos.",
+ "erro_comum_e_contraexemplo": "Erro 1: chamar de AIE todo grupo de dados que uma transação apenas lê. Contraexemplo: a consulta do protocolo só lê Processos, mas Processos é mantido pela própria aplicação e continua sendo ALI. A condição que decide é quem mantém o grupo.\n\nErro 2: classificar todo relatório como CE. Contraexemplo: o relatório de prazos calcula dias de atraso, portanto é SE. Muda a decisão a presença de cálculo, dado derivado, manutenção de ALI ou alteração do comportamento.\n\nErro 3: usar a mesma tabela de complexidade para as três transações. Contraexemplo: com 5 DER e 2 ALR, a EE é Média (4 PF), enquanto a CE (3 PF) e a SE (4 PF) são Baixa, porque as faixas de DER de SE e CE são outras.\n\nErro 4: subtrair as funções excluídas do tamanho do projeto de melhoria. Contraexemplo: no projeto, as excluídas entram somando, em EFP = ADD + CHGA + CFP + DEL; a subtração aparece no tamanho atualizado da aplicação.\n\nErro 5: somar a conversão ao tamanho da aplicação instalada. Contraexemplo: no protocolo, o projeto mede 32 PF, mas a aplicação mede 29 PF, porque as funções de conversão existem só para a implantação.\n\nErro 6: tratar o fator de ajuste como obrigatório em contrato público de desenvolvimento. Contraexemplo: o próprio IFPUG tornou o passo opcional, e os acórdãos 2.348/2009 e 1.647/2010 do TCU reforçam a determinação de não usá-lo nessa contratação.\n\nErro 7: decorar percentuais sem olhar a versão do roteiro. Contraexemplo: na melhoria, o Roteiro 2.3 multiplica o excluído por 0,30, e o 3.0 por 0,50.\n\nErro 8: chamar de contagem um número obtido por aproximação. Contraexemplo: a contagem estimada da NESMA fixa dados em Baixa e transações em Média sem analisar as funções, e por isso é estimativa. Contagem é a medida feita pelas regras do IFPUG.",
+ "lacunas": [
+  "As fontes não trazem a descrição de cada nível de influência das 14 características: a figura com a escala não saiu na extração.",
+  "As regras completas de contagem e os exemplos oficiais estão no manual do IFPUG (CPM 4.3.1), que não está entre as fontes locais.",
+  "As fórmulas do IFPUG com e sem ajuste vêm de uma monografia que reproduz o manual; ela alterna as siglas VAF e VFA para o fator.",
+  "Outras regras do roteiro federal (redutores por fase não contratada, projetos de dados e manutenções que não são melhoria) ficaram fora deste recorte.",
+  "A posição do TCU é a dos acórdãos citados no Roteiro 2.3; o Roteiro 3.0 lista nas referências o Acórdão nº 1508/2020 – Plenário, cujo conteúdo não está nos trechos usados, e não há conferência de decisões posteriores."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Dado: ALI ou AIE?",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Grupo de dados do usuário\"] --> B[\"Mantido pela própria aplicação\"]\nA --> C[\"Mantido por outra e referenciado pela contada\"]\nB --> D[\"ALI: 7, 10 ou 15 PF\"]\nC --> E[\"AIE: 5, 7 ou 10 PF\"]",
+   "como_desenhar": "Escreva o grupo de dados no topo e abra duas setas pela pergunta quem mantém. Embaixo de cada ramo, anote a sigla e os três valores, de Baixa a Alta.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 9
+    }
+   ]
+  },
+  {
+   "titulo": "Transação: EE, CE ou SE?",
+   "tipo": "mermaid",
+   "mermaid": "flowchart TD\nA[\"Processo elementar\"] --> B[\"Intenção: manter ou mudar\"]\nA --> C[\"Intenção: apresentar dados\"]\nB --> D[\"EE\"]\nC --> E[\"CE: só recupera\"]\nC --> F[\"SE: processa a mais\"]",
+   "como_desenhar": "Parta do processo elementar e pergunte qual é a intenção principal. Se for manter um ALI ou alterar o comportamento, a partir do que entra pela fronteira, é EE. Se for apresentar dados ao usuário, é CE quando há só recuperação e SE quando há cálculo, dado derivado, manutenção de ALI ou mudança de comportamento.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": "ES03",
+  "filhos": [
+   "ES03-02-01",
+   "ES03-02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2760. Numeração impressa não presumida.",
+   "evidencia_literal": "Análise de Pontos de Função: é um método de medição de tamanho funcional de software definido pela",
+   "alegacao_sustentada": "a Análise de Pontos de Função (APF) é um método de medição de tamanho funcional de software"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 22 na extração do PDF; caracteres 0–2843. Numeração impressa não presumida.",
+   "evidencia_literal": "IFPUG (International Function Point Users Group): organização internacional responsável pela\npadronização, evolução e disseminação da Análise de Pontos de Função (APF).",
+   "alegacao_sustentada": "organização internacional responsável pela padronização, evolução e disseminação da APF"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–3169. Numeração impressa não presumida.",
+   "evidencia_literal": "O Manual de Práticas de Contagem de Pontos de Função (CPM 4.3) [IFPUG, 2010b],\n     publicado pelo International Function Point Users Group (IFPUG), define as […]",
+   "alegacao_sustentada": "o Manual de Práticas de Contagem, publicado pelo IFPUG, que define as regras de contagem",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 281 na extração do PDF; caracteres 0–2246. Numeração impressa não presumida.",
+   "evidencia_literal": "INTERNATIONAL FUNCTION POINT USERS GROUP (IFPUG). Counting Practices Manual. Version 4.3.1. Jan.",
+   "alegacao_sustentada": "no CPM (Counting Practices Manual)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 26 na extração do PDF; caracteres 0–2806. Numeração impressa não presumida.",
+   "evidencia_literal": "SISP: Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal.",
+   "alegacao_sustentada": "o SISP (Sistema de Administração dos Recursos de Tecnologia da Informação do Poder Executivo Federal)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 30 na extração do PDF; caracteres 0–1003. Numeração impressa não presumida.",
+   "evidencia_literal": "Reunir a documentação disponível: a contagem de pontos de função se inicia com a análise de toda a\ndocumentação disponível do projeto, com o objetivo de identificar os requisitos funcionais.\n2. Determinar o propósito, o tipo e o escopo da contagem, bem como a fronteira da aplicação:",
+   "alegacao_sustentada": "reunir a documentação disponível; determinar propósito, tipo de contagem, escopo e fronteira"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 41 na extração do PDF; caracteres 0–1497. Numeração impressa não presumida.",
+   "evidencia_literal": "a contagem de pontos de função deve ser devidamente registrada, de forma a garantir\nrastreabilidade, reprodutibilidade e manutenibilidade.",
+   "alegacao_sustentada": "registrar a contagem para garantir rastreabilidade, reprodutibilidade e manutenibilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "indica o limite lógico entre o sistema\nsendo medido e os usuários (também entre outras aplicações). Deve ser definida com base na visão\ndo usuário, desconsiderando questões de implementação.",
+   "alegacao_sustentada": "o limite lógico entre o sistema medido e os usuários e outras aplicações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "uma fronteira de aplicação não pode ser subdividida por contextos\ngerenciais de desenvolvimento, por exemplo, interno e externo ao órgão,\nou baseada em diferenças de plataformas ou tecnologias.",
+   "alegacao_sustentada": "não pode ser subdividida por contextos gerenciais de desenvolvimento"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "o posicionamento incorreto da fronteira pode alterar a perspectiva da\nmedição de uma visão lógica (visão funcional) para uma visão física.",
+   "alegacao_sustentada": "o posicionamento incorreto da fronteira pode trocar a visão lógica (funcional) da medição por uma visão física"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "é um grupo de dados, logicamente relacionados, reconhecido\npelo usuário, mantido por meio de um processo elementar da aplicação que está sendo\ncontada.",
+   "alegacao_sustentada": "grupo de dados logicamente relacionados, reconhecido pelo usuário, mantido por processo elementar da aplicação contada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "mantido por meio de um processo elementar de uma outra\naplicação e referenciado pela aplicação que está sendo contada. O AIE é obrigatoriamente um\nALI de outra aplicação.",
+   "alegacao_sustentada": "grupo mantido por outra aplicação e referenciado pela contada; é obrigatoriamente um ALI de outra aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2386. Numeração impressa não presumida.",
+   "evidencia_literal": "Não considere arquivos\nfísicos, arquivos de índices, arquivos de trabalho e tabelas de relacionamento sem\natributos próprios (tabelas que existem para quebrar […]",
+   "alegacao_sustentada": "tabelas de relacionamento sem atributos próprios (só transportam chaves estrangeiras) e entidades fracas",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 46 na extração do PDF; caracteres 0–559. Numeração impressa não presumida.",
+   "evidencia_literal": "a menor unidade de atividade significativa para o usuário, que constitui\numa transação completa. É independente e deixa o aplicativo que está sendo medido em um\nestado consistente.",
+   "alegacao_sustentada": "a menor unidade de atividade significativa para o usuário"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–2300. Numeração impressa não presumida.",
+   "evidencia_literal": "é um processo elementar que processa dados ou informação de controle que\nentram pela fronteira da aplicação. Seu objetivo principal é manter um ou mais ALI ou alterar o\ncomportamento do sistema.",
+   "alegacao_sustentada": "processa dados ou informação de controle que entram pela fronteira; objetivo principal: manter um ou mais ALI ou alterar o comportamento do sistema"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–2300. Numeração impressa não presumida.",
+   "evidencia_literal": "A intenção primária de uma consulta externa é apresentar dados ao\nusuário através de recuperação de dados ou informação de controle.\no\n\nA lógica de processamento de uma Consulta Externa (CE) não contém fórmula matemática,\nnem cálculo, nem cria dados derivados.",
+   "alegacao_sustentada": "intenção primária: apresentar dados ao usuário por recuperação; sem cálculo nem dado derivado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–2300. Numeração impressa não presumida.",
+   "evidencia_literal": "A intenção primária de uma saída externa é apresentar dados ao usuário através de lógica\nde processamento que não seja apenas recuperação de dados ou informação de controle:\no\n\nA lógica de processamento de uma Saída Externa (SE) apresenta processamento adicional,\nexigindo lógica de processamento que envolva cálculos, dados derivados, manutenção em\num ou mais ALIs, ou alterações no comportamento do sistema.",
+   "alegacao_sustentada": "intenção primária: apresentar dados ao usuário com processamento além da simples recuperação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 33 na extração do PDF; caracteres 0–360. Numeração impressa não presumida.",
+   "evidencia_literal": "DERs (Dados Elementares Referenciados): campos únicos, reconhecidos pelo usuário e não\nrepetidos;\n\n•\n\nRLRs (Registros Lógicos Referenciados): subgrupos de dados dentro de uma função de\ndados.",
+   "alegacao_sustentada": "campo único, reconhecido pelo usuário e não repetido.\n- RLR (Registro Lógico Referenciado): subgrupo de dados dentro da função de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "RLRs\n\n1 – 19\n\n20 – 50\n\n> 50\n\n1\n\nBaixa\n\nBaixa\n\nMédia\n\n2-5\n\nBaixa\n\nMédia\n\nAlta\n\n>5\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "Resultado para 1 a 19 DER · 20 a 50 DER · mais de 50 DER"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–1992. Numeração impressa não presumida.",
+   "evidencia_literal": "Um tipo de arquivo\nreferenciado (ALR) é\numa função de dados\nlida e/ou mantida pela\nfunção transacional",
+   "alegacao_sustentada": "função de dados (ALI ou AIE) lida e/ou mantida pela transação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 7,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–4\n\n5 - 15\n\n> 15\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2\n\nBaixa\n\nMédia\n\nAlta\n\n>2\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "EE, para 1 a 4 DER · 5 a 15 · mais de 15"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 8,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–5\n\n6 - 19\n\n> 19\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2–3\n\nBaixa\n\nMédia\n\nAlta\n\n>3\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "SE e CE usam outra tabela, para 1 a 5 DER · 6 a 19 · mais de 19"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 9,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–1636. Numeração impressa não presumida.",
+   "evidencia_literal": "Arquivo Lógico Interno (ALI)\n\n7 PF\n\n10 PF\n\n15 PF\n\nArquivo de Interface Externa (AIE)\n\n5 PF\n\n7 PF\n\n10 PF\n\nEntrada Externa (EE)\n\n3 PF\n\n4 PF\n\n6 PF\n\nConsulta Externa (CE)\n\n3 PF\n\n4 PF\n\n6PF\n\nSaída Externa (SE)\n\n4 PF\n\n5 PF\n\n7 PF",
+   "alegacao_sustentada": "Contribuição em PF, na ordem Baixa · Média · Alta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2015. Numeração impressa não presumida.",
+   "evidencia_literal": "Não contar os seguintes itens como\nDERs:\n— Constantes literais;\n— Rótulos gerados pela aplicação;\n— Variáveis de paginação, números de\npágina e informações de posicionamento;\n— Auxílios à navegação;\n— Atributos gerados dentro da fronteira por\numa função transacional e salvos em um\nALI sem sair pela fronteira;\n— Atributos recuperados ou referenciados\nde um ALI ou AIE para participarem do\nprocessamento sem que saiam pela\nfronteira.",
+   "alegacao_sustentada": "nas transações, não são DER: constantes literais; rótulos gerados pela aplicação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 37 na extração do PDF; caracteres 0–1992. Numeração impressa não presumida.",
+   "evidencia_literal": "Contar apenas um DER por função\ntransacional para a habilidade de enviar\numa mensagem de resposta da aplicação,\nmesmo que existam várias mensagens.",
+   "alegacao_sustentada": "várias mensagens de resposta valem um só DER por transação"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 35 na extração do PDF; caracteres 0–1135. Numeração impressa não presumida.",
+   "evidencia_literal": "Contar um RLR adicional para\ncada subgrupo de DER logico\nadicional (com a função de dados)\nque contém mais de um DER:\nentidade associativa com\natributos não-chave subtipo\n(outro além do primeiro subtipo) e\nentidade atributiva, em um\nrelacionamento que não seja\nobrigatório 1-1.",
+   "alegacao_sustentada": "entidade associativa com atributos não chave, subtipo além do primeiro"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 10,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 34 na extração do PDF; caracteres 0–2354. Numeração impressa não presumida.",
+   "evidencia_literal": "Este DER é contado porque é necessário para\nrelacionar um funcionário a uma função existente na\norganização. Este tipo de dado elementar é conhecido como\nchave estrangeira.",
+   "alegacao_sustentada": "o dado pedido pelo usuário para relacioná-la a outra função de dados (chave estrangeira) também conta"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 11,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "Contagem de projeto de desenvolvimento: mede as funcionalidades entregues ao final da\nprimeira versão da aplicação, incluindo eventuais funções de conversão de dados;\n\no\n\nContagem de projeto de melhoria: mede as funcionalidades alteradas, incluídas e\nexcluídas, bem como eventuais funções de conversão de dados;\n\no\n\nContagem de aplicação (ou baseline): mede as funcionalidades de uma aplicação já\ninstalada.",
+   "alegacao_sustentada": "projeto de desenvolvimento: funcionalidades entregues na primeira versão, com eventual conversão de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "AFPA = (AFPB + ADD + CHGA) – (CHGB + DEL)",
+   "alegacao_sustentada": "aplicação depois da melhoria: AFPA = (AFPB + ADD + CHGA) − (CHGB + DEL)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 12,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–842. Numeração impressa não presumida.",
+   "evidencia_literal": "AFPA = [(AFPB + ADD + CHGA) – (CHGB + DEL)] x VAFA",
+   "alegacao_sustentada": "AFPA = [(AFPB + ADD + CHGA) − (CHGB + DEL)] × VAFA"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "ADD: Número de pontos de função não-ajustados das funções.",
+   "alegacao_sustentada": "são os pontos não ajustados de todas as funções da aplicação instalada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "onde são contadas todas as funcionalidades requeridas pelo usuário de\numa aplicação instalada. As funções da conversão de dados não devem ser\ncomputadas no […]",
+   "alegacao_sustentada": "são os pontos não ajustados de todas as funções da aplicação instalada, sem a conversão",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 13,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 69 na extração do PDF; caracteres 0–842. Numeração impressa não presumida.",
+   "evidencia_literal": "CHGA: Número de pontos de função não-ajustados das funções alteradas\n      depois do término do projeto;\n      • CHGB: Número de pontos de função não-ajustados […]",
+   "alegacao_sustentada": "CHGA e CHGB, pontos não ajustados das funções alteradas, depois e antes do projeto",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 14,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2106. Numeração impressa não presumida.",
+   "evidencia_literal": "O valor do fator de ajuste é calculado de acordo com a equação (5):\n                             VFA = (GIT * 0,01) + 0,65",
+   "alegacao_sustentada": "VFA = (GIT × 0,01) + 0,65"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 14,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 61 na extração do PDF; caracteres 0–1222. Numeração impressa não presumida.",
+   "evidencia_literal": "Para adequar-se à norma do padrão ISO/IEC de medição funcional que não\ncompreende esta fase, o IFPUG tornou este passo opcional na APF",
+   "alegacao_sustentada": "o IFPUG, para adequar o método à norma de medição funcional"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–3167. Numeração impressa não presumida.",
+   "evidencia_literal": "Acórdão nº 1.910/2007: em atenção ao princípio da eficiência, faz duas\n        recomendações: adotar a técnica de medição por ponto de função sem ajustes",
+   "alegacao_sustentada": "Acórdão 1.910/2007: recomenda medir sem ajustes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–3167. Numeração impressa não presumida.",
+   "evidencia_literal": "reforçam a determinação de não usar\n        qualquer tipo de fator de ajuste na medição por pontos de função na contratação\n        de serviços de […]",
+   "alegacao_sustentada": "reforçam a determinação de não usar qualquer fator de ajuste",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 15,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–3167. Numeração impressa não presumida.",
+   "evidencia_literal": "determinam não vincular a métrica de\n        tamanho funcional (Ponto de Função) com a de esforço (homem-hora).",
+   "alegacao_sustentada": "não vincular ponto de função a homem-hora"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 279 na extração do PDF; caracteres 0–2296. Numeração impressa não presumida.",
+   "evidencia_literal": "O Roteiro de Métricas de Software do SISP, instituído pela Portaria SGD/MGI nº 3656, de 2026, em sua versão\n3.0",
+   "alegacao_sustentada": "Roteiro do SISP 3.0 (instituído em 2026)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1750. Numeração impressa não presumida.",
+   "evidencia_literal": "PF_MELHORIA = PF_INCLUÍDO + ( FI* x PF_ALTERADO) +\n(0,50 x PF_EXCLUÍDO) + PF_CONVERSÃO",
+   "alegacao_sustentada": "melhoria: PF_MELHORIA = PF_INCLUÍDO + (FI × PF_ALTERADO) + (0,50 × PF_EXCLUÍDO) + PF_CONVERSÃO"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1750. Numeração impressa não presumida.",
+   "evidencia_literal": "FI = 63% para funcionalidades desenvolvidas ou mantidas pela própria empresa contratada.\n\n•\n\nFI = 84% para funcionalidades não desenvolvidas ou mantidas previamente pela empresa contratada:",
+   "alegacao_sustentada": "63% para funcionalidade desenvolvida ou mantida pela própria contratada; 84% para a que ela não desenvolveu nem manteve antes"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1750. Numeração impressa não presumida.",
+   "evidencia_literal": "A contratada deve documentar ou atualizar a documentação da funcionalidade mantida,\ngerando um registro completo da funcionalidade, aderente ao processo de software da\ncontratante, mesmo que não tenha participado do desenvolvimento ou de manutenções\nanteriores da funcionalidade objeto do projeto de melhoria.\n\no\n\nEm demandas futuras de melhoria sobre a mesma funcionalidade, será considerado que a\ncontratada já a desenvolveu.",
+   "alegacao_sustentada": "caso em que a contratada deve documentar ou atualizar a documentação; nas demandas futuras sobre a mesma funcionalidade, considera-se que a contratada já a desenvolveu"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2005. Numeração impressa não presumida.",
+   "evidencia_literal": "Este roteiro recomenda a supressão do PF_CONVERSÃO / SFP_CONVERSÃO das fórmulas de contagem de\nprojetos de desenvolvimento quando for caracterizado um esforço relativamente maior dessa atividade. Nesses\ncasos, recomenda-se tratá-los como projetos separados de migração de dados",
+   "alegacao_sustentada": "o roteiro recomenda retirar PF_CONVERSÃO das fórmulas quando o esforço de conversão for maior"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 16,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 17 na extração do PDF; caracteres 0–2750. Numeração impressa não presumida.",
+   "evidencia_literal": "(0,30 x PF_EXCLUIDO) + PF_CONVERSÃO\n\n     FI (Fator de Impacto) pode variar de 50% a 90% conforme condições abaixo:",
+   "alegacao_sustentada": "o Roteiro 2.3 usava 0,30 para o excluído e FI entre 50% e 90%"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 19 na extração do PDF; caracteres 0–2760. Numeração impressa não presumida.",
+   "evidencia_literal": "Arquivo Lógico: é um grupo lógico de dados, mantido ou referenciado pela aplicação",
+   "alegacao_sustentada": "arquivo lógico (grupo lógico de dados mantido ou referenciado pela aplicação)"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 42 na extração do PDF; caracteres 0–2054. Numeração impressa não presumida.",
+   "evidencia_literal": "Cada função transacional corresponde a um (1) Processo elementar no método SFP e\ncada função de dados corresponde a um (1) arquivo lógico no método SFP.",
+   "alegacao_sustentada": "cada função de dados, ALI ou AIE, conta como um arquivo lógico, e cada função transacional, como um processo elementar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2143. Numeração impressa não presumida.",
+   "evidencia_literal": "As pontuações a serem atribuídas aos componentes funcionais são: 7,0 SFP para Arquivo\nLógico e 4,6 SFP para Processo elementar.",
+   "alegacao_sustentada": "7,0 SFP por arquivo lógico e 4,6 SFP por processo elementar"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 17,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2143. Numeração impressa não presumida.",
+   "evidencia_literal": "a contribuição funcional de cada processo elementar ou função de dados\npermanece constante ao longo do processo de desenvolvimento ou de melhoria do software.",
+   "alegacao_sustentada": "a contribuição de cada função permanece constante ao longo do desenvolvimento ou da melhoria"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 18,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–3171. Numeração impressa não presumida.",
+   "evidencia_literal": "Contagem de Pontos de Função: significa medir o tamanho do software por\n             meio do uso das regras de contagem do IFPUG [IFPUG, 2010b];\n\n           • […]",
+   "alegacao_sustentada": "contagem é medir pelas regras do IFPUG; estimativa é avaliar o tamanho de forma aproximada, por método diferente",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 18,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–3171. Numeração impressa não presumida.",
+   "evidencia_literal": "o método da NESMA não recomenda a\n     análise das funções identificadas, considerando todas as funções de dados identificadas\n     com complexidade Baixa e as […]",
+   "alegacao_sustentada": "dados em Baixa e transações em Média, sem analisar as funções",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 18,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 44 na extração do PDF; caracteres 0–2386. Numeração impressa não presumida.",
+   "evidencia_literal": "se o estimador identificar mais de um\nRegistro Lógico no Arquivo Lógico Interno, recomenda-se utilizar a complexidade Média.",
+   "alegacao_sustentada": "ALI com mais de um registro lógico identificado recebe Média"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 19,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 40 na extração do PDF; caracteres 0–1636. Numeração impressa não presumida.",
+   "evidencia_literal": "Arquivo Lógico Interno (ALI)\n\n7 PF\n\n10 PF\n\n15 PF\n\nArquivo de Interface Externa (AIE)\n\n5 PF\n\n7 PF\n\n10 PF\n\nEntrada Externa (EE)\n\n3 PF\n\n4 PF\n\n6 PF\n\nConsulta Externa (CE)\n\n3 PF\n\n4 PF\n\n6PF\n\nSaída Externa (SE)\n\n4 PF\n\n5 PF\n\n7 PF",
+   "alegacao_sustentada": "ALI 7/10/15 · AIE 5/7/10 · EE e CE 3/4/6"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "Em uma aplicação com vários módulos, por exemplo, a\nfronteira pode ser definida por módulo, por subsistema ou para a aplicação como um todo, a depender da visão\ndo usuário.",
+   "alegacao_sustentada": "a fronteira pode ser o módulo, o subsistema ou a aplicação inteira, conforme a visão do usuário"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 38 na extração do PDF; caracteres 0–2015. Numeração impressa não presumida.",
+   "evidencia_literal": "A\nidentificação e a avaliação das complexidades dos tipos funcionais não podem ser realizadas de maneira\nsubjetiva",
+   "alegacao_sustentada": "Essa avaliação não pode ser subjetiva"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 66 na extração do PDF; caracteres 0–1712. Numeração impressa não presumida.",
+   "evidencia_literal": "A diretriz básica para considerar que uma função do tipo dado (ALI ou AIE) foi\nalterada é quando ela foi modificada em sua estrutura com alguma […]",
+   "alegacao_sustentada": "uma função de dados é considerada alterada quando sua estrutura muda",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 81 na extração do PDF; caracteres 0–2458. Numeração impressa não presumida.",
+   "evidencia_literal": "O somatório das influências das CGS foi de 38 pontos. Assim sendo, o valor\ndo fator de ajuste (VFA) para a Contagem final dos pontos de função encontrado foi:\n […]",
+   "alegacao_sustentada": "as notas somaram 38 (fator 1,03)",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 82 na extração do PDF; caracteres 0–1530. Numeração impressa não presumida.",
+   "evidencia_literal": "foi estimado no tamanho de Cento e Noventa e Dois (192) pontos",
+   "alegacao_sustentada": "arredondados no trabalho para 192 PF"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2143. Numeração impressa não presumida.",
+   "evidencia_literal": "Essa padronização elimina a necessidade de\navaliação de complexidade e reduz significativamente o esforço de contagem.",
+   "alegacao_sustentada": "o que reduz o esforço de contagem"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 31 na extração do PDF; caracteres 0–2059. Numeração impressa não presumida.",
+   "evidencia_literal": "Deve ser definida com base na visão\ndo usuário, desconsiderando questões de implementação.",
+   "alegacao_sustentada": "Pela visão do usuário, a fronteira deixa de fora o sistema de recursos humanos"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "RLRs\n\n1 – 19\n\n20 – 50\n\n> 50\n\n1\n\nBaixa\n\nBaixa\n\nMédia\n\n2-5\n\nBaixa\n\nMédia\n\nAlta\n\n>5\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "25 DER (faixa de 20 a 50) com 3 RLR (faixa de 2 a 5) dá complexidade Média"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–5\n\n6 - 19\n\n> 19\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2–3\n\nBaixa\n\nMédia\n\nAlta\n\n>3\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "20 DER e 2 ALR: Alta, 7 PF"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 53 na extração do PDF; caracteres 0–2005. Numeração impressa não presumida.",
+   "evidencia_literal": "PF_DESENVOLVIMENTO = PF_INCLUÍDO + PF_CONVERSÃO\nSFP_DESENVOLVIMENTO = SFP_INCLUÍDO + SFP_CONVERSÃO",
+   "alegacao_sustentada": "PF_DESENVOLVIMENTO = 29 + 3 = 32 PF"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 64 na extração do PDF; caracteres 0–2106. Numeração impressa não presumida.",
+   "evidencia_literal": "O valor do fator de ajuste é calculado de acordo com a equação (5):\n                             VFA = (GIT * 0,01) + 0,65",
+   "alegacao_sustentada": "VFA = (38 × 0,01) + 0,65 = 1,03"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 6,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2143. Numeração impressa não presumida.",
+   "evidencia_literal": "As pontuações a serem atribuídas aos componentes funcionais são: 7,0 SFP para Arquivo\nLógico e 4,6 SFP para Processo elementar.",
+   "alegacao_sustentada": "2 × 7,0 + 4 × 4,6 = 14,0 + 18,4 = 32,4 SFP"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 7,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 55 na extração do PDF; caracteres 0–1750. Numeração impressa não presumida.",
+   "evidencia_literal": "PF_MELHORIA = PF_INCLUÍDO + ( FI* x PF_ALTERADO) +\n(0,50 x PF_EXCLUÍDO) + PF_CONVERSÃO",
+   "alegacao_sustentada": "PF_MELHORIA = 5 + (0,63 × 4) + (0,50 × 3) = 5 + 2,52 + 1,50 = 9,02 PF"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 8,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "mantido por meio de um processo elementar de uma outra\naplicação e referenciado pela aplicação que está sendo contada. O AIE é obrigatoriamente um\nALI de outra aplicação.",
+   "alegacao_sustentada": "mantido por outra aplicação e referenciado pela aplicação contada"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 9,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–4\n\n5 - 15\n\n> 15\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2\n\nBaixa\n\nMédia\n\nAlta\n\n>2\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "Uma Entrada Externa com 16 DER e 2 ALR tem complexidade e contribuição"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 10,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–2300. Numeração impressa não presumida.",
+   "evidencia_literal": "exigindo lógica de processamento que envolva cálculos, dados derivados, manutenção em\num ou mais ALIs, ou alterações no comportamento do sistema.",
+   "alegacao_sustentada": "Uma transação apresenta ao usuário o total calculado das multas lidas de um ALI"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 11,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–2143. Numeração impressa não presumida.",
+   "evidencia_literal": "As pontuações a serem atribuídas aos componentes funcionais são: 7,0 SFP para Arquivo\nLógico e 4,6 SFP para Processo elementar.",
+   "alegacao_sustentada": "um sistema com 3 arquivos lógicos e 5 processos elementares mede"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 12,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–3167. Numeração impressa não presumida.",
+   "evidencia_literal": "reforçam a determinação de não usar\n        qualquer tipo de fator de ajuste na medição por pontos de função na contratação\n        de serviços de […]",
+   "alegacao_sustentada": "na contratação de desenvolvimento medida em pontos de função",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 13,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "mantido por meio de um processo elementar de uma outra\naplicação e referenciado pela aplicação que está sendo contada. O AIE é obrigatoriamente um\nALI de outra aplicação.",
+   "alegacao_sustentada": "dado mantido por outra aplicação e só referenciado é AIE"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 14,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–4\n\n5 - 15\n\n> 15\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2\n\nBaixa\n\nMédia\n\nAlta\n\n>2\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "pois 16 DER passa de 15 e, com 2 ALR, a Entrada Externa é Alta (6 PF)"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 32 na extração do PDF; caracteres 0–2267. Numeração impressa não presumida.",
+   "evidencia_literal": "é um grupo de dados, logicamente relacionados, reconhecido\npelo usuário, mantido por meio de um processo elementar da aplicação que está sendo\ncontada.",
+   "alegacao_sustentada": "Processos é mantido pela própria aplicação e continua sendo ALI"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 36 na extração do PDF; caracteres 0–2300. Numeração impressa não presumida.",
+   "evidencia_literal": "exigindo lógica de processamento que envolva cálculos, dados derivados, manutenção em\num ou mais ALIs, ou alterações no comportamento do sistema.",
+   "alegacao_sustentada": "Muda a decisão a presença de cálculo, dado derivado, manutenção de ALI ou alteração do comportamento"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "T57:g_sisp_metricas3",
+   "localizador": "Posição 39 na extração do PDF; caracteres 0–822. Numeração impressa não presumida.",
+   "evidencia_literal": "1–5\n\n6 - 19\n\n> 19\n\n0-1\n\nBaixa\n\nBaixa\n\nMédia\n\n2–3\n\nBaixa\n\nMédia\n\nAlta\n\n>3\n\nMédia\n\nAlta\n\nAlta",
+   "alegacao_sustentada": "porque as faixas de DER de SE e CE são outras"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 4,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 67 na extração do PDF; caracteres 0–1765. Numeração impressa não presumida.",
+   "evidencia_literal": "EFP = (ADD + CHGA + CFP + DEL)",
+   "alegacao_sustentada": "no projeto, as excluídas entram somando, em EFP = ADD + CHGA + CFP + DEL"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 5,
+   "id_arquivo": "E09:utfpr_apf",
+   "localizador": "Posição 68 na extração do PDF; caracteres 0–1639. Numeração impressa não presumida.",
+   "evidencia_literal": "As funções da conversão de dados não devem ser\ncomputadas no tamanho da aplicação entregue, pois elas existirão somente para o\nprocesso de implantação",
+   "alegacao_sustentada": "porque as funções de conversão existem só para a implantação"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 6,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–3167. Numeração impressa não presumida.",
+   "evidencia_literal": "reforçam a determinação de não usar\n        qualquer tipo de fator de ajuste na medição por pontos de função na contratação\n        de serviços de […]",
+   "alegacao_sustentada": "reforçam a determinação de não usá-lo nessa contratação",
+   "evidencia_abreviada": true
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 7,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 17 na extração do PDF; caracteres 0–2750. Numeração impressa não presumida.",
+   "evidencia_literal": "PF_MELHORIA = PF_INCLUIDO + (FI x PF_ALTERADO) +\n                        (0,30 x PF_EXCLUIDO) + PF_CONVERSÃO",
+   "alegacao_sustentada": "o Roteiro 2.3 multiplica o excluído por 0,30"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 8,
+   "id_arquivo": "E09:sisp_roteiro23",
+   "localizador": "Posição 43 na extração do PDF; caracteres 0–3171. Numeração impressa não presumida.",
+   "evidencia_literal": "o método da NESMA não recomenda a\n     análise das funções identificadas, considerando todas as funções de dados identificadas\n     com complexidade Baixa e as […]",
+   "alegacao_sustentada": "a contagem estimada da NESMA fixa dados em Baixa e transações em Média sem analisar as funções",
+   "evidencia_abreviada": true
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}

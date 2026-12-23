@@ -1,0 +1,435 @@
+{
+ "schema": "superlearn-export-lousa-v1",
+ "trilha": "analista-judiciario-ti-trf3",
+ "codigo": "BD02",
+ "titulo": "Normalização e transações",
+ "nivel": 1,
+ "cobertura": "parcial",
+ "criado_em": "2026-11-24",
+ "objetivo": "Ligar normalização (Primeira, Segunda e Terceira Formas Normais, 1FN, 2FN e 3FN, e Forma Normal de Boyce-Codd, FNBC) e transações (propriedades ACID: Atomicidade, Consistência, Isolamento e Durabilidade, controle de concorrência, comandos de controle de transação) como duas faces do mesmo problema: dados sem redundância e alterações aplicadas sem corromper a consistência.",
+ "escopo_coberto": "As fontes sustentam: objetivo da normalização; meta de 3FN ou FNBC; diferença formal FNBC × 3FN (superchave); ACID; controle de concorrência por bloqueio (2PL), 2PL estrito, log, WAL e recuperação; COMMIT, ROLLBACK, ROLLBACK TO, SAVEPOINT e estado abortado no PostgreSQL. Não sustentam: definição de 1FN, 2FN e 3FN, o conteúdo da condição b da 3FN, definição de dependência funcional, superchave e chave candidata, níveis de isolamento, deadlock, Microsoft SQL Server.",
+ "sintese_para_caderno": "Normalização: organizar o projeto para reduzir a redundância e aumentar a integridade de dados, separando dados de elementos distintos em tabelas ligadas por chaves. Por quê: a mesma informação não precisa ser repetida em muitas linhas. Confusão: uma tabela de vendas que guarda detalhes do produto além da chave está desnormalizada, não normalizada.\n\nMeta de projeto: 3FN ou FNBC em todo esquema; parar na 1FN ou na 2FN não é adequado. Por quê: essas formas foram desenvolvidas como caminho para a 3FN e a FNBC.\n\nFNBC × 3FN: na FNBC, sempre que uma dependência funcional não trivial X → A se mantém na relação, X deve ser superchave; a condição b da 3FN está ausente. Exceção à ideia de equivalência: uma relação pode estar na 3FN e não na FNBC. (A fonte usa dependência funcional e superchave sem defini-las.)\n\nACID, acrônimo de Atomicidade, Consistência, Isolamento e Durabilidade, é o conjunto de propriedades transacionais que o edital cobra. Atomicidade: tudo ou nada. Durabilidade: concluída com commit bem-sucedido, seus efeitos persistem. Isolamento: a execução de uma transação é isolada das demais.\n\nQuem garante o quê (apostila do IME-USP): o controle de concorrência garante a consistência e a isolação, dada a atomicidade das transações, e é tarefa do gerente de bloqueios; logging e recuperação garantem atomicidade e durabilidade, e são tarefas do módulo gerente de log. Além disso, o log serve para desfazer as ações de transações abortadas e para recuperar crashes: o sistema gerenciador de banco de dados mantém um log no qual cada escrita é registrada.\n\nComandos de controle de transações no edital: COMMIT, ROLLBACK e SAVEPOINT (a expansão da sigla TCL não consta nas fontes). Erro dentro do bloco deixa a transação em estado abortado: pela regra geral da documentação, só COMMIT e ROLLBACK são aceitos, e ambos desfazem a transação.",
+ "explicacao_encadeada": "Os dois subtemas se encontram nos sistemas transacionais, também chamados OLTP (OnLine Transaction Processing, processamento de transações em linha): eles capturam os eventos de forma individual, e para esses sistemas normalização e consistência de transações são extremamente críticas. A normalização cuida de como os dados são organizados; as transações cuidam de como as alterações sobre eles são aplicadas.\n\nNa normalização, a decisão é até onde decompor. Na apostila, a área de um lote determina o município, dependência funcional chamada DF5 (a fonte usa o termo sem defini-lo). Como há apenas 16 valores possíveis de área, guardar essa dependência em relação separada reduz a redundância de repetir a mesma informação em milhares de tuplas. O custo aparece na própria figura: a normalização para FNBC ocorre com perda da df2 nas relações decompostas (df2 é uma das dependências funcionais da figura da apostila; o trecho fornecido não detalha seu conteúdo). Já a relação leciona tem (aluno, disciplina) como chave candidata (termo que a fonte usa sem definir) e está na 3FN, mas não na FNBC.\n\nNa transação, o PostgreSQL agrupa vários passos em uma operação única, tudo ou nada. A documentação do PostgreSQL descreve o comportamento sem citar os nomes das propriedades; os nomes vêm da apostila do IME-USP e do edital: ACID (Atomicidade, Consistência, Isolamento e Durabilidade). O que a documentação descreve corresponde à atomicidade: do ponto de vista de outras transações, ela acontece por completo ou não acontece. Corresponde à durabilidade: as atualizações são registradas em armazenamento permanente (disco) antes de a transação ser reportada como concluída. E corresponde ao isolamento: as atualizações de uma transação aberta ficam invisíveis até o fim, quando todas se tornam visíveis simultaneamente.\n\nPara sustentar isso, o sistema gerenciador de banco de dados usa bloqueios e log. Um protocolo baseado em bloqueio é o Bloqueio em Duas Fases (Two-Phase Locking, 2PL): a transação adquire bloqueios antes de modificar os dados, e outra transação que precise deles espera. Na variante estrita, os bloqueios são retidos até o commit, o que evita abortos em cascata. Para desfazer e refazer, cada escrita vai ao log, e o registro precisa ir ao disco antes da modificação do objeto (write-ahead logging, WAL). Após uma queda, a recuperação faz redo das escritas pendentes e undo das transações que estavam ativas.\n\nDentro do bloco, SAVEPOINT permite descartar só parte da transação. Se ocorre erro, a transação não termina: fica abortada. A documentação diz que, nesse estado, todos os comandos exceto COMMIT e ROLLBACK são rejeitados, e também que ROLLBACK TO é o único meio de retomar o controle do bloco sem desfazê-lo por inteiro. O trecho não concilia as duas frases; para a prova, guarde as duas como estão. A seta Abortada → Ativa do diagrama é a leitura de 'regain control'. Pegadinha: nesse estado COMMIT não confirma nada, porque se comporta como ROLLBACK.",
+ "exemplo_resolvido": "Situação autoral: uma rotina debita R$ 100,00 da conta de Carla, credita por engano a conta de Davi e só depois se descobre que o destino correto era Eva. A estrutura segue o exemplo de savepoint da documentação do PostgreSQL, que abre a transação com BEGIN, debita a primeira conta e define um savepoint.\n\nPasso a passo: (1) BEGIN; (2) debitar Carla; (3) SAVEPOINT; (4) creditar Davi; (5) ROLLBACK TO o savepoint; (6) creditar Eva; (7) COMMIT. ROLLBACK TO desfaz só o que veio depois do savepoint: o débito de Carla, anterior a ele, é mantido.\n\nConsequência (documentação do PostgreSQL): o que acontece dentro do bloco não é visível a outras sessões; após o COMMIT, o conjunto aparece como unidade e o crédito indevido a Davi nunca fica visível. Recuperação (apostila do IME-USP, não da documentação do PostgreSQL): se o servidor caísse antes do commit, a recuperação desfaria (undo) a transação ainda ativa, lendo o log para trás.\n\nQuestão de fixação: em um bloco de transação do PostgreSQL, ocorre um erro. Segundo a regra geral da documentação para os comandos no estado abortado, qual afirmativa está correta? (A) todos os comandos continuam aceitos; (B) só COMMIT e ROLLBACK são aceitos, e ambos desfazem a transação falha; (C) COMMIT confirma as operações anteriores ao erro; (D) só SAVEPOINT é aceito; (E) a transação se encerra sozinha com commit. Gabarito: B (documentação, seção 3.4). Se você marcou C, a confusão é a mais explorada: o COMMIT não salva nada após o erro. Próximo passo: refazer o exemplo de Carla, Davi e Eva de memória.\n\nEstudo de caso discursivo: um sistema do tribunal grava o pagamento de uma custas em três tabelas e o servidor cai no meio da gravação. Explique, em tópicos, como ACID e o log tratam o caso. Resposta-modelo: (a) atomicidade: as gravações formam uma unidade, ou todas ocorrem ou nenhuma; (b) isolamento: outras transações não veem o estado parcial; (c) o log registra valores antigo e novo, e o registro vai ao disco antes da modificação (WAL); (d) após a queda, o sistema refaz as transações que já deram commit e desfaz as ativas; (e) durabilidade: o que foi confirmado persiste.",
+ "erro_comum_e_contraexemplo": "Erro: achar que, após um erro no bloco, um COMMIT confirma o que foi feito antes. Contraexemplo: no estado abortado, COMMIT e ROLLBACK se comportam de forma idêntica, revertendo e encerrando a transação falha. A condição que muda a decisão é o estado abortado: se a transação está abortada, COMMIT se comporta como ROLLBACK. Com a opção AND CHAIN, uma nova transação começa automaticamente após o fechamento da falha, mas o trabalho da transação falha continua desfeito.\n\nErro: tratar 3FN e FNBC como equivalentes, ou considerar suficiente parar na 2FN. Contraexemplo: a relação leciona, com (aluno, disciplina) como chave candidata, está na 3FN, mas não na FNBC. A condição que muda a decisão é o determinante da dependência ser ou não superchave, exigência da FNBC.\n\nErro: achar que ROLLBACK TO elimina o savepoint ao qual se volta. Contraexemplo: depois dele, o savepoint continua definido e permite novos retornos. A condição que muda a decisão é o savepoint ser o alvo do ROLLBACK TO ou ser posterior a ele: o alvo continua definido, e os definidos depois dele são liberados automaticamente (assim como ocorre ao liberar um savepoint).",
+ "lacunas": [
+  "As fontes não definem 1FN, 2FN e 3FN nem explicam a condição b da 3FN; só a FNBC é definida formalmente.",
+  "As fontes usam dependência funcional (DF), superchave e chave candidata sem defini-las; a lousa não supõe essas definições. O conteúdo da df2 da figura da apostila também não consta no trecho fornecido.",
+  "A sigla TCL aparece apenas na lista do edital; nenhuma fonte a expande ou a define.",
+  "A sigla SGBD é usada nas fontes sem expansão por extenso; por isso a lousa escreve sistema gerenciador de banco de dados e não ancora a expansão em trecho.",
+  "A sigla IME-USP aparece nos slides sem expansão por extenso nos trechos fornecidos; é citada apenas como origem da apostila.",
+  "A documentação do PostgreSQL diz que, no estado abortado, todos os comandos exceto COMMIT e ROLLBACK são rejeitados e que ROLLBACK TO é o único meio de retomar o controle do bloco; o trecho não concilia as duas afirmações.",
+  "Não há trecho sobre níveis de isolamento, deadlock, nem sobre o comportamento em Microsoft SQL Server.",
+  "Não há fonte sobre a forma como a Vunesp cobra o tema; as pegadinhas indicadas são distinções extraídas dos textos."
+ ],
+ "diagramas": [
+  {
+   "titulo": "Mapa mental: normalização e transações",
+   "tipo": "mapa_mental",
+   "mermaid": "mindmap\n  raiz((\"BD02 Normalização e transações\"))\n    n1[\"Normalização\"]\n      n2[\"Reduz redundância\"]\n      n3[\"Aumenta integridade\"]\n      n4[\"Meta: 3FN ou FNBC\"]\n    n5[\"FNBC × 3FN\"]\n      n6[\"X deve ser superchave\"]\n      n7[\"Condição b ausente\"]\n      n8[\"3FN sem FNBC existe\"]\n    n9[\"ACID\"]\n      n10[\"Atomicidade\"]\n      n11[\"Consistência\"]\n      n12[\"Isolamento\"]\n      n13[\"Durabilidade\"]\n    n14[\"Mecanismos\"]\n      n15[\"Bloqueio 2PL\"]\n      n16[\"2PL estrito\"]\n      n17[\"Log e WAL\"]\n      n18[\"Redo e undo\"]\n    n19[\"Controle de transação\"]\n      n20[\"COMMIT\"]\n      n21[\"ROLLBACK\"]\n      n22[\"SAVEPOINT\"]\n      n23[\"Estado abortado\"]",
+   "como_desenhar": "Escreva o tema no centro e trace cinco ramos. Em cada um, anote os filhos curtos na ordem listada.",
+   "baseado_em": [
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 1
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 3
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 4
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 5
+    },
+    {
+     "campo": "sintese_para_caderno",
+     "paragrafo": 6
+    }
+   ]
+  },
+  {
+   "titulo": "Transação com erro: estado abortado",
+   "tipo": "mermaid",
+   "mermaid": "stateDiagram-v2\n    [*] --> Ativa: \"BEGIN\"\n    Ativa --> Confirmada: \"COMMIT\"\n    Ativa --> Desfeita: \"ROLLBACK\"\n    Ativa --> Abortada: \"erro\"\n    Abortada --> Desfeita: \"COMMIT ou ROLLBACK (fecham a transação falha)\"\n    Abortada --> Ativa: \"ROLLBACK TO savepoint (retoma o controle do bloco)\"\n    Confirmada --> [*]\n    Desfeita --> [*]",
+   "como_desenhar": "Desenhe quatro caixas (Ativa, Confirmada, Desfeita, Abortada) e ligue com setas rotuladas. De Abortada saem duas setas: uma para Desfeita, usada tanto por COMMIT quanto por ROLLBACK (fecham a transação falha), e outra de volta para Ativa, rotulada ROLLBACK TO savepoint (retoma o controle do bloco), que é a leitura de 'regain control' da documentação.",
+   "baseado_em": [
+    {
+     "campo": "explicacao_encadeada",
+     "paragrafo": 5
+    },
+    {
+     "campo": "erro_comum_e_contraexemplo",
+     "paragrafo": 1
+    }
+   ]
+  }
+ ],
+ "relacoes": {
+  "pai": null,
+  "filhos": [
+   "BD02-01",
+   "BD02-02"
+  ],
+  "pre_requisitos": [],
+  "relacionados": []
+ },
+ "fontes_por_trecho": [
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 4 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "aumentar a integridade de dados e o desempenho do sistema.",
+   "alegacao_sustentada": "reduzir a redundância e aumentar a integridade de dados"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 1,
+   "id_arquivo": "B13:ms_star",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "Se, no entanto, a tabela de vendas armazenar detalhes do produto além da chave, ela será considerada desnormalizada.",
+   "alegacao_sustentada": "está desnormalizada, não normalizada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "na 1FN ou na 2FN não é considerado adequado, uma vez que essas formas foram",
+   "alegacao_sustentada": "parar na 1FN ou na 2FN não é adequado"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "for uma superchave de R. A condição b da 3FN está ausente.",
+   "alegacao_sustentada": "a condição b da 3FN está ausente"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 3,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "mostradas seguem o padrão da figura 9.11b. Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "uma relação pode estar na 3FN e não na FNBC"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Propriedades transacionais de bancos de dados ACID: Atomicidade, Consistência,",
+   "alegacao_sustentada": "conjunto de propriedades transacionais que o edital cobra"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Durabilidade: Se uma transação é concluída com",
+   "alegacao_sustentada": "concluída com commit bem-sucedido, seus efeitos persistem"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garante a Consistência e a Isolação, dada a",
+   "alegacao_sustentada": "o controle de concorrência garante a consistência e a isolação, dada a atomicidade das transações"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Garantem a Atomicidade e a Durabilidade.",
+   "alegacao_sustentada": "logging e recuperação garantem atomicidade e durabilidade"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–1694. Numeração impressa não presumida.",
+   "evidencia_literal": "SGBD mantém um log no qual cada escrita é registrada.",
+   "alegacao_sustentada": "o sistema gerenciador de banco de dados mantém um log no qual cada escrita é registrada"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "T00:ed01",
+   "localizador": "Posição 56 na extração do PDF; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "comandos de controle de transações TCL como COMMIT, ROLLBACK,",
+   "alegacao_sustentada": "COMMIT, ROLLBACK e SAVEPOINT"
+  },
+  {
+   "campo": "sintese_para_caderno",
+   "paragrafo": 6,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "só COMMIT e ROLLBACK são aceitos"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "transacionais ou sistemas OLTP (OnLine Transaction Processing) que capturam os eventos de",
+   "alegacao_sustentada": "eles capturam os eventos de forma individual"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 1,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 89 na extração do PDF; caracteres 2100–4170. Numeração impressa não presumida.",
+   "evidencia_literal": "Para um sistema OLTP, os princípios de desenho como normalização e",
+   "alegacao_sustentada": "normalização e consistência de transações são extremamente críticas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "A área de um lote que determina o município, conforme especificado por DF5, pode ser",
+   "alegacao_sustentada": "a área de um lote determina o município"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "representada através de 16 tuplas numa relação em separado R(AREA, NOME_Municipio),",
+   "alegacao_sustentada": "reduz a redundância de repetir a mesma informação em milhares de tuplas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "(a) Normalização para FNBC com perda da df2 nas relações decompostas.",
+   "alegacao_sustentada": "com perda da df2 nas relações decompostas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "mostradas seguem o padrão da figura 9.11b. Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "está na 3FN, mas não na FNBC"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation.",
+   "alegacao_sustentada": "agrupa vários passos em uma operação única, tudo ou nada"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 2 na extração do PDF; caracteres 0–1039. Numeração impressa não presumida.",
+   "evidencia_literal": "Atomicidade: Ou todas as ações da transação",
+   "alegacao_sustentada": "os nomes vêm da apostila do IME-USP e do edital"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "A transactional database guarantees that all the updates made by a transaction are logged in permanent storage (i.e., on disk) before the transaction is reported complete.",
+   "alegacao_sustentada": "as atualizações são registradas em armazenamento permanente (disco) antes de a transação ser reportada como concluída"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "as atualizações de uma transação aberta ficam invisíveis até o fim"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "de concorrência baseado em bloqueio, como o Bloqueio em Duas Fazes (Two-Phase",
+   "alegacao_sustentada": "Bloqueio em Duas Fases (Two-Phase Locking, 2PL)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B14:sbc_nosql",
+   "localizador": "Posição 5 na extração do PDF; caracteres 0–2600. Numeração impressa não presumida.",
+   "evidencia_literal": "Nesse protocolo, por exemplo, uma transação T1 deve adquirir",
+   "alegacao_sustentada": "a transação adquire bloqueios antes de modificar os dados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 7 na extração do PDF; caracteres 0–1694. Numeração impressa não presumida.",
+   "evidencia_literal": "retendo os bloqueios de uma transação até que a",
+   "alegacao_sustentada": "os bloqueios são retidos até o commit, o que evita abortos em cascata"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "O registro do log precisa ir para disco antes da modificação no objeto (esta",
+   "alegacao_sustentada": "o registro precisa ir ao disco antes da modificação do objeto (write-ahead logging, WAL)"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 4,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "Redo: Refaz todas as escritas que podem estar pendentes, de",
+   "alegacao_sustentada": "a recuperação faz redo das escritas pendentes e undo das transações que estavam ativas"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Savepoints allow you to selectively discard parts of the transaction, while committing the rest.",
+   "alegacao_sustentada": "SAVEPOINT permite descartar só parte da transação"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "todos os comandos exceto COMMIT e ROLLBACK são rejeitados"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "Moreover, ROLLBACK TO is the only way to regain control of a transaction block that was put in aborted state by the system due to an error",
+   "alegacao_sustentada": "ROLLBACK TO é o único meio de retomar o controle do bloco sem desfazê-lo por inteiro"
+  },
+  {
+   "campo": "explicacao_encadeada",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Importantly, both those commands will behave identically",
+   "alegacao_sustentada": "nesse estado COMMIT não confirma nada, porque se comporta como ROLLBACK"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "BEGIN; UPDATE accounts SET balance = balance - 100.00 WHERE name = 'Alice'; SAVEPOINT my_savepoint;",
+   "alegacao_sustentada": "abre a transação com BEGIN, debita a primeira conta e define um savepoint"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 6300–7360. Numeração impressa não presumida.",
+   "evidencia_literal": "ROLLBACK TO my_savepoint; UPDATE accounts SET balance = balance + 100.00 WHERE name = 'Wally'; COMMIT;",
+   "alegacao_sustentada": "(5) ROLLBACK TO o savepoint; (6) creditar Eva; (7) COMMIT"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 2,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "All the transaction's database changes between defining the savepoint and rolling back to it are discarded, but changes earlier than the savepoint are kept.",
+   "alegacao_sustentada": "o débito de Carla, anterior a ele, é mantido"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "When and if you commit the transaction block, the committed actions become visible as a unit to other sessions",
+   "alegacao_sustentada": "após o COMMIT, o conjunto aparece como unidade"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 3,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 8 na extração do PDF; caracteres 0–2184. Numeração impressa não presumida.",
+   "evidencia_literal": "Undo: Varre o log para trás, desfazendo as escritas de todas as",
+   "alegacao_sustentada": "a recuperação desfaria (undo) a transação ainda ativa, lendo o log para trás"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 4,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "While in this state all commands except COMMIT and ROLLBACK are rejected.",
+   "alegacao_sustentada": "só COMMIT e ROLLBACK são aceitos, e ambos desfazem a transação falha"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B11:ime_transacoes",
+   "localizador": "Posição 9 na extração do PDF; caracteres 0–1623. Numeração impressa não presumida.",
+   "evidencia_literal": "O SGBD usa o log para refazer as transações que já deram commit",
+   "alegacao_sustentada": "o sistema refaz as transações que já deram commit e desfaz as ativas"
+  },
+  {
+   "campo": "exemplo_resolvido",
+   "paragrafo": 5,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 2100–4700. Numeração impressa não presumida.",
+   "evidencia_literal": "The updates made so far by an open transaction are invisible to other transactions until the transaction completes, whereupon all the updates become visible simultaneously.",
+   "alegacao_sustentada": "outras transações não veem o estado parcial"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Importantly, both those commands will behave identically",
+   "alegacao_sustentada": "COMMIT e ROLLBACK se comportam de forma idêntica"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 1,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "They will also automatically begin a new transaction if executed with the AND CHAIN option.",
+   "alegacao_sustentada": "Com a opção AND CHAIN, uma nova transação começa automaticamente"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 2,
+   "id_arquivo": "B05:mer_usp_takai",
+   "localizador": "Posição 86 na extração do PDF; caracteres 0–2305. Numeração impressa não presumida.",
+   "evidencia_literal": "mostradas seguem o padrão da figura 9.11b. Portanto essa relação está na 3FN, mas não está",
+   "alegacao_sustentada": "está na 3FN, mas não na FNBC"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "After rolling back to a savepoint, it continues to be defined, so you can roll back to it several times.",
+   "alegacao_sustentada": "o savepoint continua definido e permite novos retornos"
+  },
+  {
+   "campo": "erro_comum_e_contraexemplo",
+   "paragrafo": 3,
+   "id_arquivo": "B12:pg_transactions",
+   "localizador": "Extração textual; caracteres 4200–6800. Numeração impressa não presumida.",
+   "evidencia_literal": "Keep in mind that either releasing or rolling back to a savepoint will automatically release all savepoints that were defined after it.",
+   "alegacao_sustentada": "os definidos depois dele são liberados automaticamente"
+  }
+ ],
+ "conferencia": "revisada_no_escopo_declarado"
+}
