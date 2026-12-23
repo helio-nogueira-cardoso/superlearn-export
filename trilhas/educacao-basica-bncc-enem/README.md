@@ -2,7 +2,7 @@
 
 Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz do ENEM.
 
-44 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+47 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
 
 ## Arte
 
@@ -75,8 +75,11 @@ Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz
 
 ## Língua Portuguesa
 
+- [LP34-01](lousas/LP/LP34-01.md) · Reconstrução do contexto de produção, circulação e recepção de textos · Caracterização do campo jornalístico…
 - [LP40](lousas/LP/LP40.md) · 6º ao 9º ano · Leitura
 
 ## Matemática
 
+- [MA26-01](lousas/MA/MA26-01.md) · Sistema de numeração decimal: características, leitura, escrita e comparação de números naturais e de números…
+- [MA26-02](lousas/MA/MA26-02.md) · Operações (adição, subtração, multiplicação, divisão e potenciação) com números naturais · Divisão euclidiana
 - [MA33](lousas/MA/MA33.md) · 7º ano · Geometria
