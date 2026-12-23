@@ -1,0 +1,91 @@
+Antipadrão de Busca Excessiva - Azure Architecture Center | Microsoft Learn
+Ler em inglês
+Observação
+O acesso a essa página exige autorização. Você pode tentar entrar ou alterar diretórios.
+O acesso a essa página exige autorização. Você pode tentar alterar os diretórios.
+Antipadrão de Busca Excessiva
+Os antipadrões são falhas de design comuns que podem comprometer seu software ou aplicativos sob situações de estresse e que não devem ser ignorados. Em um antipadrão de busca extraneosa, mais do que os dados necessários são recuperados para uma operação de negócios, muitas vezes resultando em sobrecarga de E/S desnecessária e capacidade de resposta reduzida.
+Exemplos de antipadrão de busca incorreta
+Esse antipadrão poderá ocorrer se o aplicativo tentar minimizar as solicitações de E/S recuperando todos os dados necessários. Isso geralmente é um resultado de sobrecompensação para o antipadrão de E/S com Ruídos. Por exemplo, um aplicativo pode buscar os detalhes de cada produto em um banco de dados. Mas o usuário pode precisar apenas de um subconjunto dos detalhes (alguns podem não ser relevantes para os clientes) e provavelmente não precisa ver todos os produtos de uma só vez. Mesmo se o usuário estiver navegando pelo catálogo inteiro, faria sentido paginar os resultados – mostrando 20 de cada vez, por exemplo.
+Outra fonte desse problema é seguir práticas de programação ou design ruins. Por exemplo, o código a seguir usa o Entity Framework para buscar os detalhes completos de todos os produtos. Em seguida, ele filtra os resultados para retornar apenas um subconjunto dos campos, descartando o restante.
+public async Task<IHttpActionResult> GetAllFieldsAsync() { using (var context = new AdventureWorksContext()) { // Execute the query. This happens at the database. var products = await context.Products.ToListAsync(); // Project fields from the query results. This happens in application memory. var result = products.Select(p => new ProductInfo { Id = p.ProductId, Name = p.Name }); return Ok(result); } }
+No exemplo a seguir, o aplicativo recupera dados e executa uma agregação que o banco de dados pode tratar. O aplicativo calcula o total de vendas obtendo cada registro para todos os pedidos vendidos e computando a soma sobre esses registros.
+public async Task<IHttpActionResult> AggregateOnClientAsync() { using (var context = new AdventureWorksContext()) { // Fetch all order totals from the database. var orderAmounts = await context.SalesOrderHeaders.Select(soh => soh.TotalDue).ToListAsync(); // Sum the order totals in memory. var total = orderAmounts.Sum(); return Ok(total); } }
+O exemplo a seguir mostra um problema sutil causado pelo modo como o Entity Framework utiliza o LINQ to Entities.
+var query = from p in context.Products.AsEnumerable() where p.SellStartDate < DateTime.Now.AddDays(-7) // AddDays cannot be mapped by LINQ to Entities select ...; List<Product> products = query.ToList();
+O aplicativo está tentando localizar produtos com um SellStartDate com mais de uma semana. Na maioria dos casos, o LINQ to Entities converterá uma cláusula where para uma instrução SQL que é executada pelo banco de dados. No entanto, nesse caso, o LINQ to Entities não consegue mapear o método AddDays para SQL. Em vez disso, cada linha da tabela Product será retornada e os resultados serão filtrados na memória.
+A chamada para AsEnumerable é uma dica de que há um problema. Este método converte os resultados para uma interface IEnumerable. Embora dê IEnumerable suporte à filtragem, a filtragem é feita no lado do cliente , não no banco de dados. Por padrão, o LINQ to Entities usa IQueryable, que passa a responsabilidade da filtragem para a fonte de dados.
+Como corrigir o antipadrão de busca excessiva
+Evite buscar grandes volumes de dados que podem ficar desatualizados rapidamente ou que possam ser descartados e buscar apenas os dados necessários para a operação que está sendo executada.
+Em vez de obter todas as colunas de uma tabela e, em seguida, filtrá-las, selecione no banco de dados as colunas de que você precisa.
+public async Task<IHttpActionResult> GetRequiredFieldsAsync() { using (var context = new AdventureWorksContext()) { // Project fields as part of the query itself var result = await context.Products .Select(p => new ProductInfo {Id = p.ProductId, Name = p.Name}) .ToListAsync(); return Ok(result); } }
+Da mesma forma, execute uma agregação no banco de dados e não na memória do aplicativo.
+public async Task<IHttpActionResult> AggregateOnDatabaseAsync() { using (var context = new AdventureWorksContext()) { // Sum the order totals as part of the database query. var total = await context.SalesOrderHeaders.SumAsync(soh => soh.TotalDue); return Ok(total); } }
+Ao usar o Entity Framework, verifique se as consultas LINQ são resolvidas usando a IQueryable interface e não IEnumerable. Talvez seja necessário ajustar a consulta para usar apenas funções que podem ser mapeadas para a fonte de dados. O exemplo anterior pode ser refatorado para remover o método AddDays da consulta, permitindo que a filtragem seja feita pelo banco de dados.
+DateTime dateSince = DateTime.Now.AddDays(-7); // AddDays has been factored out. var query = from p in context.Products where p.SellStartDate < dateSince // This criterion can be passed to the database by LINQ to Entities select ...; List<Product> products = query.ToList();
+Considerações
+Em alguns casos, você pode melhorar o desempenho através do particionamento horizontal de dados. Se operações diferentes acessarem atributos diferentes dos dados, o particionamento horizontal poderá reduzir a contenção. Geralmente, a maioria das operações é executada em um pequeno subconjunto dos dados, portanto, espalhar essa carga pode melhorar o desempenho. Consulte o particionamento de dados.
+Para operações que oferecem suporte a consultas não associadas, implemente a paginação e busque apenas um número limitado de entidades por vez. Por exemplo, se um cliente estiver navegando por um catálogo de produtos, você pode mostrar uma página de resultados de cada vez. Para obter diretrizes de API HTTP, consulte Paginação com limites do lado do servidor.
+Quando possível, aproveite os recursos incluídos no armazenamento de dados. Por exemplo, bancos de dados SQL normalmente fornecem funções de agregação.
+Se você estiver usando um armazenamento de dados que não dá suporte a uma função específica, como agregação, poderá armazenar o resultado calculado em outro lugar, atualizando o valor à medida que os registros forem adicionados ou atualizados, para que o aplicativo não precise recalcular o valor cada vez que é necessário.
+Se você observar que as solicitações estão recuperando um grande número de campos, examine o código-fonte para determinar se todos eles são necessários. Às vezes, essas solicitações são o resultado de uma consulta SELECT * mal projetada.
+Da mesma forma, solicitações que recuperam um grande número de entidades podem ser sinais de que o aplicativo não está filtrando dados corretamente. Verifique se todas essas entidades são necessárias. Se possível, use o banco de dados da filtragem, por exemplo, usando cláusulas WHERE no SQL.
+Descarregar o processamento para o banco de dados nem sempre é a melhor opção. Só use essa estratégia quando o banco de dados for projetado ou otimizado para fazer isso. A maioria dos sistemas de banco de dados é altamente otimizada para determinadas funções, mas não são projetados para atuar como mecanismos de aplicativo de uso geral. Para obter mais informações, consulte o Antipadrão de Banco de Dados Ocupado.
+Como detectar o antipadrão de busca excessiva
+Os sintomas de busca excessiva incluem latência alta e baixa taxa de transferência. Se os dados são recuperados a partir de um armazenamento de dados, uma maior contenção também é provável. É provável que os usuários finais relatem tempos de resposta prolongados ou falhas causadas pelo tempo limite dos serviços. Essas falhas podem retornar erros HTTP 500 (Erro interno do servidor) ou HTTP 503 (Serviço indisponível). Analise os logs de eventos para o servidor Web, que provavelmente contêm informações mais detalhadas sobre as causas e as circunstâncias dos erros.
+Os sintomas desse antipadrão e parte da telemetria obtida podem ser muito semelhantes aos do antipadrão de persistência monolítica.
+Você pode executar as seguintes etapas para ajudar a identificar a causa:
+Identifique as transações ou cargas de trabalho lentas realizando teste de carga, monitoramento de processos ou outros métodos de captura de dados de instrumentação.
+Observe os padrões comportamentais apresentados pelo sistema. Há limites específicos em termos de transações por segundo ou volume de usuários?
+Correlacione as instâncias de cargas de trabalho lentas com padrões comportamentais.
+Identifique os armazenamentos de dados que estão sendo usados. Para cada fonte de dados, execute a telemetria de baixo nível para observar o comportamento das operações.
+Identifique as consultas de execução lenta que fazem referência a essas fontes de dados.
+Analise o comportamento específico do recurso das consultas de execução lenta e determine o que usa os dados.
+Procure esses sintomas:
+Solicitações de E/S grandes e frequentes feitas para o mesmo recurso ou armazenamento de dados.
+Contenção em um armazenamento de dados ou recurso compartilhado.
+Uma operação que recebe frequentemente grandes volumes de dados através da rede.
+Aplicativos e serviços gastando tempo significativo aguardando a conclusão da E/S.
+Diagnóstico de exemplo
+As seções a seguir aplicam estas etapas aos exemplos anteriores.
+Identificar as cargas de trabalho lentas
+Este gráfico mostra os resultados de desempenho de um teste de carga que simulou até 400 usuários simultâneos executando o método GetAllFieldsAsync mostrado anteriormente. A taxa de transferência diminui lentamente à medida que a carga aumenta. O tempo médio de resposta aumenta conforme a carga de trabalho aumenta.
+Um teste de carga para a operação AggregateOnClientAsync mostra um padrão semelhante. O volume das solicitações é razoavelmente estável. O tempo médio de resposta aumenta com a carga de trabalho, embora mais lentamente do que no gráfico anterior.
+Correlacione as cargas de trabalho lentas com os padrões comportamentais
+Qualquer correlação entre períodos normais de alto uso e a desaceleração do desempenho pode indicar áreas de preocupação. Examine atentamente o perfil de desempenho da funcionalidade suspeita de lenta execução para determinar se ele corresponde aos testes de carga executados anteriormente.
+Teste a carga da mesma funcionalidade usando cargas de usuário baseadas em etapas para localizar o ponto em que o desempenho cai significativamente ou falha completamente. Se esse ponto está dentro dos limites de seu uso real esperado, examine como a funcionalidade é implementada.
+Uma operação lenta não será necessariamente um problema se ela não estiver sendo executada quando o sistema estiver sob estresse, não for crítica por tempo e não afetar negativamente o desempenho de outras operações importantes. Por exemplo, a geração de estatísticas operacionais mensais pode ser uma operação de longa execução, mas provavelmente pode ser executada como um processo em lote e executada como um trabalho de baixa prioridade. Por outro lado, a consulta dos clientes ao catálogo de produtos é uma operação de negócios crítica. Se concentre na telemetria gerada por essas operações críticas para ver como o desempenho varia durante os períodos de alto uso.
+Identificar as fontes de dados em cargas de trabalho lentas
+Se você suspeitar que um serviço está com um desempenho ruim devido à forma como recupera os dados, investigue como o aplicativo interage com os repositórios que ele usa. Monitore o sistema ao vivo para ver quais fontes são acessadas durante períodos de baixo desempenho.
+Para cada fonte de dados, instrumente o sistema para capturar as seguintes informações:
+A frequência com a qual cada armazenamento de dados é acessado.
+O volume de dados entrando e saindo do armazenamento de dados.
+O tempo dessas operações, especialmente a latência de solicitações.
+A natureza e a taxa de erros que ocorrem durante o acesso a cada armazenamento de dados sob carga típica.
+Compare essas informações com o volume de dados que está sendo retornado pelo aplicativo para o cliente. Acompanhe a proporção do volume de dados retornado pelo armazenamento de dados em relação ao volume de dados retornado para o cliente. Se houver uma grande disparidade, investigue para determinar se o aplicativo está buscando dados de que não precisa.
+Você pode capturar esses dados observando o sistema dinâmico e rastreando o ciclo de vida de cada solicitação de usuário, ou pode modelar uma série de cargas de trabalho sintéticas e executá-los em um sistema de teste.
+Os grafos a seguir mostram a telemetria capturada usando o New Relic APM durante um teste de carga do GetAllFieldsAsync método. Observe a diferença entre os volumes de dados recebidos do banco de dados e as respostas HTTP correspondentes.
+Para cada solicitação, o banco de dados retornou 80,503 bytes, mas a resposta ao cliente continha somente 19,855 bytes, cerca de 25% do tamanho da resposta de banco de dados. O tamanho dos dados retornados ao cliente pode variar dependendo do formato. Para este teste de carga, o cliente solicitou dados JSON. O teste separado usando XML (não mostrado) tinha um tamanho de resposta de 35,655 bytes ou 44% do tamanho da resposta de banco de dados.
+O teste de carga para o AggregateOnClientAsync método mostra resultados mais extremos. Neste caso, cada teste executou uma consulta que recuperou mais de 280 KB de dados do banco de dados, mas a resposta JSON foi de apenas 14 bytes. A grande diferença é porque o método calcula um resultado agregado de um grande volume de dados.
+Identificar e analisar consultas lentas
+Procure por consultas de banco de dados que consomem mais recursos e levam mais tempo para executar. Você pode adicionar a instrumentação para identificar os horários de início e conclusão para várias operações de banco de dados. Vários repositórios de dados também oferecem informações detalhadas sobre como as consultas são executadas e otimizadas. Por exemplo, o painel de Desempenho da Consulta no portal de gerenciamento de banco de Dados SQL do Azure permite-lhe selecionar uma consulta e exibir informações detalhadas do desempenho de runtime. Aqui está a consulta gerada pela operação GetAllFieldsAsync:
+Implementar a solução e verificar o resultado
+Depois de alterar o método GetRequiredFieldsAsync para usar uma instrução SELECT no lado do banco de dados, os testes de carga mostraram os seguintes resultados.
+Este teste de carga utilizou a mesma implantação e a mesma carga de trabalho simulada de 400 usuários simultâneos que antes. O gráfico mostra uma latência muito mais baixa. O tempo de resposta aumenta com a carga para aproximadamente 1,3 segundos, em comparação com 4 segundos no caso anterior. A taxa de processamento também é superior, a 350 solicitações por segundo, em comparação com 100 anteriormente. O volume de dados recuperado do banco de dados agora intimamente corresponde ao tamanho das mensagens de resposta HTTP.
+Os testes de carga usando o método AggregateOnDatabaseAsync geram os seguintes resultados:
+O tempo médio de resposta é agora mínimo. Essa é uma melhoria de uma ordem de grandeza no desempenho, causada principalmente pela grande redução da E/S do banco de dados.
+Aqui está a telemetria correspondente para o método AggregateOnDatabaseAsync. Foi reduzida consideravelmente a quantidade de dados recuperados do banco de dados, de 280 KB por transação a 53 bytes. Como resultado, o número máximo sustentado de solicitações por minuto foi aumentado de cerca de 2.000 para mais de 25.000.
+Recursos relacionados
+Antipadrão de Banco de Dados Ocupado
+Antipadrão de E/S com Ruídos
+Criar uma estratégia de particionamento de dados
+Comentários
+Esta página foi útil?
+Não
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
+Recursos adicionais
+Última atualização em 2025-12-09
+Esta página foi útil?
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?

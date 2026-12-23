@@ -1,0 +1,83 @@
+Padrão de bulkhead - Azure Architecture Center | Microsoft Learn
+Ler em inglês
+Observação
+O acesso a essa página exige autorização. Você pode tentar entrar ou alterar diretórios.
+O acesso a essa página exige autorização. Você pode tentar alterar os diretórios.
+Padrão de bulkhead
+Isole os elementos de um aplicativo em pools para que, se um elemento falhar, os outros continuem funcionando. Essa abordagem, também conhecida como uma arquitetura baseada em células, torna um aplicativo tolerante à falha e impede que uma falha em uma parte do sistema seja em cascata em todo o restante.
+Dica
+O nome desse padrão é baseado nas partições seccionadas (bulkheads) do casco de um navio. Se o casco de um navio for comprometido, somente a seção danificada se encherá de água, impedindo que o navio afunde.
+Contexto e problema
+Um aplicativo baseado em nuvem pode incluir vários serviços e cada serviço tem um ou mais consumidores. O excesso de carga ou falha em um serviço afeta todos os consumidores do serviço.
+Além disso, um consumidor pode enviar solicitações para vários serviços simultaneamente e usar recursos para cada solicitação. Quando o consumidor envia uma solicitação para um serviço mal configurado ou sem resposta, os recursos que a solicitação do cliente usa podem permanecer indisponíveis por um período prolongado. À medida que as solicitações para o serviço continuam, esses recursos podem estar esgotados. Por exemplo, o pool de conexões do cliente pode estar esgotado. Nesse ponto, as solicitações do consumidor para outros serviços são afetadas. Eventualmente, o consumidor não pode enviar solicitações para nenhum outro serviço, não apenas o serviço original sem resposta.
+O esgotamento de recursos afeta os serviços que têm vários consumidores. Muitas solicitações de um cliente podem esgotar os recursos disponíveis no serviço. O esgotamento de recursos pode significar que outros consumidores não podem consumir o serviço, o que causa um efeito de falha em cascata.
+Solução
+Particione instâncias de serviço em grupos diferentes com base na carga de consumo e nos requisitos de disponibilidade. Esse design ajuda a isolar falhas. Você pode manter a funcionalidade de serviço para alguns consumidores, mesmo durante uma falha.
+Um consumidor também pode particionar recursos para garantir que os recursos usados para chamar um serviço não afetem os recursos usados para chamar outro serviço. Por exemplo, um consumidor que chama vários serviços pode receber um pool de conexões para cada serviço. Se um serviço começar a falhar, ele afetará apenas o pool de conexões atribuído a esse serviço. O consumidor pode continuar a usar outros serviços.
+Esse padrão proporciona os seguintes benefícios:
+Isolar os consumidores e os serviços para que não haja falhas em cascata. Um problema que afeta um consumidor ou um serviço pode ser isolado em seu próprio bulkhead e impede que a solução inteira falhe.
+Preservará alguma funcionalidade se ocorrer uma falha de serviço. Outros serviços e recursos do aplicativo continuam funcionando.
+Fornece diferentes níveis de qualidade de serviço para aplicativos em consumo. Você pode configurar um pool de consumidores de alta prioridade para usar serviços de alta prioridade.
+O diagrama a seguir mostra bulkheads estruturados em torno de pools de conexão que chamam serviços individuais. Se o Serviço A falhar ou causar um problema, o pool de conexões será isolado, portanto, somente cargas de trabalho que usam o pool de threads atribuído ao Serviço A serão afetadas. As cargas de trabalho que usam o Serviço B e C não são afetadas e podem continuar funcionando sem interrupção.
+Diagrama que mostra duas cargas de trabalho, Carga de Trabalho 1 e Carga de Trabalho 2 e três serviços, Serviço A, Serviço B e Serviço C. A carga de trabalho 1 usa um pool de conexões atribuído ao Serviço A. A Carga de Trabalho 2 usa dois pools de conexões. Um pool de conexões é atribuído ao Serviço B e o outro é atribuído ao Serviço C. O pool de conexões usado pela Carga de Trabalho 1 é isolado. Os pools de conexão usados pela Carga de Trabalho 2 podem continuar chamando o Serviço B e o Serviço C.
+O diagrama a seguir mostra vários clientes que chamam um único serviço. Cada cliente é atribuído a uma instância de serviço separada. O Cliente 1 faz muitas solicitações e sobrecarrega sua instância. Como cada instância de serviço é isolada das outras, os outros clientes podem continuar fazendo chamadas.
+Diagrama que mostra três clientes, Cliente 1, Cliente 2 e Cliente 3 e três instâncias de serviço que cada um faz parte do Serviço A. Cada cliente se conecta à sua própria instância de serviço. As instâncias de serviço são isoladas. Se o Cliente 1 sobrecarregar sua instância, os Clientes 2 e 3 não serão afetados.
+Problemas e considerações
+Considere os seguintes pontos ao decidir como implementar esse padrão:
+Defina partições em torno de requisitos comerciais e técnicos do aplicativo.
+Se você usar o design tático controlado pelo domínio para criar microsserviços, os limites de partição deverão se alinhar com os contextos limitados.
+Quando você particiona serviços ou consumidores em compartimentos, considere o nível de isolamento oferecido pela tecnologia e o impacto em termos de custo, desempenho e capacidade de gerenciamento.
+Para proporcionar um tratamento de falhas mais sofisticado, considere combinar bulkheads com nova tentativa, interruptor de circuito e padrões de limitação.
+Quando você particionar consumidores em bulkheads, considere usar processos, pools de threads e semáforos. Projetos como resilience4j e Polly oferecem uma estrutura para criar bulkheads do consumidor.
+Ao particionar serviços em bulkheads, considere implantá-los em máquinas virtuais, contêineres ou processos separados. Contêineres oferecem um bom equilíbrio de isolamento de recursos com uma sobrecarga razoavelmente baixa.
+Os serviços que se comunicam usando mensagens assíncronas podem ser isolados por meio de diferentes conjuntos de filas. Cada fila pode ter um conjunto dedicado de instâncias que processa mensagens na fila ou um único grupo de instâncias que usa um algoritmo para processamento de remoção da fila e expedição.
+Determine o nível de granularidade das anteparas. Por exemplo, se você quiser distribuir locatários entre partições, poderá colocar cada locatário em uma partição separada ou colocar vários locatários em uma partição.
+Monitore o SLA (contrato de nível de serviço e desempenho) de cada partição.
+Use controles de plataforma internos, como limites de taxa de API Management do Azure, isolamento de RU (unidade de solicitação) do Azure Cosmos DB e limites de recursos no AKS (Serviço de Kubernetes do Azure) ou Aplicativos de Contêiner do Azure. Não crie novamente esses mecanismos de limitação e isolamento no código do aplicativo.
+Cargas de trabalho de IA e de inferência geralmente exigem isolamento rigoroso devido a cotas por implantação e limites de concorrência. Por exemplo, isole implantações de modelos ou recursos do Foundry por carga de trabalho ou por locatário.
+Quando usar esse padrão
+Use esse padrão quando:
+Você deseja isolar recursos para dependências específicas para que uma interrupção em um serviço não afete todo o aplicativo.
+Você deseja isolar consumidores críticos de consumidores padrão.
+Você precisa proteger o aplicativo contra falhas em cascata.
+O padrão pode não ser adequado nestes casos:
+O uso menos eficiente de recursos pode não ser aceitável no projeto.
+A complexidade adicionada não é necessária.
+Design de carga de trabalho
+Avalie como usar o padrão Bulkhead no design de uma carga de trabalho para atender às metas e princípios abordados nos pilares do Azure Well-Architected Framework. A tabela a seguir fornece diretrizes sobre como esse padrão dá suporte às metas de cada pilar.
+Pilar
+Como esse padrão apoia os objetivos do pilar
+As decisões de design de confiabilidade ajudam sua carga de trabalho a se tornar resiliente ao mau funcionamento e garantir que ela se recupere para um estado totalmente funcional após a ocorrência de uma falha.
+A estratégia de isolamento de falhas introduzida por meio da segmentação intencional e completa entre componentes tenta conter as falhas no compartimento que apresenta o problema, evitando, assim, o impacto em outros compartimentos.
+- RE:02 Fluxos críticos
+- RE:07 Autopreservação
+As decisões de design de segurança ajudam a garantir a confidencialidade, integridade e disponibilidade dos dados e sistemas da sua carga de trabalho.
+A segmentação entre componentes ajuda a restringir os incidentes de segurança ao compartimento comprometido.
+- SE:04 Segmentação
+A Eficiência de Desempenho ajuda sua carga de trabalho a atender com eficiência às demandas por meio de otimizações no dimensionamento, nos dados e no código.
+Cada anteparo pode ser escalonável individualmente para atender de forma eficiente às necessidades da tarefa que está encapsulada no anteparo.
+- PE:02 Planejamento de capacidade
+- PE:05 Dimensionamento e particionamento
+Se esse padrão introduzir compensações dentro de um pilar, considere-as em relação aos objetivos dos outros pilares.
+Exemplo
+O seguinte arquivo de configuração Kubernetes cria um contêiner isolado para executar um único serviço, com seus próprios recursos e limites de CPU e memória.
+apiVersion: v1 kind: Pod metadata: name: drone-management spec: containers: - name: drone-management-container image: drone-service resources: requests: memory: "64Mi" cpu: "250m" limits: memory: "128Mi" cpu: "1"
+Próximas Etapas
+Use políticas de limite de taxa de Gerenciamento de API para controlar a taxa de transferência de solicitação por cliente.
+Use controles de simultaneidade do Azure Functions para limitar execuções paralelas.
+Defina os limites de recursos dos Aplicativos de Contêiner para controlar a CPU e a memória por carga de trabalho.
+Atribua a capacidade de processamento de RU do Azure Cosmos DB para cada contêiner para isolamento previsível.
+Recursos relacionados
+Padrão Circuit Breaker
+Padrão de repetição
+Padrão de limitação
+Comentários
+Esta página foi útil?
+Não
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
+Recursos adicionais
+Última atualização em 2026-03-19
+Esta página foi útil?
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?

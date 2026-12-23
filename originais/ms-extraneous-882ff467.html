@@ -1,0 +1,1622 @@
+ <!DOCTYPE html>
+		<html
+			class="layout layout-holy-grail   show-table-of-contents conceptual show-breadcrumb default-focus"
+			lang="pt-br"
+			dir="ltr"
+			data-authenticated="false"
+			data-auth-status-determined="false"
+			data-target="docs"
+			x-ms-format-detection="none"
+		>
+			
+		<head>
+			<title>Antipadrão de Busca Excessiva - Azure Architecture Center | Microsoft Learn</title>
+			<meta charset="utf-8" />
+			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+			<meta name="color-scheme" content="light dark" />
+
+			<meta name="description" content="Saiba mais sobre maneiras de atenuar o antipadrão de busca incorreta, a falha de design comum de buscar mais dados do que o necessário para uma operação de negócios." />
+			<link rel="canonical" href="https://learn.microsoft.com/pt-br/azure/architecture/antipatterns/extraneous-fetching/" /> 
+
+			<!-- Non-customizable open graph and sharing-related metadata -->
+			<meta name="twitter:card" content="summary_large_image" />
+			<meta name="twitter:site" content="@MicrosoftLearn" />
+			<meta property="og:type" content="website" />
+			<meta property="og:image:alt" content="Microsoft Learn" />
+			<meta property="og:image" content="https://learn.microsoft.com/en-us/media/open-graph-image.png" />
+			<!-- Page specific open graph and sharing-related metadata -->
+			<meta property="og:title" content="Antipadrão de Busca Excessiva - Azure Architecture Center" />
+			<meta property="og:url" content="https://learn.microsoft.com/pt-br/azure/architecture/antipatterns/extraneous-fetching/" />
+			<meta property="og:description" content="Saiba mais sobre maneiras de atenuar o antipadrão de busca incorreta, a falha de design comum de buscar mais dados do que o necessário para uma operação de negócios." />
+			<meta name="platform_id" content="76eac5a2-1e2a-47c5-d3d7-233cd1a6ed0e" /> <meta name="scope" content="Azure,Azure Architecture Center" />
+			<meta name="locale" content="pt-br" />
+			 
+			<meta name="uhfHeaderId" content="azure" />
+
+			<meta name="page_type" content="conceptual" />
+
+			<!--page specific meta tags-->
+			
+
+			<!-- custom meta tags -->
+			
+		<meta name="schema" content="Conceptual" />
+	
+		<meta name="author" content="claytonsiemens77" />
+	
+		<meta name="breadcrumb_path" content="/azure/architecture/bread/toc.json" />
+	
+		<meta name="depot_name" content="MSDN.azure-architecture-center-pr2" />
+	
+		<meta name="document_id" content="fb016c1a-0fdd-dc89-6396-00d35a12786f" />
+	
+		<meta name="document_version_independent_id" content="9a9ff755-80c7-da37-d726-085f6f10724b" />
+	
+		<meta name="feedback_system" content="Standard" />
+	
+		<meta name="git_commit_id" content="dcf29659535a230ee4d73b812d49a6953b912430" />
+	
+		<meta name="gitcommit" content="https://github.com/MicrosoftDocs/architecture-center-pr/blob/dcf29659535a230ee4d73b812d49a6953b912430/docs/antipatterns/extraneous-fetching/index.md" />
+	
+		<meta name="keywords" content="antipadrão" />
+	
+		<meta name="keywords" content="antipadrão" />
+	
+		<meta name="keywords" content="antipadrão de desempenho" />
+	
+		<meta name="keywords" content="Entity Framework" />
+	
+		<meta name="keywords" content="busca desnecessária" />
+	
+		<meta name="keywords" content="particionamento horizontal" />
+	
+		<meta name="manager" content="coxford" />
+	
+		<meta name="ms.author" content="pnp" />
+	
+		<meta name="ms.date" content="2022-07-25T00:00:00Z" />
+	
+		<meta name="ms.service" content="azure-architecture-center" />
+	
+		<meta name="ms.subservice" content="best-practice" />
+	
+		<meta name="ms.topic" content="design-pattern" />
+	
+		<meta name="ms.update-cycle" content="1095-days" />
+	
+		<meta name="original_content_git_url" content="https://github.com/MicrosoftDocs/architecture-center-pr/blob/live/docs/antipatterns/extraneous-fetching/index.md" />
+	
+		<meta name="site_name" content="Docs" />
+	
+		<meta name="updated_at" content="2026-10-27T02:48:00Z" />
+	
+		<meta name="ms.translationtype" content="MT" />
+	
+		<meta name="ms.contentlocale" content="pt-br" />
+	
+		<meta name="loc_version" content="2026-10-23T05:08:27.4873457Z" />
+	
+		<meta name="loc_source_id" content="Github-176383175#live" />
+	
+		<meta name="loc_file_id" content="Github-176383175.live.MSDN.azure-architecture-center-pr2.antipatterns/extraneous-fetching/index.md" />
+	
+		<meta name="toc_rel" content="../../toc.json" />
+	
+		<meta name="feedback_product_url" content="" />
+	
+		<meta name="feedback_help_link_type" content="" />
+	
+		<meta name="feedback_help_link_url" content="" />
+	
+		<meta name="word_count" content="2422" />
+	
+		<meta name="asset_id" content="antipatterns/extraneous-fetching/index" />
+	
+		<meta name="item_type" content="Content" />
+	
+		<meta name="previous_tlsh_hash" content="8FC89C52A50A77009FF767DC8D27AF0258F47A88FD55F4D80156A36AC278BC569AED7427FF381DC4233206160381A357D687E39A6944B906D5C7EADB8F8190DCB80E39DAE8" />
+	
+		<meta name="github_feedback_content_git_url" content="https://github.com/microsoftdocs/architecture-center/blob/main/docs/antipatterns/extraneous-fetching/index.md" />
+	
+		<meta name="markdown_url" content="https://learn.microsoft.com/pt-br/azure/architecture/antipatterns/extraneous-fetching/?accept=text/markdown" />
+	 
+		<meta name="cmProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/540ac133-a371-4dbb-8f94-28d6cc77a70b" data-source="generated" />
+	
+		<meta name="cmProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/cbe4ca68-43ac-4375-aba5-5945a6394c20" data-source="generated" />
+	
+		<meta name="cmProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/68ec7f3a-2bc6-459f-b959-19beb729907d" data-source="generated" />
+	
+		<meta name="spProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/60bfc045-f127-4841-9d00-ea35495a5800" data-source="generated" />
+	
+		<meta name="spProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/ced846cc-6a3c-4c8f-9dfb-3de0e90e2742" data-source="generated" />
+	
+		<meta name="spProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/90370425-aca4-4a39-9533-d52e5e002a5d" data-source="generated" />
+	
+
+			<!-- Apply persisted/system theme before first paint to prevent wrong-theme flash when scripts are deferred. -->
+			<script id="theme-preference">
+				(function () {
+			try {
+				var stored = localStorage.getItem('theme');
+				var theme = /^(light|dark|high-contrast)$/.test(stored)
+					? stored
+					: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.classList.add('theme-' + theme);
+			} catch (e) {}
+		})();;
+			</script>
+
+			<script id="atlas-layout-preferences">
+				(function () {
+			try {
+				var state = JSON.parse(localStorage.getItem('atlas-layout-preferences') || '{}');
+				var view = state["docs-layout-persistence"] || {};
+				var excludesKey = "";
+				var blocked = {};
+				if (excludesKey) {
+					var exclusions = JSON.parse(localStorage.getItem('atlas-layout-exclusions') || '{}');
+					if (Object.prototype.hasOwnProperty.call(exclusions, excludesKey)) {
+						var scoped = exclusions[excludesKey];
+						if (scoped) {
+							if (typeof scoped === 'object') blocked = scoped;
+						}
+					}
+				}
+				var html = document.documentElement;
+				for (var c in view) {
+					if (Object.prototype.hasOwnProperty.call(blocked, c)) continue;
+					if (view[c]) html.classList.add(c);
+					else html.classList.remove(c);
+				}
+			} catch (e) {}
+		})();;
+			</script>
+
+			<!-- assets and js globals -->
+			
+			<link rel="stylesheet" href="/static/assets/0.4.03603.8379-b7d5d6ac/styles/site.css" />
+			
+			<script src="https://wcpstatic.microsoft.com/mscc/lib/v2/wcp-consent.js"></script>
+			<!-- Keep this URL in sync with oneDSScriptSelector in instrumentation/one-ds.ts. -->
+			<script async src="https://js.monitor.azure.com/scripts/c/ms.jsll-4.min.js"></script>
+			
+
+			<!-- msdocs global object -->
+			<script id="msdocs-script">
+		var msDocs = {
+  "environment": {
+    "accessLevel": "online",
+    "azurePortalHostname": "portal.azure.com",
+    "reviewFeatures": false,
+    "supportLevel": "production",
+    "systemContent": true,
+    "siteName": "learn",
+    "legacyHosting": false
+  },
+  "data": {
+    "contentLocale": "pt-br",
+    "contentDir": "ltr",
+    "userLocale": "pt-br",
+    "userDir": "ltr",
+    "pageTemplate": "Conceptual",
+    "layoutStateStorageKey": "docs-layout-persistence",
+    "brand": "azure",
+    "context": {},
+    "standardFeedback": true,
+    "showFeedbackReport": false,
+    "feedbackHelpLinkType": "",
+    "feedbackHelpLinkUrl": "",
+    "feedbackSystem": "Standard",
+    "feedbackGitHubRepo": "MicrosoftDocs/architecture-center",
+    "feedbackProductUrl": "",
+    "extendBreadcrumb": false,
+    "isEditDisplayable": false,
+    "isPrivateUnauthorized": false,
+    "hideViewSource": false,
+    "isPermissioned": false,
+    "hasRecommendations": true
+  },
+  "functions": {}
+};;
+	</script>
+
+			<!-- base scripts, msdocs global should be before this -->
+			<script
+				src="/static/assets/0.4.03603.8379-b7d5d6ac/scripts/pt-br/index-docs.js"
+				async
+			></script>
+			
+
+			<!-- json-ld -->
+			
+		<script >bazadebezolkohpepadr="349346708"</script><script type="text/javascript" src="https://learn.microsoft.com/akam/13/14d29b18"  defer></script></head>
+	
+			<body
+				id="body"
+				data-bi-name="body"
+				class="layout-body "
+				lang="pt-br"
+				dir="ltr"
+			>
+				<header class="layout-body-header background-color-body-medium">
+		<div class="header-holder has-default-focus">
+			
+		<a
+			href="#main"
+			
+			style="z-index: 1070"
+			class="outline-color-text visually-hidden-until-focused position-fixed inner-focus focus-visible top-0 left-0 right-0 padding-xs text-align-center background-color-body"
+			
+		>
+			Pular para o conteúdo principal
+		</a>
+	
+		<a
+			href="#"
+			data-skip-to-ask-learn
+			style="z-index: 1070"
+			class="outline-color-text visually-hidden-until-focused position-fixed inner-focus focus-visible top-0 left-0 right-0 padding-xs text-align-center background-color-body"
+			hidden
+		>
+			Ignorar a experiência de chat do Pergunte e aprenda
+		</a>
+	
+
+			<div hidden id="cookie-consent-holder" data-test-id="cookie-consent-container"></div>
+			<!-- Unsupported browser warning -->
+			<div
+				id="unsupported-browser"
+				style="background-color: white; color: black; padding: 16px; border-bottom: 1px solid grey;"
+				hidden
+			>
+				<div style="max-width: 800px; margin: 0 auto;">
+					<p style="font-size: 24px">Não há mais suporte para esse navegador.</p>
+					<p style="font-size: 16px; margin-top: 16px;">
+						Atualize o Microsoft Edge para aproveitar os recursos, o suporte técnico e as atualizações de segurança mais recentes.
+					</p>
+					<div style="margin-top: 12px;">
+						<a
+							href="https://go.microsoft.com/fwlink/p/?LinkID=2092881 "
+							style="background-color: #0078d4; border: 1px solid #0078d4; color: white; padding: 6px 12px; border-radius: 2px; display: inline-block;"
+						>
+							Baixar o Microsoft Edge
+						</a>
+						<a
+							href="https://learn.microsoft.com/en-us/lifecycle/faq/internet-explorer-microsoft-edge"
+							style="background-color: white; padding: 6px 12px; border: 1px solid #505050; color: #171717; border-radius: 2px; display: inline-block;"
+						>
+							Mais informações sobre o Internet Explorer e o Microsoft Edge
+						</a>
+					</div>
+				</div>
+			</div>
+			<!-- site header -->
+			<div
+				id="ms--site-header"
+				data-test-id="site-header-wrapper"
+				itemscope="itemscope"
+				itemtype="http://schema.org/Organization"
+			>
+				<div
+					id="ms--mobile-nav"
+					class="site-header display-none-tablet padding-inline-none gap-none"
+					data-bi-name="mobile-header"
+					data-test-id="mobile-header"
+				></div>
+				<div
+					id="ms--primary-nav"
+					class="site-header display-none display-flex-tablet"
+					data-bi-name="L1-header"
+					data-test-id="primary-header"
+				></div>
+				<div
+					id="ms--secondary-nav"
+					class="site-header display-none display-flex-tablet"
+					data-bi-name="L2-header"
+					data-test-id="secondary-header"
+					
+				></div>
+			</div>
+			
+		<!-- banner -->
+		<div data-banner>
+			<div id="disclaimer-holder"></div>
+			
+		</div>
+		<!-- banner end -->
+	
+		</div>
+	</header>
+				 <section
+					id="layout-body-menu"
+					class="layout-body-menu border-right display-flex background-color-body-medium"
+					data-bi-name="menu"
+			  >
+					
+		<div
+			id="left-container"
+			class="left-container display-none padding-none display-block-tablet width-full display-none-until-layout-restored"
+			data-toc-container="true"
+		>
+			<div
+				id="ms--toc-content"
+				class="padding-left-sm padding-right-none padding-bottom-sm height-full"
+			>
+				<nav
+					id="affixed-left-container"
+					class="margin-top-xxs-tablet position-sticky display-flex flex-direction-column width-full"
+					aria-label="Primária"
+					data-bi-name="left-toc"
+					role="navigation"
+				>
+					<div
+						id="ms--collapsible-toc-header"
+						class="display-flex flex-direction-row-reverse justify-content-center align-items-center margin-bottom-xxs margin-right-xxs"
+					>
+						<button
+							type="button"
+							class="button button-clear button-sm inner-focus"
+							data-collapsible-toc-toggle
+							aria-expanded="true"
+							hidden
+							aria-controls="ms--toc-content"
+							aria-label="Sumário"
+						>
+							<span class="icon icon-mirrored-rtl" aria-hidden="true">
+								<span
+									class="docon docon-panel-left-contract display-none-layout-menu-collapsed"
+								></span>
+								<span
+									class="docon docon-panel-left-expand display-none display-inline-layout-menu-collapsed"
+								></span>
+							</span>
+						</button>
+						<div
+							id="ms--collapsible-toc-moniker-slot"
+							class="flex-grow-1 display-none-layout-menu-collapsed"
+						></div>
+					</div>
+				</nav>
+			</div>
+		</div>
+	
+			  </section>
+
+				<main
+					id="main"
+					role="main"
+					class="layout-body-main "
+					data-bi-name="content"
+					lang="pt-br"
+					dir="ltr"
+				>
+					
+			<div
+		id="ms--content-header"
+		class="content-header default-focus border-bottom-none"
+		data-bi-name="content-header"
+	>
+		<div class="content-header-controls margin-xxs margin-inline-sm-tablet">
+			<button
+				type="button"
+				class="contents-button button button-sm margin-right-xxs"
+				data-bi-name="contents-expand"
+				aria-haspopup="true"
+				data-contents-button
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-menu"></span></span>
+				<span class="contents-expand-title"> Sumário </span>
+			</button>
+			<button
+				type="button"
+				class="ap-collapse-behavior ap-expanded button button-sm"
+				data-bi-name="ap-collapse"
+				aria-controls="action-panel"
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-exit-mode"></span></span>
+				<span>Sair do modo Editor</span>
+			</button>
+		</div>
+	</div> 
+		<div
+			id="action-panel"
+			role="region"
+			aria-label="Painel de ação"
+			class="action-panel"
+			tabindex="-1"
+		></div>
+	
+			<div
+				data-main-column
+				class="reading-width margin-inline-auto layout-padding padding-top-none padding-top-sm-tablet padding-bottom-sm"
+			>
+				<div>
+					
+		<div id="article-header" class="background-color-body margin-bottom-xs display-none-print">
+			<div class="display-flex align-items-center justify-content-space-between">
+				
+		<details
+			id="article-header-breadcrumbs-overflow-popover"
+			class="popover popover-left"
+			data-for="article-header-breadcrumbs"
+		>
+			<summary
+				class="button button-clear button-primary button-sm inner-focus"
+				aria-label="Todas as trilhas"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-more"></span>
+				</span>
+			</summary>
+			<div id="article-header-breadcrumbs-overflow" class="popover-content"></div>
+		</details>
+
+		<bread-crumbs
+			id="article-header-breadcrumbs"
+			role="group"
+			aria-label="Trilhas"
+			data-test-id="article-header-breadcrumbs"
+			class="overflow-hidden flex-grow-1 margin-right-sm margin-right-md-tablet margin-right-lg-desktop margin-left-negative-xxs padding-left-xxs"
+		></bread-crumbs>
+	 
+		<div
+			id="article-header-page-actions"
+			class="opacity-none margin-left-auto display-flex flex-wrap-no-wrap align-items-stretch"
+		>
+			
+		<button
+			class="button button-sm border-none inner-focus display-none-tablet flex-shrink-0 "
+			data-bi-name="ask-learn-assistant-entry"
+			data-test-id="ask-learn-assistant-modal-entry-mobile"
+			data-ask-learn-modal-entry
+			
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Pergunte e aprenda"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-none display-inline-flex-tablet display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn "
+			data-bi-name="ask-learn-assistant-entry"
+			
+			data-test-id="ask-learn-assistant-modal-entry-tablet"
+			data-ask-learn-modal-entry
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn "
+			data-bi-name="ask-learn-assistant-entry"
+			
+			data-test-id="ask-learn-assistant-flyout-entry"
+			data-ask-learn-flyout-entry
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+	 
+
+			<details class="popover popover-right" id="article-header-page-actions-overflow">
+				<summary
+					class="justify-content-flex-start button button-clear button-sm button-primary inner-focus"
+					aria-label="Mais ações"
+					aria-expanded="false"
+					title="Mais ações"
+				>
+					<span class="icon" aria-hidden="true">
+						<span class="docon docon-more-vertical"></span>
+					</span>
+				</summary>
+				<div class="popover-content">
+					
+		<button
+			type="button"
+			id="ms--focus-mode-button"
+			data-focus-mode
+			data-bi-name="focus-mode-entry"
+			data-page-action-item="overflow-all"
+			data-popover-close
+			class="button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus display-none display-inline-flex-tablet"
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-glasses"></span>
+			</span>
+			<span>Modo de leitura</span>
+		</button>
+	 
+		<button
+			data-page-action-item="overflow-mobile"
+			type="button"
+			class="display-block-layout-menu-collapsed button-block button-sm inner-focus button button-clear display-none-tablet justify-content-flex-start text-align-left"
+			data-bi-name="contents-expand"
+			data-contents-button
+			data-popover-close
+		>
+			<span class="icon" aria-hidden="true"
+				><span class="docon docon-editor-list-bullet"></span
+			></span>
+			<span class="contents-expand-title">Sumário</span>
+		</button>
+	 
+		<a
+			id="lang-link-overflow"
+			class="button-sm inner-focus button button-clear button-block justify-content-flex-start text-align-left"
+			data-bi-name="language-toggle"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-read-in-link
+			href="#"
+			hidden
+		>
+			<span class="icon" aria-hidden="true" data-read-in-link-icon>
+				<span class="docon docon-locale-globe"></span>
+			</span>
+			<span data-read-in-link-text>Ler em inglês</span>
+		</a>
+	
+					
+		<button
+			type="button"
+			class="collection button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus"
+			data-list-type="collection"
+			data-bi-name="collection"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-popover-close
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-circle-addition"></span>
+			</span>
+			<span class="collection-status">Adicionar</span>
+		</button>
+	 
+		<button
+			type="button"
+			class="collection button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+			data-list-type="plan"
+			data-bi-name="plan"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-popover-close
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-circle-addition"></span>
+			</span>
+			<span class="plan-status">Adicionar a Planos</span>
+		</button>
+	 
+					  
+		<hr class="margin-block-xxs" />
+		
+				<button
+					class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+					type="button"
+					data-bi-name="copy-markdown"
+					data-page-action-item="overflow-all"
+					data-copy-markdown
+					data-copy-state="idle"
+					data-check-hidden="true"
+				>
+					<span class="icon color-primary" aria-hidden="true">
+						<span data-show-when="idle" class="docon docon-code-lang"></span>
+						<span data-show-when="loading" class="loader" hidden></span>
+						<span data-show-when="success" class="docon docon-check-mark" hidden></span>
+					</span>
+					<span>Copiar Markdown</span>
+				</button>
+		   
+				<button
+					class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+					type="button"
+					data-bi-name="print"
+					data-page-action-item="overflow-all"
+					data-popover-close
+					data-print-page
+					data-check-hidden="true"
+				>
+					<span class="icon color-primary" aria-hidden="true">
+						<span class="docon docon-print"></span>
+					</span>
+					<span>Imprimir</span>
+				</button>
+		  
+	
+				</div>
+			</details>
+		</div>
+	
+			</div>
+		</div>
+	  
+		<!-- privateUnauthorizedTemplate is hidden by default -->
+		<div unauthorized-private-section data-bi-name="permission-content-unauthorized-private" hidden>
+			<hr class="hr margin-top-xs margin-bottom-sm" />
+			<div class="notification notification-info">
+				<div class="notification-content">
+					<p class="margin-top-none notification-title">
+						<span class="icon" aria-hidden="true"
+							><span class="docon docon-exclamation-circle-solid"></span
+						></span>
+						<span>Observação</span>
+					</p>
+					<p class="margin-top-none authentication-determined not-authenticated">
+						O acesso a essa página exige autorização. Você pode tentar <a class="docs-sign-in" href="#" data-bi-name="permission-content-sign-in">entrar</a> ou <a  class="docs-change-directory" data-bi-name="permisson-content-change-directory">alterar diretórios</a>.
+					</p>
+					<p class="margin-top-none authentication-determined authenticated">
+						O acesso a essa página exige autorização. Você pode tentar <a class="docs-change-directory" data-bi-name="permisson-content-change-directory">alterar os diretórios</a>.
+					</p>
+				</div>
+			</div>
+		</div>
+	
+					<div class="content"><h1 id="extraneous-fetching-antipattern">Antipadrão de Busca Excessiva</h1></div>
+					
+		<div
+			id="article-metadata"
+			data-bi-name="article-metadata"
+			data-test-id="article-metadata"
+			class="page-metadata-container display-flex gap-xxs justify-content-space-between align-items-center flex-wrap-wrap"
+		>
+			 
+				<div
+					id="user-feedback"
+					class="margin-block-xxs display-none display-none-print"
+					hidden
+					data-hide-on-archived
+				>
+					
+		<button
+			id="user-feedback-button"
+			data-test-id="conceptual-feedback-button"
+			class="button button-sm button-clear button-primary display-none"
+			type="button"
+			data-bi-name="user-feedback-button"
+			data-user-feedback-button
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-like"></span>
+			</span>
+			<span>Comentários</span>
+		</button>
+	
+				</div>
+		  
+		</div>
+	  
+		<nav
+			id="center-doc-outline"
+			class="doc-outline display-none-desktop display-none-print margin-bottom-sm"
+			data-bi-name="intopic toc"
+			aria-label="Neste artigo"
+		>
+			<h2 id="ms--in-this-article" class="title is-6 margin-block-xs">
+				Neste artigo
+			</h2>
+		</nav>
+	 <div class="content"><!-- cSpell:ignore IQueryable -->
+<p>Os antipadrões são falhas de design comuns que podem comprometer seu software ou aplicativos sob situações de estresse e que não devem ser ignorados. Em um <em>antipadrão de busca extraneosa</em>, mais do que os dados necessários são recuperados para uma operação de negócios, muitas vezes resultando em sobrecarga de E/S desnecessária e capacidade de resposta reduzida.</p>
+<h2 id="examples-of-extraneous-fetching-antipattern">Exemplos de antipadrão de busca incorreta</h2>
+<p>Esse antipadrão poderá ocorrer se o aplicativo tentar minimizar as solicitações de E/S recuperando todos os dados <em>necessários.</em> Isso geralmente é um resultado de sobrecompensação para o antipadrão de <a href="../chatty-io/" data-linktype="relative-path">E/S com Ruídos</a>. Por exemplo, um aplicativo pode buscar os detalhes de cada produto em um banco de dados. Mas o usuário pode precisar apenas de um subconjunto dos detalhes (alguns podem não ser relevantes para os clientes) e provavelmente não precisa ver <em>todos os</em> produtos de uma só vez. Mesmo se o usuário estiver navegando pelo catálogo inteiro, faria sentido paginar os resultados – mostrando 20 de cada vez, por exemplo.</p>
+<p>Outra fonte desse problema é seguir práticas de programação ou design ruins. Por exemplo, o código a seguir usa o Entity Framework para buscar os detalhes completos de todos os produtos. Em seguida, ele filtra os resultados para retornar apenas um subconjunto dos campos, descartando o restante.</p>
+<pre><code class="lang-csharp">public async Task&lt;IHttpActionResult&gt; GetAllFieldsAsync()
+{
+    using (var context = new AdventureWorksContext())
+    {
+        // Execute the query. This happens at the database.
+        var products = await context.Products.ToListAsync();
+
+        // Project fields from the query results. This happens in application memory.
+        var result = products.Select(p =&gt; new ProductInfo { Id = p.ProductId, Name = p.Name });
+        return Ok(result);
+    }
+}
+</code></pre>
+<p>No exemplo a seguir, o aplicativo recupera dados e executa uma agregação que o banco de dados pode tratar. O aplicativo calcula o total de vendas obtendo cada registro para todos os pedidos vendidos e computando a soma sobre esses registros.</p>
+<pre><code class="lang-csharp">public async Task&lt;IHttpActionResult&gt; AggregateOnClientAsync()
+{
+    using (var context = new AdventureWorksContext())
+    {
+        // Fetch all order totals from the database.
+        var orderAmounts = await context.SalesOrderHeaders.Select(soh =&gt; soh.TotalDue).ToListAsync();
+
+        // Sum the order totals in memory.
+        var total = orderAmounts.Sum();
+        return Ok(total);
+    }
+}
+</code></pre>
+<p>O exemplo a seguir mostra um problema sutil causado pelo modo como o Entity Framework utiliza o LINQ to Entities.</p>
+<pre><code class="lang-csharp">var query = from p in context.Products.AsEnumerable()
+            where p.SellStartDate &lt; DateTime.Now.AddDays(-7) // AddDays cannot be mapped by LINQ to Entities
+            select ...;
+
+List&lt;Product&gt; products = query.ToList();
+</code></pre>
+<p>O aplicativo está tentando localizar produtos com um <code>SellStartDate</code> com mais de uma semana. Na maioria dos casos, o LINQ to Entities converterá uma cláusula <code>where</code> para uma instrução SQL que é executada pelo banco de dados. No entanto, nesse caso, o LINQ to Entities não consegue mapear o método <code>AddDays</code> para SQL. Em vez disso, cada linha da tabela <code>Product</code> será retornada e os resultados serão filtrados na memória.</p>
+<p>A chamada para <code>AsEnumerable</code> é uma dica de que há um problema. Este método converte os resultados para uma interface <code>IEnumerable</code>. Embora dê <code>IEnumerable</code> suporte à filtragem, a filtragem é feita no lado do <em>cliente</em> , não no banco de dados. Por padrão, o LINQ to Entities usa <code>IQueryable</code>, que passa a responsabilidade da filtragem para a fonte de dados.</p>
+<h2 id="how-to-fix-extraneous-fetching-antipattern">Como corrigir o antipadrão de busca excessiva</h2>
+<p>Evite buscar grandes volumes de dados que podem ficar desatualizados rapidamente ou que possam ser descartados e buscar apenas os dados necessários para a operação que está sendo executada.</p>
+<p>Em vez de obter todas as colunas de uma tabela e, em seguida, filtrá-las, selecione no banco de dados as colunas de que você precisa.</p>
+<pre><code class="lang-csharp">public async Task&lt;IHttpActionResult&gt; GetRequiredFieldsAsync()
+{
+    using (var context = new AdventureWorksContext())
+    {
+        // Project fields as part of the query itself
+        var result = await context.Products
+            .Select(p =&gt; new ProductInfo {Id = p.ProductId, Name = p.Name})
+            .ToListAsync();
+        return Ok(result);
+    }
+}
+</code></pre>
+<p>Da mesma forma, execute uma agregação no banco de dados e não na memória do aplicativo.</p>
+<pre><code class="lang-csharp">public async Task&lt;IHttpActionResult&gt; AggregateOnDatabaseAsync()
+{
+    using (var context = new AdventureWorksContext())
+    {
+        // Sum the order totals as part of the database query.
+        var total = await context.SalesOrderHeaders.SumAsync(soh =&gt; soh.TotalDue);
+        return Ok(total);
+    }
+}
+</code></pre>
+<p>Ao usar o Entity Framework, verifique se as consultas LINQ são resolvidas usando a <code>IQueryable</code> interface e não <code>IEnumerable</code>. Talvez seja necessário ajustar a consulta para usar apenas funções que podem ser mapeadas para a fonte de dados. O exemplo anterior pode ser refatorado para remover o método <code>AddDays</code> da consulta, permitindo que a filtragem seja feita pelo banco de dados.</p>
+<pre><code class="lang-csharp">DateTime dateSince = DateTime.Now.AddDays(-7); // AddDays has been factored out.
+var query = from p in context.Products
+            where p.SellStartDate &lt; dateSince // This criterion can be passed to the database by LINQ to Entities
+            select ...;
+
+List&lt;Product&gt; products = query.ToList();
+</code></pre>
+<h2 id="considerations">Considerações</h2>
+<ul>
+<li><p>Em alguns casos, você pode melhorar o desempenho através do particionamento horizontal de dados. Se operações diferentes acessarem atributos diferentes dos dados, o particionamento horizontal poderá reduzir a contenção. Geralmente, a maioria das operações é executada em um pequeno subconjunto dos dados, portanto, espalhar essa carga pode melhorar o desempenho. Consulte <a href="/pt-br/azure/well-architected/design-guides/partition-data" data-linktype="absolute-path">o particionamento de dados</a>.</p>
+</li>
+<li><p>Para operações que oferecem suporte a consultas não associadas, implemente a paginação e busque apenas um número limitado de entidades por vez. Por exemplo, se um cliente estiver navegando por um catálogo de produtos, você pode mostrar uma página de resultados de cada vez. Para obter diretrizes de API HTTP, consulte <a href="../../best-practices/api-implementation#support-pagination-for-requests-that-might-return-large-numbers-of-objects" data-linktype="relative-path">Paginação com limites do lado do servidor</a>.</p>
+</li>
+<li><p>Quando possível, aproveite os recursos incluídos no armazenamento de dados. Por exemplo, bancos de dados SQL normalmente fornecem funções de agregação.</p>
+</li>
+<li><p>Se você estiver usando um armazenamento de dados que não dá suporte a uma função específica, como agregação, poderá armazenar o resultado calculado em outro lugar, atualizando o valor à medida que os registros forem adicionados ou atualizados, para que o aplicativo não precise recalcular o valor cada vez que é necessário.</p>
+</li>
+<li><p>Se você observar que as solicitações estão recuperando um grande número de campos, examine o código-fonte para determinar se todos eles são necessários. Às vezes, essas solicitações são o resultado de uma consulta <code>SELECT *</code> mal projetada.</p>
+</li>
+<li><p>Da mesma forma, solicitações que recuperam um grande número de entidades podem ser sinais de que o aplicativo não está filtrando dados corretamente. Verifique se todas essas entidades são necessárias. Se possível, use o banco de dados da filtragem, por exemplo, usando cláusulas <code>WHERE</code> no SQL.</p>
+</li>
+<li><p>Descarregar o processamento para o banco de dados nem sempre é a melhor opção. Só use essa estratégia quando o banco de dados for projetado ou otimizado para fazer isso. A maioria dos sistemas de banco de dados é altamente otimizada para determinadas funções, mas não são projetados para atuar como mecanismos de aplicativo de uso geral. Para obter mais informações, consulte o <a href="../busy-database/" data-linktype="relative-path">Antipadrão de Banco de Dados Ocupado</a>.</p>
+</li>
+</ul>
+<h2 id="how-to-detect-extraneous-fetching-antipattern">Como detectar o antipadrão de busca excessiva</h2>
+<p>Os sintomas de busca excessiva incluem latência alta e baixa taxa de transferência. Se os dados são recuperados a partir de um armazenamento de dados, uma maior contenção também é provável. É provável que os usuários finais relatem tempos de resposta prolongados ou falhas causadas pelo tempo limite dos serviços. Essas falhas podem retornar erros HTTP 500 (Erro interno do servidor) ou HTTP 503 (Serviço indisponível). Analise os logs de eventos para o servidor Web, que provavelmente contêm informações mais detalhadas sobre as causas e as circunstâncias dos erros.</p>
+<p>Os sintomas desse antipadrão e parte da telemetria obtida podem ser muito semelhantes aos do <a href="../monolithic-persistence/" data-linktype="relative-path">antipadrão de persistência monolítica</a>.</p>
+<p>Você pode executar as seguintes etapas para ajudar a identificar a causa:</p>
+<ol>
+<li>Identifique as transações ou cargas de trabalho lentas realizando teste de carga, monitoramento de processos ou outros métodos de captura de dados de instrumentação.</li>
+<li>Observe os padrões comportamentais apresentados pelo sistema. Há limites específicos em termos de transações por segundo ou volume de usuários?</li>
+<li>Correlacione as instâncias de cargas de trabalho lentas com padrões comportamentais.</li>
+<li>Identifique os armazenamentos de dados que estão sendo usados. Para cada fonte de dados, execute a telemetria de baixo nível para observar o comportamento das operações.</li>
+<li>Identifique as consultas de execução lenta que fazem referência a essas fontes de dados.</li>
+<li>Analise o comportamento específico do recurso das consultas de execução lenta e determine o que usa os dados.</li>
+</ol>
+<p>Procure esses sintomas:</p>
+<ul>
+<li>Solicitações de E/S grandes e frequentes feitas para o mesmo recurso ou armazenamento de dados.</li>
+<li>Contenção em um armazenamento de dados ou recurso compartilhado.</li>
+<li>Uma operação que recebe frequentemente grandes volumes de dados através da rede.</li>
+<li>Aplicativos e serviços gastando tempo significativo aguardando a conclusão da E/S.</li>
+</ul>
+<h2 id="example-diagnosis">Diagnóstico de exemplo</h2>
+<p>As seções a seguir aplicam estas etapas aos exemplos anteriores.</p>
+<h3 id="identify-slow-workloads">Identificar as cargas de trabalho lentas</h3>
+<p>Este gráfico mostra os resultados de desempenho de um teste de carga que simulou até 400 usuários simultâneos executando o método <code>GetAllFieldsAsync</code> mostrado anteriormente. A taxa de transferência diminui lentamente à medida que a carga aumenta. O tempo médio de resposta aumenta conforme a carga de trabalho aumenta.</p>
+<p>
+              <a href="_images/loadtestresultsclientside1.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/loadtestresultsclientside1.jpg" alt="Resultados do teste de carga para o método GetAllFieldsAsync" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<p>Um teste de carga para a operação <code>AggregateOnClientAsync</code> mostra um padrão semelhante. O volume das solicitações é razoavelmente estável. O tempo médio de resposta aumenta com a carga de trabalho, embora mais lentamente do que no gráfico anterior.</p>
+<p>
+              <a href="_images/loadtestresultsclientside2.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/loadtestresultsclientside2.jpg" alt="Resultados do teste de carga para o método AggregateOnClientAsync" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<h3 id="correlate-slow-workloads-with-behavioral-patterns">Correlacione as cargas de trabalho lentas com os padrões comportamentais</h3>
+<p>Qualquer correlação entre períodos normais de alto uso e a desaceleração do desempenho pode indicar áreas de preocupação. Examine atentamente o perfil de desempenho da funcionalidade suspeita de lenta execução para determinar se ele corresponde aos testes de carga executados anteriormente.</p>
+<p>Teste a carga da mesma funcionalidade usando cargas de usuário baseadas em etapas para localizar o ponto em que o desempenho cai significativamente ou falha completamente. Se esse ponto está dentro dos limites de seu uso real esperado, examine como a funcionalidade é implementada.</p>
+<p>Uma operação lenta não será necessariamente um problema se ela não estiver sendo executada quando o sistema estiver sob estresse, não for crítica por tempo e não afetar negativamente o desempenho de outras operações importantes. Por exemplo, a geração de estatísticas operacionais mensais pode ser uma operação de longa execução, mas provavelmente pode ser executada como um processo em lote e executada como um trabalho de baixa prioridade. Por outro lado, a consulta dos clientes ao catálogo de produtos é uma operação de negócios crítica. Se concentre na telemetria gerada por essas operações críticas para ver como o desempenho varia durante os períodos de alto uso.</p>
+<h3 id="identify-data-sources-in-slow-workloads">Identificar as fontes de dados em cargas de trabalho lentas</h3>
+<p>Se você suspeitar que um serviço está com um desempenho ruim devido à forma como recupera os dados, investigue como o aplicativo interage com os repositórios que ele usa. Monitore o sistema ao vivo para ver quais fontes são acessadas durante períodos de baixo desempenho.</p>
+<p>Para cada fonte de dados, instrumente o sistema para capturar as seguintes informações:</p>
+<ul>
+<li>A frequência com a qual cada armazenamento de dados é acessado.</li>
+<li>O volume de dados entrando e saindo do armazenamento de dados.</li>
+<li>O tempo dessas operações, especialmente a latência de solicitações.</li>
+<li>A natureza e a taxa de erros que ocorrem durante o acesso a cada armazenamento de dados sob carga típica.</li>
+</ul>
+<p>Compare essas informações com o volume de dados que está sendo retornado pelo aplicativo para o cliente. Acompanhe a proporção do volume de dados retornado pelo armazenamento de dados em relação ao volume de dados retornado para o cliente. Se houver uma grande disparidade, investigue para determinar se o aplicativo está buscando dados de que não precisa.</p>
+<p>Você pode capturar esses dados observando o sistema dinâmico e rastreando o ciclo de vida de cada solicitação de usuário, ou pode modelar uma série de cargas de trabalho sintéticas e executá-los em um sistema de teste.</p>
+<p>Os grafos a seguir mostram a telemetria capturada usando <a href="https://newrelic.com/products/application-monitoring" data-linktype="external">o New Relic APM</a> durante um teste de carga do <code>GetAllFieldsAsync</code> método. Observe a diferença entre os volumes de dados recebidos do banco de dados e as respostas HTTP correspondentes.</p>
+<p>
+              <a href="_images/telemetryallfields.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/telemetryallfields.jpg" alt="Telemetria para o método 'GetAllFieldsAsync'" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<p>Para cada solicitação, o banco de dados retornou 80,503 bytes, mas a resposta ao cliente continha somente 19,855 bytes, cerca de 25% do tamanho da resposta de banco de dados. O tamanho dos dados retornados ao cliente pode variar dependendo do formato. Para este teste de carga, o cliente solicitou dados JSON. O teste separado usando XML (não mostrado) tinha um tamanho de resposta de 35,655 bytes ou 44% do tamanho da resposta de banco de dados.</p>
+<p>O teste de carga para o <code>AggregateOnClientAsync</code> método mostra resultados mais extremos. Neste caso, cada teste executou uma consulta que recuperou mais de 280 KB de dados do banco de dados, mas a resposta JSON foi de apenas 14 bytes. A grande diferença é porque o método calcula um resultado agregado de um grande volume de dados.</p>
+<p>
+              <a href="_images/telemetryaggregateonclient.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/telemetryaggregateonclient.jpg" alt="Telemetria para o método 'AggregateOnClientAsync'" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<h3 id="identify-and-analyze-slow-queries">Identificar e analisar consultas lentas</h3>
+<p>Procure por consultas de banco de dados que consomem mais recursos e levam mais tempo para executar. Você pode adicionar a instrumentação para identificar os horários de início e conclusão para várias operações de banco de dados. Vários repositórios de dados também oferecem informações detalhadas sobre como as consultas são executadas e otimizadas. Por exemplo, o painel de Desempenho da Consulta no portal de gerenciamento de banco de Dados SQL do Azure permite-lhe selecionar uma consulta e exibir informações detalhadas do desempenho de runtime. Aqui está a consulta gerada pela operação <code>GetAllFieldsAsync</code>:</p>
+<p>
+              <a href="_images/querydetails.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/querydetails.jpg" alt="O painel Detalhes da Consulta no portal de gerenciamento do Windows Banco de Dados SQL do Azure" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<h2 id="implement-the-solution-and-verify-the-result">Implementar a solução e verificar o resultado</h2>
+<p>Depois de alterar o método <code>GetRequiredFieldsAsync</code> para usar uma instrução SELECT no lado do banco de dados, os testes de carga mostraram os seguintes resultados.</p>
+<p>
+              <a href="_images/loadtestresultsdatabaseside1.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/loadtestresultsdatabaseside1.jpg" alt="Resultados do teste de carga para o método GetRequiredFieldsAsync" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<p>Este teste de carga utilizou a mesma implantação e a mesma carga de trabalho simulada de 400 usuários simultâneos que antes. O gráfico mostra uma latência muito mais baixa. O tempo de resposta aumenta com a carga para aproximadamente 1,3 segundos, em comparação com 4 segundos no caso anterior. A taxa de processamento também é superior, a 350 solicitações por segundo, em comparação com 100 anteriormente. O volume de dados recuperado do banco de dados agora intimamente corresponde ao tamanho das mensagens de resposta HTTP.</p>
+<p>
+              <a href="_images/telemetryrequiredfields.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/telemetryrequiredfields.jpg" alt="Telemetria para o método 'GetRequiredFieldsAsync'" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<p>Os testes de carga usando o método <code>AggregateOnDatabaseAsync</code> geram os seguintes resultados:</p>
+<p>
+              <a href="_images/loadtestresultsdatabaseside2.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/loadtestresultsdatabaseside2.jpg" alt="Resultados do teste de carga para o método AggregateOnDatabaseAsync" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<p>O tempo médio de resposta é agora mínimo. Essa é uma melhoria de uma ordem de grandeza no desempenho, causada principalmente pela grande redução da E/S do banco de dados.</p>
+<p>Aqui está a telemetria correspondente para o método <code>AggregateOnDatabaseAsync</code>. Foi reduzida consideravelmente a quantidade de dados recuperados do banco de dados, de 280 KB por transação a 53 bytes. Como resultado, o número máximo sustentado de solicitações por minuto foi aumentado de cerca de 2.000 para mais de 25.000.</p>
+<p>
+              <a href="_images/telemetryaggregateindatabase.jpg#lightbox" data-linktype="relative-path">
+              <img src="_images/telemetryaggregateindatabase.jpg" alt="Telemetria para o método 'AggregateOnDatabaseAsync'" data-linktype="relative-path">
+              
+              </a>
+            
+</p>
+<h2 id="related-resources">Recursos relacionados</h2>
+<ul>
+<li>
+              <a href="../busy-database/" data-linktype="relative-path">Antipadrão de Banco de Dados Ocupado</a></li>
+<li>
+              <a href="../chatty-io/" data-linktype="relative-path">Antipadrão de E/S com Ruídos</a></li>
+<li>
+              <a href="/pt-br/azure/well-architected/design-guides/partition-data" data-linktype="absolute-path">Criar uma estratégia de particionamento de dados</a></li>
+</ul>
+</div>
+					
+		<div
+			id="ms--inline-notifications"
+			class="margin-block-xs"
+			data-bi-name="inline-notification"
+		></div>
+	 
+		<div
+			id="assertive-live-region"
+			role="alert"
+			aria-live="assertive"
+			class="visually-hidden"
+			aria-relevant="additions"
+			aria-atomic="true"
+		></div>
+		<div
+			id="polite-live-region"
+			role="status"
+			aria-live="polite"
+			class="visually-hidden"
+			aria-relevant="additions"
+			aria-atomic="true"
+		></div>
+	
+					
+		<!-- feedback section -->
+		<section
+			id="site-user-feedback-footer"
+			class="font-size-sm margin-top-md display-none-print display-none-desktop"
+			data-test-id="site-user-feedback-footer"
+			data-bi-name="site-feedback-section"
+		>
+			<hr class="hr" />
+			<h2 id="ms--feedback" class="title is-3">Comentários</h2>
+			<div class="display-flex flex-wrap-wrap align-items-center">
+				<p class="font-weight-semibold margin-xxs margin-left-none">
+					Esta página foi útil?
+				</p>
+				<div class="buttons">
+					<button
+						class="thumb-rating-button like button button-primary button-sm"
+						data-test-id="footer-rating-yes"
+						data-binary-rating-response="rating-yes"
+						type="button"
+						title="Este artigo é útil"
+						data-bi-name="button-rating-yes"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-like"></span>
+						</span>
+						<span>Sim</span>
+					</button>
+					<button
+						class="thumb-rating-button dislike button button-primary button-sm"
+						id="standard-rating-no-button"
+						hidden
+						data-test-id="footer-rating-no"
+						data-binary-rating-response="rating-no"
+						type="button"
+						title="Este artigo não é útil"
+						data-bi-name="button-rating-no"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-dislike"></span>
+						</span>
+						<span>Não</span>
+					</button>
+					<details
+						class="popover popover-top"
+						id="mobile-help-popover"
+						data-test-id="footer-feedback-popover"
+					>
+						<summary
+							class="thumb-rating-button dislike button button-primary button-sm"
+							data-test-id="details-footer-rating-no"
+							data-binary-rating-response="rating-no"
+							title="Este artigo não é útil"
+							data-bi-name="button-rating-no"
+							aria-pressed="false"
+							data-bi-an="feedback-unhelpful-popover"
+						>
+							<span class="icon" aria-hidden="true">
+								<span class="docon docon-dislike"></span>
+							</span>
+							<span>Não</span>
+						</summary>
+						<div
+							class="popover-content width-200 width-300-tablet"
+							role="dialog"
+							aria-labelledby="popover-heading"
+							aria-describedby="popover-description"
+						>
+							<p id="popover-heading" class="font-size-lg margin-bottom-xxs font-weight-semibold">
+								Precisa de ajuda com este tópico?
+							</p>
+							<p id="popover-description" class="font-size-sm margin-bottom-xs">
+								Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
+							</p>
+							
+		<div class="buttons flex-direction-row flex-wrap justify-content-center gap-xxs">
+			<div>
+		<button
+			class="button button-sm border inner-focus display-none margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-test-id="ask-learn-assistant-modal-entry-mobile-feedback"
+			data-ask-learn-modal-entry-feedback
+			data-bi-an=feedback-unhelpful-popover
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Pergunte e aprenda"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-inline-flex display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-modal-entry-tablet-feedback"
+			data-ask-learn-modal-entry-feedback
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-flyout-entry-feedback"
+			data-ask-learn-flyout-entry-show-only
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+	</div>
+			<button
+				type="button"
+				class="button button-sm margin-right-xxs"
+				data-help-option="suggest-fix"
+				data-bi-name="feedback-suggest"
+				data-bi-an="feedback-unhelpful-popover"
+				data-test-id="suggest-fix"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-feedback"></span>
+				</span>
+				<span> Sugerir uma correção? </span>
+			</button>
+		</div>
+	
+						</div>
+					</details>
+				</div>
+			</div>
+		</section>
+		<!-- end feedback section -->
+	
+				</div>
+				
+		<div id="ms--additional-resources-mobile" class="display-none-print">
+			<hr class="hr" hidden />
+			<h2 id="ms--additional-resources-mobile-heading" class="title is-3" hidden>
+				Recursos adicionais
+			</h2>
+			
+		<section
+			id="right-rail-recommendations-mobile"
+			class=""
+			data-bi-name="recommendations"
+			hidden
+		></section>
+	 
+		<section
+			id="right-rail-training-mobile"
+			class=""
+			data-bi-name="learning-resource-card"
+			hidden
+		></section>
+	 
+		<section
+			id="right-rail-events-mobile"
+			class=""
+			data-bi-name="events-card"
+			hidden
+		></section>
+	
+		</div>
+	 
+		<div
+			id="article-metadata-footer"
+			data-bi-name="article-metadata-footer"
+			data-test-id="article-metadata-footer"
+			class="page-metadata-container"
+		>
+			<hr class="hr" />
+			<ul class="metadata page-metadata" data-bi-name="page info" lang="pt-br" dir="ltr">
+				<li class="visibility-hidden-visual-diff">
+			<span class="badge badge-sm text-wrap-pretty">
+				<span>Última atualização em <local-time format="twoDigitNumeric"
+		datetime="2025-12-09T06:54:00.000Z"
+		data-article-date-source="calculated"
+		class="is-invisible"
+	>
+		2025-12-09
+	</local-time></span>
+			</span>
+		</li>
+			</ul>
+		</div>
+	
+			</div>
+		
+				</main>
+				<aside
+					id="layout-body-aside"
+					class="layout-body-aside  "
+					data-bi-name="aside"
+					aria-label="Recursos adicionais"
+			  >
+					
+		<div
+			id="ms--additional-resources"
+			class="right-container padding-sm display-none display-block-desktop height-full"
+			data-bi-name="pageactions"
+		>
+			<div id="affixed-right-container" data-bi-name="right-column">
+				
+		<nav
+			id="side-doc-outline"
+			class="doc-outline border-bottom padding-bottom-xs margin-bottom-xs scrollbar-width-thin"
+			data-bi-name="intopic toc"
+			aria-label="Neste artigo"
+		>
+			<h3>Neste artigo</h3>
+		</nav>
+	
+				<!-- Feedback -->
+				
+		<section
+			id="ms--site-user-feedback-right-rail"
+			class="font-size-sm display-none-print"
+			data-test-id="site-user-feedback-right-rail"
+			data-bi-name="site-feedback-right-rail"
+		>
+			<div class="display-flex flex-wrap-wrap align-items-center">
+				<p class="font-weight-semibold margin-xxs margin-left-none">
+					Esta página foi útil?
+				</p>
+				<div class="display-flex flex-wrap-nowrap">
+					<button
+						class="thumb-rating-button like inner-focus"
+						data-test-id="right-rail-rating-yes"
+						data-binary-rating-response="rating-yes"
+						type="button"
+						title="Este artigo é útil"
+						aria-label="Este artigo é útil"
+						data-bi-name="button-rating-yes"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-like"></span>
+						</span>
+					</button>
+					<button
+						class="thumb-rating-button dislike inner-focus"
+						id="right-rail-no-button"
+						hidden
+						data-test-id="right-rail-rating-no"
+						data-binary-rating-response="rating-no"
+						type="button"
+						title="Este artigo não é útil"
+						aria-label="Este artigo não é útil"
+						data-bi-name="button-rating-no"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-dislike"></span>
+						</span>
+					</button>
+					<details class="popover popover-right" id="help-popover" data-test-id="feedback-popover">
+						<summary
+							tabindex="0"
+							class="thumb-rating-button dislike inner-focus"
+							data-test-id="details-right-rail-rating-no"
+							data-binary-rating-response="rating-no"
+							title="Este artigo não é útil"
+							aria-label="Este artigo não é útil"
+							data-bi-name="button-rating-no"
+							aria-pressed="false"
+							data-bi-an="feedback-unhelpful-popover"
+						>
+							<span class="icon" aria-hidden="true">
+								<span class="docon docon-dislike"></span>
+							</span>
+						</summary>
+						<div
+							class="popover-content width-200 width-300-tablet"
+							role="dialog"
+							aria-labelledby="popover-heading-right-rail"
+							aria-describedby="popover-description-right-rail"
+						>
+							<p
+								id="popover-heading-right-rail"
+								class="font-size-lg margin-bottom-xxs font-weight-semibold"
+							>
+								Precisa de ajuda com este tópico?
+							</p>
+							<p id="popover-description-right-rail" class="font-size-sm margin-bottom-xs">
+								Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
+							</p>
+							
+		<div class="buttons flex-direction-row flex-wrap justify-content-center gap-xxs">
+			<div>
+		<button
+			class="button button-sm border inner-focus display-none margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-test-id="ask-learn-assistant-modal-entry-mobile-feedback"
+			data-ask-learn-modal-entry-feedback
+			data-bi-an=feedback-unhelpful-popover
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Pergunte e aprenda"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-inline-flex display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-modal-entry-tablet-feedback"
+			data-ask-learn-modal-entry-feedback
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-flyout-entry-feedback"
+			data-ask-learn-flyout-entry-show-only
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Pergunte e aprenda</span>
+		</button>
+	</div>
+			<button
+				type="button"
+				class="button button-sm margin-right-xxs"
+				data-help-option="suggest-fix"
+				data-bi-name="feedback-suggest"
+				data-bi-an="feedback-unhelpful-popover"
+				data-test-id="suggest-fix"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-feedback"></span>
+				</span>
+				<span> Sugerir uma correção? </span>
+			</button>
+		</div>
+	
+						</div>
+					</details>
+				</div>
+			</div>
+		</section>
+	
+			</div>
+		</div>
+	
+			  </aside> <section
+					id="layout-body-flyout"
+					class="layout-body-flyout "
+					data-bi-name="flyout"
+			  >
+					 <div
+	class="height-full border-left background-color-body-medium"
+	id="ask-learn-flyout"
+></div>
+			  </section> <div class="layout-body-footer " data-bi-name="layout-footer">
+		<footer
+			id="footer"
+			data-test-id="footer"
+			data-bi-name="footer"
+			class="footer-layout padding-xs padding-sm-desktop has-default-focus border-top"
+			role="contentinfo"
+		>
+			<div class="display-flex gap-xs flex-wrap-wrap is-full-height padding-right-lg-desktop">
+				
+		<a
+			data-mscc-ic="false"
+			href="#"
+			data-bi-name="select-locale"
+			class="locale-selector-link flex-shrink-0 button button-sm button-clear external-link-indicator"
+			id=""
+			title=""
+			><span class="icon" aria-hidden="true"
+				><span class="docon docon-world"></span></span
+			><span class="local-selector-link-text">pt-br</span></a
+		>
+	 <div class="ccpa-privacy-link" data-ccpa-privacy-link hidden>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://aka.ms/yourcaliforniaprivacychoices"
+			data-bi-name="your-privacy-choices"
+			class="button button-sm button-clear flex-shrink-0 external-link-indicator"
+			id=""
+			title=""
+			>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 30 14"
+			xml:space="preserve"
+			height="16"
+			width="43"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path
+				d="M7.4 12.8h6.8l3.1-11.6H7.4C4.2 1.2 1.6 3.8 1.6 7s2.6 5.8 5.8 5.8z"
+				style="fill-rule:evenodd;clip-rule:evenodd;fill:#fff"
+			></path>
+			<path
+				d="M22.6 0H7.4c-3.9 0-7 3.1-7 7s3.1 7 7 7h15.2c3.9 0 7-3.1 7-7s-3.2-7-7-7zm-21 7c0-3.2 2.6-5.8 5.8-5.8h9.9l-3.1 11.6H7.4c-3.2 0-5.8-2.6-5.8-5.8z"
+				style="fill-rule:evenodd;clip-rule:evenodd;fill:#06f"
+			></path>
+			<path
+				d="M24.6 4c.2.2.2.6 0 .8L22.5 7l2.2 2.2c.2.2.2.6 0 .8-.2.2-.6.2-.8 0l-2.2-2.2-2.2 2.2c-.2.2-.6.2-.8 0-.2-.2-.2-.6 0-.8L20.8 7l-2.2-2.2c-.2-.2-.2-.6 0-.8.2-.2.6-.2.8 0l2.2 2.2L23.8 4c.2-.2.6-.2.8 0z"
+				style="fill:#fff"
+			></path>
+			<path
+				d="M12.7 4.1c.2.2.3.6.1.8L8.6 9.8c-.1.1-.2.2-.3.2-.2.1-.5.1-.7-.1L5.4 7.7c-.2-.2-.2-.6 0-.8.2-.2.6-.2.8 0L8 8.6l3.8-4.5c.2-.2.6-.2.9 0z"
+				style="fill:#06f"
+			></path>
+		</svg>
+	
+			<span>Suas escolhas de privacidade</span></a
+		>
+	
+	</div>
+				<div class="flex-shrink-0">
+		<div class="dropdown has-caret-up">
+			<button
+				data-test-id="theme-selector-button"
+				class="dropdown-trigger button button-clear button-sm inner-focus theme-dropdown-trigger"
+				aria-controls="{{ themeMenuId }}"
+				aria-haspopup="true"
+				aria-expanded="false"
+				data-bi-name="theme"
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-sun"></span></span>
+				<span>Tema</span>
+				<span class="icon expanded-indicator" aria-hidden="true">
+					<span class="docon docon-chevron-down-light"></span>
+				</span>
+			</button>
+			<div class="dropdown-menu" id="{{ themeMenuId }}" role="menu">
+				<ul class="theme-selector padding-xxs" data-test-id="theme-dropdown-menu" role="none">
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="light"
+							tabindex="-1"
+						>
+							<span class="theme-light margin-right-xxs">
+								<span
+									class="theme-selector-icon border display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> Claro </span>
+						</button>
+					</li>
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="dark"
+							tabindex="-1"
+						>
+							<span class="theme-dark margin-right-xxs">
+								<span
+									class="border theme-selector-icon display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> Escuro </span>
+						</button>
+					</li>
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="high-contrast"
+							tabindex="-1"
+						>
+							<span class="theme-high-contrast margin-right-xxs">
+								<span
+									class="border theme-selector-icon display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> Alto contraste </span>
+						</button>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+			</div>
+			<ul class="links" data-bi-name="footerlinks">
+				<li class="manage-cookies-holder" hidden=""></li>
+				<li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/pt-br/principles-for-ai-generated-content"
+			data-bi-name="aiDisclaimer"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Aviso de isenção de responsabilidade sobre a IA</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/pt-br/previous-versions/"
+			data-bi-name="archivelink"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Versões anteriores</a
+		>
+	
+	</li> <li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://techcommunity.microsoft.com/t5/microsoft-learn-blog/bg-p/MicrosoftLearnBlog"
+			data-bi-name="bloglink"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Blog</a
+		>
+	
+	</li> <li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/pt-br/contribute"
+			data-bi-name="contributorGuide"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Contribuir</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://go.microsoft.com/fwlink/?LinkId=521839"
+			data-bi-name="privacy"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Privacidade</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://go.microsoft.com/fwlink/?linkid=2259814"
+			data-bi-name="consumer-health-privacy"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Privacidade da Integridade do Consumidor</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/pt-br/legal/termsofuse"
+			data-bi-name="termsofuse"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Termos de Uso</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://www.microsoft.com/legal/intellectualproperty/Trademarks/"
+			data-bi-name="trademarks"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Marcas Comerciais</a
+		>
+	
+	</li>
+				<li>&copy; Microsoft 2026</li>
+			</ul>
+		</footer>
+	</footer>
+			<noscript><img src="https://learn.microsoft.com/akam/13/pixel_14d29b18?a=dD00ZjRjMmY2ZjU1ZTI5NDg1Yzc0ZTI3MmQ1NjA1NDhjZDJlZTA4MWY3JmpzPW9mZg==" style="visibility: hidden; position: absolute; left: -999px; top: -999px;" /></noscript></body>
+		</html>

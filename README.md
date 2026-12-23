@@ -23,6 +23,7 @@ trilhas/<trilha>/
   recortes.csv    divisão mais fina dos subtemas (separador: ponto e vírgula)
   FONTES.md       referências, versão, direitos e links (também em fontes.json)
   apoio/          resumos e guias, quando a trilha tem
+originais/        arquivos das fontes que podem ser redistribuídos
 ```
 
 Os scripts pedem só Python 3.9 ou mais novo:
@@ -44,7 +45,7 @@ O primeiro confere a integridade do repositório. O segundo baixa as fontes dos 
 
 ## Direitos
 
-As citações pertencem aos seus autores e aparecem em trechos curtos, com atribuição. Citações longas de fontes sem licença aberta foram abreviadas, com a marca `[…]`. Os arquivos originais não estão aqui: a licença de cada fonte está no `FONTES.md` da trilha.
+As citações pertencem aos seus autores e aparecem em trechos curtos, com atribuição. Citações longas de fontes sem licença aberta foram abreviadas, com a marca `[…]`. Os arquivos originais com permissão clara de redistribuição estão em [originais/](originais/README.md), cada um sob a própria licença. A mesma página lista as fontes que ficaram fora e o motivo.
 
 Os dados em `trilhas/educacao-basica-bncc-enem/bncc/` vêm de bncc.dev, mantido pela Profy, sob CC BY 4.0 ([licença](trilhas/educacao-basica-bncc-enem/bncc/LICENSE-dados.md)).
 

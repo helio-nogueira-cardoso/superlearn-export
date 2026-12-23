@@ -1,0 +1,91 @@
+Antipadrão de E/S com ruídos - Azure Architecture Center | Microsoft Learn
+Ler em inglês
+Observação
+O acesso a essa página exige autorização. Você pode tentar entrar ou alterar diretórios.
+O acesso a essa página exige autorização. Você pode tentar alterar os diretórios.
+Antipadrão de E/S com ruídos
+O efeito cumulativo de um grande número de solicitações de E/S pode ter um impacto significativo no desempenho e na capacidade de resposta.
+Descrição do problema
+As chamadas de rede e outras operações de E/S são inerentemente lentas em comparação com as tarefas de computação. Cada solicitação de E/S normalmente tem uma sobrecarga significativa e o efeito cumulativo de várias operações de E/S pode diminuir a velocidade do sistema. Veja algumas causas comuns de E/S com ruídos.
+Ler e gravar registros individuais em um banco de dados como solicitações distintas
+O exemplo a seguir lê em um banco de dados de produtos. Há três tabelas, Producte ProductSubcategoryProductPriceListHistory. O código recupera todos os produtos em uma subcategoria, juntamente com as informações de preços, executando uma série de consultas:
+Consulte a subcategoria da ProductSubcategory tabela.
+Encontre todos os produtos nessa subcategoria consultando a Product tabela.
+Para cada produto, consulte os dados de preços da ProductPriceListHistory tabela.
+O aplicativo usa o Entity Framework para consultar o banco de dados.
+public async Task<IHttpActionResult> GetProductsInSubCategoryAsync(int subcategoryId) { using (var context = GetContext()) { // Get product subcategory. var productSubcategory = await context.ProductSubcategories .Where(psc => psc.ProductSubcategoryId == subcategoryId) .FirstOrDefaultAsync(); // Find products in that category. productSubcategory.Product = await context.Products .Where(p => subcategoryId == p.ProductSubcategoryId) .ToListAsync(); // Find price history for each product. foreach (var prod in productSubcategory.Product) { int productId = prod.ProductId; var productListPriceHistory = await context.ProductListPriceHistory .Where(pl => pl.ProductId == productId) .ToListAsync(); prod.ProductListPriceHistory = productListPriceHistory; } return Ok(productSubcategory); } }
+Esse exemplo mostra o problema explicitamente, mas, às vezes, um O/RM pode mascarar o problema se ele busca implicitamente um registro filho por vez. Isso é conhecido como o problema N+1.
+Implementando uma única operação lógica como uma série de solicitações HTTP
+Isso geralmente acontece quando os desenvolvedores tentam seguir um paradigma orientado a objeto e tratam objetos remotos como se fossem objetos locais na memória. Isso pode resultar em idas e voltas excessivas na rede. Por exemplo, a seguinte API Web expõe as propriedades dos objetos User por meio de métodos HTTP GET individuais.
+public class UserController : ApiController { [HttpGet] [Route("users/{id:int}/username")] public HttpResponseMessage GetUserName(int id) { ... } [HttpGet] [Route("users/{id:int}/gender")] public HttpResponseMessage GetGender(int id) { ... } [HttpGet] [Route("users/{id:int}/dateofbirth")] public HttpResponseMessage GetDateOfBirth(int id) { ... } }
+Embora não haja nada tecnicamente errado com essa abordagem, a maioria dos clientes provavelmente precisará obter várias propriedades para cada User, resultando em código do cliente como o seguinte.
+HttpResponseMessage response = await client.GetAsync("users/1/username"); response.EnsureSuccessStatusCode(); var userName = await response.Content.ReadAsStringAsync(); response = await client.GetAsync("users/1/gender"); response.EnsureSuccessStatusCode(); var gender = await response.Content.ReadAsStringAsync(); response = await client.GetAsync("users/1/dateofbirth"); response.EnsureSuccessStatusCode(); var dob = await response.Content.ReadAsStringAsync();
+Lendo e gravando em um arquivo em disco
+A E/S do arquivo envolve abrir um arquivo e ir para o ponto apropriado antes de ler ou gravar os dados. Quando a operação for concluída, o arquivo poderá ser fechado para salvar recursos do sistema operacional. Um aplicativo que lê e grava continuamente pequenas quantidades de informações em um arquivo gerará uma sobrecarga significativa de E/S. Solicitações de gravação pequenas também podem levar à fragmentação de arquivo, retardando ainda mais as operações de E/S subsequentes.
+O exemplo a seguir usa um FileStream para gravar um Customer objeto em um arquivo. Criar o FileStream abre o arquivo e descartá-lo fecha o arquivo. (A using instrução descarta automaticamente o FileStream objeto.) Se o aplicativo chamar esse método repetidamente à medida que novos clientes forem adicionados, a sobrecarga de E/S poderá se acumular rapidamente.
+private async Task SaveCustomerToFileAsync(Customer customer) { using (Stream fileStream = new FileStream(CustomersFileName, FileMode.Append)) { BinaryFormatter formatter = new BinaryFormatter(); byte [] data = null; using (MemoryStream memStream = new MemoryStream()) { formatter.Serialize(memStream, customer); data = memStream.ToArray(); } await fileStream.WriteAsync(data, 0, data.Length); } }
+Como corrigir o problema
+Reduza o número de solicitações de E/S empacotando os dados em solicitações maiores e menos.
+Busque dados de um banco de dados como uma única consulta, em vez de várias consultas menores. Aqui está uma versão revisada do código que recupera informações do produto.
+public async Task<IHttpActionResult> GetProductCategoryDetailsAsync(int subCategoryId) { using (var context = GetContext()) { var subCategory = await context.ProductSubcategories .Where(psc => psc.ProductSubcategoryId == subCategoryId) .Include("Product.ProductListPriceHistory") .FirstOrDefaultAsync(); if (subCategory == null) return NotFound(); return Ok(subCategory); } }
+Siga os princípios de design REST para APIs Web. Aqui está uma versão revisada da API Web do exemplo anterior. Em vez de métodos GET separados para cada propriedade, há um único método GET que retorna o User. Isso resulta em um corpo de resposta maior por solicitação, mas é provável que cada cliente faça menos chamadas à API.
+public class UserController : ApiController { [HttpGet] [Route("users/{id:int}")] public HttpResponseMessage GetUser(int id) { ... } } // Client code HttpResponseMessage response = await client.GetAsync("users/1"); response.EnsureSuccessStatusCode(); var user = await response.Content.ReadAsStringAsync();
+Para operações de entrada/saída de arquivo, considere o armazenamento dos dados em buffer na memória e, em seguida, escreva os dados armazenados em um arquivo como uma única operação. Essa abordagem reduz a sobrecarga de abrir e fechar repetidamente o arquivo e ajuda a reduzir a fragmentação do arquivo no disco.
+// Save a list of customer objects to a file private async Task SaveCustomerListToFileAsync(List<Customer> customers) { using (Stream fileStream = new FileStream(CustomersFileName, FileMode.Append)) { BinaryFormatter formatter = new BinaryFormatter(); foreach (var customer in customers) { byte[] data = null; using (MemoryStream memStream = new MemoryStream()) { formatter.Serialize(memStream, customer); data = memStream.ToArray(); } await fileStream.WriteAsync(data, 0, data.Length); } } } // In-memory buffer for customers. List<Customer> customers = new List<Customers>(); // Create a new customer and add it to the buffer var customer = new Customer(...); customers.Add(customer); // Add more customers to the list as they are created ... // Save the contents of the list, writing all customers in a single operation await SaveCustomerListToFileAsync(customers);
+Considerações
+Os dois primeiros exemplos fazem menos chamadas de E/S, mas cada um recupera mais informações. Você deve considerar a compensação entre esses dois fatores. A resposta certa dependerá dos padrões de uso reais. Por exemplo, no exemplo da API Web, pode ocorrer que os clientes geralmente precisam apenas do nome de usuário. Nesse caso, pode fazer sentido expô-lo como uma chamada à API separada. Para obter mais informações, confira o antipadrão de Busca Incorreta.
+Ao ler dados, não torne suas solicitações de E/S muito grandes. Um aplicativo deve recuperar apenas as informações que ele provavelmente usará. Para APIs HTTP, consulte Operações em lote delimitadas.
+Às vezes, ele ajuda a particionar as informações de um objeto em duas partes, dados acessados com frequência que são responsáveis pela maioria das solicitações e dados acessados com menos frequência que raramente são usados. Geralmente, os dados acessados com mais frequência são uma parte relativamente pequena do total de dados de um objeto, portanto, retornar apenas essa parte pode economizar uma sobrecarga significativa de E/S.
+Ao gravar os dados, evite bloquear os recursos por mais tempo que o necessário para reduzir as chances de contenção durante uma operação demorada. Se uma operação de gravação abranger vários armazenamentos de dados, arquivos ou serviços, adote uma abordagem eventualmente consistente. Consulte as diretrizes de Consistência de Dados.
+Se você armazenar dados em buffer na memória antes de escrevê-los, os dados ficarão vulneráveis se o processo falhar. Se a taxa de dados geralmente tem intermitências ou é relativamente esparsa, pode ser mais seguro armazenar em buffer os dados em uma fila durável externa, como os Hubs de Eventos.
+Considere armazenar em cache os dados que você recupera de um serviço ou de um banco de dados. Isso pode ajudar a reduzir o volume de E/S evitando solicitações repetidas para os mesmos dados. Para obter mais informações, consulte as práticas recomendadas de cache.
+Como detectar o problema
+Os sintomas de E/S com ruídos incluem uma alta latência e baixa taxa de transferência. Os usuários finais provavelmente irão relatar tempos de resposta maiores ou falhas causadas por serviços atingindo o tempo limite devido à contenção aumentada para os recursos de E/S.
+Você pode executar as seguintes etapas para ajudar a identificar as causas de qualquer problema:
+Monitore o sistema de produção para identificar operações com tempos de resposta ruins.
+Execute o teste de carga de cada operação identificada na etapa anterior.
+Durante os testes de carga, colete dados de telemetria sobre as solicitações de acesso a dados feitas por cada operação.
+Colete estatísticas detalhadas para cada solicitação enviada a um armazenamento de dados.
+Crie o perfil do aplicativo no ambiente de teste para estabelecer onde possíveis gargalos de E/S podem estar ocorrendo.
+Procure qualquer um desses sintomas:
+Um grande número de solicitações pequenas de E/S feitas para o mesmo arquivo.
+Um grande número de pequenas solicitações de rede feitas por uma instância de aplicativo para o mesmo serviço.
+Um grande número de pequenas solicitações feitas por uma instância de aplicativo para o mesmo armazenamento de dados.
+Aplicativos e serviços tendo um limite de E/S.
+Diagnóstico de exemplo
+As seções a seguir aplicam essas etapas ao exemplo mostrado anteriormente que consulta um banco de dados.
+Fazer teste de carga no aplicativo
+Este grafo mostra os resultados do teste de carga. O tempo médio de resposta é medido em dezenas de segundos por solicitação. O grafo mostra alta latência. Com uma carga de 1.000 usuários, um usuário pode ter que esperar quase um minuto para ver os resultados de uma consulta.
+Observação
+O aplicativo foi implantado como um aplicativo Web do Serviço de Aplicativo do Azure usando o Banco de Dados SQL do Azure. O teste de carga usou uma carga de trabalho de etapa simulada de até 1.000 usuários simultâneos. O banco de dados foi configurado com um pool de conexões que dá suporte a até 1.000 conexões simultâneas, para reduzir a chance de que a contenção de conexões afete os resultados.
+Monitorar o aplicativo
+Você pode usar um pacote de APM (gerenciamento de desempenho do aplicativo) para capturar e analisar as principais métricas que podem identificar a E/S com ruídos. Quais métricas são importantes dependerão da carga de trabalho de E/S. Para este exemplo, as solicitações de E/S interessantes foram as consultas de banco de dados.
+A imagem a seguir mostra os resultados gerados usando o New Relic APM. O tempo médio de resposta do banco de dados atingiu um pico de aproximadamente 5,6 segundos por solicitação durante a carga de trabalho máxima. O sistema conseguiu dar suporte a uma média de 410 solicitações por minuto durante todo o teste.
+Coletar informações detalhadas de acesso a dados
+Aprofundar-se nos dados de monitoramento mostra que o aplicativo executa três instruções SQL SELECT diferentes. Elas correspondem às solicitações geradas pelo Entity Framework para obter dados nas tabelas ProductListPriceHistory, Product e ProductSubcategory. Além disso, a consulta que recupera dados da ProductListPriceHistory tabela é, de longe, a instrução SELECT executada com mais frequência, por uma ordem de magnitude.
+Acontece que o GetProductsInSubCategoryAsync método, mostrado anteriormente, executa 45 consultas SELECT. Cada consulta faz com que o aplicativo abra uma nova conexão SQL.
+Observação
+Esta imagem mostra informações de rastreamento para a instância mais lenta da operação GetProductsInSubCategoryAsync no teste de carga. Em um ambiente de produção, é útil examinar os rastreamentos das instâncias mais lentas para ver se há um padrão que sugere um problema. Se você apenas considerar os valores médios, poderá ignorar problemas que ficarão dramaticamente piores quando submetidos a carga.
+A imagem a seguir mostra as instruções SQL reais que foram emitidas. A consulta que busca informações de preço é executada para cada produto individual na subcategoria do produto. O uso de uma junção reduziria consideravelmente o número de chamadas de banco de dados.
+Se você estiver usando um O/RM, como o Entity Framework, o rastreamento das consultas SQL poderá fornecer informações sobre como o O/RM converte chamadas programáticas em instruções SQL e indicar áreas em que o acesso a dados pode ser otimizado.
+Implementar a solução e verificar o resultado
+Reescrever a chamada para o Entity Framework produziu os seguintes resultados.
+Esse teste de carga foi executado na mesma implantação, usando o mesmo perfil de carga. Desta vez, o grafo mostra latência muito menor. O tempo médio de solicitação em 1.000 usuários é entre 5 e 6 segundos, abaixo de quase um minuto.
+Desta vez, o sistema deu suporte a uma média de 3.970 solicitações por minuto, em comparação com 410 para o teste anterior.
+O rastreamento da instrução SQL mostra que todos os dados são buscados em uma única instrução SELECT. Embora essa consulta seja consideravelmente mais complexa, ela é executada apenas uma vez por operação. E, embora junções complexas possam se tornar caras, os sistemas de banco de dados relacionais são otimizados para esse tipo de consulta.
+Recursos relacionados
+Práticas recomendadas de Design de API
+Práticas recomendadas do cache
+Guia de Consistência de Dados
+Antipadrão de Busca Incorreta
+Sem antipadrão de cache
+Comentários
+Esta página foi útil?
+Não
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
+Recursos adicionais
+Última atualização em 2025-12-09
+Esta página foi útil?
+Precisa de ajuda com este tópico?
+Quer experimentar o Pergunte e aprenda para esclarecer ou guiar você neste tópico?
