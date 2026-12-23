@@ -2,7 +2,7 @@
 
 Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz do ENEM.
 
-50 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+67 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
 
 ## Arte
 
@@ -21,6 +21,7 @@ Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz
 
 - [CI09](lousas/CI/CI09.md) · 3º ano · Terra e Universo
 - [CI14](lousas/CI/CI14.md) · 5º ano · Vida e evolução
+- [CI16-01](lousas/CI/CI16-01.md) · Misturas homogêneas e heterogêneas · Separação de materiais · Materiais sintéticos · Transformações químicas
 - [CI18](lousas/CI/CI18.md) · 6º ano · Terra e Universo
 - [CI20](lousas/CI/CI20.md) · 7º ano · Vida e evolução
 - [CI21](lousas/CI/CI21.md) · 7º ano · Terra e Universo
@@ -79,10 +80,26 @@ Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz
 - [LP35-01](lousas/LP/LP35-01.md) · Léxico/morfologia
 - [LP35-02](lousas/LP/LP35-02.md) · Morfossintaxe
 - [LP35-04](lousas/LP/LP35-04.md) · Elementos notacionais da escrita/morfossintaxe
+- [LP35-05](lousas/LP/LP35-05.md) · Semântica Coesão
+- [LP36-01](lousas/LP/LP36-01.md) · Reconstrução do contexto de produção, circulação e recepção de textos · Caracterização do campo jornalístico…
+- [LP36-02](lousas/LP/LP36-02.md) · Apreciação e réplica
+- [LP36-03](lousas/LP/LP36-03.md) · Relação entre textos
+- [LP36-04](lousas/LP/LP36-04.md) · Estratégia de leitura Distinção de fato e opinião
+- [LP36-05](lousas/LP/LP36-05.md) · Estratégia de leitura: identificação de teses e argumentos · Apreciação e réplica
+- [LP36-06](lousas/LP/LP36-06.md) · Efeitos de sentido
+- [LP36-07](lousas/LP/LP36-07.md) · Efeitos de sentido Exploração da multissemiose
+- [LP36-09](lousas/LP/LP36-09.md) · Contexto de produção, circulação e recepção de textos e práticas relacionadas à defesa de direitos e à…
+- [LP36-10](lousas/LP/LP36-10.md) · Relação entre contexto de produção e características composicionais e estilísticas dos gêneros (carta de…
 - [LP40](lousas/LP/LP40.md) · 6º ao 9º ano · Leitura
 
 ## Matemática
 
 - [MA26-01](lousas/MA/MA26-01.md) · Sistema de numeração decimal: características, leitura, escrita e comparação de números naturais e de números…
 - [MA26-02](lousas/MA/MA26-02.md) · Operações (adição, subtração, multiplicação, divisão e potenciação) com números naturais · Divisão euclidiana
+- [MA26-04](lousas/MA/MA26-04.md) · Frações: significados (parte/todo, quociente), equivalência, comparação, adição e subtração; cálculo da…
+- [MA26-05](lousas/MA/MA26-05.md) · Operações (adição, subtração, multiplicação, divisão e potenciação) com números racionais
+- [MA26-06](lousas/MA/MA26-06.md) · Aproximação de números para múltiplos de potências de 10
+- [MA26-07](lousas/MA/MA26-07.md) · Cálculo de porcentagens por meio de estratégias diversas, sem fazer uso da “regra de três”
+- [MA27-02](lousas/MA/MA27-02.md) · Problemas que tratam da partição de um todo em duas partes desiguais, envolvendo razões entre as partes e…
+- [MA28-01](lousas/MA/MA28-01.md) · Plano cartesiano: associação dos vértices de um polígono a pares ordenados
 - [MA33](lousas/MA/MA33.md) · 7º ano · Geometria
