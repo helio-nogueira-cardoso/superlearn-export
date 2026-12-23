@@ -2,7 +2,7 @@
 
 Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz do ENEM.
 
-41 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
+44 lousas · [fontes](FONTES.md) · [tópicos](topicos.json) · [recortes](recortes.csv)
 
 ## Arte
 
@@ -23,6 +23,7 @@ Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz
 - [CI14](lousas/CI/CI14.md) · 5º ano · Vida e evolução
 - [CI18](lousas/CI/CI18.md) · 6º ano · Terra e Universo
 - [CI20](lousas/CI/CI20.md) · 7º ano · Vida e evolução
+- [CI21](lousas/CI/CI21.md) · 7º ano · Terra e Universo
 - [CI25](lousas/CI/CI25.md) · 9º ano · Matéria e energia
 - [CI27](lousas/CI/CI27.md) · 9º ano · Terra e Universo
 
@@ -71,3 +72,11 @@ Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz
 
 - [GE02](lousas/GE/GE02.md) · 1º ano · Conexões e escalas
 - [GE03](lousas/GE/GE03.md) · 1º ano · Mundo do trabalho
+
+## Língua Portuguesa
+
+- [LP40](lousas/LP/LP40.md) · 6º ao 9º ano · Leitura
+
+## Matemática
+
+- [MA33](lousas/MA/MA33.md) · 7º ano · Geometria

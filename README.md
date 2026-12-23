@@ -1,13 +1,13 @@
 # SuperLearn Export
 
-Material de estudo em português: 1.496 lousas em seis trilhas, com mapa de tópicos e referências das fontes. Cada lousa traz objetivo, síntese para o caderno, explicação, exemplo resolvido, erro comum e as citações que sustentam o texto.
+Material de estudo em português: 1.499 lousas em seis trilhas, com mapa de tópicos e referências das fontes. Cada lousa traz objetivo, síntese para o caderno, explicação, exemplo resolvido, erro comum e as citações que sustentam o texto.
 
 | Trilha | Conteúdo | Lousas | Fontes |
 | --- | --- | ---: | ---: |
 | [Analista de Sistemas · Ribeirão Preto](trilhas/analista-sistemas-ribeirao-preto/README.md) | Português, Matemática, Estatuto do Servidor e Tecnologia da Informação (edital CP 03/2024). | 324 | 81 |
 | [Escrevente Técnico Judiciário · TJSP](trilhas/escrevente-tjsp/README.md) | Direito, Português, Matemática, Informática, Raciocínio Lógico e Atualidades (VUNESP). | 91 | 139 |
 | [Inglês · do Pré-A1 ao B2 (QECR)](trilhas/ingles-pre-a1-ao-b2/README.md) | Gramática, vocabulário, leitura, compreensão auditiva, escrita, fala e funções comunicativas, com IPA. | 231 | 60 |
-| [Educação Básica · BNCC e ENEM](trilhas/educacao-basica-bncc-enem/README.md) | Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz do ENEM. | 41 | 82 |
+| [Educação Básica · BNCC e ENEM](trilhas/educacao-basica-bncc-enem/README.md) | Da Educação Infantil ao Ensino Médio, pelas habilidades da BNCC e pela matriz do ENEM. | 44 | 82 |
 | [Analista Legislativo, Informática · Câmara de Sertãozinho](trilhas/analista-legislativo-informatica-sertaozinho/README.md) | Tecnologia da Informação, legislação, Português e Matemática (VUNESP, edital 002/2026). | 296 | 223 |
 | [Analista Judiciário, Análise de Sistemas · TRF3](trilhas/analista-judiciario-ti-trf3/README.md) | Engenharia de software, banco de dados, segurança, DevOps, governança, normativos do Judiciário, Português e lógica (Vunesp, edital 01/2026). | 513 | 264 |
 
